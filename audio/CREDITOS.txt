@@ -1,0 +1,9 @@
+FRIENDS COMBAT - audio
+
+Efectos (sfx/): mezclas hechas a partir de grabaciones CC0 1.0 (dominio público, no exigen atribución)
+de Kenney (kenney.nl), autores de OpenGameArt (opengameart.org) y Freesound (vía FSD50K),
+recopiladas en el paquete npm game-sound-effects 0.2.5. Capas de cada efecto: ver SFX en fetch_audio.py.
+
+Música (bgm/) y remates (sfx/sting_*): composición propia para este juego (score.py), tocada con el
+banco de instrumentos GeneralUser GS 1.471 de S. Christian Collins (www.schristiancollins.com),
+cuya licencia permite usarlo libremente en música, también comercial.

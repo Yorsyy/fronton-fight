@@ -90,11 +90,16 @@
     width: 100%; box-sizing: border-box; resize: none; padding: 8px; border: 2px solid #3b4d78; border-radius: 0; background: #0a0f1c; color: #fff4dc;
     font: 16px/1.3 ui-monospace, Menlo, Consolas, monospace; word-break: break-all; -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; touch-action: auto;
   }
+  #net input { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 2px solid #ffc93c; border-radius: 0; background: #0a0f1c; color: #fff4dc; text-transform: uppercase;
+    font: bold 22px/1.3 ui-monospace, Menlo, Consolas, monospace; -webkit-user-select: text; user-select: text; touch-action: auto; }
+  #net input::placeholder { color: #5a6b94; }
+  .n-keys { display: flex; flex-wrap: wrap; gap: 5px; }
+  .n-btn.n-key { min-height: 36px; min-width: 40px; padding: 0 8px; }
   .n-row { display: flex; flex-wrap: wrap; gap: 10px; }
   .n-btn { min-height: 46px; padding: 0 16px; background: linear-gradient(#ffe27a, #ffb52e 55%, #ff8f1f); border: 2px solid #fff8e2; border-radius: 0; box-shadow: 0 0 0 2px #070a12, 4px 5px 0 2px rgba(4, 6, 12, 0.6); cursor: pointer; touch-action: manipulation; }
   .n-btn.dark { background: linear-gradient(#26345a, #141c33); border-color: #3b4d78; }
   .n-btn:active { transform: translateY(2px); }
-  .n-btn:focus-visible, #net textarea:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
+  .n-btn:focus-visible, .n-btn:focus, #net textarea:focus-visible, #net input:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
   .n-code { display: flex; gap: 12px; width: 100%; align-items: flex-start; }
   .n-code > canvas { width: clamp(120px, 32vw, 196px); height: auto; flex: none; }
   .n-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
@@ -146,10 +151,11 @@
    6. FIGHTER ........... estados, física, cajas, doble salto y ulti
    7. CPU ............... inteligencia artificial
    8. MATCH ............. rondas, golpes, proyectiles, límites de daño, efectos
-   8B. SONIDO ........... efectos sintetizados con Web Audio
+   8B. SONIDO ........... SOUND_BANK, carga, mezcla, música por escenario y respaldo sintetizado
    9. PANTALLAS / UPDATE  menú, selector, combate, pausa, victoria (solo lógica)
   10. RENDER ............ todo el dibujo (nunca cambia la lógica)
   10B. INTERFAZ ......... letra, rótulos, paneles y pantallas de menú
+  10C. TORNEO ........... plazas, apodos, cuadro animado y sus combates
   11. BUCLE ............. requestAnimationFrame + timestep fijo
   12. SPRITE_DATA ....... imágenes incrustadas (segundo <script>, al final)
                           y STAGE_DATA, los fondos de los escenarios
@@ -175,6 +181,58 @@ let BLOOD_FX = true;
 const LANGUAGES = [{ id: 'es', name: 'ESPAÑOL' }, { id: 'en', name: 'ENGLISH' }, { id: 'hu', name: 'MAGYAR' }];
 const TEXTS = {
   en: {
+    'TORNEO': 'TOURNAMENT',
+    'APODO': 'NICKNAME',
+    'ESPACIO': 'SPACE',
+    'BORRAR': 'DELETE',
+    'GUARDAR': 'SAVE',
+    'QUITAR': 'CLEAR',
+    'Hasta {0} letras. Vacío: se usa el nombre normal.': 'Up to {0} letters. Empty: the normal name is used.',
+    'NO': 'NO',
+    'SÍ': 'YES',
+    'HASTA {0}': 'UP TO {0}',
+    'A MANO ({0})': 'BY HAND ({0})',
+    'CAMPEÓN': 'CHAMPION',
+    'FINAL': 'FINAL',
+    'SEMIFINAL': 'SEMI-FINAL',
+    'CUARTOS': 'QUARTER-FINAL',
+    'RELLENAR CON BOTS': 'FILL WITH BOTS',
+    'RONDAS': 'ROUNDS',
+    'ESCENARIO': 'STAGE',
+    'AL AZAR': 'RANDOM',
+    'SORTEAR EL CUADRO': 'SHUFFLE BRACKET',
+    'SEGUIR TORNEO': 'RESUME',
+    'PRÁCTICA': 'PRACTICE',
+    'EMPEZAR OTRO': 'START NEW',
+    'PLAZA': 'SLOT',
+    'JUGADOR': 'PLAYER',
+    'BOT': 'BOT',
+    'VACÍA': 'EMPTY',
+    'ROPA': 'OUTFIT',
+    'LISTO': 'DONE',
+    'SALTAR': 'SKIP',
+    'VER COMBATE': 'WATCH FIGHT',
+    'A PELEAR': 'FIGHT',
+    'NUEVO TORNEO': 'NEW TOURNAMENT',
+    'SIMULAR': 'SIMULATE',
+    'REPETIR': 'REPLAY',
+    'ELIMINADO': 'ELIMINATED',
+    'PASE DIRECTO': 'BYE',
+    'SIGUIENTE:  {0}  VS  {1}': 'NEXT:  {0}  VS  {1}',
+    'P2 NECESITA MANDO, TECLADO U OTRO MÓVIL': 'P2 NEEDS A GAMEPAD, KEYBOARD OR SECOND PHONE',
+    'JUGANDO EL COMBATE': 'PLAYING THE FIGHT',
+    'PLAZA VACÍA': 'EMPTY SLOT',
+    'JUGADORES': 'PLAYERS',
+    'AÑADE AL MENOS UN JUGADOR': 'ADD AT LEAST ONE PLAYER',
+    'SOLO HAY 1 PLAZA: AÑADE RIVAL O BOTS, O HAZ UNA PRÁCTICA CONTRA LA CPU': 'ONLY 1 ENTRANT: ADD A RIVAL OR BOTS, OR PRACTICE AGAINST THE CPU',
+    '{0} EN EL TORNEO': '{0} IN THE TOURNAMENT',
+    '{0} PASES DIRECTOS': '{0} BYES',
+    '1 PASE DIRECTO': '1 BYE',
+    'CUADRO COMPLETO': 'FULL BRACKET',
+    'TOCA UNA PLAZA PARA CAMBIAR APODO, LUCHADOR O TIPO': 'TAP A SLOT TO CHANGE NICKNAME, FIGHTER OR TYPE',
+    'JUGADOR {0}': 'PLAYER {0}',
+    'EL APODO SALE EN EL COMBATE Y EN EL CUADRO': 'THE NICKNAME SHOWS IN THE FIGHT AND THE BRACKET',
+    'VOLVER AL CUADRO': 'BACK TO BRACKET',
     'ROBOT DE COMBATE': 'BATTLE ROBOT',
     'COHETES': 'ROCKETS',
     'SR.MALVADO': 'MR. EVIL',
@@ -224,6 +282,9 @@ const TEXTS = {
     'REVANCHA': 'REMATCH',
     'VOLVER AL MENÚ': 'BACK TO MENU',
     'PAUSA': 'PAUSE',
+    'SONIDO': 'SOUND',
+    'MÚSICA': 'MUSIC',
+    'EFECTOS': 'EFFECTS',
     'SONIDO: SÍ': 'SOUND: ON',
     'SONIDO: NO': 'SOUND: OFF',
     'TÁCTIL: AUTO': 'TOUCH: AUTO',
@@ -367,6 +428,58 @@ const TEXTS = {
     'SALIR AL MENÚ': 'EXIT TO MENU'
   },
   hu: {
+    'TORNEO': 'TORNA',
+    'APODO': 'BECENÉV',
+    'ESPACIO': 'SZÓKÖZ',
+    'BORRAR': 'TÖRLÉS',
+    'GUARDAR': 'MENTÉS',
+    'QUITAR': 'ÜRÍTÉS',
+    'Hasta {0} letras. Vacío: se usa el nombre normal.': 'Legfeljebb {0} betű. Üresen a rendes név jelenik meg.',
+    'NO': 'NEM',
+    'SÍ': 'IGEN',
+    'HASTA {0}': '{0} FŐIG',
+    'A MANO ({0})': 'KÉZZEL ({0})',
+    'CAMPEÓN': 'BAJNOK',
+    'FINAL': 'DÖNTŐ',
+    'SEMIFINAL': 'ELŐDÖNTŐ',
+    'CUARTOS': 'NEGYEDDÖNTŐ',
+    'RELLENAR CON BOTS': 'FELTÖLTÉS BOTTAL',
+    'RONDAS': 'MENETEK',
+    'ESCENARIO': 'HELYSZÍN',
+    'AL AZAR': 'VÉLETLEN',
+    'SORTEAR EL CUADRO': 'SORSOLÁS',
+    'SEGUIR TORNEO': 'FOLYTATÁS',
+    'PRÁCTICA': 'GYAKORLÁS',
+    'EMPEZAR OTRO': 'ÚJ TORNA',
+    'PLAZA': 'HELY',
+    'JUGADOR': 'JÁTÉKOS',
+    'BOT': 'BOT',
+    'VACÍA': 'ÜRES',
+    'ROPA': 'RUHA',
+    'LISTO': 'KÉSZ',
+    'SALTAR': 'KIHAGYÁS',
+    'VER COMBATE': 'MECCS NÉZÉSE',
+    'A PELEAR': 'HARCRA FEL',
+    'NUEVO TORNEO': 'ÚJ TORNA',
+    'SIMULAR': 'SZIMULÁLÁS',
+    'REPETIR': 'ÚJRA',
+    'ELIMINADO': 'KIESETT',
+    'PASE DIRECTO': 'ERŐNYERŐ',
+    'SIGUIENTE:  {0}  VS  {1}': 'KÖVETKEZIK:  {0}  VS  {1}',
+    'P2 NECESITA MANDO, TECLADO U OTRO MÓVIL': 'P2-NEK KONTROLLER, BILLENTYŰZET VAGY MÁSIK TELEFON KELL',
+    'JUGANDO EL COMBATE': 'ZAJLIK A MECCS',
+    'PLAZA VACÍA': 'ÜRES HELY',
+    'JUGADORES': 'JÁTÉKOSOK',
+    'AÑADE AL MENOS UN JUGADOR': 'ADJ HOZZÁ LEGALÁBB EGY JÁTÉKOST',
+    'SOLO HAY 1 PLAZA: AÑADE RIVAL O BOTS, O HAZ UNA PRÁCTICA CONTRA LA CPU': 'CSAK 1 INDULÓ VAN: ADJ HOZZÁ ELLENFELET VAGY BOTOT, VAGY GYAKOROLJ A GÉP ELLEN',
+    '{0} EN EL TORNEO': '{0} INDULÓ',
+    '{0} PASES DIRECTOS': '{0} ERŐNYERŐ',
+    '1 PASE DIRECTO': '1 ERŐNYERŐ',
+    'CUADRO COMPLETO': 'TELJES TÁBLA',
+    'TOCA UNA PLAZA PARA CAMBIAR APODO, LUCHADOR O TIPO': 'KOPPINTS EGY HELYRE A BECENÉV, HARCOS VAGY TÍPUS CSERÉJÉHEZ',
+    'JUGADOR {0}': '{0}. JÁTÉKOS',
+    'EL APODO SALE EN EL COMBATE Y EN EL CUADRO': 'A BECENÉV A HARCBAN ÉS A TÁBLÁN IS LÁTSZIK',
+    'VOLVER AL CUADRO': 'VISSZA A TÁBLÁHOZ',
     'ROBOT DE COMBATE': 'HARCI ROBOT',
     'COHETES': 'RAKÉTÁK',
     'SR.MALVADO': 'GONOSZ ÚR',
@@ -416,6 +529,9 @@ const TEXTS = {
     'REVANCHA': 'VISSZAVÁGÓ',
     'VOLVER AL MENÚ': 'VISSZA A MENÜBE',
     'PAUSA': 'SZÜNET',
+    'SONIDO': 'HANG',
+    'MÚSICA': 'ZENE',
+    'EFECTOS': 'HANGHATÁSOK',
     'SONIDO: SÍ': 'HANG: BE',
     'SONIDO: NO': 'HANG: KI',
     'TÁCTIL: AUTO': 'ÉRINTÉS: AUTO',
@@ -2205,7 +2321,7 @@ function spawnBlast(x, y) {
   for (let i = 0; i < 7; i++) { const life = randInt(18, 32); fx.push({ type: 'puff', x: x + rand(-8, 8), y: y + rand(-8, 8), vx: rand(-1, 1), vy: -rand(0.2, 1), size: rand(4, 8), alpha: 0.5, life, max: life, color: i % 2 ? '#6b6470' : '#c9b8bf' }); }
   spawnMetal(x, y, 1, 7); spawnMetal(x, y, -1, 7);
   addShake(3);
-  playSound('boom');
+  playSound('boom', { x });
 }
 
 // Partículas de la moto y del robot, una vez por frame.
@@ -2224,7 +2340,7 @@ function emitMech(f, casting, n) {
     return;
   }
   if (n % 11 === 0) fx.push({ type: 'puff', x: f.x - d * 20, y: f.y - 122, vx: -d * 0.4, vy: -0.7, size: 3, alpha: 0.4, life: 26, max: 26, color: '#c9c2ca' });      // escapes
-  if (f.state === 'walk' && t % 18 === 1) { spawnDust(f.x + d * 8); playSound('step'); }
+  if (f.state === 'walk' && t % 18 === 1) { spawnDust(f.x + d * 8); playSound('mechStep', { x: f.x }); }
   const a = f.attack, hurt = wearTier(f);
   if (a && !a.fire && f.state === 'heavy' && t === a.startupFrames + 1) { spawnDust(f.x + d * 54); spawnDust(f.x + d * 40); addShake(4); playSound('clank'); }
   if (hurt > 1 && n % (24 - hurt * 4) === 0) {                                             // averiado: humo negro y cortocircuitos
@@ -2246,7 +2362,7 @@ function spawnSand(x, y) {
     const life = randInt(46, 96);
     fx.push({ type: 'grain', x: x + rand(-15, 15), y: y + rand(-2, 7), vx: rand(-2.8, 2.8), vy: rand(-1.6, 2.6), g: 0.13, size: 1 + (i % 3 === 0) + (i % 9 === 0), life, max: life, color: SAND[i % 4], rest: false });
   }
-  playSound('sand');
+  playSound('sand', { x });
 }
 
 function drawUltBack(c, f) {
@@ -2905,7 +3021,7 @@ const keys = { held: new Set(), pressed: new Set() };
 const pointer = { x: -1, y: -1, moved: false, clicked: false };
 
 const GAME_KEYS = new Set([
-  ...CONTROLS.flatMap(Object.values), 'Enter', 'NumpadEnter', 'Space', 'Escape', 'Backspace', 'KeyP'
+  ...CONTROLS.flatMap(Object.values), 'Enter', 'NumpadEnter', 'Space', 'Escape', 'Backspace', 'KeyP', 'KeyN', 'KeyB'
 ]);
 
 window.addEventListener('keydown', e => {
@@ -3256,6 +3372,7 @@ function padCode(name, side) {
   }
   if (['up', 'down', 'left', 'right'].includes(name)) return map[PAD_FIGHT[name]];
   if (game.screen === 'match' && name === 'options') return 'Escape';
+  if (game.screen === 'select' && name === 'triangle' && !netOn('p2p')) return side ? 'KeyB' : 'KeyN';      // apodo
   if (game.screen === 'select' && isVersus() && !netOn('p2p')) {           // cada mando confirma lo suyo
     const { ready, step } = game.select;
     if (name === 'cross') return ready[0] && ready[1] ? 'Enter' : map.light;
@@ -3266,6 +3383,7 @@ function padCode(name, side) {
 
 // Panel de conexión (HTML): cruceta para moverse, equis para pulsar y círculo para volver.
 function padPanel(name) {
+  if (net.panel === 'nick') { padNick(name); return; }
   const items = [...$('net-body').querySelectorAll('button, textarea')], at = items.indexOf(document.activeElement);
   if (name === 'cross') { if (at >= 0) items[at].click(); else if (items[0]) items[0].focus(); }
   else if (name === 'circle') { const back = items.filter(el => el.classList.contains('dark')).pop(); if (back) back.click(); }
@@ -3411,7 +3529,8 @@ const netStatusText = () => net.status === 'connected' && net.shaky ? T('RECONEC
   : T({ idle: 'SIN CONEXIÓN', connecting: 'CONECTANDO', connected: 'CONECTADO', lost: 'DESCONECTADO' }[net.status]);
 
 function currentMode() {
-  if (!netOn('p2p')) return MODES[game.menu.mode];
+  if (cup.live) return cup.mode;
+  if (!netOn('p2p')) return withNicks(MODES[game.menu.mode]);
   return { id: 'net', label: T('2 PANTALLAS P2P'), cpu: [false, false],
            tags: net.side ? ['P1', T('{0} (TÚ)', 'P2')] : [T('{0} (TÚ)', 'P1'), 'P2'] };
 }
@@ -3878,7 +3997,7 @@ const requestRematch = () => {
   else if (net.side === 0) netStartMatch();
   else sendControl({ t: 'rematch' });
 };
-const requestMenu = () => { if (netOn('p2p')) backToLobby(true); else goToMenu(); };
+const requestMenu = () => { if (netOn('p2p')) backToLobby(true); else if (cup.live) leaveBout(); else goToMenu(); };
 
 /* ---------- Selector en 2 pantallas: cada uno elige lo suyo ---------- */
 function sendPick() {
@@ -4010,7 +4129,7 @@ function updateNetMatch() {
 function simulateNetFrame(n) {
   const mine = net.ls.local[n] || 0, theirs = net.ls.remote[n] || 0;
   const pair = net.side ? [theirs, mine] : [mine, theirs];
-  if ((pair[0] | pair[1]) & PAUSE_BIT) { game.paused = !game.paused; game.focus = 0; }
+  if ((pair[0] | pair[1]) & PAUSE_BIT) { game.paused = !game.paused; game.focus = 0; game.pausePage = ''; }
   if (game.paused) return;
   game.match.netInputs = pair.map(unpackInput);
   updateMatch();
@@ -4295,7 +4414,8 @@ function drawPanel() {
   root.hidden = false;
   const parts = [], back = panelButton(T('VOLVER'), leavePanel, 'dark');
   const restart = () => openPanel('home');
-  if (net.panel === 'home') {
+  if (net.panel === 'nick') parts.push(...nickPanel());
+  else if (net.panel === 'home') {
     parts.push(paragraph(T('Conecta dos dispositivos sin instalar nada. Los dos deben tener abierto este mismo juego y, mejor, la misma wifi.')),
       buttonRow(panelButton(T('CREAR SALA (HOST)'), createRoom), panelButton(T('UNIRSE'), () => { net.code = ''; net.error = ''; openPanel('join'); })),
       paragraph(T('El código incluye la dirección de red de tu dispositivo: envíalo solo a quien vaya a jugar contigo.'), 'small'), buttonRow(back));
@@ -4331,14 +4451,14 @@ function drawPanel() {
         ? panelButton(T('SEGUIR SIN MANDO'), () => { closeNet(); closePanel(); }, 'dark')
         : panelButton(T('SALIR AL MENÚ'), leavePanel, 'dark')));
   }
-  $('net-error').textContent = net.error;
+  $('net-error').textContent = net.panel === 'nick' ? '' : net.error;
   body.replaceChildren(...parts);
   updatePanelStatus();
 }
 
 function updatePanelStatus() {
   if (!net.panel) return;
-  const el = $('net-status'), text = net.panel === 'home' && net.status === 'idle' ? '' : netStatusText() +
+  const el = $('net-status'), text = net.panel === 'nick' || net.panel === 'home' && net.status === 'idle' ? '' : netStatusText() +
     (net.status === 'connected' && net.ping ? ' - ' + Math.round(net.ping) + ' MS' : '');
   if (el.dataset.text === text) return;
   el.dataset.text = text;
@@ -4707,7 +4827,7 @@ class Fighter {
     const n = t - a.startupFrames;
     if (n < 0 || n >= a.activeFrames || n % a.fire.every) return;
     spawnProjectile(this, a);
-    if (n === 0 && a.fire.kind === 'flame') playSound('fire');
+    if (n === 0 && a.fire.kind === 'flame') playSound('fire', { x: this.x });
     if (a.fire.kind === 'candle') playSound(n / a.fire.every % 2 ? 'candleDown' : 'candleUp');
     if (a.fire.recoil) this.kvx = -this.facing * a.fire.recoil;
   }
@@ -5158,7 +5278,7 @@ class CpuBrain {
    8. MATCH
    ===================================================================== */
 const game = {
-  screen: 'menu',            // 'menu' | 'select' | 'stage' | 'match' | 'victory' (y 'pad')
+  screen: 'menu',            // 'menu' | 'select' | 'stage' | 'match' | 'victory' | 'cup' (y 'pad')
   paused: false,
   tick: 0,
   menu: { page: 'home', row: 0, mode: 0, rounds: 1, chars: [0, 1], skins: [0, 0], stage: 0 },
@@ -5435,7 +5555,7 @@ function applyHit(m, { att, def, box, hurt, attack, kind, blocked, projectile })
   addShake(ko ? CONFIG.shakeKo : blocked ? attack.damage * 0.15 : tick ? 1 : CONFIG.shakeBase + damage * CONFIG.shakePerDamage);
   spawnSpark(ix, iy, dir, kind, blocked && !ko, att.color);
   if (projectile && projectile.kind === 'missile') spawnBlast(ix, iy);
-  playSound(ko ? 'ko' : blocked ? 'block' : kind);
+  playHit(kind, { x: ix, ko, blocked, air: !!attack.dir || att.airborne && !projectile, low: def.hp / def.def.maxHp <= WEAR.steps[1], bleeds: BLOOD_FX && damage > 0 && (!blocked || ko) });
 
   if (!blocked || ko) {
     const low = def.hp / def.def.maxHp <= CONFIG.lowHp;
@@ -5479,10 +5599,13 @@ const isMatchOver = m => m.phase === 'roundEnd' && m.roundWinner !== null && m.w
 
 function showVictory() {
   if (game.screen === 'victory') return;
+  if (cup.live) { cupResult(game.match.winner); return; }      // torneo: del combate se vuelve al cuadro
   game.screen = 'victory';
   game.focus = 0;
   game.victoryFrame = 0;
+  if (!replaying) stopWorldSounds(0.4);
   playSound('victory');
+  playSound('crowd');
 }
 
 function updatePhase(m) {
@@ -5596,7 +5719,7 @@ function spawnUltBurst(f) {
 // Objeto que aparece bajo los pies en el doble salto: se aplasta, cae y se desvanece.
 function spawnJumpProp(kind, x, y, dir) {
   if (kind === 'sand') { spawnSand(x, y); return; }
-  if (kind === 'dog') playSound('bark');
+  if (kind === 'dog') playSound('dog', { x });
   const pieces = kind === 'sashimi' ? [[-15, 5], [0, 0], [15, 5]] : [[0, 0]];
   for (const [ox, oy] of pieces) {
     fx.push({ type: 'prop', kind, x: x + ox, y: y + oy, vx: 0, vy: 0, dir, life: 46, max: 46 });
@@ -5868,7 +5991,7 @@ function updateClash(m, inputs) {
     s[last] = s.frame;
     s.score += i ? -1 : 1;
     f.motion.push = 1;                             // tirón: solo dibujo
-    playSound('grind');
+    playSound('grind', { x: f.x });
   });
   s.score = clamp(s.score, -C.limit, C.limit);
 
@@ -5897,7 +6020,7 @@ function resolveClash(m, x) {
     fx.push({ type: 'ring', x, y, size: 70, life: 18, max: 18, color: PAL.energyFull });
     spawnSpark(x, y, 1, 'heavy', true, PAL.white);
     spawnSpark(x, y, -1, 'heavy', true, PAL.white);
-    playSound('block');
+    playSound('clashDraw', { x });
     return;
   }
   // Gana: su especial entra de lleno, con las reglas de daño y sangre de siempre.
@@ -5910,6 +6033,9 @@ function resolveClash(m, x) {
   att.connected = false;
   applyHit(m, { att, def, box: att.getHitbox(), hurt: def.getHurtbox(), attack, kind: 'special', blocked: false });
   m.hitstop = Math.max(m.hitstop, C.hitstop);
+  playSound('clashBreak', { x });
+  playSound('clashFinal', { x: def.x });
+  duckMusic(0.3, 0.5);
   addShake(C.shake);
   fx.push({ type: 'ring', x: def.x, y, size: 80, life: 18, max: 18, color: att.color });
   spawnBlood(x, y, att.facing, 14, 1.5);
@@ -6151,36 +6277,397 @@ function drawClashHud(c, m) {
 
 
 /* =====================================================================
-   8B. SONIDO   (sintetizado: no hay archivos de audio)
+   8B. SONIDO
+   ---------------------------------------------------------------------
+   Nada de aquí cambia la partida: escucha lo que pasa y lo hace sonar.
+     SOUND_BANK .... manifiesto: qué archivo, volumen y ritmo tiene cada sonido
+     carga ......... ./audio/ -> decodeAudioData -> caché. Si un archivo no está,
+                     ese sonido se sintetiza (SOUNDS) y la música se toca desde
+                     SCORE, la misma partitura en versión chip: nunca hay silencio
+     mezcla ........ cada sonido -> SFX o BGM -> máster -> compresor -> altavoz
+     listenGame .... mira la pantalla y los luchadores una vez por imagen
+   Para cambiar un sonido basta con sustituir su .mp3 o su línea aquí.
    ===================================================================== */
-const audio = { ctx: null, out: null, noise: null, on: true, last: {} };
-try { audio.on = localStorage.getItem('friends-combat-sound') !== 'off'; } catch (err) { /* sin almacenamiento */ }
+const sfx = (files, vol = 1, extra = {}) => ({ files: [].concat(files).map(f => 'sfx/' + f + '.mp3'), vol, gap: 0.045, vary: 0.05, ...extra });
+const variants = (name, n) => Array.from({ length: n }, (_, i) => name + '_' + (i + 1));
+const uiSound = (file, vol, synth) => sfx(file, vol, { ui: true, vary: 0, synth });
+const SOUND_BANK = {
+  base: './audio/',
+  loopPad: 0.15,               // margen que llevan los bucles a cada lado (ver fetch_audio.py)
+  bgm: {
+    menu: { file: 'bgm/menu.mp3', vol: 0.9 }, select: { file: 'bgm/select.mp3', vol: 0.85 }, victory: { file: 'bgm/victory.mp3', vol: 0.9 },
+    // Un tema por escenario: la clave es su id en STAGES.
+    fronton: { file: 'bgm/fronton.mp3', vol: 0.85 }, calle: { file: 'bgm/calle.mp3', vol: 0.9 }, villa: { file: 'bgm/villa.mp3', vol: 0.9 },
+    pino: { file: 'bgm/pino.mp3', vol: 0.9 }, playa: { file: 'bgm/playa.mp3', vol: 0.85 }, zurich: { file: 'bgm/zurich.mp3', vol: 0.85 }
+  },
+  sfx: {
+    // Interfaz
+    uiMove: uiSound('ui_move', 0.35, 'uiMove'), uiOk: uiSound('ui_ok', 0.5, 'uiOk'), uiBack: uiSound('ui_back', 0.5, 'uiBack'), uiToggle: uiSound('ui_toggle', 0.5, 'uiMove'),
+    uiPick: uiSound('ui_pick', 0.75, 'uiPick'), uiSkin: uiSound('ui_skin', 0.6, 'uiMove'), uiStart: uiSound('ui_start', 0.75, 'uiPick'),
+    deny: sfx('ui_deny', 0.3, { gap: 0.25, vary: 0 }),
+    // Asaltos
+    round: sfx('sting_round', 0.65, { vary: 0, synth: 'special' }), bell: sfx('bell', 0.45, { vary: 0 }), fight: sfx('fight', 0.8, { vary: 0, synth: 'heavy' }),
+    timeTick: sfx('time_tick', 0.5, { vary: 0, synth: 'uiMove' }), timeUp: sfx('time_up', 0.6, { vary: 0, synth: 'bell' }),
+    koSting: sfx('sting_ko', 0.8, { vary: 0, synth: 'boom' }), victory: sfx('sting_victory', 0.9, { vary: 0 }), crowd: sfx('crowd', 0.4, { vary: 0, synth: 'crowd' }),
+    // Movimiento
+    step: sfx(variants('step', 4), 0.22, { synth: 'footstep' }), jump: sfx(variants('jump', 2), 0.4), land: sfx(variants('land', 2), 0.4), fall: sfx('fall', 0.75, { synth: 'land' }),
+    rope: sfx('dj_rope', 0.6, { synth: 'swing' }), ball: sfx('dj_ball', 0.6, { synth: 'light' }), sashimi: sfx('dj_sashimi', 0.6, { synth: 'gore' }), bush: sfx('dj_bush', 0.65, { synth: 'sand' }),
+    peach: sfx('dj_peach', 0.65, { synth: 'gore' }), dog: sfx('dj_dog', 0.5, { synth: 'bark' }), sand: sfx('dj_sand', 0.65),
+    // Golpes al aire
+    swingLight: sfx(variants('swing_light', 3), 0.32, { synth: 'swing' }), swingHeavy: sfx(variants('swing_heavy', 2), 0.45, { synth: 'swing' }),
+    swingSpecial: sfx('swing_special', 0.6, { synth: 'swing' }), swingAir: sfx(variants('swing_air', 2), 0.42, { synth: 'swing' }),
+    // Impactos (los nombres light, heavy, special, ult y tick son los tipos de golpe del combate)
+    light: sfx(variants('hit_light', 3), 0.75), heavy: sfx(variants('hit_heavy', 3), 0.95), special: sfx(variants('hit_special', 2), 1),
+    air: sfx(variants('hit_air', 2), 0.9, { synth: 'heavy' }), tick: sfx(variants('hit_tick', 3), 0.45), ult: sfx(variants('hit_ult', 2), 0.9),
+    block: sfx(variants('block', 3), 0.65), guard: sfx('guard_up', 0.3, { synth: 'footstep' }), break: sfx('guard_break', 0.9),
+    gore: sfx(variants('gore', 3), 0.5, { gap: 0.08 }), goreBig: sfx(variants('gore_big', 2), 0.7, { gap: 0.08, synth: 'gore' }), ko: sfx('ko', 1), bones: sfx('bones', 0.85),
+    // Forcejeo
+    clash: sfx('clash_start', 1), grind: sfx(variants('clash_mash', 4), 0.55, { vary: 0.12 }), clashDraw: sfx('clash_draw', 0.85, { synth: 'block' }),
+    clashBreak: sfx('clash_break', 0.8, { synth: 'break' }), clashFinal: sfx('clash_final', 1, { synth: 'special' }),
+    // Ultis: comunes
+    ultReady: sfx('ult_ready', 0.45, { vary: 0 }), ultCast: sfx('ult_cast', 0.6, { synth: 'power' }), ultOn: sfx('ult_on', 0.7, { synth: 'boom' }),
+    ultOff: sfx('ult_off', 0.5, { synth: 'swing' }), ultCut: sfx('ult_cut', 0.65, { synth: 'block' }),
+    // Yorsy, ChrisDG05, Adam, Guille y Al3x3tr3s
+    electricCast: sfx('electric_cast', 0.6, { synth: 'zap' }), electricOn: sfx('electric_on', 0.85, { synth: 'zap' }),
+    mistCast: sfx('mist_cast', 0.65, { synth: 'wave' }), mistOn: sfx('mist_on', 0.75, { synth: 'wave' }), wave: sfx('wave', 0.75),
+    candlesCast: sfx('trader_cast', 0.65, { synth: 'candleUp' }), candlesOn: sfx('trader_on', 0.75, { synth: 'candleUp' }), candleUp: sfx('candle_up', 0.55), candleDown: sfx('candle_down', 0.55),
+    fireCast: sfx('dragon_cast', 0.75, { synth: 'growl' }), fireOn: sfx('dragon_on', 0.95, { synth: 'growl' }), fire: sfx('fire', 0.85),
+    gunCast: sfx('gun_cast', 0.75, { synth: 'clank' }), gunOn: sfx('gun_on', 0.8, { synth: 'clank' }), shot: sfx(variants('shot', 3), 0.6),
+    // Gaby
+    stab: sfx('stab', 0.65), growl: sfx('growl', 0.85), beastOn: sfx('beast_on', 0.95, { synth: 'growl' }), claw: sfx(variants('claw', 2), 0.65, { synth: 'swing' }), bite: sfx('bite', 0.8, { synth: 'growl' }), bark: sfx('bark', 0.6),
+    // Kevin
+    engine: sfx('engine', 0.8), clank: sfx('clank', 0.65), mechOn: sfx('mech_on', 0.85, { synth: 'clank' }), mechStep: sfx('mech_step', 0.5), servo: sfx('servo', 0.5, { synth: 'swing' }),
+    missile: sfx('missile', 0.7), boom: sfx(variants('boom', 2), 0.9)
+  },
+  // Bucles que duran lo que dura su estado
+  loops: {
+    danger: { file: 'sfx/loop_heart.mp3', vol: 0.55 }, clash: { file: 'sfx/loop_clash.mp3', vol: 0.4 },
+    electric: { file: 'sfx/loop_electric.mp3', vol: 0.16 }, mist: { file: 'sfx/loop_mist.mp3', vol: 0.28 }, candles: { file: 'sfx/loop_trader.mp3', vol: 0.12 },
+    fire: { file: 'sfx/loop_fire.mp3', vol: 0.3 }, beast: { file: 'sfx/loop_beast.mp3', vol: 0.3 }, mech: { file: 'sfx/loop_mech.mp3', vol: 0.3 }
+  }
+};
+const DANGER = { hp: 0.25, rate: 1.09 };       // con alguien por debajo del 25 % la música acelera y sube de tono
+const VOLUME_STEPS = [0, 25, 50, 75, 100];
 
+const audio = {
+  ctx: null, bgm: null, sfx: null, master: null, duckNode: null, filter: null, noise: null,
+  files: null,                  // null = aún no se sabe | true | false: no hay carpeta ./audio
+  cache: new Map(),             // ruta -> { buffer, promise, used }
+  live: new Set(), loops: {}, last: {}, turn: {},
+  music: null, want: null, wantSince: 0, rate: 1, muffled: false,
+  set: { bgm: 3, sfx: 4, mute: false }
+};
+try {
+  const saved = JSON.parse(localStorage.getItem('friends-combat-audio') || 'null');
+  if (saved) for (const k of ['bgm', 'sfx']) if (VOLUME_STEPS[saved[k]] !== undefined) audio.set[k] = saved[k];
+  audio.set.mute = saved ? !!saved.mute : localStorage.getItem('friends-combat-sound') === 'off';
+} catch (err) { /* sin almacenamiento */ }
+const volumeOf = bus => Math.pow(VOLUME_STEPS[audio.set[bus]] / 100, 1.6);
+
+function applyVolumes(time = 0.04) {
+  try { localStorage.setItem('friends-combat-audio', JSON.stringify(audio.set)); } catch (err) { /* sin almacenamiento */ }
+  if (!audio.ctx) return;
+  const t = audio.ctx.currentTime;
+  audio.bgm.gain.setTargetAtTime(volumeOf('bgm') * 0.62, t, time);
+  audio.sfx.gain.setTargetAtTime(volumeOf('sfx'), t, time);
+  audio.master.gain.setTargetAtTime(audio.set.mute ? 0 : 1.5, t, time);
+}
+const soundLabel = () => T(audio.set.mute ? 'SONIDO: NO' : 'SONIDO: SÍ');
+function toggleSound() { audio.set.mute = !audio.set.mute; audio.toast = 70; applyVolumes(); }
+function cycleVolume(bus) { audio.set[bus] = (audio.set[bus] + 1) % VOLUME_STEPS.length; applyVolumes(); }
+window.addEventListener('keydown', e => { if (e.code === 'KeyM' && !e.repeat && !/INPUT|TEXTAREA/.test(e.target.tagName)) toggleSound(); });
+
+/* ---------- Contexto y mezcla ---------- */
 // Los navegadores solo dejan sonar tras una pulsación.
 function unlockAudio() {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return;
   try {
     if (!audio.ctx) {
-      const a = audio.ctx = new AC(), limit = a.createDynamicsCompressor();
-      audio.out = a.createGain();
-      audio.out.gain.value = 0.55;
-      audio.out.connect(limit);
-      limit.connect(a.destination);
+      const a = audio.ctx = new AC({ latencyHint: 'interactive' }), node = v => { const g = a.createGain(); g.gain.value = v; return g; };
+      const comp = a.createDynamicsCompressor();
+      comp.threshold.value = -14; comp.knee.value = 12; comp.ratio.value = 5; comp.attack.value = 0.003; comp.release.value = 0.16;
+      audio.master = node(audio.set.mute ? 0 : 1.5); audio.sfx = node(volumeOf('sfx')); audio.bgm = node(volumeOf('bgm') * 0.62); audio.duckNode = node(1);
+      audio.filter = a.createBiquadFilter(); audio.filter.type = 'lowpass'; audio.filter.frequency.value = 20000; audio.filter.Q.value = 0.4;
+      audio.filter.connect(audio.duckNode); audio.duckNode.connect(audio.bgm);
+      audio.bgm.connect(audio.master); audio.sfx.connect(audio.master); audio.master.connect(comp); comp.connect(a.destination);
       audio.noise = a.createBuffer(1, a.sampleRate, a.sampleRate);
       const d = audio.noise.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
-    if (audio.ctx.state !== 'running') audio.ctx.resume().catch(() => {});
+    if (audio.ctx.state !== 'running' && !document.hidden) audio.ctx.resume().catch(() => {});
   } catch (err) { audio.ctx = null; }
 }
-for (const type of ['pointerdown', 'pointerup', 'touchend', 'keydown']) window.addEventListener(type, unlockAudio, true);
+for (const type of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) window.addEventListener(type, unlockAudio, true);
+document.addEventListener('visibilitychange', () => {      // en segundo plano, ni suena ni gasta
+  if (audio.ctx) (document.hidden ? audio.ctx.suspend() : audio.ctx.resume()).catch(() => {});
+});
+const audible = () => !!audio.ctx && audio.ctx.state === 'running';
 
+/* ---------- Carga y caché ----------
+   AUDIO_PACK (opcional) trae los mismos archivos dentro del HTML en base64. */
+const packed = path => typeof AUDIO_PACK !== 'undefined' && AUDIO_PACK[path];
+async function fetchAudio(path) {
+  const inside = packed(path);
+  if (inside) {
+    const text = atob(inside), bytes = new Uint8Array(text.length);
+    for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i);
+    return bytes.buffer;
+  }
+  const res = await fetch(SOUND_BANK.base + path);
+  if (!res.ok || /html/.test(res.headers.get('content-type') || '')) throw new Error('sin ' + path);
+  return res.arrayBuffer();
+}
+function decodeAudio(data) {                                 // vale también antes de la primera pulsación
+  const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (!audio.ctx && !audio.decoder) audio.decoder = new Offline(2, 1, 44100);
+  const a = audio.ctx || audio.decoder;
+  return new Promise((ok, bad) => { const p = a.decodeAudioData(data, ok, bad); if (p && p.catch) p.catch(bad); });
+}
+function loadAudio(path) {
+  let e = audio.cache.get(path);
+  if (!e) {
+    e = { buffer: null, failed: false, used: 0 };
+    audio.cache.set(path, e);
+    e.promise = audio.files === false ? Promise.reject(new Error('sin carpeta')) : fetchAudio(path).then(decodeAudio);
+    e.promise = e.promise.then(b => { e.buffer = b; }, () => { e.failed = true; });
+  }
+  return e;
+}
+// Los temas ocupan mucho ya descomprimidos: solo se guardan los tres últimos.
+function loadMusic(name) {
+  const e = loadAudio(SOUND_BANK.bgm[name].file);
+  e.used = performance.now(); e.music = true;
+  const kept = [...audio.cache].filter(([, o]) => o.music && o.buffer).sort((a, b) => b[1].used - a[1].used);
+  for (const [path] of kept.slice(3)) audio.cache.delete(path);
+  return e;
+}
+async function preloadAudio() {
+  const all = [...Object.values(SOUND_BANK.sfx).flatMap(s => s.files), ...Object.values(SOUND_BANK.loops).map(l => l.file)];
+  if (typeof AUDIO_PACK === 'undefined') {
+    if (location.protocol === 'file:') { audio.files = false; return; }     // abierto con doble clic: el navegador no deja leer la carpeta
+    const probe = loadAudio(all[0]);
+    await probe.promise;
+    if (probe.failed) { audio.files = false; return; }
+  }
+  audio.files = true;
+  loadMusic('menu');
+  const next = async () => { while (all.length) await loadAudio(all.shift()).promise; };
+  await Promise.all(Array.from({ length: 6 }, next));
+}
+
+/* ---------- Efectos ---------- */
+let synthOut = null;             // salida del sonido que se está sintetizando
+function voice(vol, x, bus = audio.sfx) {
+  const a = audio.ctx, out = a.createGain();
+  out.gain.value = vol;
+  if (a.createStereoPanner && x !== undefined) {
+    const pan = a.createStereoPanner();
+    pan.pan.value = clamp((x - 320) / 320, -1, 1) * 0.55;
+    out.connect(pan); pan.connect(bus);
+    return [out, pan];
+  }
+  out.connect(bus);
+  return [out, out];
+}
+function playSound(name, { x, vol = 1, rate = 1 } = {}) {
+  const s = SOUND_BANK.sfx[name];
+  if (!s || audio.set.mute || !audible() || replaying || (!s.ui && game.match && game.match.attract)) return;
+  const a = audio.ctx, now = a.currentTime;
+  if (now - (audio.last[name] || -1) < s.gap) return;       // ráfagas: sin amontonar
+  if (audio.live.size > 28 && vol * s.vol < 0.5) return;    // mucho jaleo: se saltan los sonidos menores
+  audio.last[name] = now;
+  const n = s.files.length, k = audio.turn[name] = ((audio.turn[name] || 0) + 1 + (n > 2 ? Math.floor(Math.random() * (n - 1)) : 0)) % n;      // nunca dos veces seguidas la misma toma
+  const entry = loadAudio(s.files[k]), [out, end] = voice(s.vol * vol, x), v = { out, ui: !!s.ui, src: null };
+  const free = () => { audio.live.delete(v); out.disconnect(); end.disconnect(); };
+  audio.live.add(v);
+  if (entry.buffer) {
+    v.src = a.createBufferSource();
+    v.src.buffer = entry.buffer;
+    v.src.playbackRate.value = rate * (1 + (Math.random() * 2 - 1) * s.vary);
+    v.src.connect(out);
+    v.src.onended = free;
+    v.src.start();
+  } else {
+    synthOut = out;
+    (SOUNDS[s.synth || name] || SOUNDS.light)();
+    synthOut = null;
+    setTimeout(free, 2600);
+  }
+}
+// Corta lo que esté sonando del combate (la interfaz sigue).
+function stopWorldSounds(fade = 0.12) {
+  if (!audio.ctx) return;
+  const t = audio.ctx.currentTime;
+  for (const v of audio.live) {
+    if (v.ui) continue;
+    v.out.gain.cancelScheduledValues(t);
+    v.out.gain.setTargetAtTime(0, t, fade / 3);
+    if (v.src) v.src.stop(t + fade * 1.6);
+  }
+  for (const key of Object.keys(audio.loops)) stopLoop(key, fade);
+}
+function startLoop(key, name, x = 320) {
+  let l = audio.loops[key];
+  if (l && l.name !== name) { stopLoop(key); l = null; }
+  if (!l) {
+    const def = SOUND_BANK.loops[name], entry = loadAudio(def.file), a = audio.ctx;
+    if (!entry.buffer && !entry.failed && audio.files !== false) return;           // aún cargando: entra en cuanto esté
+    const [out, end] = voice(0, x), src = a.createBufferSource(), pad = entry.buffer ? SOUND_BANK.loopPad : 0;
+    src.buffer = entry.buffer || synthLoop(name);
+    src.loop = true; src.loopStart = pad; src.loopEnd = src.buffer.duration - pad;
+    src.connect(out);
+    src.start(0, pad);
+    out.gain.setTargetAtTime(def.vol, a.currentTime, 0.09);
+    l = audio.loops[key] = { name, out, end, src };
+  }
+  if (l.end.pan) l.end.pan.setTargetAtTime(clamp((x - 320) / 320, -1, 1) * 0.5, audio.ctx.currentTime, 0.05);
+}
+function stopLoop(key, fade = 0.25) {
+  const l = audio.loops[key];
+  if (!l) return;
+  delete audio.loops[key];
+  const t = audio.ctx.currentTime;
+  l.out.gain.cancelScheduledValues(t);
+  l.out.gain.setTargetAtTime(0, t, fade / 3);
+  l.src.onended = () => { l.out.disconnect(); l.end.disconnect(); };
+  l.src.stop(t + fade * 1.8);
+}
+
+/* ---------- Música ----------
+   Cada tema es una voz con su volumen: al cambiar, la vieja baja mientras sube la nueva. */
+function setMusic(name, fade = 0.9) {
+  if (audio.want !== name) { audio.want = name; audio.wantSince = performance.now(); audio.fade = fade; }
+  if (!audible()) return;
+  const now = audio.music;
+  if (!name) { if (now) { fadeMusic(now, audio.fade); audio.music = null; } return; }
+  if (now && now.name === name && (now.src || !now.waiting)) return;
+  const entry = loadMusic(name);
+  if (entry.buffer) startMusic(name, entry.buffer);
+  else if (!now || now.name !== name) {
+    if (now && now.name !== name) { fadeMusic(now, audio.fade); audio.music = null; }
+    const slow = performance.now() - audio.wantSince > 2500;        // red lenta: mientras llega, la versión chip
+    if (entry.failed || audio.files === false || slow) startMusic(name, null, !entry.failed && audio.files !== false);
+  }
+}
+function startMusic(name, buffer, waiting = false) {
+  const a = audio.ctx, t = a.currentTime, out = a.createGain(), v = { name, out, src: null, waiting }, fade = audio.music || audio.fade < 0.2 ? audio.fade : 0.25;
+  if (audio.music) fadeMusic(audio.music, fade);
+  out.gain.setValueAtTime(0.0001, t);
+  out.gain.linearRampToValueAtTime(SOUND_BANK.bgm[name].vol, t + fade);
+  out.connect(audio.filter);
+  if (buffer) {
+    v.src = a.createBufferSource();
+    v.src.buffer = buffer;
+    v.src.loop = true;
+    v.src.loopStart = SOUND_BANK.loopPad;
+    v.src.loopEnd = SOUND_BANK.loopPad + songSeconds(name);
+    v.src.playbackRate.value = audio.rate;
+    v.src.connect(out);
+    v.src.start(t, SOUND_BANK.loopPad);
+  } else v.chip = chipSong(name, out);
+  audio.music = v;
+}
+function fadeMusic(v, fade) {
+  const t = audio.ctx.currentTime, g = v.out.gain, level = g.value;
+  g.cancelScheduledValues(t);
+  g.setValueAtTime(level, t);
+  g.linearRampToValueAtTime(0, t + fade);
+  if (v.src) { v.src.onended = () => v.out.disconnect(); v.src.stop(t + fade + 0.05); }
+  else { v.chip.done = true; setTimeout(() => v.out.disconnect(), fade * 1000 + 600); }
+}
+function setMusicRate(rate) {
+  if (rate === audio.rate) return;
+  audio.rate = rate;
+  if (audio.music && audio.music.src) audio.music.src.playbackRate.setTargetAtTime(rate, audio.ctx.currentTime, 0.35);
+}
+// Pausa y fin de asalto: la música se aleja (más baja y sin agudos).
+function muffleMusic(on, level = 0.45) {
+  const key = on ? level : 0;
+  if (audio.muffled === key || !audio.ctx) return;
+  audio.muffled = key;
+  const t = audio.ctx.currentTime;
+  audio.filter.frequency.cancelScheduledValues(t);
+  audio.filter.frequency.setTargetAtTime(on ? 850 : 20000, t, on ? 0.08 : 0.2);
+  audio.duckNode.gain.cancelScheduledValues(t);
+  audio.duckNode.gain.setTargetAtTime(on ? level : 1, t, 0.12);
+}
+// Hueco breve en la música para que un golpe grande se oiga entero.
+function duckMusic(level, seconds) {
+  if (!audible() || audio.muffled || replaying || !game.match || game.match.attract) return;
+  const t = audio.ctx.currentTime, g = audio.duckNode.gain;
+  g.cancelScheduledValues(t);
+  g.setTargetAtTime(level, t, 0.02);
+  g.setTargetAtTime(1, t + seconds, 0.25);
+}
+
+/* ---------- Música sintetizada de reserva ----------
+   SCORE: por tema, tempo y pistas; cada nota son 4 letras: momento (2), duración y tono. */
+const SCORE = {"menu":{"bpm":140,"swing":0,"bars":32,"parts":[["lead","AADwADBrAECwAGCyAIEzAMCyAOCwAQGzAWCwAYEsAcCuAeCwAgDuAjBrAkCuAmCwAoEzAsC1AuC3AwH1A4EyA8EuBADwBDBrBECwBGCyBIEzBMC1BOC3BQG4BWC3BYEzBcC1BeCzBgE1BkE4BoE3BsE1BwH3B4EvB8EyCAGzCGC1CICzCKGwCQGyCWCzCYCyCaGuCgEwCkEzCoG3CuC1CwHzC4EuC8ErDAEwDEEzDIE4DME8DQG6DWC1DYEyDcE1DgE3DkE1DoEyDsEvDwErD0EvD4CyD6C1D8E3"],["comp","AABMAABTAABYACBMACBTACBYADBMADBTADBYAEBMAEBTAEBYAGBMAGBTAGBYAHBMAHBTAHBYAIBMAIBTAIBYAKBMAKBTAKBYALBMALBTALBYAMBMAMBTAMBYAOBMAOBTAOBYAPBMAPBTAPBYAQBUAQBbAQBgASBUASBbASBgATBUATBbATBgAUBUAUBbAUBgAWBUAWBbAWBgAXBUAXBbAXBgAYBUAYBbAYBgAaBUAaBbAaBgAbBUAbBbAbBgAcBUAcBbAcBgAeBUAeBbAeBgAfBUAfBbAfBgAgBPAgBWAgBbAiBPAiBWAiBbAjBPAjBWAjBbAkBPAkBWAkBbAmBPAmBWAmBbAnBPAnBWAnBbAoBPAoBWAoBbAqBPAqBWAqBbArBPArBWArBbAsBPAsBWAsBbAuBPAuBWAuBbAvBPAvBWAvBbAwBWAwBdAwBiAyBWAyBdAyBiAzBWAzBdAzBiA0BWA0BdA0BiA2BWA2BdA2BiA3BWA3BdA3BiA4BWA4BdA4BiA6BWA6BdA6BiA7BWA7BdA7BiA8BWA8BdA8BiA+BWA+BdA+BiA-BWA-BdA-BiBABMBABTBABYBCBMBCBTBCBYBDBMBDBTBDBYBEBMBEBTBEBYBGBMBGBTBGBYBHBMBHBTBHBYBIBMBIBTBIBYBKBMBKBTBKBYBLBMBLBTBLBYBMBMBMBTBMBYBOBMBOBTBOBYBPBMBPBTBPBYBQBUBQBbBQBgBSBUBSBbBSBgBTBUBTBbBTBgBUBUBUBbBUBgBWBUBWBbBWBgBXBUBXBbBXBgBYBUBYBbBYBgBaBUBaBbBaBgBbBUBbBbBbBgBcBUBcBbBcBgBeBUBeBbBeBgBfBUBfBbBfBgBgBRBgBYBgBdBiBRBiBYBiBdBjBRBjBYBjBdBkBRBkBYBkBdBmBRBmBYBmBdBnBRBnBYBnBdBoBRBoBYBoBdBqBRBqBYBqBdBrBRBrBYBrBdBsBRBsBYBsBdBuBRBuBYBuBdBvBRBvBYBvBdBwBTBwBaBwBfByBTByBaByBfBzBTBzBaBzBfB0BTB0BaB0BfB2BTB2BaB2BfB3BTB3BaB3BfB4BTB4BaB4BfB6BTB6BaB6BfB7BTB7BaB7BfB8BTB8BaB8BfB+BTB+BaB+BfB-BTB-BaB-BfCAEUCAEbCAEgCGEUCGEbCGEgCMEUCMEbCMEgCQEWCQEdCQEiCWEWCWEdCWEiCcEWCcEdCcEiCgEMCgETCgEYCmEMCmETCmEYCsEMCsETCsEYCwEPCwEWCwEbC2EPC2EWC2EbC8EPC8EWC8EbDAEUDAEbDAEgDGEUDGEbDGEgDMEUDMEbDMEgDQEWDQEdDQEiDWEWDWEdDWEiDcEWDcEdDcEiDgETDgEaDgEfDmETDmEaDmEfDsETDsEaDsEfDwETDwEaDwEfD2ETD2EaD2EfD8ETD8EaD8Ef"],["bass","AACMACCMAECMAGCMAICMAKCMAMCMAOCTAQCIASCIAUCIAWCIAYCIAaCIAcCIAeCPAgCPAiCPAkCPAmCPAoCPAqCPAsCPAuCWAwCKAyCKA0CKA2CKA4CKA6CKA8CKA+CRBACMBCCMBECMBGCMBICMBKCMBMCMBOCTBQCIBSCIBUCIBWCIBYCIBaCIBcCIBeCPBgCFBiCFBkCFBmCFBoCFBqCFBsCFBuCMBwCHByCHB0CHB2CHB4CHB6CHB8CHB+COCACICCCICECICGCICICICKCICMCICOCPCQCKCSCKCUCKCWCKCYCKCaCKCcCKCeCRCgCMCiCMCkCMCmCMCoCMCqCMCsCMCuCTCwCPCyCPC0CPC2CPC4CPC6CPC8CPC+CWDACIDCCIDECIDGCIDICIDKCIDMCIDOCPDQCKDSCKDUCKDWCKDYCKDaCKDcCKDeCRDgCHDiCHDkCHDmCHDoCHDqCHDsCHDuCODwCHDyCHD0CHD2CHD4CHD6CHD8CHD+CO"],["drums","AABAAABDAAEGACBDADBAAEBAAEBBAEBDAGBDAIBAAIBDAKBAAKBDAMBAAMBBAMBDAOBDAOBEAQBAAQBDASBDATBAAUBAAUBBAUBDAWBDAYBAAYBDAaBAAaBDAcBAAcBBAcBDAeBDAeBEAgBAAgBDAiBDAjBAAkBAAkBBAkBDAmBDAoBAAoBDAqBAAqBDAsBAAsBBAsBDAuBDAuBEAwBAAwBDAyBDAzBAA0BAA0BBA0BDA2BDA4BAA4BDA6BAA6BDA8BAA8BBA8BDA+BDA+BEBABABABDBCBDBDBABEBABEBBBEBDBGBDBIBABIBDBKBABKBDBMBABMBBBMBDBOBDBOBEBQBABQBDBSBDBTBABUBABUBBBUBDBWBDBYBABYBDBaBABaBDBcBABcBBBcBDBeBDBeBEBgBABgBDBiBDBjBABkBABkBBBkBDBmBDBoBABoBDBqBABqBDBsBABsBBBsBDBuBDBuBEBwBABwBDByBDBzBAB0BAB0BBB0BDB2BDB4BAB4BBB4BDB5BBB6BDB6BHB7BHB8BAB8BDB8BHB9BHB+BDB+BEB+BHB-BHCABACABFCAEGCCBECEBBCEBFCGBACGBECIBACIBFCKBACKBECMBBCMBFCOBECPBBCQBACQBFCSBECUBBCUBFCWBACWBECYBACYBFCaBACaBECcBBCcBFCeBECfBBCgBACgBFCiBECkBBCkBFCmBACmBECoBACoBFCqBACqBECsBBCsBFCuBECvBBCwBACwBFCyBEC0BBC0BFC2BAC2BEC4BAC4BFC6BAC6BEC8BBC8BFC+BEC-BBDABADABFDCBEDEBBDEBFDGBADGBEDIBADIBFDKBADKBEDMBBDMBFDOBEDPBBDQBADQBFDSBEDUBBDUBFDWBADWBEDYBADYBFDaBADaBEDcBBDcBFDeBEDfBBDgBADgBFDiBEDkBBDkBFDmBADmBEDoBADoBFDqBADqBEDsBBDsBFDuBEDvBBDwBADwBFDyBED0BBD0BFD2BAD2BED4BAD4BBD4BFD5BBD6BED6BHD7BHD8BAD8BFD8BHD9BHD+BED+BHD-BH"]]},"select":{"bpm":114,"swing":0.14,"bars":32,"parts":[["lead","ACBpADBsAEDuAHBxAICuAKCsAMEpASBnATBpAUDrAXBuAYCrAaCpAcEnAiBpAjBsAkDuAnBxAoCzAqCxAsEuAwCxAyCuA0ErBCBxBDBzBED1BHBxBIEuBMExBSBwBTBxBUDzBXBwBYEsBcEwBgDxBjBwBkEuBoCpBqCsBsEuBwEtB0EwB4CzB6CwB8EpCACqCCCuCEExCICuCKCqCMEnCQCwCSCzCUE2CYCzCaCwCcEsCgG1CmCzCoExCsEsCwGuC2CsC4EqC8EuDAEzDECxDGCuDIEqDMEuDQEwDUEtDYEpDcEtDgGuDmCxDoE1DsExDwHw"],["comp","AABdAABgAABiAABlADBdADBgADBiADBlAFBdAFBgAFBiAFBlAGBdAGBgAGBiAGBlAKBdAKBgAKBiAKBlANBdANBgANBiANBlAPBdAPBgAPBiAPBlAQBfAQBiAQBlAQBnATBfATBiATBlATBnAVBfAVBiAVBlAVBnAWBfAWBiAWBlAWBnAaBfAaBiAaBlAaBnAdBfAdBiAdBlAdBnAfBfAfBiAfBlAfBnAgBdAgBgAgBiAgBlAjBdAjBgAjBiAjBlAlBdAlBgAlBiAlBlAmBdAmBgAmBiAmBlAqBdAqBgAqBiAqBlAtBdAtBgAtBiAtBlAvBdAvBgAvBiAvBlAwBfAwBiAwBlAwBnAzBfAzBiAzBlAzBnA1BfA1BiA1BlA1BnA2BfA2BiA2BlA2BnA6BfA6BiA6BlA6BnA9BfA9BiA9BlA9BnA-BfA-BiA-BlA-BnBABdBABeBABiBABlBDBdBDBeBDBiBDBlBFBdBFBeBFBiBFBlBGBdBGBeBGBiBGBlBKBdBKBeBKBiBKBlBNBdBNBeBNBiBNBlBPBdBPBeBPBiBPBlBQBgBQBkBQBnBTBgBTBkBTBnBVBgBVBkBVBnBWBgBWBkBWBnBaBgBaBkBaBnBdBgBdBkBdBnBfBgBfBkBfBnBgBdBgBgBgBiBgBlBjBdBjBgBjBiBjBlBlBdBlBgBlBiBlBlBmBdBmBgBmBiBmBlBqBdBqBgBqBiBqBlBtBdBtBgBtBiBtBlBvBdBvBgBvBiBvBlBwBdBwBhBwBkBwBnBzBdBzBhBzBkBzBnB1BdB1BhB1BkB1BnB2BdB2BhB2BkB2BnB6BdB6BhB6BkB6BnB9BdB9BhB9BkB9BnB-BdB-BhB-BkB-BnCABeCABiCABlCABnCDBeCDBiCDBlCDBnCFBeCFBiCFBlCFBnCGBeCGBiCGBlCGBnCKBeCKBiCKBlCKBnCNBeCNBiCNBlCNBnCPBeCPBiCPBlCPBnCQBeCQBgCQBkCQBnCTBeCTBgCTBkCTBnCVBeCVBgCVBkCVBnCWBeCWBgCWBkCWBnCaBeCaBgCaBkCaBnCdBeCdBgCdBkCdBnCfBeCfBgCfBkCfBnCgBdCgBgCgBkCgBlCjBdCjBgCjBkCjBlClBdClBgClBkClBlCmBdCmBgCmBkCmBlCqBdCqBgCqBkCqBlCtBdCtBgCtBkCtBlCvBdCvBgCvBkCvBlCwBdCwBeCwBiCwBlCzBdCzBeCzBiCzBlC1BdC1BeC1BiC1BlC2BdC2BeC2BiC2BlC6BdC6BeC6BiC6BlC9BdC9BeC9BiC9BlC-BdC-BeC-BiC-BlDABeDABiDABlDABnDDBeDDBiDDBlDDBnDFBeDFBiDFBlDFBnDGBeDGBiDGBlDGBnDKBeDKBiDKBlDKBnDNBeDNBiDNBlDNBnDPBeDPBiDPBlDPBnDQBdDQBhDQBkDQBnDTBdDTBhDTBkDTBnDVBdDVBhDVBkDVBnDWBdDWBhDWBkDWBnDaBdDaBhDaBkDaBnDdBdDdBhDdBkDdBnDfBdDfBhDfBkDfBnDgBdDgBgDgBiDgBlDjBdDjBgDjBiDjBlDlBdDlBgDlBiDlBlDmBdDmBgDmBiDmBlDqBdDqBgDqBiDqBlDtBdDtBgDtBiDtBlDvBdDvBgDvBiDvBlDwBdDwBhDwBkDwBnDzBdDzBhDzBkDzBnD1BdD1BhD1BkD1BnD2BdD2BhD2BkD2BnD6BdD6BhD6BkD6BnD9BdD9BhD9BkD9BnD-BdD-BhD-BkD-Bn"],["bass","AABKADBWAFBKAGBUAIBKALBRANBUAOBWAQBPATBbAVBPAWBZAYBPAbBWAdBZAeBbAgBKAjBWAlBKAmBUAoBKArBRAtBUAuBWAwBPAzBbA1BPA2BZA4BPA7BWA9BZA+BbBABGBDBSBFBGBGBQBIBGBLBNBNBQBOBSBQBIBTBUBVBIBWBSBYBIBbBPBdBSBeBUBgBKBjBWBlBKBmBUBoBKBrBRBtBUBuBWBwBFBzBRB1BFB2BPB4BFB7BMB9BPB+BRCACPCDBPCGBWCIBbCLBZCNBWCOBPCQCICTBICWBPCYBUCbBSCdBPCeBICgCNCjBNCmBUCoBZCrBXCtBUCuBNCwCGCzBGC2BNC4BSC7BQC9BNC+BGDACPDDBPDGBWDIBbDLBZDNBWDOBPDQCFDTBFDWBMDYBRDbBPDdBMDeBFDgCKDjBKDmBRDoBWDrBUDtBRDuBKDwCFDzBFD2BMD4BRD7BPD9BMD+BF"],["drums","AABAAABDAAEGABBDACBDADBAADBDAEBBAEBCAEBDAFBDAGBAAGBDAHBBAHBDAIBDAJBBAJBDAKBAAKBDALBDAMBBAMBCAMBDANBAANBDAOBDAPBBAPBDAQBAAQBDARBDASBDATBAATBDAUBBAUBCAUBDAVBDAWBAAWBDAXBBAXBDAYBDAZBBAZBDAaBAAaBDAbBDAcBBAcBCAcBDAdBAAdBDAeBDAfBBAfBDAgBAAgBDAhBDAiBDAjBAAjBDAkBBAkBCAkBDAlBDAmBAAmBDAnBBAnBDAoBDApBBApBDAqBAAqBDArBDAsBBAsBCAsBDAtBAAtBDAuBDAvBBAvBDAwBAAwBDAxBDAyBDAzBAAzBDA0BBA0BCA0BDA1BDA2BAA2BDA3BBA3BDA4BDA5BBA5BDA6BAA6BDA7BDA8BBA8BCA8BDA9BAA9BDA+BDA-BBA-BDBABABABDBBBDBCBDBDBABDBDBEBBBEBCBEBDBFBDBGBABGBDBHBBBHBDBIBDBJBBBJBDBKBABKBDBLBDBMBBBMBCBMBDBNBABNBDBOBDBPBBBPBDBQBABQBDBRBDBSBDBTBABTBDBUBBBUBCBUBDBVBDBWBABWBDBXBBBXBDBYBDBZBBBZBDBaBABaBDBbBDBcBBBcBCBcBDBdBABdBDBeBDBfBBBfBDBgBABgBDBhBDBiBDBjBABjBDBkBBBkBCBkBDBlBDBmBABmBDBnBBBnBDBoBDBpBBBpBDBqBABqBDBrBDBsBBBsBCBsBDBtBABtBDBuBDBvBBBvBDBwBABwBDBxBDByBDBzBABzBDB0BBB0BCB0BDB1BDB2BAB2BDB3BBB3BDB4BAB4BBB4BDB5BBB5BDB6BDB6BHB7BDB7BHB8BAB8BDB8BHB9BDB9BHB+BDB+BHB-BDB-BHCABACABDCAEGCBBDCCBDCDBACDBDCEBBCEBDCFBDCGBDCGBECHBBCHBDCIBDCJBBCJBDCKBACKBDCLBDCMBBCMBDCNBACNBDCOBDCOBECPBDCQBACQBDCRBDCSBDCTBACTBDCUBBCUBDCVBDCWBDCWBECXBBCXBDCYBDCZBBCZBDCaBACaBDCbBDCcBBCcBDCdBACdBDCeBDCeBECfBDCgBACgBDChBDCiBDCjBACjBDCkBBCkBDClBDCmBDCmBECnBBCnBDCoBDCpBBCpBDCqBACqBDCrBDCsBBCsBDCtBACtBDCuBDCuBECvBDCwBACwBDCxBDCyBDCzBACzBDC0BBC0BDC1BDC2BDC2BEC3BBC3BDC4BDC5BBC5BDC6BAC6BDC7BDC8BBC8BDC9BAC9BDC+BDC+BEC-BDDABADABDDBBDDCBDDDBADDBDDEBBDEBDDFBDDGBDDGBEDHBBDHBDDIBDDJBBDJBDDKBADKBDDLBDDMBBDMBDDNBADNBDDOBDDOBEDPBDDQBADQBDDRBDDSBDDTBADTBDDUBBDUBDDVBDDWBDDWBEDXBBDXBDDYBDDZBBDZBDDaBADaBDDbBDDcBBDcBDDdBADdBDDeBDDeBEDfBDDgBADgBDDhBDDiBDDjBADjBDDkBBDkBDDlBDDmBDDmBEDnBBDnBDDoBDDpBBDpBDDqBADqBDDrBDDsBBDsBDDtBADtBDDuBDDuBEDvBDDwBADwBDDxBDDyBDDzBADzBDD0BBD0BDD1BDD2BDD2BED3BBD3BDD4BAD4BBD4BDD5BBD5BDD6BDD6BHD7BDD7BHD8BAD8BDD8BHD9BDD9BHD+BDD+BED+BHD-BDD-BH"]]},"fronton":{"bpm":160,"swing":0,"bars":32,"parts":[["lead","AACzACC3AEC6AGC3AICzAKC1AME3AQC1ASCyAUCuAWCyAYC1AaC3AcE1AgCzAiC3AkC8AmC3AoCzAqCyAsEwAwCwAyCzA0C4A2CzA4EwA8EzBACzBCC3BEC6BGC3BICzBKC1BME3BQC1BSCyBUC1BWC4BYC3BaC1BcEyBgCwBiCzBkC4BmC8BoC6BqC4BsE1BwE6B0C4B2C1B4EyB8EuCAEwCEEzCIG3COC1CQEzCUEwCYGsCeCwCgEuCkEzCoG3CuC4CwL1C8EyDAEwDEEzDIE3DME8DQE6DUE4DYEzDcEwDgEyDkE1DoE6DsE+DwE1D0EyD4Hu"],["comp","AABPAABWAABbACBPACBWACBbAEBPAEBWAEBbAGBPAGBWAGBbAIBPAIBWAIBbAKBPAKBWAKBbAMBPAMBWAMBbAOBPAOBWAOBbAQBWAQBdAQBiASBWASBdASBiAUBWAUBdAUBiAWBWAWBdAWBiAYBWAYBdAYBiAaBWAaBdAaBiAcBWAcBdAcBiAeBWAeBdAeBiAgBMAgBTAgBYAiBMAiBTAiBYAkBMAkBTAkBYAmBMAmBTAmBYAoBMAoBTAoBYAqBMAqBTAqBYAsBMAsBTAsBYAuBMAuBTAuBYAwBUAwBbAwBgAyBUAyBbAyBgA0BUA0BbA0BgA2BUA2BbA2BgA4BUA4BbA4BgA6BUA6BbA6BgA8BUA8BbA8BgA+BUA+BbA+BgBABPBABWBABbBCBPBCBWBCBbBEBPBEBWBEBbBGBPBGBWBGBbBIBPBIBWBIBbBKBPBKBWBKBbBMBPBMBWBMBbBOBPBOBWBOBbBQBWBQBdBQBiBSBWBSBdBSBiBUBWBUBdBUBiBWBWBWBdBWBiBYBWBYBdBYBiBaBWBaBdBaBiBcBWBcBdBcBiBeBWBeBdBeBiBgBUBgBbBgBgBiBUBiBbBiBgBkBUBkBbBkBgBmBUBmBbBmBgBoBUBoBbBoBgBqBUBqBbBqBgBsBUBsBbBsBgBuBUBuBbBuBgBwBWBwBdBwBiByBWByBdByBiB0BWB0BdB0BiB2BWB2BdB2BiB4BWB4BdB4BiB6BWB6BdB6BiB8BWB8BdB8BiB+BWB+BdB+BiCAEMCAETCAEYCECMCECTCECYCGCMCGCTCGCYCIEMCIETCIEYCMCMCMCTCMCYCOCMCOCTCOCYCQEUCQEbCQEgCUCUCUCbCUCgCWCUCWCbCWCgCYEUCYEbCYEgCcCUCcCbCcCgCeCUCeCbCeCgCgEPCgEWCgEbCkCPCkCWCkCbCmCPCmCWCmCbCoEPCoEWCoEbCsCPCsCWCsCbCuCPCuCWCuCbCwEWCwEdCwEiC0CWC0CdC0CiC2CWC2CdC2CiC4EWC4EdC4EiC8CWC8CdC8CiC+CWC+CdC+CiDAEMDAETDAEYDECMDECTDECYDGCMDGCTDGCYDIEMDIETDIEYDMCMDMCTDMCYDOCMDOCTDOCYDQEUDQEbDQEgDUCUDUCbDUCgDWCUDWCbDWCgDYEUDYEbDYEgDcCUDcCbDcCgDeCUDeCbDeCgDgEWDgEdDgEiDkCWDkCdDkCiDmCWDmCdDmCiDoEWDoEdDoEiDsCWDsCdDsCiDuCWDuCdDuCiDwEWDwEdDwEiD0CWD0CdD0CiD2CWD2CdD2CiD4EWD4EdD4EiD8CWD8CdD8CiD+CWD+CdD+Ci"],["bass","AACPAECPAICWAMCWAQCKAUCKAYCRAcCRAgCMAkCMAoCTAsCTAwCIA0CIA4CPA8CPBACPBECPBICWBMCWBQCKBUCKBYCRBcCRBgCIBkCIBoCPBsCPBwCKB0CKB4CRB8CRCACMCECMCICTCMCTCQCICUCICYCPCcCPCgCPCkCPCoCWCsCWCwCKC0CKC4CRC8CRDACMDECMDICTDMCTDQCIDUCIDYCPDcCPDgCKDkCKDoCRDsCRDwCKD0CKD4CRD8CR"],["drums","AABAAABDAAEGACBDADBDAEBBAEBDAGBDAHBDAIBAAIBDAKBDALBDAMBBAMBDAOBDAPBDAQBAAQBDASBDATBDAUBBAUBDAWBDAXBDAYBAAYBDAaBDAbBDAcBBAcBDAeBDAfBDAgBAAgBDAiBDAjBDAkBBAkBDAmBDAnBDAoBAAoBDAqBDArBDAsBBAsBDAuBDAvBDAwBAAwBDAyBDAzBDA0BBA0BDA2BDA3BDA4BAA4BDA6BDA7BDA8BBA8BDA+BDA-BDBABABABDBCBDBDBDBEBBBEBDBGBDBHBDBIBABIBDBKBDBLBDBMBBBMBDBOBDBPBDBQBABQBDBSBDBTBDBUBBBUBDBWBDBXBDBYBABYBDBaBDBbBDBcBBBcBDBeBDBfBDBgBABgBDBiBDBjBDBkBBBkBDBmBDBnBDBoBABoBDBqBDBrBDBsBBBsBDBuBDBvBDBwBABwBDByBDBzBDB0BBB0BDB2BDB3BDB4BAB4BBB4BDB5BBB6BDB6BHB7BDB7BHB8BAB8BDB8BHB9BHB+BDB+BHB-BDB-BHCABACABFCAEGCCBFCEBBCEBDCEBFCGBACGBFCIBACIBFCKBFCMBBCMBDCMBFCOBFCQBACQBFCSBFCUBBCUBDCUBFCWBACWBFCYBACYBFCaBFCcBBCcBDCcBFCeBFCgBACgBFCiBFCkBBCkBDCkBFCmBACmBFCoBACoBFCqBFCsBBCsBDCsBFCuBFCwBACwBFCyBFC0BBC0BDC0BFC2BAC2BFC4BAC4BFC6BFC8BBC8BDC8BFC+BFDABADABFDCBFDEBBDEBDDEBFDGBADGBFDIBADIBFDKBFDMBBDMBDDMBFDOBFDQBADQBFDSBFDUBBDUBDDUBFDWBADWBFDYBADYBFDaBFDcBBDcBDDcBFDeBFDgBADgBFDiBFDkBBDkBDDkBFDmBADmBFDoBADoBFDqBFDsBBDsBDDsBFDuBFDwBADwBFDyBFD0BBD0BDD0BFD2BAD2BFD4BAD4BBD4BFD5BBD6BFD6BHD7BHD8BAD8BDD8BFD8BHD9BHD+BFD+BHD-BH"]]},"calle":{"bpm":106,"swing":0.1,"bars":32,"parts":[["pluck","AACpACBrADBsAEEwAIBuAJBsAKCrAMEsAQCrASBsATBuAUEzAYBxAZBwAaCuAcErAgCpAiBsAjBxAkE1AoBzApBxAqCwAsEsAwCoAyBrAzBwA0CxA2CwA4CuA6CrA8EoBACsBCCwBEE1BICzBKCwBMEsBQCrBSCuBUEzBYCxBaCuBcErBgD1BjBzBkCxBmCwBoExBsE1BwE0B0CxB2CwB4ErB8EwCAGxCGCwCIEuCMEpCQGwCWCuCYEsCcEpCgEuCkErCoEoCsErCwEsC0CrC2CsC4HpDAExDEE1DIG6DOC4DQE4DUE1DYHwDgE1DkCzDmCxDoEsDsExDwEwD0ExD4E0D8E3"],["comp","AABdAABgAABkADBdADBgADBkAGBdAGBgAGBkAKBdAKBgAKBkAQBbAQBfAQBiATBbATBfATBiAWBbAWBfAWBiAaBbAaBfAaBiAgBdAgBgAgBlAjBdAjBgAjBlAmBdAmBgAmBlAqBdAqBgAqBlAwBcAwBfAwBkAzBcAzBfAzBkA2BcA2BfA2BkA6BcA6BfA6BkBABdBABgBABkBDBdBDBgBDBkBGBdBGBgBGBkBKBdBKBgBKBkBQBbBQBfBQBiBTBbBTBfBTBiBWBbBWBfBWBiBaBbBaBfBaBiBgBdBgBgBgBlBjBdBjBgBjBlBmBdBmBgBmBlBqBdBqBgBqBlBwBcBwBfBwBkBzBcBzBfBzBkB2BcB2BfB2BkB6BcB6BfB6BkCABdCABiCABlCDBdCDBiCDBlCGBdCGBiCGBlCKBdCKBiCKBlCQBdCQBgCQBkCTBdCTBgCTBkCWBdCWBgCWBkCaBdCaBgCaBkCgBcCgBfCgBkCjBcCjBfCjBkCmBcCmBfCmBkCqBcCqBfCqBkCwBdCwBgCwBkCzBdCzBgCzBkC2BdC2BgC2BkC6BdC6BgC6BkDABdDABiDABlDDBdDDBiDDBlDGBdDGBiDGBlDKBdDKBiDKBlDQBdDQBgDQBkDTBdDTBgDTBkDWBdDWBgDWBkDaBdDaBgDaBkDgBdDgBgDgBlDjBdDjBgDjBlDmBdDmBgDmBlDqBdDqBgDqBlDwBcDwBfDwBkDzBcDzBfDzBkD2BcD2BfD2BkD6BcD6BfD6Bk"],["bass","AADFADBFAGBFAKBMAMBPAOBRAQDPATBPAWBPAaBWAcBZAeBbAgDNAjBNAmBNAqBUAsBXAuBZAwDMAzBMA2BMA6BTA8BWA+BYBADFBDBFBGBFBKBMBMBPBOBRBQDPBTBPBWBPBaBWBcBZBeBbBgDNBjBNBmBNBqBUBsBXBuBZBwDMBzBMB2BMB6BTB8BWB+BYCAFKCGBKCIEKCMBRCOBKCQFFCWBFCYEFCcBMCeBFCgFMCmBMCoEMCsBTCuBMCwFFC2BFC4EFC8BMC+BFDAFKDGBKDIEKDMBRDOBKDQFFDWBFDYEFDcBMDeBFDgFNDmBNDoENDsBUDuBNDwFMD2BMD4EMD8BTD+BM"],["drums","AABAAABDAAEGACBDADBAADBDAEBBAEBCAEBDAGBAAGBDAIBDAKBAAKBDALBDAMBBAMBCAMBDANBAAOBDAPBBAPBDAQBAAQBDASBDATBAATBDAUBBAUBCAUBDAWBAAWBDAYBDAaBAAaBDAbBDAcBBAcBCAcBDAdBAAeBDAfBBAfBDAgBAAgBDAiBDAjBAAjBDAkBBAkBCAkBDAmBAAmBDAoBDAqBAAqBDArBDAsBBAsBCAsBDAtBAAuBDAvBBAvBDAwBAAwBDAyBDAzBAAzBDA0BBA0BCA0BDA2BAA2BDA4BDA6BAA6BDA7BDA8BBA8BCA8BDA9BAA+BDA-BBA-BDBABABABDBCBDBDBABDBDBEBBBEBCBEBDBGBABGBDBIBDBKBABKBDBLBDBMBBBMBCBMBDBNBABOBDBPBBBPBDBQBABQBDBSBDBTBABTBDBUBBBUBCBUBDBWBABWBDBYBDBaBABaBDBbBDBcBBBcBCBcBDBdBABeBDBfBBBfBDBgBABgBDBiBDBjBABjBDBkBBBkBCBkBDBmBABmBDBoBDBqBABqBDBrBDBsBBBsBCBsBDBtBABuBDBvBBBvBDBwBABwBDByBDBzBABzBDB0BBB0BCB0BDB2BAB2BDB4BAB4BBB4BDB5BBB6BDB6BHB7BDB7BHB8BAB8BDB8BHB9BHB+BDB+BHB-BDB-BHCABACABDCAEGCCBDCDBICEBBCEBDCGBACGBDCGBICHBBCHBDCIBDCJBBCKBACKBDCLBICMBACMBBCMBDCOBDCOBECOBICPBDCQBACQBDCSBDCTBICUBBCUBDCWBACWBDCWBICXBBCXBDCYBDCZBBCaBACaBDCbBICcBACcBBCcBDCeBDCeBECeBICfBDCgBACgBDCiBDCjBICkBBCkBDCmBACmBDCmBICnBBCnBDCoBDCpBBCqBACqBDCrBICsBACsBBCsBDCuBDCuBECuBICvBDCwBACwBDCyBDCzBIC0BBC0BDC2BAC2BDC2BIC3BBC3BDC4BDC5BBC6BAC6BDC7BIC8BAC8BBC8BDC+BDC+BEC+BIC-BDDABADABDDCBDDDBIDEBBDEBDDGBADGBDDGBIDHBBDHBDDIBDDJBBDKBADKBDDLBIDMBADMBBDMBDDOBDDOBEDOBIDPBDDQBADQBDDSBDDTBIDUBBDUBDDWBADWBDDWBIDXBBDXBDDYBDDZBBDaBADaBDDbBIDcBADcBBDcBDDeBDDeBEDeBIDfBDDgBADgBDDiBDDjBIDkBBDkBDDmBADmBDDmBIDnBBDnBDDoBDDpBBDqBADqBDDrBIDsBADsBBDsBDDuBDDuBEDuBIDvBDDwBADwBDDyBDDzBID0BBD0BDD2BAD2BDD2BID3BBD3BDD4BAD4BBD4BDD5BBD6BDD6BHD7BHD7BID8BAD8BDD8BHD9BHD+BDD+BED+BHD+BID-BDD-BH"]]},"villa":{"bpm":148,"swing":0,"bars":32,"parts":[["lead","AAGiAGCkAIElAMEpAQGqAWCpAYElAcEiAgGnAmClAoEkAsEgAwEiA0EkA4ElA8EkBAGiBGCkBIElBMEpBQGuBWCsBYEqBcElBgEnBkEqBoEuBsEqBwHpB4EhB8EkCAHpCIEsCMEpCQHnCYEkCcEnCgGqCmCpCoEnCsEiCwHpC4ElC8EiDAElDEEqDIHuDQEsDUEpDYHlDgEnDkEpDoEqDsEnDwEkD0EpD4EtD8Ew"],["comp","AABWAABdAABiADBWADBdADBiAGBWAGBdAGBiAIBWAIBdAIBiALBWALBdALBiAOBWAOBdAOBiAQBSAQBZAQBeATBSATBZATBeAWBSAWBZAWBeAYBSAYBZAYBeAbBSAbBZAbBeAeBSAeBZAeBeAgBUAgBbAgBgAjBUAjBbAjBgAmBUAmBbAmBgAoBUAoBbAoBgArBUArBbArBgAuBUAuBbAuBgAwBWAwBdAwBiAzBWAzBdAzBiA2BWA2BdA2BiA4BWA4BdA4BiA7BWA7BdA7BiA+BWA+BdA+BiBABWBABdBABiBDBWBDBdBDBiBGBWBGBdBGBiBIBWBIBdBIBiBLBWBLBdBLBiBOBWBOBdBOBiBQBSBQBZBQBeBTBSBTBZBTBeBWBSBWBZBWBeBYBSBYBZBYBeBbBSBbBZBbBeBeBSBeBZBeBeBgBPBgBWBgBbBjBPBjBWBjBbBmBPBmBWBmBbBoBPBoBWBoBbBrBPBrBWBrBbBuBPBuBWBuBbBwBRBwBYBwBdBzBRBzBYBzBdB2BRB2BYB2BdB4BRB4BYB4BdB7BRB7BYB7BdB+BRB+BYB+BdCABNCABUCABZCDBNCDBUCDBZCGBNCGBUCGBZCIBNCIBUCIBZCLBNCLBUCLBZCOBNCOBUCOBZCQBUCQBbCQBgCTBUCTBbCTBgCWBUCWBbCWBgCYBUCYBbCYBgCbBUCbBbCbBgCeBUCeBbCeBgCgBPCgBWCgBbCjBPCjBWCjBbCmBPCmBWCmBbCoBPCoBWCoBbCrBPCrBWCrBbCuBPCuBWCuBbCwBWCwBdCwBiCzBWCzBdCzBiC2BWC2BdC2BiC4BWC4BdC4BiC7BWC7BdC7BiC+BWC+BdC+BiDABSDABZDABeDDBSDDBZDDBeDGBSDGBZDGBeDIBSDIBZDIBeDLBSDLBZDLBeDOBSDOBZDOBeDQBNDQBUDQBZDTBNDTBUDTBZDWBNDWBUDWBZDYBNDYBUDYBZDbBNDbBUDbBZDeBNDeBUDeBZDgBPDgBWDgBbDjBPDjBWDjBbDmBPDmBWDmBbDoBPDoBWDoBbDrBPDrBWDrBbDuBPDuBWDuBbDwBRDwBYDwBdDzBRDzBYDzBdD2BRD2BYD2BdD4BRD4BYD4BdD7BRD7BYD7BdD+BRD+BYD+Bd"],["bass","AABKADBKAGBKAIBKALBKAOBRAQBGATBGAWBGAYBGAbBGAeBNAgBIAjBIAmBIAoBIArBIAuBPAwBKAzBKA2BKA4BKA7BKA+BRBABKBDBKBGBKBIBKBLBKBOBRBQBGBTBGBWBGBYBGBbBGBeBNBgBPBjBPBmBPBoBPBrBPBuBWBwBFBzBFB2BFB4BFB7BFB+BMCABNCDBNCGBNCIBNCLBNCOBUCQBICTBICWBICYBICbBICeBPCgBPCjBPCmBPCoBPCrBPCuBWCwBKCzBKC2BKC4BKC7BKC+BRDABGDDBGDGBGDIBGDLBGDOBNDQBNDTBNDWBNDYBNDbBNDeBUDgBPDjBPDmBPDoBPDrBPDuBWDwBFDzBFD2BFD4BFD7BFD+BM"],["drums","AABAAABDAAEGACBDADBAAEBBAEBDAGBAAGBDAIBAAIBDAKBDALBAAMBBAMBDAOBAAOBDAQBAAQBDASBDATBAAUBBAUBDAWBAAWBDAYBAAYBDAaBDAbBAAcBBAcBDAeBAAeBDAgBAAgBDAiBDAjBAAkBBAkBDAmBAAmBDAoBAAoBDAqBDArBAAsBBAsBDAuBAAuBDAwBAAwBDAyBDAzBAA0BBA0BDA2BAA2BDA4BAA4BDA6BDA7BAA8BBA8BDA+BAA+BDBABABABDBCBDBDBABEBBBEBDBGBABGBDBIBABIBDBKBDBLBABMBBBMBDBOBABOBDBQBABQBDBSBDBTBABUBBBUBDBWBABWBDBYBABYBDBaBDBbBABcBBBcBDBeBABeBDBgBABgBDBiBDBjBABkBBBkBDBmBABmBDBoBABoBDBqBDBrBABsBBBsBDBuBABuBDBwBABwBDByBDBzBAB0BBB0BDB2BAB2BDB4BAB4BBB4BDB5BBB6BDB6BHB7BHB8BAB8BDB8BHB9BHB+BDB+BHB-BHCABACABFCAEGCCBFCDBACEBBCEBFCGBACGBFCIBACIBFCKBFCLBACMBBCMBFCOBACOBFCPBBCQBACQBFCSBFCTBACUBBCUBFCWBACWBFCYBACYBFCaBFCbBACcBBCcBFCeBACeBFCfBBCgBACgBFCiBFCjBACkBBCkBFCmBACmBFCoBACoBFCqBFCrBACsBBCsBFCuBACuBFCvBBCwBACwBFCyBFCzBAC0BBC0BFC2BAC2BFC4BAC4BFC6BFC7BAC8BBC8BFC+BAC+BFC-BBDABADABFDCBFDDBADEBBDEBFDGBADGBFDIBADIBFDKBFDLBADMBBDMBFDOBADOBFDPBBDQBADQBFDSBFDTBADUBBDUBFDWBADWBFDYBADYBFDaBFDbBADcBBDcBFDeBADeBFDfBBDgBADgBFDiBFDjBADkBBDkBFDmBADmBFDoBADoBFDqBFDrBADsBBDsBFDuBADuBFDvBBDwBADwBFDyBFDzBAD0BBD0BFD2BAD2BFD4BAD4BBD4BFD5BBD6BFD6BHD7BHD8BAD8BFD8BHD9BHD+BFD+BHD-BH"]]},"pino":{"bpm":116,"swing":0,"bars":32,"parts":[["lead","AADyADByAECzAGCyAICwAKCuAMErAQDwATBwAUCyAWCwAYCuAaCtAcEpAgDuAjBuAkCwAmCuAoCrAqCuAsEzAwEyA0CwA2CtA4HqBAD3BDB3BEC5BGC3BIC1BKCyBMEuBQD1BTB1BUC3BWC1BYCzBaCwBcEtBgDzBjByBkCwBmCuBoErBsEuBwEtB0CwB2CyB4H2CAEyCEE1CIEyCMEuCQGwCWCtCYEpCcEwCgEzCkE3CoEzCsEwCwGyC2CuC4HrDAE3DEE6DIE3DMEzDQG1DWCyDYHuDgEzDkEyDoEwDsEzDwEyD0E2D4H5"],["comp","AABaAABfAABiACBaACBfACBiADBaADBfADBiAEBaAEBfAEBiAGBaAGBfAGBiAHBaAHBfAHBiAIBaAIBfAIBiAKBaAKBfAKBiAMBaAMBfAMBiAOBaAOBfAOBiAPBaAPBfAPBiAQBdAQBhAQBkASBdASBhASBkATBdATBhATBkAUBdAUBhAUBkAWBdAWBhAWBkAXBdAXBhAXBkAYBdAYBhAYBkAaBdAaBhAaBkAcBdAcBhAcBkAeBdAeBhAeBkAfBdAfBhAfBkAgBbAgBfAgBiAiBbAiBfAiBiAjBbAjBfAjBiAkBbAkBfAkBiAmBbAmBfAmBiAnBbAnBfAnBiAoBbAoBfAoBiAqBbAqBfAqBiAsBbAsBfAsBiAuBbAuBfAuBiAvBbAvBfAvBiAwBaAwBeAwBhAyBaAyBeAyBhAzBaAzBeAzBhA0BaA0BeA0BhA2BaA2BeA2BhA3BaA3BeA3BhA4BaA4BeA4BhA6BaA6BeA6BhA8BaA8BeA8BhA+BaA+BeA+BhA-BaA-BeA-BhBABaBABfBABiBCBaBCBfBCBiBDBaBDBfBDBiBEBaBEBfBEBiBGBaBGBfBGBiBHBaBHBfBHBiBIBaBIBfBIBiBKBaBKBfBKBiBMBaBMBfBMBiBOBaBOBfBOBiBPBaBPBfBPBiBQBdBQBhBQBkBSBdBSBhBSBkBTBdBTBhBTBkBUBdBUBhBUBkBWBdBWBhBWBkBXBdBXBhBXBkBYBdBYBhBYBkBaBdBaBhBaBkBcBdBcBhBcBkBeBdBeBhBeBkBfBdBfBhBfBkBgBbBgBfBgBiBiBbBiBfBiBiBjBbBjBfBjBiBkBbBkBfBkBiBmBbBmBfBmBiBnBbBnBfBnBiBoBbBoBfBoBiBqBbBqBfBqBiBsBbBsBfBsBiBuBbBuBfBuBiBvBbBvBfBvBiBwBaBwBeBwBhByBaByBeByBhBzBaBzBeBzBhB0BaB0BeB0BhB2BaB2BeB2BhB3BaB3BeB3BhB4BaB4BeB4BhB6BaB6BeB6BhB8BaB8BeB8BhB+BaB+BeB+BhB-BaB-BeB-BhCABaCABdCABiCCBaCCBdCCBiCDBaCDBdCDBiCEBaCEBdCEBiCGBaCGBdCGBiCHBaCHBdCHBiCIBaCIBdCIBiCKBaCKBdCKBiCMBaCMBdCMBiCOBaCOBdCOBiCPBaCPBdCPBiCQBdCQBhCQBkCSBdCSBhCSBkCTBdCTBhCTBkCUBdCUBhCUBkCWBdCWBhCWBkCXBdCXBhCXBkCYBdCYBhCYBkCaBdCaBhCaBkCcBdCcBhCcBkCeBdCeBhCeBkCfBdCfBhCfBkCgBbCgBfCgBkCiBbCiBfCiBkCjBbCjBfCjBkCkBbCkBfCkBkCmBbCmBfCmBkCnBbCnBfCnBkCoBbCoBfCoBkCqBbCqBfCqBkCsBbCsBfCsBkCuBbCuBfCuBkCvBbCvBfCvBkCwBaCwBfCwBiCyBaCyBfCyBiCzBaCzBfCzBiC0BaC0BfC0BiC2BaC2BfC2BiC3BaC3BfC3BiC4BaC4BfC4BiC6BaC6BfC6BiC8BaC8BfC8BiC+BaC+BfC+BiC-BaC-BfC-BiDABbDABfDABiDCBbDCBfDCBiDDBbDDBfDDBiDEBbDEBfDEBiDGBbDGBfDGBiDHBbDHBfDHBiDIBbDIBfDIBiDKBbDKBfDKBiDMBbDMBfDMBiDOBbDOBfDOBiDPBbDPBfDPBiDQBaDQBdDQBiDSBaDSBdDSBiDTBaDTBdDTBiDUBaDUBdDUBiDWBaDWBdDWBiDXBaDXBdDXBiDYBaDYBdDYBiDaBaDaBdDaBiDcBaDcBdDcBiDeBaDeBdDeBiDfBaDfBdDfBiDgBbDgBfDgBkDiBbDiBfDiBkDjBbDjBfDjBkDkBbDkBfDkBkDmBbDmBfDmBkDnBbDnBfDnBkDoBbDoBfDoBkDqBbDqBfDqBkDsBbDsBfDsBkDuBbDuBfDuBkDvBbDvBfDvBkDwBaDwBeDwBhDyBaDyBeDyBhDzBaDzBeDzBhD0BaD0BeD0BhD2BaD2BeD2BhD3BaD3BeD3BhD4BaD4BeD4BhD6BaD6BeD6BhD8BaD8BeD8BhD+BaD+BeD+BhD-BaD-BeD-Bh"],["bass","AADHADBOAGBTAIDHALBOAOBOAQDFATBMAWBRAYDFAbBMAeBMAgDPAjBWAmBbAoDPArBWAuBWAwDOAzBVA2BaA4DOA7BVA+BVBADHBDBOBGBTBIDHBLBOBOBOBQDFBTBMBWBRBYDFBbBMBeBMBgDPBjBWBmBbBoDPBrBWBuBWBwDOBzBVB2BaB4DOB7BVB+BVCADKCDBRCGBWCIDKCLBRCOBRCQDFCTBMCWBRCYDFCbBMCeBMCgDMCjBTCmBYCoDMCrBTCuBTCwDHCzBOC2BTC4DHC7BOC+BODADPDDBWDGBbDIDPDLBWDOBWDQDKDTBRDWBWDYDKDbBRDeBRDgDMDjBTDmBYDoDMDrBTDuBTDwDODzBVD2BaD4DOD7BVD+BV"],["drums","AABAAABCAABDAABHAAEGABBDACBDACBHADBCADBDAEBDAEBIAFBDAGBCAGBDAGBHAHBAAHBDAIBAAIBCAIBDAJBDAKBCAKBDAKBHALBDAMBCAMBDAMBHAMBIANBDAOBCAOBDAOBHAPBAAPBDAQBAAQBCAQBDAQBHARBDASBDASBHATBCATBDAUBDAUBIAVBDAWBCAWBDAWBHAXBAAXBDAYBAAYBCAYBDAZBDAaBCAaBDAaBHAbBDAcBCAcBDAcBHAcBIAdBDAeBCAeBDAeBHAfBAAfBDAgBAAgBCAgBDAgBHAhBDAiBDAiBHAjBCAjBDAkBDAkBIAlBDAmBCAmBDAmBHAnBAAnBDAoBAAoBCAoBDApBDAqBCAqBDAqBHArBDAsBCAsBDAsBHAsBIAtBDAuBCAuBDAuBHAvBAAvBDAwBAAwBCAwBDAwBHAxBDAyBDAyBHAzBCAzBDA0BDA0BIA1BDA2BCA2BDA2BHA3BAA3BDA4BAA4BCA4BDA5BDA6BCA6BDA6BHA7BDA8BCA8BDA8BHA8BIA9BDA+BCA+BDA+BHA-BAA-BDBABABABCBABDBABHBBBDBCBDBCBHBDBCBDBDBEBDBEBIBFBDBGBCBGBDBGBHBHBABHBDBIBABIBCBIBDBJBDBKBCBKBDBKBHBLBDBMBCBMBDBMBHBMBIBNBDBOBCBOBDBOBHBPBABPBDBQBABQBCBQBDBQBHBRBDBSBDBSBHBTBCBTBDBUBDBUBIBVBDBWBCBWBDBWBHBXBABXBDBYBABYBCBYBDBZBDBaBCBaBDBaBHBbBDBcBCBcBDBcBHBcBIBdBDBeBCBeBDBeBHBfBABfBDBgBABgBCBgBDBgBHBhBDBiBDBiBHBjBCBjBDBkBDBkBIBlBDBmBCBmBDBmBHBnBABnBDBoBABoBCBoBDBpBDBqBCBqBDBqBHBrBDBsBCBsBDBsBHBsBIBtBDBuBCBuBDBuBHBvBABvBDBwBABwBCBwBDBwBHBxBDByBDByBHBzBCBzBDB0BDB0BIB1BDB2BCB2BDB2BHB3BAB3BDB4BAB4BBB4BDB5BBB5BDB6BDB6BHB7BDB7BHB8BAB8BDB8BHB9BDB9BHB+BDB+BHB-BDB-BHCABACABCCABDCABICAEGCBBDCCBDCCBHCDBCCDBDCEBBCEBDCEBICFBDCFBHCGBACGBCCGBDCGBHCHBDCIBACIBCCIBDCIBICJBDCKBCCKBDCKBHCLBDCMBBCMBCCMBDCMBICNBDCNBHCOBACOBCCOBDCOBHCPBDCQBACQBCCQBDCQBICRBDCSBDCSBHCTBCCTBDCUBBCUBDCUBICVBDCVBHCWBACWBCCWBDCWBHCXBDCYBACYBCCYBDCYBICZBDCaBCCaBDCaBHCbBDCcBBCcBCCcBDCcBICdBDCdBHCeBACeBCCeBDCeBHCfBDCgBACgBCCgBDCgBIChBDCiBDCiBHCjBCCjBDCkBBCkBDCkBIClBDClBHCmBACmBCCmBDCmBHCnBDCoBACoBCCoBDCoBICpBDCqBCCqBDCqBHCrBDCsBBCsBCCsBDCsBICtBDCtBHCuBACuBCCuBDCuBHCvBDCwBACwBCCwBDCwBICxBDCyBDCyBHCzBCCzBDC0BBC0BDC0BIC1BDC1BHC2BAC2BCC2BDC2BHC3BDC4BAC4BCC4BDC4BIC5BDC6BCC6BDC6BHC7BDC8BBC8BCC8BDC8BIC9BDC9BHC+BAC+BCC+BDC+BHC-BDDABADABCDABDDABIDBBDDCBDDCBHDDBCDDBDDEBBDEBDDEBIDFBDDFBHDGBADGBCDGBDDGBHDHBDDIBADIBCDIBDDIBIDJBDDKBCDKBDDKBHDLBDDMBBDMBCDMBDDMBIDNBDDNBHDOBADOBCDOBDDOBHDPBDDQBADQBCDQBDDQBIDRBDDSBDDSBHDTBCDTBDDUBBDUBDDUBIDVBDDVBHDWBADWBCDWBDDWBHDXBDDYBADYBCDYBDDYBIDZBDDaBCDaBDDaBHDbBDDcBBDcBCDcBDDcBIDdBDDdBHDeBADeBCDeBDDeBHDfBDDgBADgBCDgBDDgBIDhBDDiBDDiBHDjBCDjBDDkBBDkBDDkBIDlBDDlBHDmBADmBCDmBDDmBHDnBDDoBADoBCDoBDDoBIDpBDDqBCDqBDDqBHDrBDDsBBDsBCDsBDDsBIDtBDDtBHDuBADuBCDuBDDuBHDvBDDwBADwBCDwBDDwBIDxBDDyBDDyBHDzBCDzBDD0BBD0BDD0BID1BDD1BHD2BAD2BCD2BDD2BHD3BDD4BAD4BBD4BDD4BID5BBD5BDD6BDD6BHD7BDD7BHD8BAD8BDD8BHD8BID9BDD9BHD+BDD+BHD-BDD-BH"]]},"playa":{"bpm":168,"swing":0,"bars":32,"parts":[["lead","AACpACCtAECwAGE1AKCwAMCyAOCwAQCuASCyAUC1AWE6AaC1AcC3AeC1AgE5AkC3AmE1AqCwAsEtAwCwAyC0A0C3A2E0A6CyA8EwBACpBCCtBECwBGE1BKCwBMCyBOCwBQCuBSCyBUC1BWE6BaC1BcC3BeC1BgC3BiC3BkC1BmE0BqCyBsCwBuC0BwH1B4EwB8EpCAG1CGC0CIEyCMEtCQGyCWCwCYEuCcEpCgEwCkE1CoG5CuC3CwL3C8E0DAE1DEE5DIG+DOC8DQE6DUE1DYHyDgEwDkE0DoE3DsE6DwH8D4E3D8E0"],["comp","ACBdACBhACBkAGBdAGBhAGBkAKBdAKBhAKBkAOBdAOBhAOBkASBdASBiASBmAWBdAWBiAWBmAaBdAaBiAaBmAeBdAeBiAeBmAiBdAiBhAiBkAmBdAmBhAmBkAqBdAqBhAqBkAuBdAuBhAuBkAyBcAyBfAyBkA2BcA2BfA2BkA6BcA6BfA6BkA+BcA+BfA+BkBCBdBCBhBCBkBGBdBGBhBGBkBKBdBKBhBKBkBOBdBOBhBOBkBSBdBSBiBSBmBWBdBWBiBWBmBaBdBaBiBaBmBeBdBeBiBeBmBiBcBiBfBiBkBmBcBmBfBmBkBqBcBqBfBqBkBuBcBuBfBuBkByBdByBhByBkB2BdB2BhB2BkB6BdB6BhB6BkB+BdB+BhB+BkCCBdCCBhCCBmCGBdCGBhCGBmCKBdCKBhCKBmCOBdCOBhCOBmCSBdCSBiCSBmCWBdCWBiCWBmCaBdCaBiCaBmCeBdCeBiCeBmCiBdCiBhCiBkCmBdCmBhCmBkCqBdCqBhCqBkCuBdCuBhCuBkCyBcCyBfCyBkC2BcC2BfC2BkC6BcC6BfC6BkC+BcC+BfC+BkDCBdDCBhDCBmDGBdDGBhDGBmDKBdDKBhDKBmDOBdDOBhDOBmDSBdDSBiDSBmDWBdDWBiDWBmDaBdDaBiDaBmDeBdDeBiDeBmDiBcDiBfDiBkDmBcDmBfDmBkDqBcDqBfDqBkDuBcDuBfDuBkDyBcDyBfDyBkD2BcD2BfD2BkD6BcD6BfD6BkD+BcD+BfD+Bk"],["bass","AACFAECFAICJAMCMAQCKAUCKAYCOAcCRAgCFAkCFAoCJAsCMAwCMA0CMA4CQA8CTBACFBECFBICJBMCMBQCKBUCKBYCOBcCRBgCMBkCMBoCQBsCTBwCFB0CFB4CJB8CMCACOCECOCICRCMCVCQCKCUCKCYCOCcCRCgCFCkCFCoCJCsCMCwCMC0CMC4CQC8CTDACODECODICRDMCVDQCKDUCKDYCODcCRDgCMDkCMDoCQDsCTDwCMD0CMD4CQD8CT"],["drums","AABAAABFAAEGACBFAEBBAEBFAGBAAGBBAGBFAIBAAIBFAKBFAMBBAMBFAOBFAQBAAQBFASBFAUBBAUBFAWBAAWBBAWBFAYBAAYBFAaBFAcBBAcBFAeBFAgBAAgBFAiBFAkBBAkBFAmBAAmBBAmBFAoBAAoBFAqBFAsBBAsBFAuBFAwBAAwBFAyBFA0BBA0BFA2BAA2BBA2BFA4BAA4BFA6BFA8BBA8BFA+BFBABABABFBCBFBEBBBEBFBGBABGBBBGBFBIBABIBFBKBFBMBBBMBFBOBFBQBABQBFBSBFBUBBBUBFBWBABWBBBWBFBYBABYBFBaBFBcBBBcBFBeBFBgBABgBFBiBFBkBBBkBFBmBABmBBBmBFBoBABoBFBqBFBsBBBsBFBuBFBwBABwBFByBFB0BBB0BFB2BAB2BBB2BFB4BAB4BBB4BFB5BBB6BFB6BHB7BHB8BAB8BFB8BHB9BHB+BFB+BHB-BHCABACABDCAEGCCBDCEBBCEBDCGBACGBDCIBACIBDCKBDCMBBCMBDCOBACOBDCQBACQBDCSBDCUBBCUBDCWBACWBDCYBACYBDCaBDCcBBCcBDCeBACeBDCgBACgBDCiBDCkBBCkBDCmBACmBDCoBACoBDCqBDCsBBCsBDCuBACuBDCwBACwBDCyBDC0BBC0BDC2BAC2BDC4BAC4BDC6BDC8BBC8BDC+BAC+BDDABADABDDCBDDEBBDEBDDGBADGBDDIBADIBDDKBDDMBBDMBDDOBADOBDDQBADQBDDSBDDUBBDUBDDWBADWBDDYBADYBDDaBDDcBBDcBDDeBADeBDDgBADgBDDiBDDkBBDkBDDmBADmBDDoBADoBDDqBDDsBBDsBDDuBADuBDDwBADwBDDyBDD0BBD0BDD2BAD2BDD4BAD4BBD4BDD5BBD6BDD6BHD7BHD8BAD8BDD8BHD9BHD+BDD+BHD-BH"]]},"zurich":{"bpm":138,"swing":0,"bars":32,"parts":[["lead","AACsACCvAEEzAICxAKCvAMEuAQCsASCvAUE0AYCzAaCxAcEvAgCqAiCvAkEzAoE2AsEzAwHxA4EuA8EqBACsBCCvBEEzBIE4BME2BQG0BWCzBYEvBcEsBgEzBkE2BoE7BsE6BwH2B4ExB8EuCAE0CEEzCIExCMEsCQEzCUEvCYHsCgEvCkE0CoG4CuC2CwH6C4H2DAE4DEE0DIExDME0DQE7DUE4DYHzDgE3DkE6DoE-DsE9DwH6D4E3D8Ez"],["comp","ACBgACBjACBnAGBgAGBjAGBnAKBgAKBjAKBnAOBgAOBjAOBnASBcASBgASBjAWBcAWBgAWBjAaBcAaBgAaBjAeBcAeBgAeBjAiBeAiBjAiBnAmBeAmBjAmBnAqBeAqBjAqBnAuBeAuBjAuBnAyBeAyBiAyBlA2BeA2BiA2BlA6BeA6BiA6BlA+BeA+BiA+BlBCBgBCBjBCBnBGBgBGBjBGBnBKBgBKBjBKBnBOBgBOBjBOBnBSBcBSBgBSBjBWBcBWBgBWBjBaBcBaBgBaBjBeBcBeBgBeBjBiBeBiBjBiBnBmBeBmBjBmBnBqBeBqBjBqBnBuBeBuBjBuBnByBeByBiByBlB2BeB2BiB2BlB6BeB6BiB6BlB+BeB+BiB+BlCCBcCCBgCCBlCGBcCGBgCGBlCKBcCKBgCKBlCOBcCOBgCOBlCSBgCSBjCSBnCWBgCWBjCWBnCaBgCaBjCaBnCeBgCeBjCeBnCiBcCiBgCiBjCmBcCmBgCmBjCqBcCqBgCqBjCuBcCuBgCuBjCyBeCyBiCyBlC2BeC2BiC2BlC6BeC6BiC6BlC+BeC+BiC+BlDCBcDCBgDCBlDGBcDGBgDGBlDKBcDKBgDKBlDOBcDOBgDOBlDSBgDSBjDSBnDWBgDWBjDWBnDaBgDaBjDaBnDeBgDeBjDeBnDiBfDiBiDiBnDmBfDmBiDmBnDqBfDqBiDqBnDuBfDuBiDuBnDyBfDyBiDyBnD2BfD2BiD2BnD6BfD6BiD6BnD+BfD+BiD+Bn"],["bass","ABBIACBIADBIAFBIAGBIAHBIAJBIAKBIALBIANBIAOBPAPBIARBEASBEATBEAVBEAWBEAXBEAZBEAaBEAbBEAdBEAeBLAfBEAhBLAiBLAjBLAlBLAmBLAnBLApBLAqBLArBLAtBLAuBSAvBLAxBGAyBGAzBGA1BGA2BGA3BGA5BGA6BGA7BGA9BGA+BNA-BGBBBIBCBIBDBIBFBIBGBIBHBIBJBIBKBIBLBIBNBIBOBPBPBIBRBEBSBEBTBEBVBEBWBEBXBEBZBEBaBEBbBEBdBEBeBLBfBEBhBLBiBLBjBLBlBLBmBLBnBLBpBLBqBLBrBLBtBLBuBSBvBLBxBGByBGBzBGB1BGB2BGB3BGB5BGB6BGB7BGB9BGB+BNB-BGCBBNCCBNCDBNCFBNCGBNCHBNCJBNCKBNCLBNCNBNCOBUCPBNCRBICSBICTBICVBICWBICXBICZBICaBICbBICdBICeBPCfBIChBECiBECjBEClBECmBECnBECpBECqBECrBECtBECuBLCvBECxBGCyBGCzBGC1BGC2BGC3BGC5BGC6BGC7BGC9BGC+BNC-BGDBBNDCBNDDBNDFBNDGBNDHBNDJBNDKBNDLBNDNBNDOBUDPBNDRBIDSBIDTBIDVBIDWBIDXBIDZBIDaBIDbBIDdBIDeBPDfBIDhBPDiBPDjBPDlBPDmBPDnBPDpBPDqBPDrBPDtBPDuBWDvBPDxBPDyBPDzBPD1BPD2BPD3BPD5BPD6BPD7BPD9BPD+BWD-BP"],["drums","AABAAABDAAEGABBDACBDACBEADBDAEBAAEBCAEBDAFBDAGBDAGBEAHBDAIBAAIBDAJBDAKBDAKBEALBDAMBAAMBCAMBDANBDAOBDAOBEAPBDAQBAAQBDARBDASBDASBEATBDAUBAAUBCAUBDAVBDAWBDAWBEAXBDAYBAAYBDAZBDAaBDAaBEAbBDAcBAAcBCAcBDAdBDAeBDAeBEAfBDAgBAAgBDAhBDAiBDAiBEAjBDAkBAAkBCAkBDAlBDAmBDAmBEAnBDAoBAAoBDApBDAqBDAqBEArBDAsBAAsBCAsBDAtBDAuBDAuBEAvBDAwBAAwBDAxBDAyBDAyBEAzBDA0BAA0BCA0BDA1BDA2BDA2BEA3BDA4BAA4BDA5BDA6BDA6BEA7BDA8BAA8BCA8BDA9BDA+BDA+BEA-BDBABABABDBBBDBCBDBCBEBDBDBEBABEBCBEBDBFBDBGBDBGBEBHBDBIBABIBDBJBDBKBDBKBEBLBDBMBABMBCBMBDBNBDBOBDBOBEBPBDBQBABQBDBRBDBSBDBSBEBTBDBUBABUBCBUBDBVBDBWBDBWBEBXBDBYBABYBDBZBDBaBDBaBEBbBDBcBABcBCBcBDBdBDBeBDBeBEBfBDBgBABgBDBhBDBiBDBiBEBjBDBkBABkBCBkBDBlBDBmBDBmBEBnBDBoBABoBDBpBDBqBDBqBEBrBDBsBABsBCBsBDBtBDBuBDBuBEBvBDBwBABwBDBxBDByBDByBEBzBDB0BAB0BCB0BDB1BDB2BDB2BEB3BDB4BAB4BBB4BDB5BBB5BDB6BDB6BEB6BHB7BDB7BHB8BAB8BDB8BHB9BDB9BHB+BDB+BEB+BHB-BDB-BHCABACABDCAEGCBBDCCBDCCBECDBDCEBACEBCCEBDCFBDCGBDCGBECHBDCIBACIBDCJBDCKBDCKBECLBDCMBACMBCCMBDCNBDCOBDCOBECPBDCQBACQBDCRBDCSBDCSBECTBDCUBACUBCCUBDCVBDCWBDCWBECXBDCYBACYBDCZBDCaBDCaBECbBDCcBACcBCCcBDCdBDCeBDCeBECfBDCgBACgBDChBDCiBDCiBECjBDCkBACkBCCkBDClBDCmBDCmBECnBDCoBACoBDCpBDCqBDCqBECrBDCsBACsBCCsBDCtBDCuBDCuBECvBDCwBACwBDCxBDCyBDCyBECzBDC0BAC0BCC0BDC1BDC2BDC2BEC3BDC4BAC4BDC5BDC6BDC6BEC7BDC8BAC8BCC8BDC9BDC+BDC+BEC-BDDABADABDDBBDDCBDDCBEDDBDDEBADEBCDEBDDFBDDGBDDGBEDHBDDIBADIBDDJBDDKBDDKBEDLBDDMBADMBCDMBDDNBDDOBDDOBEDPBDDQBADQBDDRBDDSBDDSBEDTBDDUBADUBCDUBDDVBDDWBDDWBEDXBDDYBADYBDDZBDDaBDDaBEDbBDDcBADcBCDcBDDdBDDeBDDeBEDfBDDgBADgBDDhBDDiBDDiBEDjBDDkBADkBCDkBDDlBDDmBDDmBEDnBDDoBADoBDDpBDDqBDDqBEDrBDDsBADsBCDsBDDtBDDuBDDuBEDvBDDwBADwBDDxBDDyBDDyBEDzBDD0BAD0BCD0BDD1BDD2BDD2BED3BDD4BAD4BBD4BDD5BBD5BDD6BDD6BED6BHD7BDD7BHD8BAD8BDD8BHD9BDD9BHD+BDD+BED+BHD-BDD-BH"]]},"victory":{"bpm":126,"swing":0,"bars":16,"parts":[["lead","AADwADBwAECxAGCzAIE4AMEzAQDuATBuAUCwAWCzAYE3AcEzAgE4AkC3AmC1AoHwAwE1A0CzA2CxA4EsA8ExBADwBDBwBECxBGCzBIE4BME8BQG6BWC3BYHzBgE1BkE4BoE9BsE4BwE6B0E3B4HzCADwCDBwCECxCGCzCIE4CMEzCQDuCTBuCUCwCWCzCYE3CcEzCgE4CkC3CmC1CoHwCwE1C0CzC2CxC4EsC8ExDADwDDBwDECxDGCzDIE4DME8DQG6DWC3DYHzDgE1DkE4DoE9DsE4DwE6D0E3D4Hz"],["comp","AABgAABkAABnADBgADBkADBnAGBgAGBkAGBnAIBgAIBkAIBnALBgALBkALBnAOBgAOBkAOBnAQBfAQBiAQBnATBfATBiATBnAWBfAWBiAWBnAYBfAYBiAYBnAbBfAbBiAbBnAeBfAeBiAeBnAgBgAgBkAgBpAjBgAjBkAjBpAmBgAmBkAmBpAoBgAoBkAoBpArBgArBkArBpAuBgAuBkAuBpAwBgAwBlAwBpAzBgAzBlAzBpA2BgA2BlA2BpA4BgA4BlA4BpA7BgA7BlA7BpA+BgA+BlA+BpBABgBABkBABnBDBgBDBkBDBnBGBgBGBkBGBnBIBgBIBkBIBnBLBgBLBkBLBnBOBgBOBkBOBnBQBfBQBiBQBnBTBfBTBiBTBnBWBfBWBiBWBnBYBfBYBiBYBnBbBfBbBiBbBnBeBfBeBiBeBnBgBgBgBlBgBpBjBgBjBlBjBpBmBgBmBlBmBpBoBgBoBlBoBpBrBgBrBlBrBpBuBgBuBlBuBpBwBfBwBiBwBnBzBfBzBiBzBnB2BfB2BiB2BnB4BfB4BiB4BnB7BfB7BiB7BnB+BfB+BiB+BnCABgCABkCABnCDBgCDBkCDBnCGBgCGBkCGBnCIBgCIBkCIBnCLBgCLBkCLBnCOBgCOBkCOBnCQBfCQBiCQBnCTBfCTBiCTBnCWBfCWBiCWBnCYBfCYBiCYBnCbBfCbBiCbBnCeBfCeBiCeBnCgBgCgBkCgBpCjBgCjBkCjBpCmBgCmBkCmBpCoBgCoBkCoBpCrBgCrBkCrBpCuBgCuBkCuBpCwBgCwBlCwBpCzBgCzBlCzBpC2BgC2BlC2BpC4BgC4BlC4BpC7BgC7BlC7BpC+BgC+BlC+BpDABgDABkDABnDDBgDDBkDDBnDGBgDGBkDGBnDIBgDIBkDIBnDLBgDLBkDLBnDOBgDOBkDOBnDQBfDQBiDQBnDTBfDTBiDTBnDWBfDWBiDWBnDYBfDYBiDYBnDbBfDbBiDbBnDeBfDeBiDeBnDgBgDgBlDgBpDjBgDjBlDjBpDmBgDmBlDmBpDoBgDoBlDoBpDrBgDrBlDrBpDuBgDuBlDuBpDwBfDwBiDwBnDzBfDzBiDzBnD2BfD2BiD2BnD4BfD4BiD4BnD7BfD7BiD7BnD+BfD+BiD+Bn"],["bass","AACIAECIAICPAMCIAQCPAUCPAYCWAcCPAgCFAkCFAoCMAsCFAwCNA0CNA4CUA8CNBACIBECIBICPBMCIBQCPBUCPBYCWBcCPBgCNBkCNBoCUBsCNBwCPB0CPB4CWB8CPCACICECICICPCMCICQCPCUCPCYCWCcCPCgCFCkCFCoCMCsCFCwCNC0CNC4CUC8CNDACIDECIDICPDMCIDQCPDUCPDYCWDcCPDgCNDkCNDoCUDsCNDwCPD0CPD4CWD8CP"],["drums","AABAAABDAAEGACBDADBAAEBBAEBDAGBAAGBDAIBAAIBDAKBDALBAAMBBAMBDAOBDAQBAAQBDASBDATBAAUBBAUBDAWBAAWBDAYBAAYBDAaBDAbBAAcBBAcBDAeBDAgBAAgBDAiBDAjBAAkBBAkBDAmBAAmBDAoBAAoBDAqBDArBAAsBBAsBDAuBDAwBAAwBDAyBDAzBAA0BBA0BDA2BAA2BDA4BAA4BDA6BDA7BAA8BBA8BDA+BDBABABABDBCBDBDBABEBBBEBDBGBABGBDBIBABIBDBKBDBLBABMBBBMBDBOBDBQBABQBDBSBDBTBABUBBBUBDBWBABWBDBYBABYBDBaBDBbBABcBBBcBDBeBDBgBABgBDBiBDBjBABkBBBkBDBmBABmBDBoBABoBDBqBDBrBABsBBBsBDBuBDBwBABwBDByBDBzBAB0BBB0BDB2BAB2BDB4BAB4BBB4BDB5BBB6BDB6BHB7BHB8BAB8BDB8BHB9BHB+BDB+BHB-BHCABACABDCAEGCCBDCDBACEBBCEBDCGBACGBDCIBACIBDCKBDCLBACMBBCMBDCOBDCQBACQBDCSBDCTBACUBBCUBDCWBACWBDCYBACYBDCaBDCbBACcBBCcBDCeBDCgBACgBDCiBDCjBACkBBCkBDCmBACmBDCoBACoBDCqBDCrBACsBBCsBDCuBDCwBACwBDCyBDCzBAC0BBC0BDC2BAC2BDC4BAC4BDC6BDC7BAC8BBC8BDC+BDDABADABDDCBDDDBADEBBDEBDDGBADGBDDIBADIBDDKBDDLBADMBBDMBDDOBDDQBADQBDDSBDDTBADUBBDUBDDWBADWBDDYBADYBDDaBDDbBADcBBDcBDDeBDDgBADgBDDiBDDjBADkBBDkBDDmBADmBDDoBADoBDDqBDDrBADsBBDsBDDuBDDwBADwBDDyBDDzBAD0BBD0BDD2BAD2BDD4BAD4BBD4BDD5BBD6BDD6BHD7BHD8BAD8BDD8BHD9BHD+BDD+BHD-BH"]]}};
+const songSeconds = name => Math.round(SCORE[name].bars * 240 / SCORE[name].bpm * 44100) / 44100;
+const SCORE_ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-';
+function chipSong(name, out) {
+  const s = SCORE[name], a = audio.ctx;
+  s.notes = s.notes || s.parts.flatMap(([role, text]) => {
+    const list = [], at = i => SCORE_ABC.indexOf(text[i]);
+    for (let i = 0; i < text.length; i += 4) list.push([at(i) * 64 + at(i + 1), at(i + 2), at(i + 3), role]);
+    return list;
+  }).sort((p, q) => p[0] - q[0]);
+  const buses = {};
+  for (const [role, cut, vol] of [['lead', 3200, 0.085], ['pluck', 2600, 0.15], ['bass', 700, 0.26], ['comp', 1500, 0.022], ['drums', 9000, 0.42]]) {
+    const f = a.createBiquadFilter(), g = a.createGain();
+    f.type = 'lowpass'; f.frequency.value = cut; g.gain.value = vol;
+    f.connect(g); g.connect(out);
+    buses[role] = f;
+  }
+  return { s, buses, i: 0, base: 0, at: a.currentTime + 0.05, done: false };
+}
+function runChip(c) {                                       // programa las notas de los próximos 0,25 s
+  const a = audio.ctx, six = 15 / c.s.bpm / audio.rate;
+  if (c.done) return;
+  if (c.at < a.currentTime - 0.3) c.at = a.currentTime;      // tras un tirón no se amontonan las notas atrasadas
+  for (let guard = 0; guard < 160; guard++) {
+    const [step, len, pitch, role] = c.s.notes[c.i], wait = (step - c.base) * six;
+    if (c.at + wait > a.currentTime + 0.25) break;
+    c.at += wait; c.base = step;
+    chipNote(c.buses[role], role, pitch, c.at + (step % 2 ? c.s.swing * six : 0), len * six);
+    if (++c.i === c.s.notes.length) { c.i = 0; c.base -= 256; }
+  }
+}
+function chipNote(bus, role, pitch, at, dur) {
+  const a = audio.ctx, g = a.createGain(), end = role === 'drums' ? [0.16, 0.14, 0.12, 0.04, 0.2, 0.09, 0.5, 0.18, 0.04][pitch] : role === 'pluck' ? Math.max(0.25, dur) : dur * 0.92;
+  g.connect(bus);
+  if (role === 'drums') {
+    const loud = [1, 0.6, 0.45, 0.18, 0.2, 0.12, 0.35, 0.7, 0.2][pitch];
+    g.gain.setValueAtTime(loud, at); g.gain.exponentialRampToValueAtTime(0.001, at + end);
+    if (pitch === 0 || pitch === 7 || pitch === 1) {         // bombo, timbal y cuerpo de la caja
+      const o = a.createOscillator(), [f0, f1] = pitch === 0 ? [150, 42] : pitch === 7 ? [210, 90] : [220, 130];
+      o.frequency.setValueAtTime(f0, at); o.frequency.exponentialRampToValueAtTime(f1, at + end * 0.7);
+      o.connect(g); o.start(at); o.stop(at + end);
+    }
+    if (pitch !== 0 && pitch !== 7) {
+      const n = a.createBufferSource(), f = a.createBiquadFilter();
+      n.buffer = audio.noise; f.type = pitch < 3 ? 'bandpass' : 'highpass'; f.frequency.value = pitch < 3 ? 1900 : 7000;
+      n.connect(f); f.connect(g); n.start(at, Math.random() * 0.4); n.stop(at + end);
+    }
+    return;
+  }
+  const o = a.createOscillator(), hz = 440 * Math.pow(2, (pitch + 28 - 69) / 12) * audio.rate;      // en peligro también sube de tono
+  o.type = { lead: 'square', pluck: 'triangle', bass: 'sawtooth', comp: 'sawtooth' }[role];
+  o.frequency.setValueAtTime(hz, at);
+  if (role === 'lead' && dur > 0.3) { o.frequency.setValueAtTime(hz, at + 0.2); o.frequency.linearRampToValueAtTime(hz * 1.008, at + 0.26); o.frequency.linearRampToValueAtTime(hz * 0.994, at + 0.34); }
+  g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(1, at + 0.006);
+  g.gain.exponentialRampToValueAtTime(role === 'pluck' || role === 'comp' ? 0.02 : 0.45, at + Math.max(0.02, end));
+  g.gain.linearRampToValueAtTime(0, at + end + 0.03);
+  o.connect(g); o.start(at); o.stop(at + end + 0.04);
+}
+
+/* ---------- Efectos sintetizados de reserva ---------- */
 function envelope(vol, at, dur) {
   const g = audio.ctx.createGain();
-  g.gain.setValueAtTime(vol, at);
+  g.gain.setValueAtTime(vol * 0.55, at);
   g.gain.exponentialRampToValueAtTime(0.001, at + dur);
-  g.connect(audio.out);
+  g.connect(synthOut);
   return g;
 }
 function tone(type, from, to, dur, vol, delay = 0) {
@@ -6202,6 +6689,25 @@ function hiss(filter, from, to, dur, vol, delay = 0, q = 1) {
 }
 
 const SOUNDS = {
+  uiMove() { tone('square', 880, 700, 0.04, 0.12); },
+  uiOk() { tone('square', 520, 520, 0.06, 0.16); tone('square', 780, 780, 0.1, 0.16, 0.06); },
+  uiBack() { tone('square', 520, 340, 0.1, 0.16); },
+  uiPick() { hiss('lowpass', 2200, 200, 0.12, 0.7); tone('sine', 180, 60, 0.16, 0.8); tone('square', 660, 990, 0.12, 0.14, 0.03); },
+  deny() { tone('square', 170, 120, 0.12, 0.2); },
+  bell() { [0, 0.22].forEach(t => { tone('triangle', 880, 870, 0.9, 0.4, t); tone('sine', 1320, 1310, 0.6, 0.25, t); tone('sine', 2210, 2200, 0.3, 0.15, t); }); },
+  footstep() { hiss('lowpass', 900, 200, 0.05, 0.6); },
+  jump() { hiss('bandpass', 500, 1500, 0.12, 0.5, 0, 2); tone('sine', 150, 260, 0.09, 0.3); },
+  land() { hiss('lowpass', 700, 120, 0.12, 0.9); tone('sine', 110, 45, 0.12, 0.8); },
+  swing() { hiss('bandpass', 700, 2200, 0.13, 0.7, 0, 2); },
+  gore() { [0, 0.04, 0.1].forEach((t, i) => hiss('bandpass', 900 - i * 180, 240, 0.09, 0.8, t, 7)); },
+  power() { tone('sawtooth', 90, 420, 0.5, 0.3); hiss('bandpass', 400, 3200, 0.5, 0.5, 0, 3); },
+  ultReady() { [784, 988, 1318].forEach((f, i) => tone('triangle', f, f, 0.22, 0.35, i * 0.07)); },
+  zap() { for (let i = 0; i < 6; i++) { tone('sawtooth', rand(900, 2400), 120, 0.06, 0.3, i * 0.05); hiss('highpass', 4000, 2500, 0.05, 0.5, i * 0.05); } tone('sine', 120, 40, 0.3, 0.8); },
+  wave() { hiss('lowpass', 400, 2600, 0.3, 0.7); hiss('lowpass', 2600, 300, 0.5, 0.7, 0.28); },
+  shot() { hiss('lowpass', 5200, 500, 0.08, 1.2); tone('square', 240, 70, 0.05, 0.4); },
+  missile() { hiss('bandpass', 500, 2600, 0.4, 0.9, 0, 1.5); tone('sawtooth', 160, 320, 0.3, 0.2); },
+  crowd() { for (let i = 0; i < 26; i++) hiss('bandpass', rand(900, 2200), 800, 0.06, 0.35, i * 0.07 + rand(0, 0.05), 2); },
+  mechStep() { tone('sine', 85, 38, 0.1, 0.8); hiss('bandpass', 1500, 900, 0.05, 0.4, 0, 3); },
   tick() { hiss('bandpass', 1800, 600, 0.05, 0.3); },
   light() { hiss('lowpass', 2600, 300, 0.09, 0.7); tone('sine', 210, 70, 0.1, 0.6); },
   candleUp() { tone('square', 520, 1040, 0.09, 0.14); tone('triangle', 780, 1560, 0.12, 0.25, 0.03); hiss('highpass', 3000, 5000, 0.07, 0.2); },
@@ -6232,7 +6738,6 @@ const SOUNDS = {
   sand() { hiss('highpass', 2600, 5200, 0.16, 0.4); hiss('bandpass', 1500, 700, 0.24, 0.35, 0.04, 2); tone('triangle', 330, 620, 0.12, 0.2); },
   engine() { [0, 0.09, 0.18, 0.27].forEach((t, i) => { tone('sawtooth', 58 + i * 16, 96 + i * 26, 0.12, 0.34, t); hiss('lowpass', 500, 900, 0.1, 0.4, t); }); tone('sawtooth', 120, 210, 0.45, 0.32, 0.34); hiss('lowpass', 900, 380, 0.5, 0.5, 0.34); },
   clank() { tone('square', 340, 120, 0.09, 0.3); tone('triangle', 1250, 820, 0.2, 0.3, 0.01); hiss('bandpass', 2300, 1100, 0.12, 0.6, 0, 3); tone('sine', 95, 42, 0.2, 0.7); },
-  step() { tone('sine', 85, 38, 0.1, 0.5); hiss('bandpass', 1500, 900, 0.05, 0.18, 0, 3); },
   boom() { hiss('lowpass', 2000, 110, 0.34, 0.95); tone('sine', 120, 32, 0.34, 0.9); hiss('highpass', 2400, 1200, 0.08, 0.35); },
   growl() { tone('sawtooth', 62, 118, 0.55, 0.5); tone('square', 48, 84, 0.6, 0.22); hiss('lowpass', 420, 1300, 0.6, 0.6); tone('sawtooth', 150, 55, 0.6, 0.4, 0.5); hiss('lowpass', 1700, 260, 0.6, 0.6, 0.5); },
   victory() {
@@ -6241,19 +6746,155 @@ const SOUNDS = {
   }
 };
 
-function playSound(name) {
-  if (!audio.on || replaying || (game.match && game.match.attract) || !audio.ctx || audio.ctx.state !== 'running' || !SOUNDS[name]) return;
-  const now = audio.ctx.currentTime;
-  if (now - (audio.last[name] || -1) < 0.045) return;    // ráfagas: sin amontonar
-  audio.last[name] = now;
-  SOUNDS[name]();
+// Bucle de reserva calculado al vuelo: ruido y tonos que acaban donde empiezan.
+const synthLoops = {};
+function synthLoop(name) {
+  if (synthLoops[name]) return synthLoops[name];
+  const a = audio.ctx, R = a.sampleRate, secs = name === 'danger' ? 1 : 2, N = R * secs, b = synthLoops[name] = a.createBuffer(1, N, R), d = b.getChannelData(0);
+  const hum = (f, t) => Math.sin(Math.PI * 2 * f * t), n = audio.noise.getChannelData(0);
+  let low = 0;
+  for (let i = 0; i < N; i++) {
+    const t = i / R, w = n[i % n.length], swell = 0.5 - 0.5 * Math.cos(Math.PI * t);
+    low += (w - low) * { mist: 0.06, fire: 0.1, beast: 0.12, clash: 0.03 }[name] || 0;
+    d[i] = name === 'danger' ? hum(52, t) * Math.exp(-t * 16) + (t > 0.24 ? hum(46, t) * Math.exp(-(t - 0.24) * 16) * 0.7 : 0)
+      : name === 'electric' ? Math.sign(hum(50, t)) * 0.2 + (hum(7, t) > 0.7 ? w * 0.5 : 0)
+      : name === 'mist' ? low * (0.6 + swell)
+      : name === 'fire' ? low * 1.4 + (Math.abs(w) > 0.9995 ? w * 0.8 : 0)
+      : name === 'beast' ? low * swell * 1.8
+      : name === 'candles' ? (i % (R >> 3) < 300 ? w * 0.4 : 0)
+      : name === 'mech' ? (hum(44, t) + hum(66, t) * 0.6 + hum(88, t) * 0.4) * (0.35 + 0.15 * hum(11, t))
+      : low * 2 + hum(38, t) * 0.4;
+  }
+  return b;
 }
 
-const soundLabel = () => T(audio.on ? 'SONIDO: SÍ' : 'SONIDO: NO');
-function toggleSound() {
-  audio.on = !audio.on;
-  try { localStorage.setItem('friends-combat-sound', audio.on ? 'on' : 'off'); } catch (err) { /* sin almacenamiento */ }
-  playSound('block');
+/* ---------- Oído: convierte lo que pasa en sonidos ----------
+   Compara cada imagen con la anterior, así que la lógica no necesita llamadas nuevas. */
+const heard = { scene: '', depth: 0, menu: null, match: null, phase: '', round: 0, second: 0, side: [{}, {}], shots: new WeakSet() };
+const sceneDepth = () => ({ menu: game.menu.page === 'home' ? 0 : 1, select: 2, stage: 3, match: 4, victory: 5, pad: 1, cup: { setup: 2, slot: 3, bracket: 3, sim: 3 }[cup.view] }[game.screen]);
+
+function listenMenus() {
+  const m = game.menu, s = game.select, scene = game.screen + (game.screen === 'menu' ? m.page : game.screen === 'cup' ? cup.view : '') + (game.paused ? 'P' + (game.pausePage || '') : '') + (net.panel || '');
+  const now = { row: m.row, focus: game.focus, chars: m.chars.join(), skins: m.skins.join(), stage: m.stage, cup: cup.focus[cup.view], opt: [cup.edit, cup.fill, cup.rounds, cup.stage, cup.shuffle, ...cup.slots.map(o => o.kind + o.char + o.skin), m.mode, m.rounds, audio.set.bgm, audio.set.sfx, audio.set.mute].join(), lang: language,
+                ready: s ? s.ready.filter(Boolean).length : 0, step: s ? s.step.join() : '' }, was = heard.menu;
+  heard.menu = now;
+  if (scene !== heard.scene) {
+    const depth = sceneDepth(), first = !heard.scene;
+    if (first || game.screen === 'victory' || (game.screen === 'cup' && heard.depth === 4)) { /* la victoria trae su propia fanfarria */ }
+    else if (game.screen === 'match' && heard.depth !== 4) playSound('uiStart');
+    else playSound(depth < heard.depth || (depth === heard.depth && !game.paused && !net.panel) ? 'uiBack' : 'uiOk');
+    heard.scene = scene; heard.depth = depth;
+    return;
+  }
+  if (!was || (game.screen === 'match' && !game.paused)) return;
+  if (now.lang !== was.lang) playSound('uiOk');
+  else if (now.ready !== was.ready) playSound(now.ready > was.ready ? 'uiPick' : 'uiBack');
+  else if (now.opt !== was.opt) playSound('uiToggle');
+  else if (now.chars !== was.chars || now.row !== was.row || now.focus !== was.focus || now.stage !== was.stage || (now.cup !== was.cup && game.screen === 'cup')) playSound('uiMove');
+  else if (now.skins !== was.skins) playSound('uiSkin');
+  else if (now.step !== was.step) playSound('uiOk');
+}
+
+function listenFighter(f, i) {
+  const was = heard.side[i], at = { x: f.x }, ult = f.def.ult, fx = ult && ult.fx, walking = f.state === 'walk' && !f.beast;
+  const now = heard.side[i] = { f, state: f.state, airborne: f.airborne, jumps: f.airJumps, attack: f.attackId, ultTime: f.ultTime, ready: f.ultReady, denied: Math.max(f.ultDenied, f.energyDenied),
+                                step: walking ? Math.floor((f.stateFrame + 9) / 18) : 0 };
+  if (fx && f.ultTime > 0 && f.state !== 'ko') { if (SOUND_BANK.loops[fx]) startLoop('ult' + i, fx, f.x); } else stopLoop('ult' + i);
+  if (was.f !== f) return;
+
+  if (now.airborne && !was.airborne && f.state === 'jump') playSound('jump', at);
+  if (now.jumps < was.jumps && f.def.doubleJump) {
+    const kind = f.def.doubleJump.kind;
+    if (kind !== 'dog' && kind !== 'sand') playSound(kind, at);        // el caniche y la arena ya suenan al dibujarse
+  }
+  if (!now.airborne && was.airborne) playSound(f.state === 'ko' || f.state === 'hitstun' ? 'fall' : 'land', { ...at, vol: f.state === 'hitstun' ? 0.6 : 1 });
+  if (now.step > was.step) playSound('step', at);
+  if (now.state === 'guard' && was.state !== 'guard' && was.state !== 'hitstun') playSound('guard', at);
+  if (now.attack !== was.attack && f.attack && !f.attack.fire && f.stateFrame < f.attack.startupFrames + 2 && !f.connected) {
+    playSound(f.beast ? (fx === 'mech' ? 'servo' : f.state === 'special' ? 'bite' : 'claw') : f.state === 'special' ? 'swingSpecial' : f.airborne ? 'swingAir' : f.state === 'heavy' ? 'swingHeavy' : 'swingLight', at);
+  }
+  if (now.denied > was.denied) playSound('deny', at);
+  if (now.ready && !was.ready) playSound('ultReady', at);
+  if (now.state === 'ulti' && was.state !== 'ulti') { playSound('ultCast', at); playSound(fx + 'Cast', at); duckMusic(0.5, 0.7); }
+  if (was.state === 'ulti' && now.state !== 'ulti' && !now.ultTime) playSound('ultCut', at);
+  if (now.ultTime > 0 && !was.ultTime) { playSound('ultOn', at); playSound(fx + 'On', at); duckMusic(0.4, 0.8); }
+  if (!now.ultTime && was.ultTime > 0 && f.state !== 'ko') playSound('ultOff', at);
+}
+
+function listenMatch(m) {
+  const fresh = heard.match !== m || (m.phase === 'intro' && heard.phase !== 'intro');
+  if (fresh) {                                              // asalto nuevo: silencio total del anterior
+    stopWorldSounds();
+    heard.match = m; heard.phase = m.phase === 'intro' ? '' : m.phase; heard.side = [{}, {}]; heard.second = 0;
+  }
+  if (m.phase !== heard.phase) {
+    if (m.phase === 'intro') { playSound('round'); }
+    else if (m.phase === 'fight') { playSound('fight'); playSound('bell'); }
+    else if (m.phase === 'roundEnd') {
+      const ko = m.fighters.some(f => f.hp <= 0);
+      playSound(ko ? 'koSting' : 'timeUp');
+    }
+    heard.phase = m.phase;
+  }
+  m.fighters.forEach(listenFighter);
+  for (const p of m.projectiles) {
+    if (heard.shots.has(p)) continue;
+    heard.shots.add(p);
+    const name = { bullet: 'shot', mist: 'wave', missile: 'missile' }[p.kind];     // llamas y velas suenan desde updateFire
+    if (name && p.life > p.max - 4) playSound(name, { x: p.x });
+  }
+  const second = Math.ceil(m.timeLeft / 60);
+  if (m.phase === 'fight' && second !== heard.second && second <= 10 && second > 0) playSound('timeTick', { rate: second <= 3 ? 1.25 : 1 });
+  heard.second = second;
+  if (m.clash) startLoop('clash', 'clash', m.clash.x); else stopLoop('clash', 0.1);
+}
+const inDanger = m => m.phase === 'fight' && m.fighters.some(f => f.hp > 0 && f.hp / f.def.maxHp < DANGER.hp);
+
+// Golpe: impacto, sangre y hueco en la música según lo fuerte que sea.
+function playHit(kind, { x, ko, blocked, air, low, bleeds }) {
+  const at = { x };
+  playSound(ko ? 'ko' : blocked ? 'block' : air && (kind === 'light' || kind === 'heavy') ? 'air' : kind, { ...at, vol: air && kind === 'light' ? 0.85 : 1 });
+  if (bleeds && !ko && kind !== 'tick') {
+    if (kind === 'special' || kind === 'ult' || low && kind === 'heavy') playSound('goreBig', at);
+    else if (kind === 'heavy' || low) playSound('gore', at);
+  }
+  if (ko) duckMusic(0.15, 1.2);
+  else if (kind === 'special' && !blocked) duckMusic(0.55, 0.18);
+}
+
+function listenGame() {
+  if (audio.toast > 0) audio.toast--;
+  const m = game.match, real = m && !m.attract, playing = real && game.screen === 'match';
+  listenMenus();
+  if (!audible()) return;
+  if (playing && !game.paused) listenMatch(m);
+  else if (!playing && heard.match) {                       // fuera del combate no queda nada sonando
+    heard.match = null; heard.phase = '';
+    if (game.screen !== 'victory') stopWorldSounds();
+    else for (const key of Object.keys(audio.loops)) stopLoop(key);
+  }
+  if (game.paused) for (const key of Object.keys(audio.loops)) stopLoop(key, 0.1);
+
+  const danger = playing && inDanger(m), over = playing && m.phase === 'roundEnd', last = over && isMatchOver(m);
+  if (danger && !game.paused) startLoop('danger', 'danger'); else stopLoop('danger');
+  setMusicRate(danger ? DANGER.rate : 1);
+  muffleMusic(!!(playing && (game.paused || over)), game.paused ? 0.45 : 0.55);
+  if (game.screen === 'pad') setMusic(null);
+  else if (game.screen === 'menu') setMusic('menu');
+  else if (game.screen === 'victory') setMusic(game.victoryFrame > 215 ? 'victory' : null, game.victoryFrame > 215 ? 0.4 : 0.3);      // primero, la fanfarria
+  else if (cupCrowned()) setMusic(cup.anim.t >= cup.anim.total ? 'victory' : null, 0.4);
+  else if (playing) setMusic(last && m.phaseFrame > 40 ? null : STAGES[m.stage].id, last ? 1.6 : 0.9);
+  else { setMusic('select'); if (game.screen === 'stage') loadMusic(STAGES[game.menu.stage].id); }       // el tema del escenario marcado va cargando
+  if (audio.music && audio.music.chip) runChip(audio.music.chip);
+}
+function drawSoundToast(c) {
+  if (!(audio.toast > 0)) return;
+  const text = soundLabel(), w = typeWidth(text, 'm') + 46;
+  c.globalAlpha = Math.min(1, audio.toast / 15);
+  slab(c, 480 - w / 2, 58, w, 26, 'dark', 0.1);
+  icon(c, 'sound', 480 - w / 2 + 10, 63, audio.set.mute ? UI.mute : UI.gold);
+  type(c, text, 480 + 10, 66, { size: 'm', align: 'center' });
+  c.globalAlpha = 1;
 }
 
 
@@ -6265,27 +6906,29 @@ function setPaused(value) {
     if (value !== game.paused) net.ls.wantPause = true;
     return;
   }
-  if (value && !game.paused) game.focus = 0;
+  if (value && !game.paused) { game.focus = 0; game.pausePage = ''; }
   game.paused = value;
 }
 
 function goToSelect() {
+  cup.live = null;
   game.screen = 'select';
   game.select = { ready: [false, false], step: ['char', 'char'], active: 0 };
   game.demo = null;
   leaveFight();
 }
 
-// page: 'home' (principal) | 'play' (modo y rondas) | 'controls' | 'language'
+// page: 'home' (principal) | 'play' (modo y rondas) | 'controls' | 'sound' | 'language'
 function setMenuPage(page) {
   const from = game.menu.page;                       // al volver, el foco queda donde estaba
   game.menu.page = page;
   game.menu.row = page === 'language' ? LANGUAGES.findIndex(l => l.id === language) : page === 'play' ? 3
-    : page === 'home' ? Math.max(0, ['play', 'controls', 'language'].indexOf(from)) : 0;
+    : page === 'home' ? Math.max(0, ['play', 'cup', 'controls', 'sound', 'language'].indexOf(from)) : 0;
 }
 
 function goToMenu(page = 'home') {
   if (page === 'home') game.menu.page = 'home';      // desde un combate: foco en JUGAR
+  cup.live = null;
   setMenuPage(page);
   game.screen = 'menu';
   game.paused = false;
@@ -6303,12 +6946,21 @@ function leaveFight() {
 // Filas del menú: la misma descripción sirve para teclado, ratón y dibujo.
 function menuRows() {
   const menu = game.menu, wide = 192, gap = 8, x0 = 24;
-  const single = (key, label, y, click, extra = {}) => ({ key, y, move() {}, cells: [{ x: 30, y, w: 226, h: 40, label, click, ...extra }] });
+  const single = (key, label, y, click, extra = {}) => ({ key, y, move() {}, cells: [{ x: 30, y, w: 226, h: 34, label, click, ...extra }] });
   if (menu.page === 'home') return [
-    single('play', T('JUGAR'), 156, () => setMenuPage('play'), { primary: true, icon: 'fist' }),
-    single('controls', T('CONTROLES'), 206, () => setMenuPage('controls'), { icon: 'pad' }),
-    single('language', T('IDIOMA'), 256, () => setMenuPage('language'), { icon: 'globe' })
+    single('play', T('JUGAR'), 142, () => setMenuPage('play'), { primary: true, icon: 'fist' }),
+    single('cup', T('TORNEO'), 180, openCup, { icon: 'cup' }),
+    single('controls', T('CONTROLES'), 218, () => setMenuPage('controls'), { icon: 'pad' }),
+    single('sound', T('SONIDO'), 256, () => setMenuPage('sound'), { icon: 'sound' }),
+    single('language', T('IDIOMA'), 294, () => setMenuPage('language'), { icon: 'globe' })
   ];
+  if (menu.page === 'sound') {
+    const levels = (bus, label, y) => ({ key: bus, y, label,
+      cells: VOLUME_STEPS.map((v, i) => ({ x: x0 + i * 120, y, w: 112, h: 44, label: v + '%', selected: audio.set[bus] === i, click: () => { audio.set[bus] = i; applyVolumes(); } })),
+      move: d => { audio.set[bus] = clamp(audio.set[bus] + d, 0, VOLUME_STEPS.length - 1); applyVolumes(); } });
+    return [levels('bgm', T('MÚSICA'), 84), levels('sfx', T('EFECTOS'), 164),
+      { key: 'mute', y: 236, move: toggleSound, cells: [{ x: x0, y: 236, w: 292, h: 44, icon: 'sound', label: soundLabel() + '  (M)', click: toggleSound }] }];
+  }
   if (menu.page === 'language') return LANGUAGES.map((l, i) =>
     single(l.id, l.name, 88 + i * 66, () => setLanguage(l.id), { x: 150, w: 340, h: 52, flag: l.id, zoom: 1.5, selected: l.id === language }));
   if (menu.page === 'controls') return [];
@@ -6337,9 +6989,15 @@ function dialogButtons() {
     { x: 26, y: 294, w: 190, h: 40, label: T('REVANCHA'), icon: 'retry', primary: true, click: requestRematch },
     { x: 226, y: 294, w: 206, h: 40, label: T('VOLVER AL MENÚ'), icon: 'home', click: requestMenu }
   ];
-  const options = [[T('CONTINUAR'), () => setPaused(false), 'play'], [T('VOLVER AL MENÚ'), requestMenu, 'home']];
+  const page = name => () => { game.pausePage = name; game.focus = 0; };
+  let options = [[T('CONTINUAR'), () => setPaused(false), 'play'], [T(cup.live ? 'VOLVER AL CUADRO' : 'VOLVER AL MENÚ'), requestMenu, 'home']];
   if (touchUi.capable) options.push([touchLabel(), cycleTouchMode, 'touch']);
-  options.push([soundLabel(), toggleSound, 'sound']);
+  options.push([T('SONIDO'), page('sound'), 'sound']);
+  if (game.pausePage === 'sound') {                // cada pulsación sube un paso y del máximo vuelve a cero
+    const level = bus => VOLUME_STEPS[audio.set[bus]] + '%';
+    options = [[T('MÚSICA') + ': ' + level('bgm'), () => cycleVolume('bgm'), 'sound'], [T('EFECTOS') + ': ' + level('sfx'), () => cycleVolume('sfx'), 'fist'],
+      [soundLabel(), toggleSound, 'sound'], [T('VOLVER'), page(''), 'back']];
+  }
   return options.map(([label, click, icon], i) => ({ x: 30, y: 126 + i * 46, w: 226, h: 38, label, click, icon }));
 }
 
@@ -6372,7 +7030,7 @@ function updateMenu() {
   if (h) rows[menu.row].move(h);
   if (confirmPressed()) {
     if (rows[menu.row].cells.length === 1) rows[menu.row].cells[0].click();
-    else goToSelect();
+    else if (page === 'play') goToSelect();
   }
 }
 
@@ -6471,6 +7129,7 @@ function updateSelect() {
   if (pointer.clicked && inside(selectBackButton)) { goToMenu('play'); return; }
   if (pointer.clicked && wasReady && inside(selectFightButton)) { goToStage(); return; }
   if (clickSkinArrows([0, 1])) return;
+  for (const i of nickSides()) if (anyPressed(i ? 'KeyB' : 'KeyN') || (pointer.clicked && inside(nickBox(i)))) { editQuickNick(i); return; }
   selectCards().forEach((card, i) => {
     if (!inside(card)) return;
     if (pointer.clicked) { setChar(s.active, i); lockFighter(s.active); }
@@ -6574,6 +7233,7 @@ function update() {
   else if (game.screen === 'select') { if (netOn('p2p')) updateNetSelect(); else updateSelect(); if (game.screen === 'select') selectPreview(); }
   else if (game.screen === 'stage') { updateStageSelect(); if (game.screen === 'stage') selectPreview(); }
   else if (game.screen === 'victory') updateVictory();
+  else if (game.screen === 'cup') updateCup();
   else if (anyPressed('Escape', 'KeyP')) setPaused(!game.paused);
   else if (game.paused) updateDialog();
   else updateMatch();
@@ -7070,7 +7730,7 @@ function drawHud(c, m) {
     const rect = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(X(x, w), y, w, h); };
 
     // Nombre
-    const name = m.mode.tags[i] + '  ' + f.def.name;
+    const name = hudName(m, i);
     drawText(c, name, flip ? CONFIG.width - 24 : 24, 6, { align: flip ? 'right' : 'left', ...ink });
 
     // Vida: se vacía desde el borde exterior hacia el centro
@@ -7126,6 +7786,7 @@ function drawHud(c, m) {
   c.fillRect(292, 8, 56, 36);
   drawText(c, String(secs).padStart(2, '0'), 320, 12,
     { scale: 4, align: 'center', color: secs <= 10 ? '#ff7a5c' : PAL.cream });
+  if (cup.live === 'cup') drawText(c, roundName(cup.run, cup.next.r), 320, 49, { align: 'center', color: PAL.yellow, outline: PAL.ink });
 }
 
 function drawUltBanner(c, b) {
@@ -7548,6 +8209,7 @@ function slabShine(c, x, y, w, h, phase) {
 
 // Icono blanco teñido. Mide 16 px (o 16 x zoom).
 function icon(c, name, x, y, color = UI.cream, zoom = 1) {
+  if (name === 'cup') { drawTrophy(c, x + 1, y + 1, zoom); return; }
   if (!ui.img.icons) return;
   const cv = uiArt('i|' + name + color, 32, 32, t => {
     t.drawImage(ui.img.icons, -UI_DATA.at[name], 0);
@@ -7746,7 +8408,7 @@ function renderMenu(c) {
       type(c, names, 626, 337, { size: 'm', align: 'right', outline: UI.ink });
       c.globalAlpha = 1;
     }
-  } else drawHeader(c, T({ play: 'JUGAR', language: 'IDIOMA', controls: 'CONTROLES' }[page]));
+  } else drawHeader(c, T({ play: 'JUGAR', language: 'IDIOMA', controls: 'CONTROLES', sound: 'SONIDO' }[page]));
   if (page === 'controls') { renderControls(c); return; }
 
   rows.forEach((row, i) => {
@@ -7764,7 +8426,7 @@ function renderMenu(c) {
   });
   if (page === 'play') type(c, T(MODES[game.menu.mode].about), 24, 160, { color: UI.mute });
 
-  const line = T('{0} ELEGIR     {1} CONFIRMAR     {2} ATRÁS', page === 'play' ? '↑/↓/←/→' : '↑/↓', hint(0, 'cross', 'ENTER'), hint(0, 'circle', 'ESC'));
+  const line = T('{0} ELEGIR     {1} CONFIRMAR     {2} ATRÁS', page === 'play' || page === 'sound' ? '↑/↓/←/→' : '↑/↓', hint(0, 'cross', 'ENTER'), hint(0, 'circle', 'ESC'));
   if (!touchUi.active) drawHints(c, home ? line.split(/\s{3,}/).slice(0, 2).join('     ') : line, footX(), 344);
   if (touchUi.capable) drawButton(c, { ...touchToggleButton, label: touchLabel() }, inside(touchToggleButton));      // en ordenador no hace falta
 }
@@ -7888,7 +8550,8 @@ function renderSelect(c) {
     drawSign(c, name, clamp(x - name.w / 2, 8, 630 - name.w) + off, 314);
     const turn = isVersus() || s.active === i;
     type(c, s.ready[i] ? T('¡LISTO!') : s.step[i] === 'skin' ? T('ELIGE ROPA') : turn ? T('ELIGIENDO...') : T('EN ESPERA'), x + off, 345, { align: 'center', color: s.ready[i] ? '#8df0a4' : turn ? UI.gold : UI.mute, outline: UI.ink });
-    sideTag(c, mode.tags[i], x + off, 40, i);
+    const tag = nickSides().includes(i) ? mode.tags[i] + '  ·  ' + T('APODO') + (touchUi.active || padFor(i) ? '' : i ? ' (B)' : ' (N)') : mode.tags[i];      // se toca para cambiarlo
+    sideTag(c, tag, x + off, 40, i);
     if (skinCount(i) > 1) drawSkinBar(c, i);
   });
 
@@ -7916,7 +8579,7 @@ function renderSelect(c) {
       c.fillRect(x0, y - 3, x1 - x0, t); c.fillRect(x0, y + h, x1 - x0, t);
       if (!both || !p) c.fillRect(x - 3, y - 3, t, h + 6);
       if (!both || p) c.fillRect(x + w, y - 3, t, h + 6);
-      sideTag(c, mode.tags[p], p ? x + w - 12 : x + 12, y - 7, p);
+      sideTag(c, plainTags(mode)[p], p ? x + w - 12 : x + 12, y - 7, p);
     });
     c.globalAlpha = 1;
   });
@@ -8016,7 +8679,7 @@ function renderPause(c) {
     drawButton(c, b, game.focus === i);
     c.restore();
   });
-  const names = m.fighters.map(f => f.def.name), score = m.wins.join(' - ');
+  const names = m.fighters.map((f, i) => pickedName(m, i)), score = m.wins.join(' - ');
   const mid = 470, w = typeWidth(score, 'l');
   type(c, score, mid, 327, { size: 'l', align: 'center', color: UI.gold, outline: UI.ink });
   type(c, names[0], mid - w / 2 - 10, 329, { size: 'm', align: 'right', outline: UI.ink });
@@ -8032,7 +8695,7 @@ function warmUi() {
   if (warmLanguage !== language) {
     warmLanguage = language;
     const title = text => () => sign(T(text), TITLE_STYLE), dry = document.createElement('canvas').getContext('2d');
-    warmList = [() => veil(dry, 'page', pageVeil), title('JUGAR'), title('CONTROLES'), title('IDIOMA'), () => veil(dry, 'select', selectVeil), title('ELIGE LUCHADOR'),
+    warmList = [() => veil(dry, 'page', pageVeil), title('JUGAR'), title('CONTROLES'), title('SONIDO'), title('TORNEO'), title('IDIOMA'), () => veil(dry, 'select', selectVeil), title('ELIGE LUCHADOR'),
       () => veil(dry, 'stage', stageVeil), title('ELIGE ESCENARIO'), () => veil(dry, 'pause', PAUSE_VEIL), () => sign(T('PAUSA'), PAUSE_STYLE), () => sign(T('¡VICTORIA!'), WIN_STYLE),
       ...['red', 'dark', 'gold'].map(kind => () => slab(dry, 0, 0, 192, 84, kind, 0.1)),
       ...ROSTER.flatMap(def => ['p1', 'p2'].map(pal => () => sign(def.name, { ...NAME_STYLE, pal }))),
@@ -8043,7 +8706,7 @@ function warmUi() {
 
 /* ---------- Cambio de pantalla ---------- */
 function trackScene() {
-  const scene = game.screen + (game.screen === 'menu' ? game.menu.page : '') + (game.paused ? '-pausa' : '');
+  const scene = game.screen + (game.screen === 'menu' ? game.menu.page : game.screen === 'cup' ? cup.view : '') + (game.paused ? '-pausa' : '');
   if (scene !== ui.scene) { ui.scene = scene; ui.start = game.tick; }
   if (game.screen !== ui.screen) {
     if (ui.screen && game.screen !== 'victory' && game.screen !== 'pad') ui.wipe = game.tick;
@@ -8074,6 +8737,7 @@ function render() {
   else if (game.screen === 'select') renderSelect(ctx);
   else if (game.screen === 'stage') renderStageSelect(ctx);
   else if (game.screen === 'victory') renderVictory(ctx, m);
+  else if (game.screen === 'cup') renderCup(ctx);
   else {
     renderWorld(ctx, m);
     drawHud(ctx, m);
@@ -8085,8 +8749,778 @@ function render() {
   drawReveal(ctx);
   drawNetBadge(ctx);
   drawPadStatus(ctx);
+  drawSoundToast(ctx);
   warmUi();
 }
+
+
+/* =====================================================================
+   10C. TORNEO
+   ---------------------------------------------------------------------
+   De 1 a 8 plazas (persona, bot o vacía). Los huecos del cuadro son pases
+   directos: nunca se añade un bot que nadie haya pedido.
+     cup ........... configuración y estado; se guarda en este dispositivo
+     cup.run ....... torneo en marcha: { players, seed, events }. El cuadro sale
+                     siempre de repasar `events`, así que se puede repetir entero
+     cupItems() .... botones de cada vista: sirven para teclado, mando, ratón y dibujo
+     cupSteps() .... guion de la animación: reparto, un paso por resultado y corona
+   El combate es el normal (createMatch): aquí solo se decide quién pelea y se
+   recoge quién gana en showVictory().
+   ===================================================================== */
+const CUP = { slots: 8, nick: 12, bout: 132, quick: 46, bye: 26, crown: 120 };
+const cleanNick = text => String(text || '').toUpperCase().replace(/[^A-Z0-9ÁÉÍÓÚÜÑÖŐŰ .\-!?+]/g, '').replace(/\s+/g, ' ').trimStart().slice(0, CUP.nick);
+const readStore = key => { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (err) { return null; } };
+const writeStore = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch (err) { /* sin almacenamiento */ } };
+
+const cup = {
+  view: 'setup',             // 'setup' | 'slot' | 'bracket' | 'sim'
+  slots: Array.from({ length: CUP.slots }, (_, i) => ({ kind: i < 4 ? 'human' : 'empty', nick: '', char: i % ROSTER.length, skin: 0 })),
+  fill: 0,                   // bots: 0 (ninguno), 4 u 8 (completar hasta ahí) o null (puestos a mano)
+  rounds: 1, stage: -1, shuffle: true,       // stage -1 = al azar en cada combate
+  run: null, next: null, anim: null,
+  live: null,                // combate en juego: null | 'cup' | 'practice'
+  mode: null, sides: null, stale: false,
+  edit: 0, focus: {}, t: 0, settled: 0, demo: null, champ: null
+};
+
+/* ---------- Apodos ---------- */
+const quickNicks = [0, 1].map(i => cleanNick((readStore('friends-combat-nicks') || [])[i]));      // partida rápida: P1 y P2
+// Modo de juego con los apodos puestos (solo personas; la CPU conserva su etiqueta).
+function withNicks(mode) {
+  if (!quickNicks.some((n, i) => n && !mode.cpu[i])) return mode;
+  return Object.create(mode, { base: { value: mode }, tags: { get: () => mode.tags.map((t, i) => mode.cpu[i] ? t : quickNicks[i] || t) } });
+}
+const plainTags = mode => (mode.base || mode).tags;                          // P1, P2, CPU: donde no cabe un apodo
+function hudName(m, i) {
+  const tag = m.mode.tags[i], name = m.fighters[i].def.name;
+  return tag.startsWith(name) ? tag : tag + '  ' + name;
+}
+const pickedName = (m, i) => m.mode.base || m.mode.nicks ? m.mode.tags[i] : m.fighters[i].def.name;
+const nickSides = () => netOn('p2p') ? [] : [0, 1].filter(i => !currentMode().cpu[i]);
+const nickBox = i => ({ x: i ? 477 : 13, y: 34, w: 150, h: 24 });
+function editQuickNick(i) {
+  openNick({ title: plainTags(currentMode())[i], value: quickNicks[i], normal: plainTags(currentMode())[i],
+             save: v => { quickNicks[i] = v; writeStore('friends-combat-nicks', quickNicks); } });
+}
+
+// Editor de apodo: usa el panel HTML, el único sitio donde un móvil saca su teclado.
+let nickEdit = null;
+function openNick(edit) { nickEdit = { ...edit }; openPanel('nick'); const input = $('net-body').querySelector('input'); if (input) { input.focus(); input.select(); } }
+function closeNick(save) {
+  if (save) nickEdit.save(cleanNick(nickEdit.value).trim());
+  nickEdit = null;
+  closePanel();
+  applyLanguage();                                   // devuelve el título del panel
+}
+function nickPanel() {
+  const input = document.createElement('input'), parts = [];
+  pixelLabel($('net-title'), [T('APODO') + ': ' + nickEdit.title], innerWidth < 420 ? 1.5 : 2.5, PAL.cream);
+  Object.assign(input, { type: 'text', maxLength: CUP.nick, value: nickEdit.value, placeholder: nickEdit.normal, autocomplete: 'off', spellcheck: false });
+  input.setAttribute('aria-label', T('APODO'));
+  input.setAttribute('autocapitalize', 'characters');
+  input.addEventListener('input', () => { nickEdit.value = input.value = cleanNick(input.value); });
+  input.addEventListener('keydown', e => {
+    if (!['Enter', 'NumpadEnter', 'Escape'].includes(e.code)) return;
+    e.preventDefault(); e.stopPropagation();
+    closeNick(e.code !== 'Escape');
+  });
+  parts.push(input);
+  if (pads.list.length) {                            // sin teclado a mano: letras para el mando
+    const grid = document.createElement('div');
+    grid.className = 'n-keys';
+    for (const ch of 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ0123456789-.!?') {
+      const b = panelButton(ch, () => { nickEdit.value = input.value = cleanNick(input.value + ch); }, 'dark');
+      b.classList.add('n-key'); grid.append(b);
+    }
+    const space = panelButton(T('ESPACIO'), () => { nickEdit.value = input.value = cleanNick(input.value + ' '); }, 'dark');
+    const del = panelButton(T('BORRAR'), () => { nickEdit.value = input.value = input.value.slice(0, -1); }, 'dark');
+    for (const b of [space, del]) b.classList.add('n-key');
+    grid.append(space, del);
+    parts.push(grid);
+  }
+  parts.push(paragraph(T('Hasta {0} letras. Vacío: se usa el nombre normal.', CUP.nick), 'small'),
+    buttonRow(panelButton(T('GUARDAR'), () => closeNick(true)), panelButton(T('QUITAR'), () => { nickEdit.value = ''; closeNick(true); }, 'dark'), panelButton(T('VOLVER'), () => closeNick(false), 'dark')));
+  return parts;
+}
+// Cruceta sobre el panel de apodo: va al elemento más cercano en esa dirección.
+function padNick(name) {
+  const items = [...$('net-body').querySelectorAll('button, input')], now = items.includes(document.activeElement) ? document.activeElement : null;
+  if (name === 'cross') { if (now && now.tagName === 'BUTTON') now.click(); else items[Math.min(1, items.length - 1)].focus(); return; }
+  if (name === 'circle') { closeNick(false); return; }
+  if (name === 'options') { closeNick(true); return; }
+  const dir = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[name];
+  if (!dir) return;
+  const box = el => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, el }; };
+  if (!now) { items[0].focus(); return; }
+  const next = nearestItem(items.map(box), box(now), ...dir);
+  if (next) next.el.focus();
+}
+
+/* ---------- Plazas ---------- */
+const cupActive = () => cup.slots.map((s, i) => i).filter(i => cup.slots[i].kind !== 'empty');
+const cupCount = kind => cup.slots.filter(s => s.kind === kind).length;
+const saveCup = () => writeStore('friends-combat-cup', { slots: cup.slots, fill: cup.fill, rounds: cup.rounds, stage: cup.stage, shuffle: cup.shuffle, run: cup.run });
+
+// Nombre de cada plaza: apodo o luchador; si se repite, lleva número.
+function cupNames() {
+  const seen = {}, out = [];
+  cup.slots.forEach((s, i) => {
+    if (s.kind === 'empty') return;
+    const base = s.nick || ROSTER[s.char].name, n = seen[base] = (seen[base] || 0) + 1;
+    out[i] = n > 1 ? base.slice(0, CUP.nick - 2) + ' ' + n : base;
+  });
+  return out;
+}
+function makeBot(s) {
+  const used = cup.slots.filter(o => o !== s && o.kind !== 'empty').map(o => o.char), free = ROSTER.map((d, i) => i).filter(i => !used.includes(i));
+  s.kind = 'bot'; s.nick = '';
+  s.char = free.length ? free[randInt(0, free.length - 1)] : randInt(0, ROSTER.length - 1);
+  s.skin = randInt(0, skinsOf(ROSTER[s.char]).length - 1);
+}
+function applyFill() {
+  if (cup.fill === null) return;
+  const want = Math.max(0, cup.fill - cupCount('human'));
+  const bots = cup.slots.filter(s => s.kind === 'bot');
+  while (bots.length > want) bots.pop().kind = 'empty';
+  for (const s of cup.slots) if (s.kind === 'empty' && bots.length < want) { makeBot(s); bots.push(s); }
+}
+function setHumans(d) {
+  const { slots } = cup;
+  if (d > 0) { const s = slots.find(o => o.kind === 'empty') || slots.find(o => o.kind === 'bot'); if (s) { s.kind = 'human'; s.nick = ''; } }
+  else if (cupCount('human') > 1) { const s = slots.filter(o => o.kind === 'human').pop(); s.kind = 'empty'; s.nick = ''; }
+  if (cup.fill !== null && cup.fill <= cupCount('human')) cup.fill = 0;
+  applyFill();
+  saveCup();
+}
+function cycleFill() {
+  const steps = [0, 4, 8].filter(n => !n || n > cupCount('human')), at = steps.indexOf(cup.fill);
+  cup.fill = steps[(at + 1) % steps.length];
+  applyFill();
+  saveCup();
+}
+function cycleKind() {
+  const s = cup.slots[cup.edit];
+  if (s.kind === 'human') makeBot(s); else s.kind = s.kind === 'bot' ? 'empty' : 'human';
+  cup.fill = cupCount('bot') ? null : 0;
+  saveCup();
+}
+const fillLabel = () => { const n = cupCount('bot'); return !n ? T('NO') : cup.fill ? T('HASTA {0}', cup.fill) : T('A MANO ({0})', n); };
+
+/* ---------- Cuadro ----------
+   Orden de cabezas de serie: los pases directos caen siempre contra un jugador,
+   nunca dos seguidos, y se reparten por el cuadro. */
+function seedOrder(size) {
+  let list = [0];
+  while (list.length < size) list = list.flatMap(s => [s, list.length * 2 - 1 - s]);
+  return list;
+}
+const cupSize = run => run.seed.length;
+const cupRounds = run => Math.log2(cupSize(run));
+// rows[r][i] = jugador en esa casilla (null = pase libre, undefined = por decidir), tras los primeros `upTo` resultados.
+function cupTree(run, upTo = run.events.length) {
+  const rows = [run.seed.slice()];
+  for (let r = 1; r <= cupRounds(run); r++) rows.push(new Array(cupSize(run) >> r).fill(undefined));
+  for (const e of run.events.slice(0, upTo)) rows[e.r + 1][e.i] = e.win;
+  return rows;
+}
+const cupChampion = run => run ? cupTree(run)[cupRounds(run)][0] : undefined;
+function nextBout(run) {
+  const rows = cupTree(run);
+  for (let r = 0; r < rows.length - 1; r++) for (let i = 0; i < rows[r + 1].length; i++) {
+    const a = rows[r][i * 2], b = rows[r][i * 2 + 1];
+    if (rows[r + 1][i] === undefined && a !== undefined && b !== undefined) {
+      const swap = run.players[a].bot && !run.players[b].bot;          // la persona, siempre a los mandos de P1
+      return { r, i, a: swap ? b : a, b: swap ? a : b };
+    }
+  }
+  return null;
+}
+const roundName = (run, r) => T(['CAMPEÓN', 'FINAL', 'SEMIFINAL', 'CUARTOS'][cupRounds(run) - r]);
+
+function startCup() {
+  const active = cupActive(), names = cupNames();
+  if (!active.length) return;
+  if (active.length === 1) { startPractice(active[0], names); return; }
+  const players = active.map(i => ({ name: names[i], char: cup.slots[i].char, skin: cup.slots[i].skin, bot: cup.slots[i].kind === 'bot' }));
+  if (cup.shuffle) for (let i = players.length - 1; i > 0; i--) { const j = randInt(0, i); [players[i], players[j]] = [players[j], players[i]]; }
+  const size = 2 ** Math.ceil(Math.log2(players.length)), seed = seedOrder(size).map(n => n < players.length ? n : null);
+  const events = [];
+  for (let i = 0; i < size / 2; i++) {
+    const a = seed[i * 2], b = seed[i * 2 + 1];
+    if (a === null || b === null) events.push({ r: 0, i, win: a === null ? b : a, lose: null });
+  }
+  cup.run = { players, seed, events, rounds: cup.rounds };
+  openBracket(-1);
+}
+function openBracket(fresh, full = false) {
+  const { run } = cup;
+  cup.next = nextBout(run);
+  if (cup.next) {                                    // el escenario se sortea una vez por combate
+    if (!run.stage || run.stage.at !== run.events.length) run.stage = { at: run.events.length, id: cup.stage < 0 ? randInt(0, STAGES.length - 1) : cup.stage };
+    cup.next.stage = run.stage.id;
+  }
+  saveCup();
+  showCup('bracket');
+  const steps = cupSteps(run, fresh, full);
+  cup.anim = { steps, t: 0, total: steps.reduce((n, s) => n + s.len, 0), last: null };
+  cup.settled = 0;
+  cup.champ = null;
+  if (REDUCED_MOTION) skipCup();
+}
+function showCup(view) { game.screen = 'cup'; game.paused = false; cup.view = view; cup.t = 0; cup.demo = null; }
+function openCup() {
+  leaveFight();
+  cup.live = null;
+  showCup('setup');
+  cup.focus.setup = cup.run && cupChampion(cup.run) === undefined ? 'resume' : 'start';
+}
+const crownLen = a => a.steps[a.steps.length - 1].kind === 'crown' ? CUP.crown : 0;
+const cupBusy = () => !!cup.anim && cup.anim.t < cup.anim.total - Math.max(0, crownLen(cup.anim) - 45);      // con la corona en marcha ya se puede elegir
+function skipCup() {                                 // la corona del campeón no se salta: se va directo a ella
+  const a = cup.anim;
+  a.t = Math.max(a.t, REDUCED_MOTION ? a.total : a.total - crownLen(a));
+}
+
+/* ---------- Combates ---------- */
+function launchBout(players, stage, wins) {
+  const cpu = players.map(p => p.bot);
+  cup.mode = { id: cpu[0] ? 'cvc' : cpu[1] ? 'pvc' : 'pvp', label: T('TORNEO'), cpu, tags: players.map(p => p.name), nicks: true };
+  leaveFight();                                      // ni sangre, ni ultis, ni efectos del combate anterior
+  keys.pressed.clear();
+  game.match = createMatch(cup.mode, players.map(p => p.char), stage, players.map(p => p.skin));
+  game.match.winsNeeded = wins;
+  game.screen = 'match';
+  game.paused = false;
+  startRound();
+}
+function playBout() {
+  const { run, next } = cup;
+  cup.live = 'cup';
+  cup.sides = [next.a, next.b];
+  launchBout(cup.sides.map(n => run.players[n]), next.stage, ROUND_OPTIONS[run.rounds].wins);
+}
+function startPractice(slot, names) {                // una sola plaza: combate suelto contra la CPU, sin cuadro
+  const s = cup.slots[slot], rival = (s.char + randInt(1, ROSTER.length - 1)) % ROSTER.length;
+  cup.live = 'practice';
+  launchBout([{ name: names[slot], char: s.char, skin: s.skin, bot: s.kind === 'bot' }, { name: ROSTER[rival].name, char: rival, skin: 0, bot: true }],
+    cup.stage < 0 ? randInt(0, STAGES.length - 1) : cup.stage, ROUND_OPTIONS[cup.rounds].wins);
+}
+// Fin de un combate del torneo (lo llama showVictory).
+function cupResult(winner) {
+  const practice = cup.live === 'practice', { run, next } = cup;
+  cup.live = null;
+  cup.stale = true;                                  // el combate se desmonta en el siguiente paso
+  if (practice) { showCup('setup'); cup.focus.setup = 'start'; return; }
+  run.events.push({ r: next.r, i: next.i, win: cup.sides[winner], lose: cup.sides[1 - winner] });
+  openBracket(run.events.length - 1);
+}
+function leaveBout() {                               // desde la pausa: el combate queda sin jugar
+  const practice = cup.live === 'practice';
+  cup.live = null;
+  leaveFight();
+  if (practice) showCup('setup'); else openBracket(-1);
+}
+// Bot contra bot: se juega de verdad, pero sin dibujarlo, a ratos de 10 ms.
+function startSim() { playBout(); game.screen = 'cup'; cup.view = 'sim'; }
+function updateSim() {
+  const until = performance.now() + 10;
+  replaying = true;
+  game.screen = 'match';
+  while (game.screen === 'match' && performance.now() < until) updateMatch();
+  replaying = false;
+  game.screen = 'cup';
+}
+
+/* ---------- Botones de cada vista ---------- */
+function cupItems() {
+  const { view, slots, run } = cup, item = (id, x, y, w, h, click, extra = {}) => ({ id, x, y, w, h, click, ...extra });
+  if (view === 'setup') {
+    const names = cupNames(), n = cupActive().length, going = run && cupChampion(run) === undefined, x = 426, w = 200;
+    const option = (id, y, label, value, click) => item(id, x, y, w, 31, click, { label, value });
+    const cycle = (key, count) => () => { cup[key] = (cup[key] + 1) % count; saveCup(); };
+    return [
+      ...slots.map((s, i) => item('slot' + i, 16 + (i % 2) * 202, 58 + (i >> 1) * 62, 194, 55, () => editSlot(i), { slot: i, name: names[i] })),
+      item('less', x, 58, 34, 31, () => setHumans(-1), { label: '-', small: true }), item('more', x + w - 34, 58, 34, 31, () => setHumans(1), { label: '+', small: true }),
+      option('fill', 95, T('RELLENAR CON BOTS'), fillLabel(), cycleFill),
+      option('rounds', 132, T('RONDAS'), ROUND_OPTIONS[cup.rounds].label, cycle('rounds', ROUND_OPTIONS.length)),
+      option('stage', 169, T('ESCENARIO'), cup.stage < 0 ? T('AL AZAR') : T(STAGES[cup.stage].name).toUpperCase(), () => { cup.stage = cup.stage + 1 < STAGES.length ? cup.stage + 1 : -1; saveCup(); }),
+      option('shuffle', 206, T('SORTEAR EL CUADRO'), T(cup.shuffle ? 'SÍ' : 'NO'), () => { cup.shuffle = !cup.shuffle; saveCup(); }),
+      ...(going ? [item('resume', x, 246, w, 34, () => openBracket(-1), { label: T('SEGUIR TORNEO'), icon: 'play', primary: true })] : []),
+      ...(n ? [item('start', x, going ? 284 : 252, w, going ? 28 : 42, startCup, { label: n < 2 ? T('PRÁCTICA') : T(going ? 'EMPEZAR OTRO' : 'EMPEZAR'), icon: 'fist', primary: !going })] : [])
+    ];
+  }
+  if (view === 'slot') {
+    const s = slots[cup.edit], x = 470, w = 156, list = skinsOf(ROSTER[s.char]), step = d => () => editSlot((cup.edit + d + CUP.slots) % CUP.slots);
+    return [
+      ...selectCards().map((card, i) => ({ ...card, id: 'char' + i, char: i, click: () => { if (s.kind === 'empty') s.kind = 'human'; s.char = i; s.skin = 0; saveCup(); } })),
+      item('nick', x, 60, w, 34, () => editSlotNick(), { label: T('APODO'), value: s.nick || '...' }),
+      item('kind', x, 100, w, 34, cycleKind, { label: T('PLAZA'), value: T({ human: 'JUGADOR', bot: 'BOT', empty: 'VACÍA' }[s.kind]) }),
+      item('skin', x, 140, w, 34, () => { s.skin = (s.skin + 1) % list.length; saveCup(); }, { label: T('ROPA'), value: T(list[s.skin].name) }),
+      item('prev', x, 188, 74, 28, step(-1), { label: '←' }), item('next', x + 82, 188, 74, 28, step(1), { label: '→' }),
+      item('done', x, 228, w, 40, () => cupBack(), { label: T('LISTO'), primary: true })
+    ];
+  }
+  if (view === 'bracket') {
+    if (cupBusy()) return [item('skip', 14, 303, 190, 32, () => { if (cup.t > 40) skipCup(); }, { label: T('SALTAR'), icon: 'play' })];
+    const next = cup.next, bots = next && run.players[next.a].bot && run.players[next.b].bot;
+    const list = [
+      next ? ['go', T(bots ? 'VER COMBATE' : 'A PELEAR'), playBout, 'fist', 190] : ['again', T('NUEVO TORNEO'), () => { cup.run = null; saveCup(); openCup(); }, 'fist', 190],
+      bots && ['sim', T('SIMULAR'), startSim, 'cpu', 130],
+      ['replay', T('REPETIR'), () => openBracket(-1, true), 'retry', 130],
+      ['menu', T('VOLVER AL MENÚ'), () => goToMenu(), 'home', bots ? 150 : 186]
+    ].filter(Boolean);
+    let x = 14;
+    return list.map(([id, label, click, ic, w], i) => { const b = item(id, x, 303, w, 32, click, { label, icon: ic, primary: !i }); x += w + 4; return b; });
+  }
+  return [];
+}
+function editSlot(i) {
+  cup.edit = i;
+  if (cup.slots[i].kind === 'empty') { cup.slots[i].kind = 'human'; cup.slots[i].nick = ''; if (cup.fill && cup.fill <= cupCount('human')) cup.fill = 0; }
+  const focus = cup.view === 'slot' ? cup.focus.slot : 'char' + cup.slots[i].char;
+  showCup('slot');
+  cup.focus.slot = focus;
+  saveCup();
+}
+function editSlotNick() {
+  const s = cup.slots[cup.edit];
+  openNick({ title: String(cup.edit + 1), value: s.nick, normal: ROSTER[s.char].name, save: v => { s.nick = v; saveCup(); } });
+}
+function cupBack() {
+  if (cup.view === 'slot') { showCup('setup'); cup.focus.setup = 'slot' + cup.edit; }
+  else if (cup.view === 'bracket') { if (cupBusy()) skipCup(); else { showCup('setup'); cup.focus.setup = cup.next ? 'resume' : 'start'; } }
+  else if (cup.view === 'setup') goToMenu();
+}
+// Elemento más cercano en una dirección: vale para cualquier disposición de botones.
+function nearestItem(items, from, dx, dy) {
+  let best = null, least = Infinity;
+  const cx = from.x + from.w / 2, cy = from.y + from.h / 2;
+  for (const b of items) {
+    const x = b.x + b.w / 2 - cx, y = b.y + b.h / 2 - cy, along = x * dx + y * dy;
+    const across = dx ? Math.max(0, Math.abs(y) - (b.h + from.h) / 2 + 2) : Math.max(0, Math.abs(x) - (b.w + from.w) / 2 + 2);
+    if (along < 6 || b === from) continue;
+    const cost = along + across * 4 + Math.abs(dx ? y : x) * 0.2;
+    if (cost < least) { least = cost; best = b; }
+  }
+  return best;
+}
+
+function updateCup() {
+  if (cup.stale) { cup.stale = false; leaveFight(); }
+  cup.t++;
+  if (cup.view === 'sim') { updateSim(); return; }
+  if (cup.view === 'bracket') runCupAnim();
+  if (cup.view === 'slot') {
+    const s = cup.slots[cup.edit];
+    if (!cup.demo || cup.demo.def !== ROSTER[s.char]) cup.demo = new Fighter(ROSTER[s.char], 0);
+    cup.demo.skin = s.skin; cup.demo.stateFrame++; cup.demo.animate();
+  }
+  const items = cupItems(), { view } = cup;
+  let at = items.find(b => b.id === cup.focus[view]);
+  if (!at && items.length) { at = items.find(b => b.primary) || items[0]; cup.focus[view] = at.id; }
+  const ready = view !== 'bracket' || cupBusy() || cup.settled > 20;         // quien venía aporreando botones no se salta nada
+
+  if (view !== 'bracket' && pointer.clicked && inside(selectBackButton)) { cupBack(); return; }
+  for (const b of items) {
+    if (!inside(b)) continue;
+    if (pointer.moved) cup.focus[view] = b.id;
+    if (pointer.clicked) { cup.focus[view] = b.id; b.click(); return; }
+  }
+  if (anyPressed('Escape', 'Backspace')) { if (ready && cup.t > 40 || view !== 'bracket') cupBack(); return; }
+  const dx = horizontalDir(), dy = verticalDir(), to = at && (dx || dy) && nearestItem(items, at, Math.sign(dx), dx ? 0 : Math.sign(dy));
+  if (to) cup.focus[view] = to.id;
+  else if (confirmPressed() && at && ready) at.click();
+}
+
+/* ---------- Guion de la animación ----------
+   Cada paso tiene una duración; u es su avance en la escala del paso lento, así que
+   los resultados antiguos son la misma animación pasada más deprisa. */
+function cupSteps(run, fresh, full) {
+  const steps = [{ kind: 'deal', len: full || fresh < 0 ? 30 + cupSize(run) * 4 : 22 }];
+  run.events.forEach((e, k) => steps.push(e.lose === null ? { kind: 'bye', e, k, len: CUP.bye } : { kind: 'bout', e, k, slow: full || k === fresh, len: full || k === fresh ? CUP.bout : CUP.quick }));
+  steps.push(cupChampion(run) === undefined ? { kind: 'rest', len: 10 } : { kind: 'crown', len: CUP.crown });
+  return steps;
+}
+function cupMoment() {
+  let t = cup.anim.t;
+  for (const s of cup.anim.steps) {
+    if (t < s.len) return { step: s, u: s.kind === 'bout' ? t / s.len * CUP.bout : t };
+    t -= s.len;
+  }
+  const s = cup.anim.steps[cup.anim.steps.length - 1];
+  return { step: s, u: s.len };
+}
+const CUP_CUES = {
+  deal: [[1, () => playSound('swingSpecial')]],
+  bye: [[4, () => playSound('swingLight')], [18, () => playSound('uiOk')]],
+  bout: [[8, s => playSound(s.slow ? 'swingHeavy' : 'swingLight')], [20, s => { playSound(s.slow ? 'special' : 'heavy'); if (s.slow) playSound('break'); if (BLOOD_FX) playSound(s.slow ? 'goreBig' : 'gore'); }],
+         [60, s => playSound(s.slow ? 'bones' : 'block')], [66, s => { if (s.slow) playSound('ko'); }], [88, () => playSound('swingAir')], [114, () => playSound('uiPick')]],
+  crown: [[2, () => { playSound('victory'); playSound('crowd'); }]], rest: []
+};
+function runCupAnim() {
+  const a = cup.anim;
+  if (!cupBusy() && ++cup.settled === 1) cup.focus.bracket = cup.next ? 'go' : 'again';
+  if (a.t < a.total) {
+    a.t++;
+    const { step, u } = cupMoment(), from = a.last && a.last.step === step ? a.last.u : -1;
+    for (const [at, play] of CUP_CUES[step.kind]) if (from < at && u >= at) play(step);
+    a.last = { step, u };
+  }
+  if (cupMoment().step.kind === 'crown') {
+    if (!cup.champ) { const p = cup.run.players[cupChampion(cup.run)]; cup.champ = new Fighter(ROSTER[p.char], 0, p.skin); cup.champ.won = true; }
+    cup.champ.stateFrame++; cup.champ.animate();
+  }
+}
+const cupCrowned = () => game.screen === 'cup' && cup.view === 'bracket' && !!cup.champ;
+
+/* ---------- Dibujo ---------- */
+const cupRand = seed => () => (seed = seed * 16807 % 2147483647) / 2147483647;       // mismo adorno en cada imagen
+const span = (u, a, b) => clamp((u - a) / (b - a), 0, 1);
+
+// Cara con su ropa. size en px lógicos.
+function cupFace(c, char, skin, x, y, size) {
+  const look = sprite => sprite && sprite.base && spriteCache[sprite.base.src], art = look(skinArt(ROSTER[char], skin).sprite), entry = art && art.ready ? art : look(ROSTER[char].sprite);
+  if (!entry || !entry.ready) return false;
+  const src = size <= 30 ? size * 2 : size;
+  c.save();
+  c.beginPath(); c.rect(x, y, size, size); c.clip();
+  c.drawImage(entry.canvas, Math.round(entry.anchorX + 2 - src / 2), 0, src, src, x, y + 1, size, size);
+  c.restore();
+  return true;
+}
+// Tarjeta del cuadro, ya pintada. tone: 'on' | 'lose' | 'gold'
+function cupCard(p, w, h, tone) {
+  const face = h - 4, entry = spriteReady(skinArt(ROSTER[p.char], p.skin).sprite.base);
+  return uiArt(['cup', p.name, p.char, p.skin, p.bot, w, h, tone, entry].join('|'), w * 2, h * 2, t => {
+    const gold = tone === 'gold', [hot] = ultColors({ def: ROSTER[p.char], color: UI.line });
+    t.imageSmoothingEnabled = false;
+    t.scale(2, 2);
+    t.fillStyle = UI.ink; t.fillRect(0, 0, w, h);
+    t.fillStyle = gold ? '#fff0a0' : '#5a74b4'; t.fillRect(0.5, 0.5, w - 1, h - 1);
+    for (let y = 1.5; y < h - 1.5; y += 0.5) { const k = (y - 1.5) / (h - 3); t.fillStyle = gold ? ['#ffd34a', '#ffb52e', '#ff9a24'][Math.min(2, k * 3 | 0)] : ['#26345a', '#1c2744', '#141c33'][Math.min(2, k * 3 | 0)]; t.fillRect(1.5, y, w - 3, 0.5); }
+    t.fillStyle = shade(hot, -0.35); t.fillRect(2, 2, face, face);
+    cupFace(t, p.char, p.skin, 2, 2, face);
+    t.fillStyle = UI.ink; t.fillRect(2 + face, 2, 0.5, face);
+    const x = face + 6, max = w - x - (p.bot ? 17 : 4), two = h >= 36, ink = gold ? '#33101a' : UI.cream;
+    const size = fitType(p.name, max, two ? ['l', 'm', 's'] : ['m', 's']);
+    type(t, p.name, x, two ? 6 : (h - typeCap(size)) / 2, { size, color: ink });
+    if (two) type(t, ROSTER[p.char].name + (p.skin ? ' · ' + T(skinsOf(ROSTER[p.char])[p.skin].name) : ''), x, h - 13, { color: gold ? '#7c1029' : UI.mute, max });
+    if (p.bot) icon(t, 'cpu', w - 15, h / 2 - 6, gold ? '#7c1029' : UI.mute, 0.75);
+    if (tone === 'lose') { t.fillStyle = 'rgba(46,2,12,0.62)'; t.fillRect(0, 0, w, h); t.fillStyle = 'rgba(229,39,60,0.22)'; t.fillRect(0, 0, w, h); }
+  });
+}
+// Grietas en zigzag desde el punto del golpe. k = cuánto han avanzado.
+function drawCracks(c, w, h, seed, k) {
+  const rnd = cupRand(seed * 977 + 31), cx = w * 0.5, cy = h * 0.45;
+  for (let n = 0; n < 7; n++) {
+    let x = cx, y = cy, a = n / 7 * Math.PI * 2 + rnd() * 0.6;
+    const len = Math.round((0.35 + rnd() * 0.75) * w * 0.3 * k);
+    for (let i = 0; i < len; i++) {
+      if (i % 4 === 0) a += (rnd() - 0.5) * 1.5;
+      x += Math.cos(a); y += Math.sin(a) * 0.8;
+      if (x < 1 || y < 1 || x > w - 2 || y > h - 2) break;
+      c.fillStyle = '#05070d'; c.fillRect(half(x), half(y), i < len * 0.5 ? 1.5 : 1, 1);
+      if (i % 2) { c.fillStyle = 'rgba(255,170,160,0.55)'; c.fillRect(half(x) + 1, half(y) + 1, 0.5, 0.5); }
+    }
+  }
+}
+// Tarjeta de quien pierde, en el instante u de su paso (CUP.bout = ya caída).
+function drawFallenCard(c, p, seed, x, y, w, h, u, slow) {
+  const jolt = u > 20 && u < 44 ? (Math.floor(u) % 2 ? 1 : -1) * (44 - u) / 24 * 2.5 : 0, crack = span(u, 20, 52), split = span(u, 58, 80) ** 2, red = span(u, 22, 60);
+  const fresh = cupCard(p, w, h, 'on'), dead = cupCard(p, w, h, 'lose'), rnd = cupRand(seed * 613 + 17), zig = Array.from({ length: 7 }, (_, i) => [w * (0.6 - i * 0.03) + (i % 2 ? 5 : -5) * (0.5 + rnd()), h * i / 6]);
+  const half2 = (side, dx, dy, turn) => {            // media tarjeta a cada lado de la fractura
+    c.save();
+    c.translate(x + jolt + dx * split, y + dy * split);
+    c.translate(side ? w : 0, h / 2); c.rotate(turn * split); c.translate(side ? -w : 0, -h / 2);
+    if (split > 0) {
+      c.beginPath();
+      zig.forEach(([zx, zy], i) => c[i ? 'lineTo' : 'moveTo'](zx, zy));
+      c.lineTo(side ? w + 2 : -2, h); c.lineTo(side ? w + 2 : -2, 0); c.clip();
+    }
+    c.drawImage(fresh, 0, 0, w, h);
+    c.globalAlpha = red; c.drawImage(dead, 0, 0, w, h); c.globalAlpha = 1;
+    if (crack > 0) drawCracks(c, w, h, seed, crack);
+    if (BLOOD_FX && u > 22) {                        // salpicadura que se queda en la tarjeta
+      const r = cupRand(seed * 401 + 5);
+      for (let i = 0; i < 16; i++) { const bx = r() * w, by = r() * h, s = 1 + (r() * 2.6 | 0); if (i / 16 > red) break; c.fillStyle = i % 3 ? '#a30f24' : '#e5273c'; c.fillRect(half(bx), half(by), s, Math.max(1, s - 0.5)); if (i % 4 === 0) c.fillRect(half(bx) + 0.5, half(by) + s, 0.5, 2 + i % 5); }
+    }
+    c.restore();
+  };
+  if (split > 0) { half2(0, -1, 1.5, -0.012); half2(1, 2, 3.5, 0.035); } else half2(0, 0, 0, 0);
+  if (u >= 20 && u < 27) { c.globalAlpha = (27 - u) / 7; c.fillStyle = '#ffffff'; c.fillRect(x, y, w, h); c.globalAlpha = 1; }
+
+  const strike = span(u, 62, 74);                    // tachado y sello
+  if (strike) { c.fillStyle = UI.ink; c.fillRect(x + h + 1, y + h / 2 + 0.5, (w - h - 6) * strike, 3); c.fillStyle = UI.red; c.fillRect(x + h + 1, y + h / 2 + 1, (w - h - 6) * strike, 2); }
+  if (u >= 66) {
+    const k = 1 + (1 - span(u, 66, 74)) * 1.8, sw = typeWidth('K.O.', 'm') + 14;
+    c.save();
+    c.translate(x + w - sw / 2 - 2, y + h / 2 + 2); c.rotate(-0.14); c.scale(k, k);
+    slab(c, -sw / 2, -8, sw, 16, 'red', 0.15);
+    type(c, 'K.O.', 0, -4.5, { size: 'm', align: 'center' });
+    c.restore();
+  }
+}
+// Sangre, esquirlas y rótulo que vuelan por encima de todo el cuadro.
+function drawFallFx(c, seed, x, y, w, h, u, slow, below) {
+  if (REDUCED_MOTION) return;
+  const rnd = cupRand(seed * 91 + 7), cx = x + w / 2, cy = y + h / 2, t = u - 20, n = slow ? 46 : 14;
+  if (BLOOD_FX && t > 0 && t < 62) for (let i = 0; i < n; i++) {
+    const a = rnd() * Math.PI * 2, v = 0.6 + rnd() * 2.6, s = 1 + (rnd() * 2.5 | 0), life = 26 + rnd() * 36;
+    if (t > life) continue;
+    c.fillStyle = i % 3 ? '#c0142b' : '#ff5a55';
+    c.fillRect(half(cx + Math.cos(a) * v * t * 1.1), half(cy + Math.sin(a) * v * t * 0.6 + t * t * 0.035), s, s);
+  }
+  const q = u - 58;
+  if (q > 0 && q < 40) for (let i = 0; i < (slow ? 16 : 6); i++) {
+    const dx = (rnd() - 0.5) * 2.4, up = rnd() * 1.4, s = 1.5 + (rnd() * 2 | 0);
+    c.fillStyle = ['#5a74b4', '#26345a', '#8f1230'][i % 3];
+    c.fillRect(half(cx + (rnd() - 0.5) * w * 0.7 + dx * q), half(cy - up * q + q * q * 0.06), s, s);
+  }
+  if (slow && u > 66 && u < 124) {
+    const k = span(u, 66, 74), out = span(u, 112, 124), s = sign(T('ELIMINADO'), { ...NAME_STYLE, pal: 'p2' }), at = clamp(cx - s.w / 2, 6, 634 - s.w);
+    c.globalAlpha = k * (1 - out);
+    drawSign(c, s, at, below ? y + h + 9 + out * 8 : y - 24 - out * 8, 1 + (1 - k) * 0.8);
+    c.globalAlpha = 1;
+  }
+}
+
+function cupLayout(run) {
+  const R = cupRounds(run), size = cupSize(run), gap = [0, 80, 46, 26][R], w = Math.floor(Math.min(172, (612 - gap * R) / (R + 1))), x0 = Math.round(320 - ((R + 1) * w + R * gap) / 2);
+  const pitch = 234 / size, h = Math.min(42, Math.floor(pitch) - 4);
+  return { R, w, h, gap, at: (r, i) => ({ x: x0 + r * (w + gap), y: Math.round(64 + pitch * 2 ** r * (i + 0.5) - h / 2), w, h }) };
+}
+// Tramo de unión de una casilla con la siguiente ronda; k = parte ya recorrida.
+function drawCupLine(c, L, r, i, k, color, thick) {
+  const a = L.at(r, i), b = L.at(r + 1, i >> 1), y0 = a.y + a.h / 2, y1 = b.y + b.h / 2, x0 = a.x + a.w + 1, x1 = b.x - 1, mid = half((x0 + x1) / 2);
+  const parts = [[x0, y0, mid, y0], [mid, y0, mid, y1], [mid, y1, x1, y1]], total = x1 - x0 + Math.abs(y1 - y0);
+  let left = total * k, head = null;
+  for (const [ax, ay, bx, by] of parts) {
+    const len = Math.abs(bx - ax) + Math.abs(by - ay), q = Math.min(1, len ? left / len : 1);
+    if (left <= 0) break;
+    const ex = lerp(ax, bx, q), ey = lerp(ay, by, q);
+    c.fillStyle = color;
+    c.fillRect(half(Math.min(ax, ex) - thick / 2), half(Math.min(ay, ey) - thick / 2), Math.abs(ex - ax) + thick, Math.abs(ey - ay) + thick);
+    left -= len; head = [ex, ey];
+  }
+  if (head && k < 1) { c.fillStyle = '#ffffff'; c.fillRect(half(head[0] - 2.5), half(head[1] - 2.5), 5, 5); c.fillStyle = UI.gold; c.fillRect(half(head[0] - 1), half(head[1] - 1), 2, 2); }
+}
+const TROPHY = ['..gggggggggg..', 'gggwggggggdggg', 'g..gwgggggd..g', 'g..gwgggggd..g', 'gg.gwgggggd.gg', '.ggggggggdggg.', '...ggggggd....', '....ggggd.....', '.....ggd......', '......g.......', '......g.......', '....gggd......', '...ggggggd....', '...rrrrrrr....'];
+function drawTrophy(c, x, y, zoom, alpha = 1) {
+  const cv = uiArt('trophy', 28, 28, t => TROPHY.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') { t.fillStyle = { g: '#ffc93c', w: '#fff6cf', d: '#d9791a', r: '#8f1230' }[ch]; t.fillRect(i * 2, j * 2, 2, 2); } })));
+  c.save();
+  c.globalAlpha *= alpha;
+  c.drawImage(cv, half(x), half(y), 14 * zoom, 14 * zoom);
+  c.restore();
+}
+
+function cupBackdrop(c, title) {
+  c.fillStyle = UI.night; c.fillRect(0, 0, 640, 360);
+  drawStage(c, cup.next && cup.view === 'bracket' ? cup.next.stage : Math.max(0, cup.stage));
+  veil(c, 'page', pageVeil);
+  drawSparks(c);
+  const k = uiEnter(0, 10), back = cup.view !== 'bracket' && cup.view !== 'sim';
+  if (back) drawButton(c, selectBackButton, inside(selectBackButton));
+  c.globalAlpha = k;
+  drawSign(c, sign(title, TITLE_STYLE), (back ? 134 : 20) - (1 - k) * 40, 14);
+  c.globalAlpha = 1;
+}
+
+function renderBracket(c) {
+  const { run } = cup, L = cupLayout(run), { step, u } = cupMoment(), sim = cup.view === 'sim', settled = !cupBusy() && !sim;
+  const upTo = step.kind === 'deal' ? 0 : step.e ? step.k : run.events.length, rows = cupTree(run, upTo), crowned = step.kind === 'crown';
+  cupBackdrop(c, T('TORNEO'));
+  c.save();
+  c.beginPath(); c.rect(0, 50, 640, 251); c.clip();
+  if (step.kind === 'bout' && step.slow && !REDUCED_MOTION) {              // plano corto del duelo; se abre para ver el avance
+    const a = L.at(step.e.r, step.e.i * 2), b = L.at(step.e.r, step.e.i * 2 + 1), k = easeOut(span(u, 0, 16)) * (1 - easeOut(span(u, 84, 108))), zoom = 1 + 0.75 * k;
+    const cx = a.x + a.w / 2, cy = (a.y + b.y + b.h) / 2, tx = clamp(320, 640 - (640 - cx) * zoom, cx * zoom), ty = clamp(176, 301 - (301 - cy) * zoom, 50 + (cy - 50) * zoom);
+    c.translate(lerp(cx, tx, k), lerp(cy, ty, k)); c.scale(zoom, zoom); c.translate(-cx, -cy);
+  }
+  if (step.kind === 'bout' && step.slow && u > 20 && u < 40 && !REDUCED_MOTION) { const p = (40 - u) / 20 * 6; c.translate(half(Math.sin(u * 5.1) * p), half(Math.cos(u * 6.7) * p)); }
+
+  for (let r = 0; r <= L.R; r++) {
+    const col = L.at(r, 0), on = settled && cup.next && cup.next.r === r;
+    if (!crowned || r < L.R) type(c, roundName(run, r), col.x + col.w / 2, 52, { align: 'center', color: on ? UI.gold : UI.mute, outline: UI.ink });
+  }
+  // Líneas: primero todas apagadas y encima las ya recorridas
+  const past = run.events.slice(0, upTo), slotOf = (e, who) => run.seed && cupTree(run, 99)[e.r][e.i * 2] === who ? e.i * 2 : e.i * 2 + 1;
+  rows.slice(0, -1).forEach((row, r) => row.forEach((p, i) => { if (p !== null) drawCupLine(c, L, r, i, 1, '#2c3a60', 1.5); }));
+  const champion = crowned ? cupChampion(run) : -1;
+  for (const e of past) drawCupLine(c, L, e.r, slotOf(e, e.win), 1, e.win === champion ? UI.gold : '#ff8f1f', e.win === champion ? 3 : 2);
+  const trace = step.kind === 'bout' ? span(u, 86, 114) : step.kind === 'bye' ? span(u, 4, 20) : 0;
+  if (trace) drawCupLine(c, L, step.e.r, slotOf(step.e, step.e.win), trace, UI.gold, 3);
+
+  const drawn = [];                                  // la tarjeta que cae va al final, por encima
+  rows.forEach((row, r) => row.forEach((p, i) => {
+    let { x, y, w, h } = L.at(r, i), k = 1;
+    if (step.kind === 'deal') k = easeOut(clamp((u - (r ? 10 + r * 5 : i * 3)) / 12, 0, 1));
+    if (k <= 0) return;
+    c.globalAlpha = k;
+    x -= half((1 - k) * 60);
+    const arriving = step.e && r === step.e.r + 1 && i === step.e.i && (step.kind === 'bout' ? u >= 112 : u >= 18);
+    if (arriving) p = step.e.win;
+    if (p === null) {                                // pase directo
+      c.fillStyle = 'rgba(10,15,30,0.6)'; c.fillRect(x, y, w, h);
+      for (let q = 0; q < w; q += 8) { c.fillStyle = '#3b4d78'; c.fillRect(x + q, y, 4, 1); c.fillRect(x + q, y + h - 1, 4, 1); }
+      type(c, T('PASE DIRECTO'), x + w / 2, y + h / 2 - 3.75, { align: 'center', color: '#6f82b0', max: w - 8 });
+    } else if (p === undefined) {
+      c.fillStyle = UI.ink; c.fillRect(x - 1, y - 1, w + 2, h + 2); c.fillStyle = '#2c3a60'; c.fillRect(x, y, w, h); c.fillStyle = '#10172a'; c.fillRect(x + 1, y + 1, w - 2, h - 2);
+      if (r === L.R) drawTrophy(c, x + w / 2 - 7 * (h > 30 ? 2 : 1.5), y + h / 2 - 7 * (h > 30 ? 2 : 1.5), h > 30 ? 2 : 1.5, 0.45);
+      else type(c, '?', x + w / 2, y + h / 2 - typeCap('m') / 2, { size: 'm', align: 'center', color: '#4d639a' });
+    } else {
+      const player = run.players[p], fell = past.find(e => e.r === r && e.lose === p && e.lose !== null), falling = step.kind === 'bout' && step.e.r === r && step.e.lose === p;
+      if (fell) drawFallenCard(c, player, p + r * 9 + 1, x, y, w, h, CUP.bout, false);
+      else if (falling) drawn.push(() => { drawFallenCard(c, player, p + r * 9 + 1, x, y, w, h, u, step.slow); drawFallFx(c, p + r * 9 + 1, x, y, w, h, u, step.slow, i % 2 === 1); });
+      else {
+        const attacks = step.kind === 'bout' && step.e.r === r && step.e.win === p, top = i % 2 === 0, bump = attacks ? span(u, 8, 20) ** 2 * (1 - span(u, 20, 34)) : 0;
+        const pop = arriving ? 1 + (1 - span(u, step.kind === 'bout' ? 112 : 18, step.kind === 'bout' ? 126 : 25)) * 0.22 : 1, near = Math.abs(L.at(r, i ^ 1).y - y) - h;
+        const yy = y + (top ? 1 : -1) * bump * Math.max(4, near + 5), gold = crowned && p === champion;
+        const next = settled && cup.next && r === cup.next.r && (i >> 1) === cup.next.i;
+        if (next) { const g = 1.5 + Math.sin(game.tick / 8); c.fillStyle = UI.gold; c.fillRect(x - g - 0.5, y - g - 0.5, w + g * 2 + 1, h + g * 2 + 1); }
+        const draw = () => { c.drawImage(cupCard(player, w, h, gold ? 'gold' : 'on'), half(x - w * (pop - 1) / 2), half(yy - h * (pop - 1) / 2), w * pop, h * pop);
+          if (arriving && pop > 1.02) { c.globalAlpha = (pop - 1) * 3.5; c.fillStyle = '#fff6cf'; c.fillRect(x, yy, w, h); c.globalAlpha = 1; } };
+        if (attacks && u < 40) drawn.push(draw); else draw();
+      }
+    }
+    c.globalAlpha = 1;
+  }));
+  drawn.reverse().forEach(f => f());
+  if (crowned) drawCrown(c, L, u);
+  c.restore();
+
+  // Cabecera: qué viene ahora
+  const next = cup.next;
+  if (crowned) { type(c, T('CAMPEÓN'), 626, 11, { align: 'right', color: UI.gold }); type(c, run.players[champion].name, 626, 23, { size: 'l', align: 'right', outline: UI.ink }); }
+  else if (next && (settled || step.kind === 'deal' || sim)) {      // sin adelantar quién ha ganado
+    const [a, b] = [next.a, next.b].map(n => run.players[n]), two = !a.bot && !b.bot;
+    const lacks = two && touchUi.active && !pads.list.length && !isPadScreen();
+    type(c, T('SIGUIENTE:  {0}  VS  {1}', a.name, b.name), 626, 11, { size: 'm', align: 'right', max: 440 });
+    type(c, lacks ? T('P2 NECESITA MANDO, TECLADO U OTRO MÓVIL') : (two ? 'P1 ' + a.name + '  ·  P2 ' + b.name + '  ·  ' : '') + T(STAGES[next.stage].name).toUpperCase(), 626, 30, { align: 'right', color: lacks ? '#ffb3a6' : UI.gold, max: 440 });
+  }
+  if (sim) { const dots = '.'.repeat(1 + (game.tick >> 4) % 3); type(c, T('JUGANDO EL COMBATE') + dots, 20, 314, { size: 'm', color: UI.gold, outline: UI.ink }); return; }
+  cupItems().forEach(b => drawButton(c, b, cup.focus.bracket === b.id));
+  if (!touchUi.active) drawHints(c, T('{0} ELEGIR     {1} CONFIRMAR     {2} ATRÁS', '←/→', hint(0, 'cross', 'ENTER'), hint(0, 'circle', 'ESC')), footX(), 349);
+}
+function drawCrown(c, L, u) {
+  const card = L.at(L.R, 0), x = card.x + card.w / 2, feet = card.y - 2, k = easeOut(span(u, 4, 26)), t = cup.t;
+  c.save();
+  c.translate(x, feet - 44);
+  c.globalAlpha = 0.16 * k;
+  c.fillStyle = UI.gold;
+  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + (REDUCED_MOTION ? 0 : t / 170); c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(a) * 95, Math.sin(a) * 95); c.lineTo(Math.cos(a + 0.26) * 95, Math.sin(a + 0.26) * 95); c.fill(); }
+  c.restore();
+  if (cup.champ) {
+    c.save();
+    c.globalAlpha = Math.min(1, k * 1.5);
+    c.translate(x, feet - (1 - k) * 60);
+    const fit = Math.min(1, (feet - 53) / 114); c.scale(fit, fit);
+    if (!drawSpriteFighter(c, cup.champ)) drawNpc(c, cup.champ);
+    c.restore();
+  }
+  drawTrophy(c, x + 30, feet - 34 - (REDUCED_MOTION ? 0 : Math.abs(Math.sin(t / 22)) * 5), 2, k);
+  if (REDUCED_MOTION) return;
+  const rnd = cupRand(4242);
+  for (let i = 0; i < 70; i++) {                     // confeti
+    const sx = rnd() * 640, v = 0.7 + rnd() * 1.3, sway = rnd() * 6, y = (t * v + rnd() * 330) % 330 - 10;
+    if (t * v < y) continue;
+    c.fillStyle = [UI.gold, UI.red, UI.p1, '#6fdc8c', UI.cream][i % 5];
+    c.fillRect(half(sx + Math.sin(t / 18 + sway) * 8), half(y), 2.5, (t + i * 5) % 20 < 10 ? 3.5 : 1);
+  }
+}
+
+// Opción con su nombre a la izquierda y el valor a la derecha.
+function drawCupOption(c, b, focused) {
+  slab(c, b.x, b.y, b.w, b.h, focused ? 'gold' : 'dark', 0.1);
+  if (focused) slabShine(c, b.x, b.y, b.w, b.h, (game.tick % 130) / 34);
+  const lw = typeWidth(b.label, 's'), narrow = b.w < 190;
+  type(c, b.label, b.x + 9, narrow ? b.y + 5 : b.y + b.h / 2 - 3.75, { color: focused ? '#7c1029' : UI.gold });
+  type(c, b.value, b.x + b.w - 8, narrow ? b.y + b.h - 15 : b.y + b.h / 2 - typeCap('m') / 2, { size: 'm', align: 'right', color: focused ? '#33101a' : UI.cream, max: narrow ? b.w - 16 : b.w - lw - 24 });
+}
+function drawCupSlot(c, b, focused, i) {
+  const s = cup.slots[b.slot], k = uiEnter(i, 11), x = b.x - half((1 - k) * 40), { y, w, h } = b, empty = s.kind === 'empty';
+  c.globalAlpha = k * (empty && !focused ? 0.7 : 1);
+  frame2(c, x + 1.5, y + 1.5, w - 3, h - 3, focused ? UI.gold : empty ? '#2c3a60' : s.kind === 'bot' ? '#6f82b0' : UI.p1, focused ? 2 : 1);
+  c.fillStyle = empty ? '#0f1628' : '#182238'; c.fillRect(x + 1.5, y + 1.5, w - 3, h - 3);
+  type(c, String(b.slot + 1), x + w - 8, y + 6, { size: 'm', align: 'right', color: '#4d639a' });
+  if (empty) type(c, T('PLAZA VACÍA'), x + w / 2, y + h / 2 - 3.75, { align: 'center', color: '#6f82b0' });
+  else {
+    const [hot] = ultColors({ def: ROSTER[s.char], color: UI.line }), f = h - 3;
+    c.fillStyle = shade(hot, -0.35); c.fillRect(x + 1.5, y + 1.5, f, f);
+    cupFace(c, s.char, s.skin, x + 1.5, y + 1.5, f);
+    type(c, b.name, x + f + 8, y + 9, { size: 'm', max: w - f - 28 });
+    type(c, ROSTER[s.char].name + ' · ' + T(skinsOf(ROSTER[s.char])[s.skin].name), x + f + 8, y + 25, { color: UI.mute, max: w - f - 14 });
+    const tag = T(s.kind === 'bot' ? 'BOT' : 'JUGADOR'), tw = typeWidth(tag, 's') + 14;
+    slab(c, x + f + 7, y + 38, tw, 11, s.kind === 'bot' ? 'dark' : 'p1');
+    type(c, tag, x + f + 7 + tw / 2, y + 39.75, { align: 'center' });
+  }
+  c.globalAlpha = 1;
+}
+function renderCupSetup(c) {
+  cupBackdrop(c, T('TORNEO'));
+  const items = cupItems(), n = cupActive().length, size = n < 2 ? 0 : 2 ** Math.ceil(Math.log2(n)), byes = size - n, at = cup.focus.setup;
+  items.forEach((b, i) => {
+    if (b.slot !== undefined) drawCupSlot(c, b, at === b.id, i >> 1);
+    else if (b.value !== undefined) drawCupOption(c, b, at === b.id);
+    else if (b.small) { slab(c, b.x, b.y, b.w, b.h, at === b.id ? 'gold' : 'red', 0.1); type(c, b.label, b.x + b.w / 2, b.y + b.h / 2 - typeCap('l') / 2, { size: 'l', align: 'center', color: at === b.id ? '#33101a' : UI.cream }); }
+    else drawButton(c, b, at === b.id);
+  });
+  type(c, T('JUGADORES'), 526, 60, { align: 'center', color: UI.gold });
+  type(c, String(cupCount('human')), 526, 72, { size: 'l', align: 'center' });
+  const say = !n ? T('AÑADE AL MENOS UN JUGADOR') : n < 2 ? T('SOLO HAY 1 PLAZA: AÑADE RIVAL O BOTS, O HAZ UNA PRÁCTICA CONTRA LA CPU') : T('{0} EN EL TORNEO', n) + '  ·  ' + (byes ? T(byes > 1 ? '{0} PASES DIRECTOS' : '1 PASE DIRECTO', byes) : T('CUADRO COMPLETO'));
+  type(c, say, 16, 318, { color: n < 2 ? '#ffb3a6' : UI.gold, outline: UI.ink, size: 'm', max: 610 });
+  if (!touchUi.active) drawHints(c, T('{0} ELEGIR     {1} CONFIRMAR     {2} ATRÁS', '↑/↓/←/→', hint(0, 'cross', 'ENTER'), hint(0, 'circle', 'ESC')), footX(), 346);
+  else type(c, T('TOCA UNA PLAZA PARA CAMBIAR APODO, LUCHADOR O TIPO'), 16, 341, { color: UI.mute });
+}
+function renderCupSlot(c) {
+  const s = cup.slots[cup.edit], items = cupItems(), at = cup.focus.slot, name = cupNames()[cup.edit];
+  veil(c, 'select', selectVeil);
+  drawSparks(c, 16);
+  if (cup.demo && s.kind !== 'empty') {
+    c.save();
+    c.translate(88, CONFIG.groundY); c.scale(2, 2);
+    c.fillStyle = 'rgba(4,6,14,0.5)'; [[24, -2], [32, -1], [34, 0], [32, 1], [24, 2]].forEach(([w, y]) => c.fillRect(-w, y, w * 2, 1));
+    if (!drawSpriteFighter(c, cup.demo)) drawNpc(c, cup.demo);
+    c.restore();
+  }
+  drawHeader(c, T('JUGADOR {0}', cup.edit + 1));
+  if (name) { const label = sign(name, { ...NAME_STYLE, pal: s.kind === 'bot' ? 'steel' : 'p1' }); drawSign(c, label, clamp(88 - label.w / 2, 8, 630 - label.w), 314); }
+  items.forEach(b => {
+    const focus = at === b.id;
+    if (b.char !== undefined) {
+      const on = s.kind !== 'empty' && s.char === b.char, y = b.y - (focus ? 2 : 0), [hot] = ultColors({ def: ROSTER[b.char], color: UI.line });
+      frame2(c, b.x, y, b.w, b.h, focus ? UI.gold : on ? UI.cream : UI.line, focus ? 2.5 : 1);
+      c.fillStyle = shade(hot, on ? -0.3 : -0.55); c.fillRect(b.x, y, b.w, b.h - 16);
+      drawPortrait(c, ROSTER[b.char], b.x, y, b.w, b.h - 16, false);
+      if (!on && !focus) { c.fillStyle = 'rgba(8,12,26,0.35)'; c.fillRect(b.x, y, b.w, b.h - 16); }
+      c.fillStyle = on ? UI.cream : '#141c33'; c.fillRect(b.x, y + b.h - 16, b.w, 16);
+      type(c, ROSTER[b.char].name, b.x + b.w / 2, y + b.h - 11.75, { align: 'center', color: on ? '#182238' : UI.cream, max: b.w - 6 });
+      const users = cup.slots.map((o, i) => o.kind !== 'empty' && o.char === b.char ? i + 1 : 0).filter(Boolean);      // quién lo lleva ya
+      users.forEach((u, i) => { c.fillStyle = u - 1 === cup.edit ? UI.gold : UI.p1; c.fillRect(b.x + 1 + i * 11, y + 1, 10, 10); type(c, u, b.x + 6 + i * 11, y + 2.25, { align: 'center', color: u - 1 === cup.edit ? UI.ink : UI.cream }); });
+    } else if (b.value !== undefined) drawCupOption(c, b, focus);
+    else drawButton(c, b, focus);
+  });
+  type(c, T('EL APODO SALE EN EL COMBATE Y EN EL CUADRO'), 320, 268, { align: 'center', color: UI.mute, outline: UI.ink, max: 280 });
+  if (!touchUi.active) drawHints(c, T('{0} ELEGIR     {1} CONFIRMAR     {2} ATRÁS', '↑/↓/←/→', hint(0, 'cross', 'ENTER'), hint(0, 'circle', 'ESC')), 400, 346, 'center');
+}
+function renderCup(c) { (cup.view === 'setup' ? renderCupSetup : cup.view === 'slot' ? renderCupSlot : renderBracket)(c); }
+
+// Lo guardado se revisa antes de usarlo: puede venir de otra versión con menos luchadores.
+(function loadCup() {
+  const saved = readStore('friends-combat-cup'), okChar = p => p && Number.isInteger(p.char) && !!ROSTER[p.char] && Number.isInteger(p.skin) && !!skinsOf(ROSTER[p.char])[p.skin];
+  if (!saved || !Array.isArray(saved.slots) || saved.slots.length !== CUP.slots || !saved.slots.every(s => okChar(s) && ['human', 'bot', 'empty'].includes(s.kind))) return;
+  cup.slots = saved.slots.map(s => ({ kind: s.kind, nick: cleanNick(s.nick), char: s.char, skin: s.skin }));
+  if ([0, 4, 8, null].includes(saved.fill)) cup.fill = saved.fill;
+  if (ROUND_OPTIONS[saved.rounds]) cup.rounds = saved.rounds;
+  if (STAGES[saved.stage]) cup.stage = saved.stage;
+  cup.shuffle = saved.shuffle !== false;
+  const run = saved.run, player = n => run.players[n] !== undefined;
+  if (run && Array.isArray(run.players) && run.players.every(okChar) && Array.isArray(run.seed) && [2, 4, 8].includes(run.seed.length) && run.seed.every(n => n === null || player(n)) &&
+      Array.isArray(run.events) && run.events.every(e => player(e.win) && (e.lose === null || player(e.lose)) && Number.isInteger(e.r) && e.r >= 0 && e.r < Math.log2(run.seed.length) && Number.isInteger(e.i) && e.i >= 0 && e.i < run.seed.length >> e.r + 1) &&
+      ROUND_OPTIONS[run.rounds] && (!run.stage || STAGES[run.stage.id])) {
+    run.players.forEach(p => { p.name = cleanNick(p.name) || ROSTER[p.char].name; });
+    cup.run = run;
+  }
+})();
 
 
 /* =====================================================================
@@ -8127,6 +9561,7 @@ function frame(now) {
     accumulator -= STEP;
   }
   netFrame();
+  listenGame();
   render();
   syncTouch();
   requestAnimationFrame(frame);
@@ -8139,6 +9574,7 @@ function boot() {
   loadUi();
   initTouch();            // detecta el dispositivo y ajusta el tamaño (llama a resize)
   initNet();
+  preloadAudio();
   canvas.focus();
   requestAnimationFrame(t => { lastTime = t; frame(t); });
 }
