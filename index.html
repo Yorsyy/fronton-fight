@@ -171,6 +171,9 @@ let BLOOD_FX = true;
 const LANGUAGES = [{ id: 'es', name: 'ESPAÑOL' }, { id: 'en', name: 'ENGLISH' }, { id: 'hu', name: 'MAGYAR' }];
 const TEXTS = {
   en: {
+    '¡FORCEJEO!': 'CLASH!',
+    '¡MACHACA {0}!': 'MASH {0}!',
+    'DOS ESPECIALES A LA VEZ: FORCEJEO. MACHACA □ △ ○ PARA GANARLO.': 'TWO SPECIALS AT ONCE: CLASH. MASH □ △ ○ TO WIN IT.',
     'PERRO MUTANTE': 'MUTANT DOG',
     'MORDISCO': 'BITE',
     'ABRIGO': 'COAT',
@@ -349,6 +352,9 @@ const TEXTS = {
     'SALIR AL MENÚ': 'EXIT TO MENU'
   },
   hu: {
+    '¡FORCEJEO!': 'ERŐPRÓBA!',
+    '¡MACHACA {0}!': 'NYOMKODD: {0}!',
+    'DOS ESPECIALES A LA VEZ: FORCEJEO. MACHACA □ △ ○ PARA GANARLO.': 'KÉT KÜLÖNLEGES EGYSZERRE: ERŐPRÓBA. NYOMKODD: □ △ ○.',
     'PERRO MUTANTE': 'MUTÁNS KUTYA',
     'MORDISCO': 'HARAPÁS',
     'ABRIGO': 'KABÁT',
@@ -707,7 +713,7 @@ function createFighterDef(changes) {
      - ojo morado, moratones, cortes y sudor ....... sección 3B (según el % de vida)
      - destellos y temblor de hitstun .............. Fighter.blink, updateMotion
      - remate y esqueleto ensangrentado en el K.O. . spawnFinisher, spawnBones, drawSkeleton
-   También vale para transformaciones. No añadas aquí interruptores por personaje: el
+   También vale para transformaciones. El forcejeo (sección 8C) tampoco necesita nada por personaje. No añadas aquí interruptores por personaje: el
    único es BLOOD_FX, para todos a la vez. */
 const ROSTER = [
   createFighterDef({ id: 'al3x3tr3s', name: 'AL3X3TR3S',
@@ -733,7 +739,7 @@ const ROSTER = [
       fx: 'electric', colors: ['#5fc8ff', '#d9f6ff'],
       name: 'SUERO AZUL', moveName: 'DAÑO +20%', castFrames: 54, armor: [12, 36], duration: 360, cooldown: 300,
       damageMult: 1.2, maxDamagePct: 0,
-      form: { src: 'yorsy_form', anchorX: 78, anchorY: 187, scale: 0.52, wear: { eye: [81, 27], eye2: [72, 27], mouth: [77, 36] }, aura: { kind: 'electric', frames: 6, hold: 4 } },
+      form: { src: 'yorsy_form', anchorX: 78, anchorY: 187, scale: 0.52, grip: { cut: 24, front: [24, 0.73], fist: [50, 56] }, wear: { eye: [81, 27], eye2: [72, 27], mouth: [77, 36] }, aura: { kind: 'electric', frames: 6, hold: 4 } },
       cast: { src: 'yorsy_cast', frameW: 190, frameH: 206, frames: 6, anchorX: 95, anchorY: 200, scale: 0.52 },
       move: null
     } }),
@@ -908,7 +914,7 @@ const SKINS = {
     { id: 'camaron', name: 'JUEGO DEL CAMARÓN', spriteBase: { src: 'guille_shrimp', anchorX: 60, scale: 0.5 }, anchorY: 202 },
     { id: 'cientifico', name: 'CIENTÍFICO', spriteBase: { src: 'guille_lab', anchorX: 59, scale: 0.5 }, anchorY: 202 },
     { id: 'invierno', name: 'INVIERNO', spriteBase: { src: 'guille_winter', anchorX: 59, scale: 0.5 }, anchorY: 202 },
-    { id: 'arbusto', name: 'ARBUSTO', spriteBase: { src: 'guille_bush', anchorX: 62, scale: 0.5 }, anchorY: 214 }
+    { id: 'arbusto', name: 'ARBUSTO', spriteBase: { src: 'guille_bush', anchorX: 62, scale: 0.5, grip: { cut: 41, top: 0.74, bottom: 0.5, front: [38, 0.61], back: [6, 0.62], fist: [56, 72] } }, anchorY: 214 }
   ],
   gaby: [
     { id: 'abrigo', name: 'ABRIGO', spriteBase: { src: 'gaby_coat', anchorX: 50, scale: 0.5 }, anchorY: 205 },
@@ -1034,6 +1040,24 @@ const CONFIG = {
   comboMinScale: 0.4,
   lowHp: 0.3,                // por debajo de este % de vida, suda sin parar
   comboStunDecay: 3,         // y aturde 3 frames menos (evita combos infinitos)
+
+  // Forcejeo: dos especiales cuerpo a cuerpo que se encuentran (sección 8C)
+  clash: {
+    enabled: true,
+    early: 11,               // frames de margen: el segundo especial puede llegar un poco tarde
+    reach: 14,               // px de más, sobre la distancia de agarre, a los que ya se enganchan
+    gap: 36,                 // separación entre cuerpos, sumada a la mitad de cada hurtbox
+    snap: 9,                 // frames en encajar los dos a esa distancia
+    frames: 150,             // duración máxima; al acabar gana quien vaya por delante
+    limit: 14,               // pulsaciones de ventaja para ganar antes de tiempo
+    tapGap: 3,               // frames mínimos entre pulsaciones que cuentan
+    drag: 26,                // px que se arrastra al que va perdiendo
+    hitstop: 13, shake: 13,  // golpe final
+    drawStun: 20,            // frames aturdidos los dos si hay empate
+    cpuTap: [0.09, 0.14],    // probabilidad por frame de que la CPU pulse (unas 5 a 8 por segundo)
+    cpuCounter: 0.3,         // probabilidad de que la CPU responda a un especial con otro
+    zoom: 1.6, zoomIn: 17, zoomOut: 20
+  },
 
   // Dificultad de la CPU: 0 = nunca, 1 = siempre
   ai: {
@@ -1678,6 +1702,16 @@ function updateMotion(f) {
   m.air = f.airborne; m.jumps = f.airJumps; m.lock = f.lock; m.combo = f.comboTaken;
   if (f.airborne && f.vy > 0) m.vy = f.vy; else if (f.landing !== 6 && !f.airborne) m.vy = 0;
 
+  const clash = f.state === 'clash' && game.match && game.match.clash;
+  if (clash) {                                       // tirones, temblor de esfuerzo y ventaja (con retardo, para que pese)
+    m.adv = lerp(m.adv, clamp((f.side ? -1 : 1) * clash.score / CONFIG.clash.limit * 1.6, -1, 1), 0.12);
+    if (m.push === 1) { m.sv += 0.022; m.swv += 4; }
+    const rival = game.match.fighters[1 - f.side].motion;
+    out[8] += m.push * 2.5 - rival.push * 2;
+    if (!REDUCED_MOTION) { out[0] += Math.sin(game.tick * 2.3 + f.side) * 1.5; out[1] += Math.cos(game.tick * 1.9) * 1.2; }
+  }
+  m.push = m.push > 0.05 ? m.push * 0.78 : 0;
+
   m.sv = (m.sv - m.sq * 0.2) * 0.76;
   m.sq = clamp(m.sq + m.sv, -0.16, 0.16);
   m.swv = (m.swv - m.sway * 0.16) * 0.78;
@@ -1869,6 +1903,7 @@ function beastFrame(f, moves) {
   }
   if (f.state === 'hitstun' || f.state === 'broken' || f.state === 'ko') return moves.hurt[0];
   if (f.state === 'guard') return moves.guard[0];
+  if (f.state === 'clash') return (moves.clash || moves.walk)[0];
   if (f.won ? n % 120 < 60 : f.ultTime > f.def.ult.duration - 26) return moves.roar[0];       // ruge al aparecer y al ganar
   const list = moves[f.state === 'walk' ? 'walk' : 'idle'];
   return list[Math.floor(n / (f.state === 'walk' ? 8 : 18)) % list.length];
@@ -2051,6 +2086,9 @@ const SPRITE_POSES = {
   jumpUp:       [  6,   4,  0.93, 1.07, 0.55, 0.92, -4,  0,   0,   0],
   jumpDown:     [ -4,  10,  1.02, 0.97, 0.8,  0.78,  2,  0,   0,   0],
   land:         [  4,   8,  1.1,  0.86, 1.12, 0.8,   0,  0,   0,   0],
+  clash:        [ 10,  14,  1.02, 0.95, 1.16, 0.88, 0,   0,   0,   0],
+  clashWin:     [ 22,  24,  1.05, 0.94, 1.3,  0.9,  0,   0,   3,   0],
+  clashLose:    [ -8, -12,  0.97, 0.92, 1.24, 0.76, 0,   0,  -3,   0],
   guard:        [-10, -12,  0.96, 0.95, 1.08, 0.86, -13, 0,  -2,   0],
   lightWindup:  [ -8,  -4,  1,    1,    1,    0.97, -10, 0,  -1,   0],
   light:        [ 12,  12,  1.02, 0.98, 1.08, 0.95, 32,  0,   3,   0],
@@ -2104,6 +2142,10 @@ function spritePoseFor(f) {
     const over = t - a.startupFrames - a.activeFrames;
     if (over < 3) return [P[f.state], 0.85];
     return over < { light: 5, heavy: 9, special: 11 }[f.state] ? [P[f.state + 'Follow'], 0.4] : [P.idle, 0.2];      // el golpe se pasa de largo
+  }
+  if (f.state === 'clash') {                      // se inclina hacia el rival o cede, según quién vaya ganando
+    const { adv } = f.motion, to = adv > 0 ? P.clashWin : P.clashLose;
+    return [P.clash.map((v, i) => lerp(v, to[i], Math.abs(adv))), 0.34];
   }
   if (f.landing > 0) return [P.land, 0.55];
   switch (f.state) {
@@ -2313,7 +2355,7 @@ function paintSprite(c, f) {
   }
 
   const pose = look.soft ? softPose(f.drawPose, look.soft) : f.drawPose;
-  drawRig(tinted(entry, f), entry, pose,
+  drawRig(f.state === 'clash' ? (splitArm(tinted(entry, f), entry, look) || { body: tinted(entry, f) }).body : tinted(entry, f), entry, pose,
     0.5 / (look.scale || 0.5), look.reach === undefined ? 1 : look.reach);
   const [, , , , , , , rot, dx, dy] = pose, k = look.scale || 0.5;
   drawSpecialGlow(c, f);               // detrás del cuerpo, para que se vea el puño
@@ -3105,7 +3147,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 15,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 16,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }],
   delays: [2, 3, 4, 6, 8],      // opciones de retardo de botones, en frames
   gatherMs: 2500,            // espera máxima para reunir direcciones
@@ -3804,7 +3846,7 @@ const FIGHTER_KEYS = ['x', 'y', 'vx', 'vy', 'kvx', 'facing', 'hp', 'energy', 'st
   'guard', 'guardWait', 'guardShow', 'air'];
 const MATCH_KEYS = ['round', 'phase', 'phaseFrame', 'timeLeft', 'hitstop', 'slowmo', 'roundWinner', 'winner', 'lastAttacker', 'seed'];
 const SHOT_KEYS = ['x', 'y', 'w', 'h', 'vx', 'vy', 'dir', 'life', 'max'];
-const FIGHTER_STATES = ['idle', 'walk', 'jump', 'guard', 'light', 'heavy', 'special', 'hitstun', 'broken', 'ko', 'ulti', 'swing'];
+const FIGHTER_STATES = ['idle', 'walk', 'jump', 'guard', 'light', 'heavy', 'special', 'hitstun', 'broken', 'ko', 'ulti', 'swing', 'clash'];
 const MATCH_PHASES = ['intro', 'fight', 'roundEnd'];
 const copyKeys = (from, names) => Object.fromEntries(names.map(k => [k, from[k]]));
 
@@ -3812,6 +3854,7 @@ function serializeMatch() {
   const m = game.match;
   return {
     ...copyKeys(m, MATCH_KEYS), wins: m.wins.slice(), paused: game.paused,
+    clash: m.clash && copyKeys(m.clash, CLASH_KEYS),
     msg: m.message && { text: m.message.text, frame: m.message.frame },
     f: m.fighters.map(f => ({ ...copyKeys(f, FIGHTER_KEYS), cd: { ...f.cooldowns }, buf: { ...f.buffer },
       sw: f.swing && copyKeys(f.swing, ['px', 'length', 'angle', 'speed', 'time']), atk: !f.attack ? 0 : f.attack.fire ? 2 : 1 })),
@@ -3830,6 +3873,7 @@ function applySnapshot(s) {
     MATCH_PHASES.includes(s.phase) && side(s.roundWinner) && side(s.winner) && validIndex(s.lastAttacker, 2) &&
     ['round', 'phaseFrame', 'timeLeft', 'hitstop', 'slowmo', 'seed'].every(k => num(s[k])) && Array.isArray(s.shots) && s.shots.length < 80 &&
     s.shots.every(p => p && SHOT_KEYS.every(k => num(p[k])) && validIndex(p.side, 2)) &&
+    (s.clash ? CLASH_KEYS.every(k => num(s.clash[k])) && validIndex(s.clash.left, 2) : true) && s.f.every(g => g && (g.state === 'clash') === !!s.clash) &&
     s.f.every((g, i) => g && FIGHTER_STATES.includes(g.state) && FIGHTER_KEYS.every(k => typeof g[k] === typeof m.fighters[i][k] && (typeof g[k] !== 'number' || num(g[k]))) &&
       validIndex(g.air, 3) && g.cd && ATTACK_STATES.every(k => num(g.cd[k])) && g.buf && num(g.buf.ttl) &&
       (g.buf.move === null || ['jump', ...ATTACK_STATES, 'ult'].includes(g.buf.move)) &&
@@ -3839,6 +3883,7 @@ function applySnapshot(s) {
   if (!ok) return false;
   MATCH_KEYS.forEach(k => { m[k] = s[k]; });
   m.wins = s.wins.slice();
+  m.clash = s.clash ? copyKeys(s.clash, CLASH_KEYS) : null;
   m.message = s.msg ? { text: String(s.msg.text).slice(0, 20), frame: s.msg.frame | 0 } : null;
   game.paused = !!s.paused;
   m.fighters.forEach((f, i) => {
@@ -4212,7 +4257,7 @@ class Fighter {
     this.landing = 0;                 // frames de squash visual al aterrizar
     this.drawPose = this.spritePose.slice();      // la que se pinta: rig + rebotes + desgaste
     this.motion = { sq: 0, sv: 0, sway: 0, swv: 0, kick: 0, move: 0, phase: 3, air: false, vy: 0, jumps: 1, lock: 0, combo: 0,
-                    orbit: 0, orbitSpeed: 0.022 };                         // solo dibujo: no entra en la lógica ni en la red
+                    orbit: 0, orbitSpeed: 0.022, adv: 0, push: 0 };                         // solo dibujo: no entra en la lógica ni en la red
     this.bones = 0;                   // frames que lleva en el suelo hecho un esqueleto
   }
 
@@ -4669,6 +4714,7 @@ class Fighter {
       case 'ulti':  target = POSES.guard; rate = 0.3; break;
       case 'jump':  target = this.vy < 1 ? POSES.jumpUp : POSES.jumpDn; rate = 0.25; break;
       case 'guard': target = POSES.guard; rate = 0.5; break;
+      case 'clash': target = POSES.walk1; rate = 0.4; break;
       case 'hitstun': case 'broken': target = POSES.hurt; rate = 0.6; break;
       case 'ko':
         target = this.airborne ? POSES.koFall : POSES.koLie; rate = 0.22; break;
@@ -4734,10 +4780,22 @@ class CpuBrain {
     const dist = Math.abs(opp.x - me.x);
     const toward = opp.x > me.x ? 'right' : 'left';
     const away = toward === 'right' ? 'left' : 'right';
+    if (me.state === 'clash') {                     // forcejeo: machaca a un ritmo distinto cada vez
+      if (!me.stateFrame || !this.tapRate) this.tapRate = rand(...CONFIG.clash.cpuTap);
+      input.heavy = Math.random() < this.tapRate;
+      return input;
+    }
+    this.tapRate = 0;
 
     // 1) ¿El rival empieza un ataque cerca? Una sola tirada por ataque.
     if (opp.attack && opp.attackId !== this.seenAttack) {
       this.seenAttack = opp.attackId;
+      // A un especial de cerca puede responder con el suyo y provocar el forcejeo.
+      if (opp.state === 'special' && !opp.attack.fire && !opp.airborne && !me.airborne && !me.attack && dist < 200 && dist > 50 && CONFIG.clash.enabled &&
+          me.canUse('special') && !me.getAttack('special').fire && Math.random() < CONFIG.clash.cpuCounter) {
+        input.special = true;
+        return input;
+      }
       if (dist < 130 && Math.random() < ai.guardChance) {
         this.guardDelay = randInt(ai.reactionMin, ai.reactionMax);
         this.guardFor = randInt(18, 32);
@@ -4915,6 +4973,7 @@ function createMatch(mode = currentMode(), chars = game.menu.chars, stage = game
     winner: null,
     lastAttacker: 0,
     projectiles: [],
+    clash: null,             // forcejeo en curso (sección 8C)
     seed: randInt(1, 0x7ffffffe),   // azar del combate: en línea es el mismo en los dos lados
     netInputs: null,
     banner: null             // nombre de la ulti al activarla
@@ -4952,6 +5011,7 @@ function clearEffects() {
   fx = [];
   stains = [];
   shake.power = shake.x = shake.y = 0;
+  resetCamera();
 }
 
 function startRound() {
@@ -4964,6 +5024,8 @@ function startRound() {
   m.hitstop = 0;
   m.slowmo = 0;
   m.projectiles = [];
+  endClash(m);
+  resetCamera();
   m.banner = null;
   fx = [];
   stains = [];
@@ -4980,6 +5042,7 @@ function updateMatch() {
   if (m.message) m.message.frame++;
   if (m.banner && ++m.banner.frame > 75) m.banner = null;
   updateEffects();
+  updateCamera(m);
 
   /* Hitstop: los luchadores se congelan, pero los botones se siguen
      guardando en el buffer para que no se pierda ninguna pulsación. */
@@ -4991,12 +5054,15 @@ function updateMatch() {
   }
   if (m.slowmo > 0 && m.slowmo-- % 3 !== 0) return;   // cámara lenta del K.O.
 
-  a.update(inputs[0], b);
-  b.update(inputs[1], a);
-  separateFighters(a, b);
-  updateProjectiles(m);
-  emitProjectileFx(m);
-  if (m.phase === 'fight') resolveHits(m);
+  if (m.clash) updateClash(m, inputs);
+  else {
+    a.update(inputs[0], b);
+    b.update(inputs[1], a);
+    separateFighters(a, b);
+    updateProjectiles(m);
+    emitProjectileFx(m);
+    if (m.phase === 'fight') { if (clashReady(m)) startClash(m); else resolveHits(m); }
+  }
   m.fighters.forEach(f => {
     if (f.slow > 0 && game.tick % 6 === 0) {       // bruma en los pies del ralentizado
       fx.push({ type: 'dot', x: f.x + rand(-18, 18), y: f.y - rand(0, 14), vx: rand(-0.4, 0.4), vy: -0.3,
@@ -5010,7 +5076,7 @@ function updateMatch() {
     f.hpGhost = f.state === 'hitstun' ? f.hpGhost : Math.max(f.hp, f.hpGhost - 0.8);
   });
 
-  updatePhase(m);
+  if (!m.clash) updatePhase(m);                   // durante el forcejeo no corre el tiempo
 }
 
 function readInputs(m) {
@@ -5162,6 +5228,7 @@ function applyHit(m, { att, def, box, hurt, attack, kind, blocked, projectile })
 }
 
 function endRound(m, winner, byKo) {
+  if (m.clash) endClash(m);
   m.phase = 'roundEnd';
   m.phaseFrame = 0;
   m.roundWinner = winner;
@@ -5489,6 +5556,370 @@ function updateEffects() {
 
 
 /* =====================================================================
+   8C. FORCEJEO   (SPECIAL_CLASH)
+   ---------------------------------------------------------------------
+   Si dos especiales cuerpo a cuerpo se encuentran, nadie golpea: los dos se agarran
+   y gana quien machaque más rápido. Los disparos de las ultis no cuentan.
+
+   LÓGICA: vive en match.clash (solo números: viaja en las instantáneas de la partida
+   en línea) y en el estado 'clash' de los dos luchadores. Mientras dura, el reloj, la
+   energía y las ultis se paran. Solo hay una salida, endClash, y la usa todo el mundo:
+   el desenlace, el cambio de ronda, el K.O. y volver al menú.
+
+   DIBUJO: vale para cualquier personaje sin escribir nada. El brazo adelantado se recorta
+   de su propia imagen (con su manga, su piel y sus heridas) y se articula desde el hombro;
+   sin imagen, sale del hurtbox. Para afinar uno, en su base o form, medido desde los pies:
+     grip: { cut: x por donde se separa el brazo, front: [x, alto], back: [x, alto] (hombros),
+             fist: [x, y del puño en la imagen], top, bottom: alturas del recorte, arms: false si ya trae los brazos por delante }
+   y en su definición, clashGap: px de más (o de menos) entre los dos.
+   ===================================================================== */
+const CLASH_KEYS = ['frame', 'score', 'x', 'shift', 'gap', 'left', 'from0', 'from1', 'last0', 'last1'];
+
+function clashReady(m) {
+  const C = CONFIG.clash, [a, b] = m.fighters;
+  if (!C.enabled || m.clash || a.hp <= 0 || b.hp <= 0) return false;
+  let live = false;
+  for (const f of m.fighters) {
+    const s = f.attack, t = f.stateFrame;
+    if (f.state !== 'special' || !s || s.fire || f.connected || f.airborne || f.swing) return false;
+    if (t < s.startupFrames - C.early || t >= s.startupFrames + s.activeFrames) return false;
+    if (t >= s.startupFrames - 3) live = true;
+  }
+  const dx = b.x - a.x;
+  return live && dx * a.facing > 0 && dx * b.facing < 0 && Math.abs(dx) <= clashGap(a, b) + C.reach;
+}
+
+const clashGap = (a, b) => (a.body.w + b.body.w) / 2 + CONFIG.clash.gap + (a.def.clashGap || 0) + (b.def.clashGap || 0);
+
+function startClash(m) {
+  const [a, b] = m.fighters, gap = clashGap(a, b), half = gap / 2;
+  m.clash = {
+    frame: 0, score: 0,                            // score: pulsaciones de ventaja; positivo = gana P1
+    x: clamp((a.x + b.x) / 2, CONFIG.wallLeft + half, CONFIG.wallRight - half), shift: 0, gap,
+    left: a.x < b.x ? 0 : 1,                       // quién está a la izquierda
+    from0: a.x, from1: b.x, last0: -99, last1: -99
+  };
+  m.fighters.forEach((f, i) => {
+    f.setState('clash');
+    f.vx = f.vy = f.kvx = 0;
+    f.y = CONFIG.groundY;
+    f.facing = i === m.clash.left ? 1 : -1;
+    f.buffer.move = null;
+    f.motion.adv = f.motion.push = 0;
+  });
+  m.projectiles = [];
+  m.message = m.banner = null;
+  m.hitstop = 4;
+  const x = m.clash.x, y = a.y - 72;
+  fx.push({ type: 'ring', x, y, size: 58, life: 16, max: 16, color: PAL.yellow }, { type: 'burst', x, y, size: 20, life: 9, max: 9, color: PAL.white });
+  addShake(5);
+  playSound('clash');
+}
+
+// Única salida: nadie se queda agarrado, pase lo que pase.
+function endClash(m) {
+  m.clash = null;
+  for (const f of m.fighters) {
+    f.buffer.move = null;
+    f.motion.adv = f.motion.push = 0;
+    if (f.state === 'clash') { f.vx = 0; f.setState('idle'); }
+  }
+}
+
+function updateClash(m, inputs) {
+  const C = CONFIG.clash, s = m.clash;
+  s.frame++;
+  m.fighters.forEach((f, i) => {
+    f.stateFrame++;
+    if (f.flash > 0) f.flash--;
+    const g = inputs[i], last = 'last' + i;
+    if (s.frame < C.snap || !(g.light || g.heavy || g.special) || s.frame - s[last] < C.tapGap) return;
+    s[last] = s.frame;
+    s.score += i ? -1 : 1;
+    f.motion.push = 1;                             // tirón: solo dibujo
+    playSound('grind');
+  });
+  s.score = clamp(s.score, -C.limit, C.limit);
+
+  // Encaje rápido a la distancia de agarre y, después, arrastre hacia quien pierde.
+  const half = s.gap / 2, k = Math.min(1, s.frame / C.snap), ease = 1 - (1 - k) * (1 - k) * (1 - k), out = s.left ? -1 : 1;
+  s.shift = lerp(s.shift, out * s.score / C.limit * C.drag, 0.14);
+  const center = clamp(s.x + s.shift, CONFIG.wallLeft + half, CONFIG.wallRight - half);
+  m.fighters.forEach((f, i) => { f.x = lerp(s['from' + i], center + (i === s.left ? -half : half), ease); });
+
+  emitClashFx(m, center);
+  if (Math.abs(s.score) >= C.limit || s.frame >= C.frames) resolveClash(m, center);
+}
+
+function resolveClash(m, x) {
+  const C = CONFIG.clash, { score } = m.clash, y = CONFIG.groundY - 72;
+  endClash(m);
+  if (!score) {                                    // empate: los dos salen despedidos, sin daño
+    m.fighters.forEach(f => {
+      f.setState('hitstun');
+      f.lock = C.drawStun;
+      f.kvx = -f.facing * 8;
+      f.flash = 8;
+    });
+    m.hitstop = 7;
+    addShake(7);
+    fx.push({ type: 'ring', x, y, size: 70, life: 18, max: 18, color: PAL.energyFull });
+    spawnSpark(x, y, 1, 'heavy', true, PAL.white);
+    spawnSpark(x, y, -1, 'heavy', true, PAL.white);
+    playSound('block');
+    return;
+  }
+  // Gana: su especial entra de lleno, con las reglas de daño y sangre de siempre.
+  const side = score > 0 ? 0 : 1, att = m.fighters[side], def = m.fighters[1 - side], attack = att.moves.special;
+  att.state = 'special';
+  att.stateFrame = attack.startupFrames;
+  att.attack = attack;
+  att.air = 0;
+  att.attackId++;
+  att.connected = false;
+  applyHit(m, { att, def, box: att.getHitbox(), hurt: def.getHurtbox(), attack, kind: 'special', blocked: false });
+  m.hitstop = Math.max(m.hitstop, C.hitstop);
+  addShake(C.shake);
+  fx.push({ type: 'ring', x: def.x, y, size: 80, life: 18, max: 18, color: att.color });
+  spawnBlood(x, y, att.facing, 14, 1.5);
+  if (def.hp <= 0) endRound(m, side, true);
+}
+
+// Chispas y sangre fina en el punto de choque; más cuando alguien tira.
+function emitClashFx(m, x) {
+  const s = m.clash, C = CONFIG.clash, y = clashPoint(m)[1] + 3;
+  if (s.frame < C.snap) return;
+  if (s.frame === C.snap) { spawnDust(m.fighters[0].x); spawnDust(m.fighters[1].x); addShake(4); fx.push({ type: 'burst', x, y, size: 15, life: 8, max: 8, color: PAL.yellow }); }
+  const tap = s.last0 === s.frame ? 0 : s.last1 === s.frame ? 1 : -1;
+  if (s.frame % 4 === 0 || tap >= 0) {
+    for (let i = 0; i < (tap >= 0 ? 4 : 1); i++) {
+      const life = randInt(7, 15), a = rand(0, Math.PI * 2), v = rand(1, 3.4);
+      fx.push({ type: 'dot', x: x + rand(-3, 3), y: y + rand(-4, 4), vx: Math.cos(a) * v, vy: Math.sin(a) * v - 0.8, g: 0.14, size: randInt(1, 2),
+                life, max: life, color: i % 2 ? PAL.white : PAL.yellow });
+    }
+  }
+  if (tap >= 0) spawnBlood(x + rand(-4, 4), y, m.fighters[tap].facing, 2, 0.55);          // le sangra al que recibe el tirón
+  else if (s.frame % 11 === 0) spawnBlood(x, y, s.frame % 2 ? 1 : -1, 1, 0.4);
+  if (s.frame % 16 === 0) { const f = m.fighters[s.score > 0 ? 1 : 0]; if (s.score) spawnDust(f.x - f.facing * 14); }     // los pies resbalan
+  if (s.frame % 22 === 0) m.fighters.forEach(f => spawnSweat(f, 0, 1));
+}
+
+/* ---------- Cámara ----------
+   Solo dibujo: ni lógica ni red. k = 0 es el plano normal y 1 el cerrado. Entra con
+   un pequeño rebote, espera a que acabe la pausa del golpe final y se abre sin rebote,
+   así que nunca baja de 1 aumento. */
+const camera = { on: false, k: 0, from: 0, t: 0, x: 320, y: 260 };
+function resetCamera() { Object.assign(camera, { on: false, k: 0, from: 0, t: 0, x: 320, y: 260 }); }
+
+function updateCamera(m) {
+  if (replaying) return;
+  const C = CONFIG.clash, s = m.clash, on = !!s && !REDUCED_MOTION;
+  if (!on && !camera.k) { camera.on = false; return; }
+  if (camera.on && !on && m.hitstop > 0) return;
+  if (on !== camera.on) { camera.on = on; camera.from = camera.k; camera.t = 0; }
+  camera.t++;
+  if (on) {
+    const x = (m.fighters[0].x + m.fighters[1].x) / 2, first = camera.t === 1 && !camera.from;
+    camera.x = first ? x : lerp(camera.x, x, 0.2);
+    camera.y = CONFIG.groundY - 62;
+    const n = Math.min(1, camera.t / C.zoomIn) - 1;
+    camera.k = camera.from + (1 - camera.from) * (1 + 2.4 * n * n * n + 1.4 * n * n);      // ease-out con rebote (~7%)
+  } else {
+    const n = 1 - Math.min(1, camera.t / C.zoomOut);
+    camera.k = camera.from * n * n * n;
+    if (!n) resetCamera();
+  }
+}
+
+// Encuadre: el borde de la vista nunca sale del mapa, sea cual sea el escenario.
+function applyCamera(c) {
+  if (!camera.k) return;
+  const zoom = 1 + (CONFIG.clash.zoom - 1) * camera.k, W = CONFIG.width, H = CONFIG.height, w = W / zoom, h = H / zoom;
+  const x = clamp(camera.x - w / 2, 0, W - w), y = clamp(camera.y - h / 2, 0, H - h), snap = v => Math.round(v * renderScale) / renderScale;
+  c.translate(snap(-x * zoom), snap(-y * zoom));
+  c.scale(zoom, zoom);
+}
+
+/* ---------- Agarre de brazos ---------- */
+/* Lee de la imagen lo necesario para el agarre: por dónde se separa el brazo adelantado y
+   dónde tiene el puño. El recorte sirve para los dos brazos. Se calcula una vez por imagen. */
+function readGrip(entry, look) {
+  if (entry.grip) return entry.grip;
+  const u = entry.anchorY / 205, row = up => Math.round(entry.anchorY * (1 - up)), own = look.grip || {};
+  const g = entry.grip = { arms: !look.soft, cut: Math.round(18 * u), top: 0.94, bottom: 0.54, front: [18 * u, 0.745], back: [-3 * u, 0.735], fist: null, ...own };
+  if (g.fist || !g.arms) return g;
+  try {
+    const body = entry.body || entry.canvas, W = body.width, { data } = body.getContext('2d').getImageData(0, 0, W, body.height);
+    const flesh = i => isSkin(data[i], data[i + 1], data[i + 2]), find = test => {      // la fila más alta con masa es la parte de arriba del puño
+      for (let y = Math.max(0, row(0.92)); y < row(0.6); y++) {
+        let n = 0, sum = 0;
+        for (let x = Math.round(entry.anchorX + 32 * u); x < W; x++) { const i = (y * W + x) * 4; if (data[i + 3] > 128 && test(i)) { n++; sum += x; } }
+        if (n > 4) return [sum / n - entry.anchorX, y + 9 * u];
+      }
+      return null;
+    };
+    g.fist = find(flesh) || find(() => true);
+  } catch (err) { /* PNG externo abierto sin servidor: valen las proporciones de siempre */ }
+  g.fist = g.fist || [48 * u, row(0.78)];
+  return g;
+}
+
+// Píxeles del brazo: los que se tocan con el puño. Así no se lleva pelo, capucha ni faldones.
+function armMask(entry, g, x, y, w, h) {
+  if (entry.armMask) return entry.armMask;
+  const mask = new Uint8Array(w * h), out = entry.armMask = { mask };
+  try {
+    const { data } = entry.canvas.getContext('2d').getImageData(x, y, w, h), near = 12, high = entry.anchorY * 0.86, low = entry.anchorY * 0.64;
+    const ok = (i, j) => { const up = entry.anchorY - y - j; return data[(j * w + i) * 4 + 3] > 40 && (i >= near || up < high && up > low); };
+    const fx = clamp(Math.round(entry.anchorX + g.fist[0] - x), 0, w - 1), fy = clamp(Math.round(g.fist[1] - y), 0, h - 1), stack = [];
+    for (let j = Math.max(0, fy - 5); j < Math.min(h, fy + 6); j++) for (let i = Math.max(0, fx - 5); i < Math.min(w, fx + 6); i++) if (ok(i, j)) { mask[j * w + i] = 1; stack.push(j * w + i); }
+    while (stack.length) {
+      const p = stack.pop(), i = p % w, j = (p - i) / w;
+      for (const [q, r] of [[i - 1, j], [i + 1, j], [i, j - 1], [i, j + 1], [i - 1, j - 1], [i + 1, j - 1], [i - 1, j + 1], [i + 1, j + 1]]) {
+        if (q >= 0 && r >= 0 && q < w && r < h && !mask[r * w + q] && ok(q, r)) { mask[r * w + q] = 1; stack.push(r * w + q); }
+      }
+    }
+  } catch (err) { mask.fill(1); }
+  return out;
+}
+
+// La misma imagen partida en dos: el cuerpo sin el brazo adelantado y el brazo suelto.
+const splitArms = new WeakMap();
+function splitArm(source, entry, look) {
+  const g = readGrip(entry.owner || entry, look);
+  if (!g.arms) return null;
+  let parts = splitArms.get(source);
+  if (!parts) {
+    const x = Math.round(entry.anchorX + g.cut), y = Math.max(0, Math.round(entry.anchorY * (1 - g.top))), h = Math.round(entry.anchorY * (g.top - g.bottom)), over = 6;      // over: solape para tapar la junta
+    const body = copyCanvas(source), arm = document.createElement('canvas'), w = Math.max(1, source.width - x), { mask } = armMask(entry.owner || entry, g, x, y, w, h);
+    arm.width = w + over; arm.height = h;
+    const ac = arm.getContext('2d'), bc = body.getContext('2d');
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {              // tramos de cada fila que son brazo
+      let n = i;
+      while (n < w && mask[j * w + n]) n++;
+      if (n === i) continue;
+      const from = i ? 0 : over;                                          // los que tocan el corte llevan solape
+      ac.drawImage(source, x + i - from, y + j, n - i + from, 1, over + i - from, j, n - i + from, 1);
+      bc.clearRect(x + i, y + j, n - i, 1);
+      i = n;
+    }
+    const far = copyCanvas(arm), c = far.getContext('2d');                 // el brazo de atrás, en sombra
+    c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(10,12,30,0.3)'; c.fillRect(0, 0, far.width, far.height);
+    splitArms.set(source, parts = { body, arm, far, x: x - over - entry.anchorX, y });
+  }
+  return parts;
+}
+
+// Dónde queda un punto del cuerpo con la pose actual del rig (las mismas cuentas que drawRig).
+function rigPoint(f, look, entry, [ox, up]) {
+  const pose = look.soft ? softPose(f.drawPose, look.soft) : f.drawPose, k = look.scale || 0.5, unit = 0.5 / k, waist = 0.52;
+  const [lean, bend, sx, sy, stance, legs, , , dx, dy] = pose, width = sx * (up < waist ? lerp(stance, 1, up / waist) : 1);
+  const x = lean * unit * up + bend * unit * up * up + ox * width, y = (Math.min(up, waist) * legs + Math.max(0, up - waist)) * sy * entry.anchorY;
+  return [f.x + f.facing * (x * k + dx), f.y - y * k + dy];
+}
+
+// Punto de choque, común a los dos: entre ambos y a la altura media de sus hombros.
+function clashPoint(m) {
+  const jolt = (fn, k) => REDUCED_MOTION ? 0 : fn(game.tick * k) * 0.8;
+  const height = f => {
+    const look = f.art.sprite && currentLook(f), entry = look && spriteCache[look.src];
+    return entry && entry.ready && !look.soft ? rigPoint(f, look, entry, [0, 0.745])[1] : f.y - f.body.h * 0.8;
+  };
+  const [a, b] = m.fighters, ys = m.fighters.map(height), beast = a.beast ? 1 : b.beast ? 0 : -1;
+  return [(a.x + b.x) / 2 + jolt(Math.sin, 2.1) + (a.facing * a.motion.push + b.facing * b.motion.push) * 2.5,
+          (beast < 0 ? (ys[0] + ys[1]) / 2 : ys[beast]) + jolt(Math.cos, 1.7)];
+}
+
+/* Brazos de un luchador. layer 'back': el de atrás, bajo los cuerpos; 'front': el adelantado,
+   encima. Cada uno gira desde el hombro y se estira hasta la muñeca del rival. */
+function drawClashArm(c, m, f, layer) {
+  const s = m.clash, C = CONFIG.clash, k = clamp((s.frame + 2) / C.snap, 0, 1), out = 1 - (1 - k) * (1 - k), [gx, gy] = clashPoint(m), front = layer === 'front';
+  const look = f.art.sprite && currentLook(f), entry = look && auraFrame(spriteCache[formFrame(f, look)]);
+  const to = [gx + f.facing * (front ? 5 : 3), gy + (front ? 0 : 10) + (f.side ? 1.5 : -1.5)];
+  if (!entry || !entry.ready) {                      // sin imagen: brazo sencillo a partir del hurtbox
+    const { w, h } = f.body, x = f.x + f.facing * w * (front ? 0.35 : 0.1), y = f.y - h * 0.8, hx = lerp(x, to[0], out), hy = lerp(y, to[1], out);
+    capsule(c, x, y, hx, hy, 5, PAL.ink);
+    capsule(c, x, y, hx, hy, 4, shade(f.color, front ? 0 : -0.3));
+    capsule(c, hx, hy, hx, hy, 4.5, PAL.ink); capsule(c, hx, hy, hx, hy, 3.5, PAL.skin);
+    return;
+  }
+  const parts = splitArm(tinted(entry, f), entry, look);
+  if (!parts) return;                                // el dibujo ya trae los brazos por delante
+  const g = readGrip(entry.owner || entry, look), px = look.scale || 0.5, from = rigPoint(f, look, entry, g[layer]);
+  const pivot = [g.front[0], entry.anchorY * (1 - g.front[1])], hand = [(g.fist[0] - pivot[0]) * px, (g.fist[1] - pivot[1]) * px];
+  const goal = [(to[0] - from[0]) * f.facing, to[1] - from[1]], long = Math.hypot(...hand) || 1;
+  const turn = (Math.atan2(goal[1], goal[0]) - Math.atan2(hand[1], hand[0])) * out, size = lerp(1, clamp(Math.hypot(...goal) / long, 0.8, 1.7), out);
+  c.save();
+  c.translate(from[0], from[1]);
+  c.scale(f.facing, 1);
+  // Se estira solo a lo largo: el grosor del brazo casi no cambia.
+  const axis = Math.atan2(hand[1], hand[0]) + turn;
+  c.rotate(axis); c.scale(size, 1 + (size - 1) * 0.25); c.rotate(-axis);
+  c.rotate(turn);
+  c.drawImage(front ? parts.arm : parts.far, (parts.x - pivot[0]) * px, (parts.y - pivot[1]) * px, parts.arm.width * px, parts.arm.height * px);
+  c.restore();
+}
+
+// Destellos de presión en las muñecas.
+function drawClashGlow(c, m, x, y) {
+  const s = m.clash, power = Math.max(m.fighters[0].motion.push, m.fighters[1].motion.push), beat = REDUCED_MOTION ? 0.5 : (Math.sin(game.tick * 0.7) + 1) / 2;
+  c.save();
+  c.globalAlpha = 0.55 + 0.45 * power;
+  for (let i = 0; i < 6; i++) {
+    const a = i * Math.PI / 3 + (s.frame >> 2) * 0.9, from = 11 + beat * 2, to = from + 3 + power * 8 + (i % 2) * 3;
+    capsule(c, x + Math.cos(a) * from, y + Math.sin(a) * from, x + Math.cos(a) * to, y + Math.sin(a) * to, 0.8, i % 2 ? PAL.yellow : PAL.white);
+  }
+  c.restore();
+}
+
+/* ---------- Marcador del forcejeo ---------- */
+function clashButtons(i) {
+  if (touchUi.active || padFor(netOn('p2p') ? 0 : i)) return '□ △ ○';
+  const k = CONTROLS[netOn('p2p') ? 0 : i];
+  return [k.light, k.heavy, k.special].map(n => n.slice(3)).join(' ');
+}
+
+// Texto ya pintado en un lienzo aparte: en móviles, letra a letra cuesta demasiado.
+const labelCache = new Map();
+function drawLabel(c, str, x, y, { scale, align = 'left', color, outline }) {
+  const key = [str, scale, color, outline].join('|'), w = textWidth(str, scale), pad = 5 * scale;
+  let cv = labelCache.get(key);
+  if (!cv) {
+    if (labelCache.size > 90) labelCache.clear();
+    cv = document.createElement('canvas');
+    cv.width = w + pad * 2; cv.height = 9 * scale + pad * 2;
+    drawText(cv.getContext('2d'), str, pad, pad, { scale, color, outline });
+    labelCache.set(key, cv);
+  }
+  c.drawImage(cv, Math.round(x - pad - (align === 'center' ? w / 2 : align === 'right' ? w : 0)), y - pad);
+}
+
+function drawClashHud(c, m) {
+  const s = m.clash, C = CONFIG.clash, share = 0.5 + s.score / C.limit / 2, flip = s.left === 1;       // cada color, en el lado donde está
+  const W = 252, x = 320 - W / 2, y = 82, cut = Math.round(W * (flip ? 1 - share : share)), left = flip ? 1 : 0, col = [PAL.p1, PAL.p2];
+  const pop = Math.max(0, 6 - s.frame);
+  drawLabel(c, T('¡FORCEJEO!'), 320, 54 - pop, { scale: pop ? 4 : 3, align: 'center', color: PAL.yellow, outline: PAL.ink });
+  c.fillStyle = PAL.ink; c.fillRect(x - 3, y - 3, W + 6, 20);
+  c.fillStyle = col[left]; c.fillRect(x, y, cut, 14);
+  c.fillStyle = col[1 - left]; c.fillRect(x + cut, y, W - cut, 14);
+  c.fillStyle = 'rgba(255,255,255,0.3)'; c.fillRect(x, y, W, 3);
+  c.fillStyle = 'rgba(0,0,0,0.25)'; c.fillRect(x, y + 10, W, 4);
+  c.fillStyle = PAL.ink; c.fillRect(319, y - 3, 2, 20);
+  c.fillStyle = PAL.white; c.fillRect(x + cut - 2, y - 5, 4, 24);
+  c.fillStyle = PAL.yellow; c.fillRect(x - 3, y + 17, Math.round((W + 6) * Math.max(0, 1 - s.frame / C.frames)), 2);       // tiempo que queda
+  const pct = Math.round((flip ? 1 - share : share) * 100), ink = { scale: 2, color: PAL.cream, outline: PAL.ink };
+  drawLabel(c, pct + '%', x - 10, y, { ...ink, align: 'right' });
+  drawLabel(c, 100 - pct + '%', x + W + 10, y, ink);
+
+  const people = netOn('p2p') ? [net.side] : [0, 1].filter(i => !m.brains[i]);
+  for (const i of people) {
+    const cx = people.length === 1 ? 320 : i === left ? 190 : 450, hit = m.fighters[i].motion.push > 0.4;
+    drawLabel(c, T('¡MACHACA {0}!', clashButtons(i)), cx, y + 26 + (hit ? 2 : 0), { scale: 2, align: 'center', color: hit || s.frame % 12 < 6 ? PAL.white : PAL.yellow, outline: PAL.ink });
+  }
+}
+
+
+/* =====================================================================
    8B. SONIDO   (sintetizado: no hay archivos de audio)
    ===================================================================== */
 const audio = { ctx: null, out: null, noise: null, on: true, last: {} };
@@ -5548,6 +5979,8 @@ const SOUNDS = {
   ult() { hiss('lowpass', 1800, 200, 0.16, 0.7); tone('sine', 170, 50, 0.18, 0.7); },
   heavy() { hiss('lowpass', 2200, 160, 0.17, 0.95); tone('sine', 160, 42, 0.22, 0.95); hiss('bandpass', 900, 300, 0.12, 0.6, 0.03, 4); },
   special() { hiss('lowpass', 3000, 120, 0.26, 1); tone('sine', 150, 34, 0.32, 1); tone('square', 90, 40, 0.14, 0.25); hiss('bandpass', 700, 220, 0.2, 0.8, 0.04, 5); },
+  clash() { hiss('lowpass', 2600, 160, 0.22, 0.9); tone('sine', 140, 40, 0.26, 0.9); tone('triangle', 520, 260, 0.16, 0.4); hiss('bandpass', 700, 240, 0.3, 0.6, 0.05, 5); },
+  grind() { hiss('bandpass', rand(700, 1300), 360, 0.07, 0.5, 0, 4); tone('square', rand(95, 130), 70, 0.05, 0.12); },
   block() { tone('triangle', 620, 380, 0.09, 0.45); hiss('highpass', 2400, 3200, 0.05, 0.25); },
   break() {
     hiss('highpass', 5200, 1800, 0.38, 0.6); tone('sine', 190, 45, 0.25, 0.8);
@@ -6521,7 +6954,7 @@ function renderMenu(c) {
 // Tabla de controles: acción, mando, teclado de cada jugador y táctil.
 function renderControls(c) {
   c.fillStyle = 'rgba(12,20,26,0.72)';
-  c.fillRect(8, 44, 624, 294);
+  c.fillRect(8, 44, 624, 302);
   drawText(c, T('CONTROLES'), 320, 14, { scale: 3, align: 'center', color: PAL.cream, outline: PAL.ink });
   const [a, b] = CONTROLS, X = { action: 22, pad: 250, p1: 366, p2: 476, touch: 580 };
   const name = code => ({ ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓' }[code] || code.replace('Key', ''));
@@ -6554,8 +6987,9 @@ function renderControls(c) {
   });
   [T('SALTA OTRA VEZ EN EL AIRE: DOBLE SALTO.  PUEDES ATACAR SALTANDO Y COLGADO DE LA CUERDA.'),
    T('EN EL AIRE: ↓ + □ / △ GOLPEA HACIA ABAJO Y REBOTA.  ↑ + □ / △ GOLPEA HACIA ARRIBA.'),
-   T('EL STICK IZQUIERDO TAMBIÉN MUEVE.  1 VS 1: PRIMER MANDO P1, SEGUNDO MANDO P2.')
-  ].forEach((line, i) => drawText(c, line, 320, 309 + i * 10, { align: 'center', color: i === 1 ? PAL.yellow : PAL.cream }));
+   T('EL STICK IZQUIERDO TAMBIÉN MUEVE.  1 VS 1: PRIMER MANDO P1, SEGUNDO MANDO P2.'),
+   T('DOS ESPECIALES A LA VEZ: FORCEJEO. MACHACA □ △ ○ PARA GANARLO.')
+  ].forEach((line, i) => drawText(c, line, 320, 308 + i * 9, { align: 'center', color: i % 2 ? PAL.yellow : PAL.cream }));
 }
 
 // Marcador P1 / P2 sobre la cabeza.
@@ -6733,6 +7167,7 @@ function renderWorld(c, m) {
     c.translate(clamp(loser.x, 40, 600) * (1 - zoom), 270 * (1 - zoom));
     c.scale(zoom, zoom);
   }
+  applyCamera(c);
   if (!m.attract) c.translate(shake.x, shake.y);
   drawStage(c, m.stage);
   drawStains(c, true);
@@ -6742,15 +7177,17 @@ function renderWorld(c, m) {
   m.fighters.forEach(f => drawRope(c, f));
   // Quien golpeó por última vez se dibuja por encima.
   const order = [m.fighters[1 - m.lastAttacker], m.fighters[m.lastAttacker]];
+  if (m.clash) for (const f of order) drawClashArm(c, m, f, 'back');
   for (const f of order) {
     const stunned = m.hitstop > 0 && (f.state === 'hitstun' || f.state === 'ko');
     const jolt = 2 + (wearTier(f) > 2 ? 1 : 0);
     drawFighter(c, f, stunned ? (m.hitstop % 2 ? jolt : -jolt) : 0);   // tiembla en el hitstop, más cuanto peor está
   }
+  if (m.clash) { for (const f of order) drawClashArm(c, m, f, 'front'); if (m.clash.frame >= CONFIG.clash.snap) drawClashGlow(c, m, ...clashPoint(m)); }
   drawProjectiles(c, m);
   drawEffects(c);
   if (game.screen === 'match') m.fighters.forEach((f, i) => {     // nada de esto en el fondo del menú
-    if (f.state === 'ko') return;
+    if (f.state === 'ko' || m.clash) return;
     const form = (f.ultTime > 0 || f.offstage) && f.art.form, tall = form && form.tall || 0;
     const tagY = Math.max(66, Math.round(f.y) - 128 - tall), color = i ? PAL.p2 : PAL.p1;
     if (tagY > 66) drawTag(c, m.mode.tags[i], f.x, tagY, color);     // muy arriba taparía la cara
@@ -6931,6 +7368,7 @@ function render() {
   else {
     renderWorld(ctx, m);
     drawHud(ctx, m);
+    if (m.clash && !game.paused) drawClashHud(ctx, m);
     if (m.banner && !game.paused) drawUltBanner(ctx, m.banner);
     if (m.message && !game.paused) drawMessage(ctx, m.message);
     if (game.paused) renderPause(ctx);
