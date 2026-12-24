@@ -92,13 +92,21 @@ SFX = {
     'clank': [L(S + 'impactMetal_003'), L(I + 'impactMetal_heavy_000', -1), L(S + 'doorClose_001', -3)], 'mech_on': [L(S + 'doorClose_000', 0), L(I + 'impactMetal_heavy_002', 0, 0.12), L(S + 'impactMetal_001', -2, 0.24), L(S + 'lowFrequency_explosion_001', -3, 0.24), L(D + 'powerUp8', -10, 0.2)],
     'mech_step': [L(I + 'impactMetal_heavy_004', -3, rate=0.8), L(O + 'ground_slam-3', 0, rate=0.9)], 'servo': [L(S + 'doorOpen_001', 0, rate=1.6, cut=0.3), L(O + 'whoosh-5', -2, rate=0.6)],
     'missile': [L(S + 'thrusterFire_001', 0, cut=0.6), L(S + 'laserLarge_002', -8, rate=0.7), L(O + 'whoosh-4', -2, rate=1.3)], 'boom_1': [L(S + 'explosionCrunch_004', cut=1.4), L(O + 'ground_slam-5', -1)], 'boom_2': [L(S + 'explosionCrunch_001'), L(O + 'ground_slam-1', -1)],
+    'dj_cake': [L(O + 'squish-3', 0, rate=1.1), L(O + 'pop-2', -4, rate=0.8), L(O + 'splash-4', -7, 0.03, 1.2), L(R + 'handleCoins', -14, 0.05, 1.6, cut=0.2)],
+    'jab': [L(R + 'drawKnife3', -5, rate=1.5, cut=0.2), L(O + 'squish-5', 0, 0.06, 1.2), L(I + 'impactPunch_medium_001', -5, 0.05)], 'milk_cast': [L(I + 'footstep_concrete_000', 0, rate=1.15), L(I + 'footstep_concrete_002', 0, 0.13, 1.15), L(O + 'whoosh-5', -5, 0.2, 0.8)],
+    'milk_boil': [L(O + 'bubbles-2', 0, cut=1.1), L(O + 'drink-3', -4, 0.05, 0.8, cut=0.9), L(O + 'squish-2', -6, 0.5, 0.7)], 'milk_on': [L(O + 'splash-1', 0), L(O + 'zombie-4', -3, 0.08, 0.62, cut=1.3), L(O + 'squish-4', -2, 0, 0.7), L(O + 'ground_slam-3', -4)],
+    'milk_shot': [L(O + 'water_flow-1', 0, 0.2, 1.25, cut=0.75), L(O + 'spray-2', -5, 0.22, 0.8, cut=0.6), L(O + 'squish-1', -5, 0, 0.8), L(O + 'splash-5', -6, 0.24, cut=0.6)],
+    'splat_1': [L(O + 'splash-2', 0, cut=0.6), L(O + 'squish-3', -3, rate=0.9)], 'splat_2': [L(O + 'splash-4', 0, cut=0.6), L(O + 'squish-5', -2, rate=0.8)],
+    'lechoso': [L('voz_lechoso', 4, 0, 0.88), L('voz_lechoso', -1, 0.012, 0.84), L('voz_lechoso', -9, 0.09, 0.86, lp=1800), L('voz_lechoso', -14, 0.19, 0.86, lp=1200),
+                L(O + 'roar-3', -13, 0.05, 0.75, lp=1600, cut=1.4), L(O + 'bubbles-2', -12, 0.9, 0.8, cut=0.7), L(O + 'splash-1', -13, 0, 0.8, cut=0.5)],
+    'slosh_1': [L(O + 'whoosh-5', 0, rate=0.7), L(O + 'squish-1', -3, 0.04, 0.8)], 'slosh_2': [L(O + 'whoosh-2', 0, rate=0.65), L(O + 'squish-4', -3, 0.03, 0.9, cut=0.4)], 'milk_step': [L(O + 'squish-5', 0, rate=0.75, cut=0.3), L(O + 'splash-4', -8, 0.02, 0.9, cut=0.3)],
     'crowd': [L(O + 'applause-1', 0, skip=1, cut=5.5), L(O + 'crowd-1', -5, skip=1, cut=5.5)],
 }
 # Bucles: suenan mientras dura su estado y se cortan con él.
 LOOPS = {
     'loop_heart': [L(O + 'heartbeat-1', 0, lp=900)], 'loop_electric': [L(O + 'electric-1', 0, cut=3)], 'loop_mist': [L(O + 'wind-1', 0, cut=4)],
     'loop_fire': [L(O + 'campfire-1', 0, cut=4)], 'loop_mech': [L(S + 'spaceEngineLow_002', 0, cut=3), L(S + 'engineCircular_000', -9, cut=3)],
-    'loop_beast': [L(O + 'breath-3', 0, rate=0.7)], 'loop_trader': [L(O + 'typing-1', 0, cut=4)], 'loop_clash': [L(S + 'lowFrequency_explosion_000', -2, cut=1.8), L(R + 'creak2', -5, 0.1, 0.7), L(R + 'creak1', -7, 0.95, 0.7)],
+    'loop_beast': [L(O + 'breath-3', 0, rate=0.7)], 'loop_trader': [L(O + 'typing-1', 0, cut=4)], 'loop_milk': [L(O + 'bubbles-1', 0, cut=3), L(O + 'cooking-2', -10, rate=0.7, cut=3)], 'loop_clash': [L(S + 'lowFrequency_explosion_000', -2, cut=1.8), L(R + 'creak2', -5, 0.1, 0.7), L(R + 'creak1', -7, 0.95, 0.7)],
 }
 LEVEL = {'lead': -18, 'second': -23, 'bass': -20.5, 'drums': -17, 'chords': -25, 'pad': -27.5, 'arp': -27.5}     # sonoridad de cada papel
 
@@ -127,6 +135,11 @@ def pack(name):                        # descarga (una vez) y comprueba la huell
         os.remove(path)
         raise SystemExit(f'{url}: la huella no coincide, no lo uso')
     return tarfile.open(fileobj=io.BytesIO(data))
+
+
+def voice(name):                       # voz sintética grabada para el juego (ver CREDITOS.txt)
+    path = os.path.join(OUT, name + '.mp3')
+    return open(path, 'rb').read() if os.path.exists(path) else get(READY + name + '.mp3')
 
 
 def rebuild(only=None):
@@ -166,7 +179,7 @@ def rebuild(only=None):
     tar, raw = pack('sfx'), {}
     def clip(src):
         if src not in raw:
-            data = tar.extractfile(f'package/public/sounds/{src}.mp3').read()
+            data = voice(src) if src.startswith('voz_') else tar.extractfile(f'package/public/sounds/{src}.mp3').read()
             pcm = subprocess.run(['ffmpeg', '-v', 'error', '-i', '-', '-f', 'f32le', '-ar', str(RATE), '-ac', '1', '-'], input=data, capture_output=True, check=True).stdout
             x = np.frombuffer(pcm, '<f4').astype(float)
             on = np.flatnonzero(np.abs(x) > np.abs(x).max() * 0.02)
