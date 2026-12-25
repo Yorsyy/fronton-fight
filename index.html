@@ -1288,6 +1288,16 @@ const CONFIG = {
   ceilingY: 142,             // altura máxima de los pies (no se tapa el marcador)
   slowFactor: 0.6,           // velocidad bajo la ralentización de bruma
 
+  /* ----- TACTO DEL ATAQUE: ajusta aquí cómo se mueve el personaje al golpear -----
+     Los dos jugadores deben tener los mismos valores: si no, el online no deja empezar. */
+  attackMoveSpeedMultiplier: 0.5,    // velocidad al andar mientras atacas (0 = clavado, 1 = sin freno)
+  attackLungeForce: 2.6,             // impulso hacia delante al iniciar el golpe, en px por frame (0 = sin impulso)
+  attackLungeDecay: 0.72,            // cuánto dura el impulso: lo que conserva cada frame (0 a 0.95)
+  attackLungeByType: { light: 1, heavy: 1.4, special: 0.6 },   // reparto; el especial ya tiene su propia embestida
+  attackAirLungeForce: 0.8,          // impulso del golpe frontal en el aire (px por frame)
+  attackRecoveryCancel: true,        // moverse o saltar corta la recuperación del golpe
+  attackRecoveryCancelDelay: 0,      // frames de recuperación obligatorios antes de poder cortarla
+
   ultMax: 100,
   ultPerFrame: 0.045,        // carga pasiva de la ulti
   ultOnHit: 0.45,            // carga por punto de daño causado
@@ -1372,6 +1382,9 @@ const CONFIG = {
     thinkMax: 30
   }
 };
+// Huella de los ajustes, tomada al cargar (los escenarios cambian CONFIG después). Con ajustes
+// distintos cada móvil calcularía otra partida, así que el online la compara antes de empezar.
+const TUNING_TAG = [...JSON.stringify(CONFIG)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7);
 
 // Teclas por posición física (event.code): no dependen del idioma del teclado.
 const CONTROLS = [
@@ -3883,7 +3896,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 19,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 20,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -4635,11 +4648,11 @@ function sendFast(bytes) {
   try { net.fast.send(bytes); } catch (err) { /* cola llena: el siguiente paquete lo repite */ }
 }
 
-const sendHello = () => sendControl({ t: 'hello', v: NET.version, touch: touchUi.detected, sess: net.sess, side: net.side, sub: net.sub });
+const sendHello = () => sendControl({ t: 'hello', v: NET.version, cfg: TUNING_TAG, touch: touchUi.detected, sess: net.sess, side: net.side, sub: net.sub });
 
 // Con las dos presentaciones se decide quién es P1 y si hay partida que retomar.
 function onHello(peer) {
-  if (peer.v !== NET.version) {
+  if (peer.v !== NET.version || peer.cfg !== TUNING_TAG) {
     const pc = net.pc;
     net.pc = null; net.gen++;
     if (pc) setTimeout(() => pc.close(), 300);       // deja salir nuestra presentación
@@ -5678,9 +5691,26 @@ class Fighter {
     this.attackId++;
     this.connected = false;
     this.buffer.move = null;
-    if (!this.airborne) this.vx = 0;
+    if (!this.airborne) this.vx = this.attackDrift();
     else if (name === 'special' && !a.fire) this.vy = Math.min(this.vy, 0) * 0.3 - 1;   // embestida aérea
+    else if (!a.fire && !air && !this.swing) {
+      const top = Math.max(this.airTop, Math.abs(this.vx));
+      this.vx = clamp(this.vx + this.facing * CONFIG.attackAirLungeForce, -top, top);
+    }
     return true;
+  }
+
+  get airTop() { return this.speed * CONFIG.airSpeed * this.speedFactor; }
+
+  /* Velocidad en el suelo durante un ataque: andar frenado + impulso inicial.
+     Sale solo de los botones y del frame del golpe, sin guardar nada aparte: así los dos
+     móviles calculan lo mismo y una instantánea de la partida no puede dejarla a medias. */
+  attackDrift() {
+    const back = this.moveDir && this.moveDir !== this.facing ? CONFIG.backwardSpeed : 1;
+    const walk = this.moveDir * this.speed * back * this.speedFactor * CONFIG.attackMoveSpeedMultiplier;
+    if (this.attack.fire || this.connected) return walk;            // los disparos no empujan; al conectar, se frena
+    return walk + this.facing * CONFIG.attackLungeForce * CONFIG.attackLungeByType[this.state] * this.speedFactor *
+      Math.pow(CONFIG.attackLungeDecay, this.stateFrame);
   }
 
   // Devuelve true si el personaje ha empezado una acción guardada en el buffer.
@@ -5747,7 +5777,7 @@ class Fighter {
           if (!input.jumpHeld || ++this.swing.time > CONFIG.rope.maxFrames) this.releaseSwing();
           else this.moveSwing();
         }
-        this.updateAttack();
+        this.updateAttack(input);
         break;
 
       case 'guard':
@@ -5797,7 +5827,7 @@ class Fighter {
     }
   }
 
-  updateAttack() {
+  updateAttack(input) {
     const a = this.attack, t = this.stateFrame;
     if (a.fire) this.updateFire(a, t);
 
@@ -5811,14 +5841,24 @@ class Fighter {
       this.setState(this.swing ? 'swing' : this.airborne ? 'jump' : 'idle');
       return;
     }
+    // Cortar la recuperación: con el golpe ya dado, moverse (o saltar) devuelve el control.
+    if (CONFIG.attackRecoveryCancel && !this.swing && (this.moveDir || next === 'jump') &&
+        t >= a.startupFrames + a.activeFrames + CONFIG.attackRecoveryCancelDelay) {
+      this.setState(this.airborne ? 'jump' : 'idle');
+      if (!this.airborne) this.updateNeutral(input);
+      return;
+    }
     if (!this.airborne) {
       const lunging = a.lunge && !this.connected &&
         t >= a.startupFrames - 3 && t < a.startupFrames + a.activeFrames;
-      this.vx = lunging ? this.facing * a.lunge : 0;
+      this.vx = this.attackDrift() + (lunging ? this.facing * a.lunge : 0);
     } else if (this.state === 'special' && a.lunge) {
       const active = t >= a.startupFrames - 3 && t < a.startupFrames + a.activeFrames;
       if (active && !this.connected) this.vx = this.facing * a.lunge * 0.75;
       else if (t >= a.startupFrames) this.vx *= 0.88;
+    } else if (!this.swing) {                      // en el aire se sigue dirigiendo el salto, también frenado
+      const top = Math.max(this.airTop, Math.abs(this.vx) * 0.985);
+      this.vx = clamp(this.vx + this.moveDir * 0.12 * CONFIG.attackMoveSpeedMultiplier, -top, top);
     }
   }
 
