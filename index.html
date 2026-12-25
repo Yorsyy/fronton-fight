@@ -181,6 +181,13 @@ let BLOOD_FX = true;
 const LANGUAGES = [{ id: 'es', name: 'ESPAÑOL' }, { id: 'en', name: 'ENGLISH' }, { id: 'hu', name: 'MAGYAR' }];
 const TEXTS = {
   en: {
+    "CADA UNO EN SU MÓVIL": "EACH ON THEIR OWN PHONE",
+    "Cada uno elige su personaje y juega en su pantalla: tú eres P1.": "Each of you picks a fighter and plays on your own screen: you are P1.",
+    "Solo si estáis juntos con una pantalla.": "Only if you are together sharing one screen.",
+    "LA PARTIDA SE VE EN LA OTRA PANTALLA": "THE GAME IS SHOWN ON THE OTHER SCREEN",
+    "Se ha cortado la conexión. Volviendo a entrar en la sala…": "The connection dropped. Rejoining the room…",
+    "Aún no encuentro la sala. Comprueba las letras y que tu amigo tenga el juego abierto en pantalla. Sigo buscando…": "Can't find the room yet. Check the letters and that your friend has the game open on screen. Still looking…",
+    "Esperando a tu amigo. Si sales a mandarle el código, vuelve aquí.": "Waiting for your friend. If you leave to send the code, come back here.",
     "Vuestras redes no dejan conectar directamente. Usad una sala de 4 letras: funciona también en ese caso.": "Your networks block direct connections. Use a 4-letter room: it works in that case too.",
     "No se ha podido conectar. Comprobad que los dos tenéis internet y cread una sala nueva.": "Could not connect. Check that you both have internet and create a new room.",
     "Vuestras redes bloquean la conexión directa, así que vais por el servicio de salas. Puede ir con algo más de retardo.": "Your networks block direct connections, so the game goes through the room service. There may be a little more delay.",
@@ -450,6 +457,13 @@ const TEXTS = {
     'SALIR AL MENÚ': 'EXIT TO MENU'
   },
   hu: {
+    "CADA UNO EN SU MÓVIL": "MINDENKI A SAJÁT TELEFONJÁN",
+    "Cada uno elige su personaje y juega en su pantalla: tú eres P1.": "Mindenki maga választ harcost, és a saját képernyőjén játszik: te vagy P1.",
+    "Solo si estáis juntos con una pantalla.": "Csak ha együtt vagytok, egy képernyő előtt.",
+    "LA PARTIDA SE VE EN LA OTRA PANTALLA": "A JÁTÉK A MÁSIK KÉPERNYŐN LÁTHATÓ",
+    "Se ha cortado la conexión. Volviendo a entrar en la sala…": "Megszakadt a kapcsolat. Visszalépés a szobába…",
+    "Aún no encuentro la sala. Comprueba las letras y que tu amigo tenga el juego abierto en pantalla. Sigo buscando…": "Még nem találom a szobát. Ellenőrizd a betűket, és hogy a barátodnál meg van-e nyitva a játék. Tovább keresem…",
+    "Esperando a tu amigo. Si sales a mandarle el código, vuelve aquí.": "Várakozás a barátodra. Ha kilépsz elküldeni a kódot, gyere vissza ide.",
     "Vuestras redes no dejan conectar directamente. Usad una sala de 4 letras: funciona también en ese caso.": "A hálózataitok nem engednek közvetlen kapcsolatot. Használjatok 4 betűs szobát: az ilyenkor is működik.",
     "No se ha podido conectar. Comprobad que los dos tenéis internet y cread una sala nueva.": "Nem sikerült csatlakozni. Ellenőrizzétek, hogy mindkettőtöknek van internete, és hozzatok létre új szobát.",
     "Vuestras redes bloquean la conexión directa, así que vais por el servicio de salas. Puede ir con algo más de retardo.": "A hálózataitok blokkolják a közvetlen kapcsolatot, ezért a játék a szobaszolgáltatáson át megy. Kicsit nagyobb lehet a késés.",
@@ -4325,7 +4339,7 @@ function joinRoom(text) {
 const ROOM = {
   brokers: ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt', 'wss://mqtt.eclipseprojects.io/mqtt'],
   letters: 'ABCDEFGHJKLMNPQRSTUVWXYZ',      // sin I ni O, que se confunden
-  size: 4, repeatMs: 1200, upMs: 7000, findMs: 20000, guestMs: 9000
+  size: 4, repeatMs: 1200, upMs: 7000, findMs: 90000, hintMs: 10000, downMs: 20000, guestMs: 9000
 };
 const cleanRoom = text => { const s = String(text).toUpperCase().replace(/\s/g, ''); return s.length === ROOM.size && [...s].every(l => ROOM.letters.includes(l)) ? s : ''; };
 const newRoomCode = () => [...crypto.getRandomValues(new Uint8Array(ROOM.size))].map(v => ROOM.letters[v % ROOM.letters.length]).join('');
@@ -4414,6 +4428,13 @@ function openMail(room, side, onLetter) {
     box.sockets.forEach((ws, i) => { if (box.live[i] && (only < 0 || only === i) && ws.readyState === 1) ws.send(out); });
   };
   box.send = letter => box.raw(enc.encode(JSON.stringify(letter)));
+  // Al volver de segundo plano los sockets suelen estar muertos sin avisar: se abren otra vez.
+  box.refresh = () => box.sockets.forEach((ws, i) => {
+    if (ws) { ws.onclose = ws.onmessage = ws.onopen = null; ws.close(); }
+    box.sockets[i] = null;
+    fails[i] = again[i] = 0;
+    setUp(i, false);
+  });
   (async () => {
     const base = await crypto.subtle.importKey('raw', enc.encode(room), 'PBKDF2', false, ['deriveBits']);
     const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('friends-combat'), iterations: 150000 }, base, 384));
@@ -4523,18 +4544,19 @@ function startBridge(box, id) {
 const roomsWork = () => typeof WebSocket !== 'undefined' && !!(window.crypto && crypto.subtle);
 
 // La oferta se prepara cuando llega el amigo: siempre es reciente, aunque la sala lleve rato abierta.
-function createRoom() {
+function createRoom(again = false) {
   if (!roomsWork()) return createLongRoom();
   dropPeer();
   net.code = net.error = '';
   net.long = false;
   net.role = 'host';
   net.status = 'connecting';
-  net.short = net.sub && net.short || newRoomCode();       // al retomar una partida, el mismo código
+  net.short = (net.sub || again === true) && net.short || newRoomCode();       // al retomar una partida, el mismo código
   let guest = null, seen = 0, offer = '', done = 0;
   const box = openMail(net.short, 'h', letter => {
     const id = String(letter.id).slice(0, 20), now = performance.now();
     if (letter.t === 'hi') {
+      if (net.bridge && net.status === 'connected' && guest !== id) { if (net.shaky) connectionLost(); return; }      // el amigo ha tenido que volver a entrar
       if (guest === id) { seen = now; if (offer && !done) box.send({ t: 'offer', id, v: offer }); return; }
       if (done || guest && now - seen < ROOM.guestMs) return;       // ya hay alguien entrando
       guest = id; seen = now; offer = '';
@@ -4590,13 +4612,15 @@ function joinShort(room) {
     net.deadline = performance.now() + NET.connectMs;
     box.send({ t: 'answer', id, v: net.code });
   });
-  box.onRaw = (bytes, i) => { if (!net.bridge) startBridge(box, id); if (net.bridge) net.bridge.receive(bytes, i); };
+  const sid = bridgeId(id);
+  box.onRaw = (bytes, i) => { if (!net.bridge && sid.every((v, k) => bytes[1 + k] === v)) startBridge(box, id); if (net.bridge) net.bridge.receive(bytes, i); };
   box.tick = () => {
     if (net.bridge) return;
     if (got) { if (net.code) box.send({ t: 'answer', id, v: net.code }); return; }
     if (box.up) box.send({ t: 'hi', id });
-    if (performance.now() - box.started < ROOM.findMs) return;
-    const up = box.up;
+    const wait = performance.now() - box.started, up = box.up;
+    if (up && !box.late && wait > ROOM.hintMs) { box.late = true; drawPanel(); }      // quizá el host está en otra aplicación: se sigue llamando
+    if (wait < (up ? ROOM.findMs : ROOM.downMs)) return;
     closeMail(); dropPeer();
     net.status = net.sub ? 'lost' : 'idle';
     net.error = up ? T('No encuentro la sala {0}. Comprueba el código y que tu amigo siga en la pantalla de la sala.', room) : T('El servicio de salas no responde. Usad el código largo.');
@@ -4618,7 +4642,7 @@ function hostRoomPanel() {
   const box = document.createElement('div'), side = document.createElement('div'), qr = web && qrCanvas(link);
   box.className = 'n-code'; side.className = 'n-side';
   side.append(pixelNode([...net.short].join(' '), innerWidth < 420 ? 6 : 7, UI.gold), paragraph(T('Dile estas 4 letras a tu amigo o mándale el enlace. Se conecta solo.')), shareButtons(link),
-    paragraph(net.bridge ? T('La conexión directa no va: probando otro camino…') : net.pc || net.busy ? T('Tu amigo está entrando…') : T('Esperando a tu amigo. No cierres esta pantalla.'), 'small'));
+    paragraph(net.bridge ? T('La conexión directa no va: probando otro camino…') : net.pc || net.busy ? T('Tu amigo está entrando…') : T('Esperando a tu amigo. Si sales a mandarle el código, vuelve aquí.'), 'small'));
   if (qr) box.append(qr);
   box.append(side);
   return [pixelNode(T('CÓDIGO DE LA SALA'), 2, UI.gold), box];
@@ -4696,17 +4720,22 @@ function onHello(peer) {
   if (net.sub && (net.side === 0 || !peer.sub)) {      // retomar donde estaba
     if (netOn('p2p') && game.match && game.screen === 'match') netStartMatch(serializeMatch());
     else chooseSub(net.sub, net.padSide);
-  }
+  } else if (!net.sub && net.side === 0) chooseSub('p2p', 1);      // recién conectados: cada uno elige y juega en su pantalla
 }
 
-function connectionLost() {
+// retry: volver a entrar solos en la misma sala, sin teclear nada. No si el otro se ha ido a propósito.
+function connectionLost(retry = true) {
   if (net.status === 'lost' || net.status === 'idle') return;
   closeMail();
   dropPeer();
   net.status = 'lost';
   keys.pressed.clear();
   if (game.screen === 'match' && !netOn('p2p')) setPaused(true);
-  openPanel('lost');
+  if (retry && net.sess && net.short && !net.long) {
+    if (net.role === 'host') createRoom(true); else joinShort(net.short);
+    net.error = T('Se ha cortado la conexión. Volviendo a entrar en la sala…');
+    drawPanel();
+  } else openPanel('lost');
 }
 
 // Salida voluntaria: avisa, cierra y olvida la sesión.
@@ -4743,7 +4772,7 @@ function onControl(data) {
     case 'hello': onHello(msg); break;
     case 'sess': if (typeof msg.id === 'string') net.sess = msg.id.slice(0, 20); break;
     case 'bye':
-      connectionLost();
+      connectionLost(false);
       net.error = T('El otro dispositivo ha cerrado la conexión.');
       drawPanel();
       break;
@@ -5132,8 +5161,11 @@ function netFrame() {
 }
 
 // Dos veces por segundo, también con la pestaña en segundo plano.
+let lastBeat = 0;
 function netHeartbeat() {
-  const now = performance.now();
+  const now = performance.now(), slept = now - lastBeat > 3000;      // el navegador nos ha tenido parados
+  lastBeat = now;
+  if (slept && net.status === 'connected') net.lastSeen = Math.max(net.lastSeen, now - NET.silenceMs);      // el silencio era nuestro: margen para recuperarla
   if (net.status === 'connected') {
     const v = new DataView(new ArrayBuffer(9));
     v.setUint8(0, 3); v.setFloat64(1, now);
@@ -5141,7 +5173,7 @@ function netHeartbeat() {
     const quiet = now - net.lastSeen, shaky = quiet > NET.silenceMs;
     if (shaky && !net.shaky) releaseRemoteKeys();
     net.shaky = shaky;
-    if (quiet > (net.bridge ? NET.lostMs * 1.7 : NET.lostMs)) connectionLost();
+    if (now - net.lastSeen > (net.bridge ? NET.lostMs * 1.7 : NET.lostMs)) connectionLost();
     else if (net.panel === 'lobby' && net.pc) findRoute(net.pc);
   } else if (net.status === 'connecting' && net.deadline && now > net.deadline) {
     const tail = net.bridge ? '/B' + net.bridge.box.up : '';
@@ -5152,13 +5184,13 @@ function netHeartbeat() {
       : T('No se ha podido conectar. Comprobad que los dos tenéis internet y cread una sala nueva.')) + ' [' + net.paths.map(v => v || '-').join('/') + tail + ']';
     openPanel('lost');
   }
-  if (net.bridge && net.panel === 'lobby' && net.side === 0 && net.ping && !net.tuned && bestDelay() !== net.delay) { net.delay = bestDelay(); drawPanel(); }
+  if (net.status === 'connected' && !net.ls && net.side === 0 && net.ping && !net.tuned && bestDelay() !== net.delay) { net.delay = bestDelay(); drawPanel(); }
   if (net.panel === 'lobby' && net.ping && !net.pinged) { net.pinged = true; drawPanel(); }   // ya se conoce el ping
   updatePanelStatus();
 }
 
 // Frames de retardo para que los botones del otro lleguen a tiempo; por el buzón, con más margen.
-const bestDelay = () => NET.delays.find(d => d >= net.ping / 2 / STEP + (net.bridge ? 3.5 : 1)) || NET.delays[NET.delays.length - 1];
+const bestDelay = () => NET.delays.find(d => d >= Math.max(3, net.ping / 2 / STEP + (net.bridge ? 3.5 : 1))) || NET.delays[NET.delays.length - 1];
 
 /* ---------- Panel (HTML) ---------- */
 function openPanel(page) { net.panel = page; releaseTouches(); drawPanel(); }
@@ -5249,7 +5281,7 @@ function drawPanel() {
       pixelNode(T('2. PEGA AQUÍ SU RESPUESTA'), 2, UI.gold), ...codeInput(T('Respuesta de tu amigo'), T('CONECTAR'), 'answer', acceptAnswer));
     parts.push(buttonRow(!net.long && !net.pc && !net.bridge && panelButton(T('USAR CÓDIGO LARGO'), createLongRoom, 'dark'), panelButton(T('VOLVER'), () => { closeMail(); dropPeer(); net.status = net.sub ? 'lost' : 'idle'; net.error = ''; openPanel(net.sub ? 'lost' : 'home'); }, 'dark')));
   } else if (net.panel === 'join') {
-    if (mail) parts.push(pixelNode([...net.short].join(' '), 5, UI.gold), paragraph(net.bridge ? T('La conexión directa no va: probando otro camino…') : T('Entrando en la sala… No cierres esta pantalla.')));
+    if (mail) parts.push(pixelNode([...net.short].join(' '), 5, UI.gold), paragraph(net.bridge ? T('La conexión directa no va: probando otro camino…') : mail.late ? T('Aún no encuentro la sala. Comprueba las letras y que tu amigo tenga el juego abierto en pantalla. Sigo buscando…') : T('Entrando en la sala… No cierres esta pantalla.')));
     else if (!net.code && !net.busy) {
       parts.push(pixelNode(T('ESCRIBE EL CÓDIGO DE LA SALA'), 2, UI.gold), ...joinInput());
     } else {
@@ -5264,11 +5296,11 @@ function drawPanel() {
         net.tuned = true;
         drawPanel();
       }, 'dark');
-      parts.push(buttonRow(panelButton(T('MANDO EN MÓVIL'), () => chooseSub('pad', pad))),
-        paragraph(pad === net.side ? T('Este dispositivo será el mando de P2 y el juego se verá en el otro.') : T('El otro dispositivo será el mando de P2 y el juego se verá en este.'), 'small'),
-        buttonRow(panelButton(T('2 PANTALLAS P2P'), () => chooseSub('p2p', 1)), delay),
-        paragraph([T('Cada uno juega en su pantalla: tú eres P1.'), net.ping ? T('Para vuestra conexión conviene un retardo de {0} frames.',
-          bestDelay()) : '', T('Súbelo si va a tirones.')].filter(Boolean).join(' '), 'small'));
+      parts.push(buttonRow(panelButton(T('CADA UNO EN SU MÓVIL'), () => chooseSub('p2p', 1)), delay),
+        paragraph([T('Cada uno elige su personaje y juega en su pantalla: tú eres P1.'), net.ping ? T('Para vuestra conexión conviene un retardo de {0} frames.',
+          bestDelay()) : '', T('Súbelo si va a tirones.')].filter(Boolean).join(' '), 'small'),
+        buttonRow(panelButton(T('MANDO EN MÓVIL'), () => chooseSub('pad', pad), 'dark')),
+        paragraph(T('Solo si estáis juntos con una pantalla.') + ' ' + (pad === net.side ? T('Este dispositivo será el mando de P2 y el juego se verá en el otro.') : T('El otro dispositivo será el mando de P2 y el juego se verá en este.')), 'small'));
     } else parts.push(paragraph(T('¡Listo! El host elige ahora cómo jugar.')));
     if (net.route) parts.push(paragraph(net.route === 'bridge' ? T('Vuestras redes bloquean la conexión directa, así que vais por el servicio de salas. Puede ir con algo más de retardo.')
       : net.route === 'relay' ? T('Conexión por repetidor: puede ir con algo más de retardo.') : T('Conexión directa.'), 'small'));
@@ -5299,6 +5331,11 @@ function updatePanelStatus() {
 function initNet() {
   applyLanguage();
   setInterval(netHeartbeat, 500);
+  let hiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) hiddenAt = performance.now();
+    else if (mail && mail.refresh && performance.now() - hiddenAt > 3000) mail.refresh();
+  });
   window.addEventListener('pagehide', () => { if (net.status === 'connected') sendControl({ t: 'bye' }); });
   const openLink = () => {                          // enlace con sala: va directo a responder
     const m = location.hash.match(/sala=([\w-]+)/);
@@ -5343,7 +5380,8 @@ function renderPad(c) {
     type(c, def.name, 320, 174, { size: 'l', align: 'center', outline: UI.ink });
   }
   type(c, T('EN EL SELECTOR: □ CONFIRMA, △ CAMBIA'), 320, 200, { align: 'center', color: UI.mute, outline: UI.ink });
-  if (!touchUi.active) type(c, T('USA EL TECLADO: WASD + F G H R'), 320, 216, { align: 'center', color: UI.mute, outline: UI.ink });
+  type(c, T('LA PARTIDA SE VE EN LA OTRA PANTALLA'), 320, 214, { align: 'center', color: UI.gold, outline: UI.ink });
+  if (!touchUi.active) type(c, T('USA EL TECLADO: WASD + F G H R'), 320, 228, { align: 'center', color: UI.mute, outline: UI.ink });
 }
 
 
