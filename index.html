@@ -181,6 +181,20 @@ let BLOOD_FX = true;
 const LANGUAGES = [{ id: 'es', name: 'ESPAÑOL' }, { id: 'en', name: 'ENGLISH' }, { id: 'hu', name: 'MAGYAR' }];
 const TEXTS = {
   en: {
+    "REMATES": "FINISHERS",
+    "¡PULSA UN ATAQUE PARA REMATAR!": "PRESS AN ATTACK TO FINISH!",
+    "CON ← → O ↓ CAMBIA EL REMATE": "HOLD ← → OR ↓ FOR OTHER FINISHERS",
+    "EN LA RONDA DECISIVA, CON EL RIVAL ATURDIDO": "IN THE DECIDING ROUND, WITH YOUR RIVAL DAZED",
+    "CABEZA FUERA": "HEADS OFF",
+    "PARTIDO EN DOS": "CUT IN TWO",
+    "POR LA MITAD": "DOWN THE MIDDLE",
+    "SIN CORAZÓN": "HEARTLESS",
+    "PALIZA FINAL": "FINAL BEATING",
+    "APLASTADO": "FLATTENED",
+    "VIAJE AL CIELO": "SKY HIGH",
+    "A LA BRASA": "WELL DONE",
+    "PELOTAZO": "HEADBALL",
+    "LICUADORA": "BLENDER",
     'CAMBIAR': 'CHANGE',
     "ESTOY LISTO": "I'M READY",
     "RIVAL": "RIVAL",
@@ -463,6 +477,20 @@ const TEXTS = {
     'SALIR AL MENÚ': 'EXIT TO MENU'
   },
   hu: {
+    "REMATES": "KIVÉGZÉSEK",
+    "¡PULSA UN ATAQUE PARA REMATAR!": "NYOMJ EGY TÁMADÁST!",
+    "CON ← → O ↓ CAMBIA EL REMATE": "← → VAGY ↓: MÁSIK KIVÉGZÉS",
+    "EN LA RONDA DECISIVA, CON EL RIVAL ATURDIDO": "A DÖNTŐ MENETBEN, SZÉDÜLT ELLENFÉLNÉL",
+    "CABEZA FUERA": "FEJ LE",
+    "PARTIDO EN DOS": "KETTÉVÁGVA",
+    "POR LA MITAD": "KÖZÉPEN SZÉT",
+    "SIN CORAZÓN": "SZÍVTELEN",
+    "PALIZA FINAL": "VÉGSŐ VERÉS",
+    "APLASTADO": "KILAPÍTVA",
+    "VIAJE AL CIELO": "ÉGI UTAZÁS",
+    "A LA BRASA": "JÓL ÁTSÜTVE",
+    "PELOTAZO": "FEJLABDA",
+    "LICUADORA": "TURMIXGÉP",
     'CAMBIAR': 'MÓDOSÍTÁS',
     "ESTOY LISTO": "KÉSZ VAGYOK",
     "RIVAL": "ELLENFÉL",
@@ -1323,6 +1351,19 @@ const CONFIG = {
   attackAirLungeForce: 0.8,          // impulso del golpe frontal en el aire (px por frame)
   attackRecoveryCancel: true,        // moverse o saltar corta la recuperación del golpe
   attackRecoveryCancelDelay: 0,      // frames de recuperación obligatorios antes de poder cortarla
+  lightChainMax: 3,                  // golpes rápidos seguidos antes de tener que esperar (0 = sin límite)
+  lightChainWindow: 32,              // frames entre uno y otro para que cuenten como seguidos
+  lightChainRest: 60,                // espera tras el último de la serie, en frames (60 = 1 s); lo demás sigue libre
+  lightChainPush: 7,                 // empujón del último de la serie
+  lightGuardCost: 0.5,               // cuánto gasta la guardia un golpe rápido bloqueado (1 = lo normal)
+
+  // Remate (FINISH HIM!): sección 8E
+  finisher: {
+    enabled: true,
+    hp: 0.08,                        // salta cuando un golpe deja al rival con este % de vida o menos (0 = solo con el golpe mortal)
+    wait: 300,                       // frames para decidirse (60 = 1 s); si se acaban, K.O. normal
+    grace: 30                        // frames en los que aún no se aceptan botones, para no rematar sin querer
+  },
 
   ultMax: 100,
   ultPerFrame: 0.045,        // carga pasiva de la ulti
@@ -2090,7 +2131,7 @@ function updateMotion(f) {
 /* ---------- Partículas que suelta cada uno ---------- */
 function emitWear(f) {
   const tier = wearTier(f);
-  if (!tier || f.state === 'ko' || f.won) return;
+  if (!tier || f.state === 'ko' || f.state === 'finished' || f.won) return;
   const every = WEAR.sweatEvery[tier], now = game.tick + f.side * 11;
   if (now % every === 0) spawnSweat(f, 0, WEAR.sweatDrops[tier]);
   if (tier > 2 && now % 46 === 0 && !isMech(f) && (f.state === 'idle' || f.state === 'walk')) {               // jadeo
@@ -2904,6 +2945,7 @@ const SPRITE_POSES = {
 // Pose objetivo de cada estado y velocidad con la que se alcanza (0 a 1).
 function spritePoseFor(f) {
   const P = SPRITE_POSES, t = f.stateFrame, a = f.attack;
+  if (f.state === 'finisher') return finisherPose(f);
   if (f.state === 'ulti') return f.def.ult.fx === 'beast' && t > 9 ? [P.inject, 0.3] : [P.cast, 0.3];
   if (f.state === 'swing') {                      // el cuerpo cuelga siguiendo la cuerda
     const pose = P.swing.slice();
@@ -2946,7 +2988,8 @@ function spritePoseFor(f) {
     }
     case 'guard':   return [P.guard, 0.5];
     case 'hitstun': return [P.hitstun, 0.6];
-    case 'broken': {                              // guardia rota: se tambalea
+    case 'dizzy': case 'finished':
+    case 'broken': {                              // guardia rota o a punto de caer: se tambalea
       const pose = P.hitstun.slice();
       pose[0] += Math.sin(t / 7) * 12;
       pose[1] += 14;
@@ -3922,7 +3965,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 21,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 22,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -5066,18 +5109,18 @@ function finishFromAuthority() {
 /* ---------- Estado del combate ---------- */
 const FIGHTER_KEYS = ['x', 'y', 'vx', 'vy', 'kvx', 'facing', 'hp', 'energy', 'state', 'stateFrame', 'attackId', 'connected',
   'lock', 'comboTaken', 'comboDamage', 'won', 'ultMeter', 'ultTime', 'ultCooldown', 'ultDealt', 'armorUsed', 'airJumps', 'slow', 'moveDir',
-  'guard', 'guardWait', 'guardShow', 'air'];
+  'guard', 'guardWait', 'guardShow', 'air', 'lightCount', 'lightGap', 'lightRest'];
 const MATCH_KEYS = ['round', 'phase', 'phaseFrame', 'timeLeft', 'hitstop', 'slowmo', 'roundWinner', 'winner', 'lastAttacker', 'seed'];
 const SHOT_KEYS = ['x', 'y', 'w', 'h', 'vx', 'vy', 'dir', 'life', 'max'];
-const FIGHTER_STATES = ['idle', 'walk', 'jump', 'guard', 'light', 'heavy', 'special', 'hitstun', 'broken', 'ko', 'ulti', 'swing', 'clash'];
-const MATCH_PHASES = ['intro', 'fight', 'roundEnd'];
+const FIGHTER_STATES = ['idle', 'walk', 'jump', 'guard', 'light', 'heavy', 'special', 'hitstun', 'broken', 'ko', 'ulti', 'swing', 'clash', 'dizzy', 'finisher', 'finished'];
+const MATCH_PHASES = ['intro', 'fight', 'finish', 'roundEnd'];
 const copyKeys = (from, names) => Object.fromEntries(names.map(k => [k, from[k]]));
 
 function serializeMatch() {
   const m = game.match;
   return {
     ...copyKeys(m, MATCH_KEYS), wins: m.wins.slice(), paused: game.paused,
-    clash: m.clash && copyKeys(m.clash, CLASH_KEYS),
+    clash: m.clash && copyKeys(m.clash, CLASH_KEYS), fin: m.finish && copyKeys(m.finish, FINISH_KEYS),
     msg: m.message && { text: m.message.text, frame: m.message.frame },
     f: m.fighters.map(f => ({ ...copyKeys(f, FIGHTER_KEYS), cd: { ...f.cooldowns }, buf: { ...f.buffer },
       sw: f.swing && copyKeys(f.swing, ['px', 'length', 'angle', 'speed', 'time']), atk: !f.attack ? 0 : f.attack.fire ? 2 : 1 })),
@@ -5097,6 +5140,9 @@ function applySnapshot(s) {
     ['round', 'phaseFrame', 'timeLeft', 'hitstop', 'slowmo', 'seed'].every(k => num(s[k])) && Array.isArray(s.shots) && s.shots.length < 80 &&
     s.shots.every(p => p && SHOT_KEYS.every(k => num(p[k])) && validIndex(p.side, 2)) &&
     (s.clash ? CLASH_KEYS.every(k => num(s.clash[k])) && validIndex(s.clash.left, 2) : true) && s.f.every(g => g && (g.state === 'clash') === !!s.clash) &&
+    (s.fin ? FINISH_KEYS.every(k => num(s.fin[k])) && validIndex(s.fin.side, 2) && [-1, 1].includes(s.fin.dir) && [s.fin.move, s.fin.next].every(n => n === -1 || validIndex(n, FINISHERS.length))
+      : s.phase !== 'finish' && !s.f.some(g => FINISH_STATES.includes(g.state))) &&
+    (!s.f.some(g => ['finisher', 'finished'].includes(g.state)) || s.fin.move >= 0) &&
     s.f.every((g, i) => g && FIGHTER_STATES.includes(g.state) && FIGHTER_KEYS.every(k => typeof g[k] === typeof m.fighters[i][k] && (typeof g[k] !== 'number' || num(g[k]))) &&
       validIndex(g.air, 3) && g.cd && ATTACK_STATES.every(k => num(g.cd[k])) && g.buf && num(g.buf.ttl) &&
       (g.buf.move === null || ['jump', ...ATTACK_STATES, 'ult'].includes(g.buf.move)) &&
@@ -5107,6 +5153,7 @@ function applySnapshot(s) {
   MATCH_KEYS.forEach(k => { m[k] = s[k]; });
   m.wins = s.wins.slice();
   m.clash = s.clash ? copyKeys(s.clash, CLASH_KEYS) : null;
+  m.finish = s.fin ? copyKeys(s.fin, FINISH_KEYS) : null;
   m.message = s.msg ? { text: String(s.msg.text).slice(0, 20), frame: s.msg.frame | 0 } : null;
   game.paused = !!s.paused;
   m.fighters.forEach((f, i) => {
@@ -5486,6 +5533,9 @@ class Fighter {
     this.hpGhost = this.hp;           // barra blanca que baja con retraso
     this.energy = 0;
     this.cooldowns = { light: 0, heavy: 0, special: 0 };
+    this.lightCount = 0;              // golpes rápidos seguidos, frames que quedan para que el siguiente cuente...
+    this.lightGap = 0;
+    this.lightRest = 0;               // ...y espera tras completar la serie
     this.state = 'idle';
     this.stateFrame = 0;
     this.attack = null;               // datos del ataque en curso
@@ -5582,7 +5632,7 @@ class Fighter {
   }
 
   canUse(name) {
-    return this.cooldowns[name] <= 0 && this.energy >= (this.getAttack(name).energyCost || 0);
+    return this.cooldowns[name] <= 0 && !(name === 'light' && this.lightRest > 0 && !this.beast) && this.energy >= (this.getAttack(name).energyCost || 0);
   }
 
   get speedFactor() { return this.slow > 0 ? CONFIG.slowFactor : 1; }
@@ -5759,6 +5809,12 @@ class Fighter {
       this.buffer.move = null;
       return false;
     }
+    if (name === 'light' && CONFIG.lightChainMax && !this.beast) {
+      if (this.lightRest > 0) { this.buffer.move = null; return false; }      // serie agotada: toca otra cosa
+      this.lightCount = this.lightGap > 0 ? this.lightCount + 1 : 1;
+      this.lightGap = CONFIG.lightChainWindow;
+      if (this.lightCount >= CONFIG.lightChainMax) this.lightRest = CONFIG.lightChainRest;
+    }
     this.energy -= a.energyCost || 0;
     this.cooldowns[name] = a.cooldown;
     this.state = name;
@@ -5811,6 +5867,8 @@ class Fighter {
     if (this.landing > 0) this.landing--;
     if (this.energyDenied > 0) this.energyDenied--;
     for (const k in this.cooldowns) if (this.cooldowns[k] > 0) this.cooldowns[k]--;
+    if (this.lightGap > 0) this.lightGap--;
+    if (this.lightRest > 0 && --this.lightRest === 0) this.lightCount = this.lightGap = 0;
     if (this.ultDenied > 0) this.ultDenied--;
     if (this.airPoseTime > 0) this.airPoseTime--;
     if (this.slow > 0) this.slow--;
@@ -5992,7 +6050,8 @@ class Fighter {
       case 'jump':  target = this.vy < 1 ? POSES.jumpUp : POSES.jumpDn; rate = 0.25; break;
       case 'guard': target = POSES.guard; rate = 0.5; break;
       case 'clash': target = POSES.walk1; rate = 0.4; break;
-      case 'hitstun': case 'broken': target = POSES.hurt; rate = 0.6; break;
+      case 'finisher': target = POSES.heavyA || POSES.idleB; rate = 0.3; break;
+      case 'hitstun': case 'broken': case 'dizzy': case 'finished': target = POSES.hurt; rate = 0.6; break;
       case 'ko':
         target = this.airborne ? POSES.koFall : POSES.koLie; rate = 0.22; break;
       default: {
@@ -6251,6 +6310,7 @@ function createMatch(mode = currentMode(), chars = game.menu.chars, stage = game
     lastAttacker: 0,
     projectiles: [],
     clash: null,             // forcejeo en curso (sección 8C)
+    finish: null,            // remate en curso (sección 8E)
     seed: randInt(1, 0x7ffffffe),   // azar del combate: en línea es el mismo en los dos lados
     netInputs: null,
     banner: null             // nombre de la ulti al activarla
@@ -6301,6 +6361,7 @@ function startRound() {
   m.hitstop = 0;
   m.slowmo = 0;
   m.projectiles = [];
+  m.finish = null;
   endClash(m);
   resetCamera();
   m.banner = null;
@@ -6332,6 +6393,7 @@ function updateMatch() {
   if (m.slowmo > 0 && m.slowmo-- % 3 !== 0) return;   // cámara lenta del K.O.
 
   if (m.clash) updateClash(m, inputs);
+  else if (m.finish) updateFinish(m, inputs);
   else {
     a.update(inputs[0], b);
     b.update(inputs[1], a);
@@ -6358,10 +6420,10 @@ function updateMatch() {
 
 function readInputs(m) {
   return m.fighters.map((f, i) => {
-    if (m.phase !== 'fight') return emptyInput();
+    if (m.phase !== 'fight' && (m.phase !== 'finish' || i !== m.finish.side)) return emptyInput();
     if (m.netInputs) return m.netInputs[i];
     if (!m.brains[i]) return readKeyboard(CONTROLS[i]);
-    return m.hitstop > 0 ? emptyInput() : m.brains[i].think(f, m.fighters[1 - i]);
+    return m.hitstop > 0 || m.phase === 'finish' ? emptyInput() : m.brains[i].think(f, m.fighters[1 - i]);
   });
 }
 
@@ -6382,9 +6444,16 @@ function resolveHits(m) {
     hits.push({ att: p.owner, def, box, hurt, attack: p.attack, kind: p.attack.tick ? 'tick' : 'ult',
                 blocked: def.state === 'guard', projectile: p });
   }
-  hits.forEach(h => applyHit(m, h));
+  const spared = [false, false];
+  hits.forEach(h => { if (applyHit(m, h)) spared[h.def.side] = true; });
 
+  // ¿Alguien a punto para el remate? Si caen los dos a la vez, es un doble K.O. normal.
   const down = m.fighters.map(f => f.hp <= 0);
+  const weak = m.fighters.map((f, i) => spared[i] || !down[i] && decides(m, 1 - i) && f.hp <= f.def.maxHp * CONFIG.finisher.hp &&
+    hits.some(h => h.def === f && !h.blocked));
+  const last = spared[0] !== spared[1] ? (spared[0] ? 0 : 1) : weak[0] !== weak[1] ? (weak[0] ? 0 : 1) : -1;
+  if (last >= 0 && !down[1 - last]) { startFinish(m, 1 - last); return; }
+  m.fighters.forEach((f, i) => { if (spared[i]) { dropDead(f, -f.facing); down[i] = true; } });
   if (down[0] || down[1]) endRound(m, down[0] && down[1] ? null : down[0] ? 1 : 0, true);
 }
 
@@ -6411,6 +6480,7 @@ function computeDamage(att, def, attack, blocked, fromUlt) {
 
 function applyHit(m, { att, def, box, hurt, attack, kind, blocked, projectile }) {
   const dir = projectile ? projectile.dir : att.facing, tick = kind === 'tick';
+  const push = kind === 'light' && !projectile && !att.beast && att.lightRest > 0 ? Math.max(attack.knockback.x, CONFIG.lightChainPush) : attack.knockback.x;      // el último de la serie aparta
   if (!projectile) att.connected = true;
   m.lastAttacker = att.side;
 
@@ -6427,8 +6497,8 @@ function applyHit(m, { att, def, box, hurt, attack, kind, blocked, projectile })
     def.flash = 10;                                // aguanta: recibe daño, sin aturdirse
   } else if (blocked) {
     def.lock = attack.blockstun;
-    def.kvx = dir * attack.knockback.x * 0.7;
-    if (def.spendGuard(tick ? CONFIG.guardTick : CONFIG.guardHitBase + attack.damage * CONFIG.guardHitDamage)) {
+    def.kvx = dir * push * 0.7;
+    if (def.spendGuard(tick ? CONFIG.guardTick : (CONFIG.guardHitBase + attack.damage * CONFIG.guardHitDamage) * (kind === 'light' ? CONFIG.lightGuardCost : 1))) {
       def.kvx = dir * Math.max(6, attack.knockback.x);
       m.hitstop = Math.max(m.hitstop, 6);
     }
@@ -6441,7 +6511,7 @@ function applyHit(m, { att, def, box, hurt, attack, kind, blocked, projectile })
     def.buffer.move = null;
     def.lock = Math.max(6, attack.hitstun - def.comboTaken * CONFIG.comboStunDecay);
     def.comboTaken++;
-    def.kvx = dir * attack.knockback.x;
+    def.kvx = dir * push;
     const spiked = attack.dir === 1 && def.airborne;
     const lift = tick ? 0 : def.airborne ? Math.max(3, attack.knockback.y) : attack.knockback.y;
     if (spiked) def.vy = CONFIG.airSpike;                      // golpe desde arriba a un rival en el aire: al suelo
@@ -6464,10 +6534,12 @@ function applyHit(m, { att, def, box, hurt, attack, kind, blocked, projectile })
 
   // Contra la pared, el empuje lo recibe quien ataca.
   if (!projectile && !attack.dir && (def.x <= CONFIG.wallLeft + 2 || def.x >= CONFIG.wallRight - 2)) {
-    att.kvx = -dir * attack.knockback.x * 0.8;
+    att.kvx = -dir * push * 0.8;
   }
 
   def.hp = Math.max(0, def.hp - damage);
+  const spared = def.hp <= 0 && decides(m, att.side);       // sería el K.O. final: queda en pie para el remate
+  if (spared) def.hp = 1;
   if (!projectile) att.energy = Math.min(CONFIG.energyMax, att.energy + damage * CONFIG.energyOnHit);
   att.gainUlt(damage * CONFIG.ultOnHit);
   def.gainUlt(damage * CONFIG.ultOnHurt);
@@ -6506,6 +6578,7 @@ function applyHit(m, { att, def, box, hurt, attack, kind, blocked, projectile })
     }
     if (ko) spawnFinisher(ix, iy, dir, def);
   }
+  return spared;
 }
 
 function endRound(m, winner, byKo) {
@@ -6545,6 +6618,7 @@ function showVictory() {
 }
 
 function updatePhase(m) {
+  if (m.phase === 'finish') { if (m.message && m.message.frame > 85) m.message = null; return; }
   if (m.phase === 'intro') {
     if (m.phaseFrame === 80) {
       announce('¡A LUCHAR!');
@@ -6973,7 +7047,7 @@ function resolveClash(m, x) {
   att.air = 0;
   att.attackId++;
   att.connected = false;
-  applyHit(m, { att, def, box: att.getHitbox(), hurt: def.getHurtbox(), attack, kind: 'special', blocked: false });
+  const spared = applyHit(m, { att, def, box: att.getHitbox(), hurt: def.getHurtbox(), attack, kind: 'special', blocked: false });
   m.hitstop = Math.max(m.hitstop, C.hitstop);
   playSound('clashBreak', { x });
   playSound('clashFinal', { x: def.x });
@@ -6982,6 +7056,7 @@ function resolveClash(m, x) {
   fx.push({ type: 'ring', x: def.x, y, size: 80, life: 18, max: 18, color: att.color });
   spawnBlood(x, y, att.facing, 14, 1.5);
   if (def.hp <= 0) endRound(m, side, true);
+  else if (spared || decides(m, side) && def.hp <= def.def.maxHp * CONFIG.finisher.hp) startFinish(m, side);
 }
 
 // Chispas y sangre fina en el punto de choque; más cuando alguien tira.
@@ -7215,6 +7290,699 @@ function drawClashHud(c, m) {
     const cx = people.length === 1 ? 320 : i === left ? 190 : 450, hit = m.fighters[i].motion.push > 0.4;
     drawLabel(c, T('¡MACHACA {0}!', clashButtons(i)), cx, y + 26 + (hit ? 2 : 0), { scale: 2, align: 'center', color: hit || s.frame % 12 < 6 ? PAL.white : PAL.yellow, outline: PAL.ink });
   }
+}
+
+
+/* =====================================================================
+   8E. REMATES   (FINISH HIM!)
+   ---------------------------------------------------------------------
+   En la ronda que decide el combate, el golpe que deja al rival casi sin vida (o que lo
+   mataría) lo deja aturdido: fase 'finish'. El ganador tiene unos segundos para pulsar un
+   ataque; cada botón, solo, con ← → o con ↓, es un remate, y la ulti es otro. Si no pulsa
+   nada, K.O. normal.
+
+   LÓGICA: match.finish solo lleva números y todo sale de su contador de frames, así que
+   los dos móviles ven lo mismo y viaja en las instantáneas. DIBUJO: el vencido es un muñeco
+   recortado de su propia imagen (con su ropa y sus heridas), por eso vale para cualquier
+   personaje y skin. Ajustes: CONFIG.finisher.
+   Para añadir uno: otra ficha en FINISHERS y su botón en pickFinisher().
+     gap ....... distancia a la que se coloca el ganador       pass: sitio libre detrás del vencido
+     zoom ...... cuánto se acerca la cámara                    front: el vencido, por delante
+     hit ....... frame del golpe mortal                        frames: duración
+     hero ...... poses del ganador [desde, pose, rapidez]      heroX, heroY: su movimiento
+     step(t,e) . sangre, trozos y sonido                       draw(c,t,d,e): el vencido
+   ===================================================================== */
+const FINISH_KEYS = ['frame', 'move', 'next', 'side', 'dir', 'x', 'from', 'vfrom'];
+const FINISH_STATES = ['dizzy', 'finisher', 'finished'];
+const FINISH_WALK = 12;                            // frames que tarda en colocarse
+
+const decides = (m, side) => CONFIG.finisher.enabled && !m.attract && !m.finish && m.wins[side] === m.winsNeeded - 1;
+
+function startFinish(m, side) {
+  const w = m.fighters[side], v = m.fighters[1 - side];
+  if (m.clash) endClash(m);
+  for (const f of m.fighters) {
+    if (f.beast) spawnFormExit(f);
+    f.ultTime = f.slow = f.lock = f.comboTaken = f.comboDamage = f.airPoseTime = f.vx = 0;
+    f.swing = f.attack = null;
+    f.buffer = { move: null, ttl: 0 };
+  }
+  w.setState(w.airborne ? 'jump' : 'idle');
+  v.setState('dizzy');
+  v.hp = Math.max(1, v.hp);
+  m.projectiles = [];
+  m.phase = 'finish';
+  m.phaseFrame = 0;
+  m.slowmo = 0;
+  m.hitstop = Math.max(m.hitstop, 16);
+  m.finish = { frame: 0, move: -1, next: -1, side, dir: v.x >= w.x ? 1 : -1, x: v.x, from: w.x, vfrom: v.x };
+  m.banner = null;
+  m.message = null;
+  addShake(8);
+}
+
+// Botón -> remate. 0-2 rápido, 3-5 fuerte, 6-8 especial (solo, con ← →, con ↓) y 9 ulti.
+function pickFinisher(g) {
+  if (g.ult) return 9;
+  const base = g.light ? 0 : g.heavy ? 3 : g.special ? 6 : -1;
+  return base < 0 ? -1 : base + (g.guard ? 2 : g.left || g.right ? 1 : 0);
+}
+
+function updateFinish(m, inputs) {
+  const s = m.finish, w = m.fighters[s.side], v = m.fighters[1 - s.side], idle = emptyInput();
+  v.stateFrame++;
+  if (v.flash > 0) v.flash--;
+  if (m.phase === 'roundEnd') { s.frame++; w.update(idle, v); return; }
+  if (s.move >= 0) { runFinisher(m, s, w, v); return; }
+
+  v.vx = 0;
+  v.updatePhysics();
+  if (s.next < 0 && m.phaseFrame > CONFIG.finisher.grace) {
+    if (m.brains[s.side]) { if (m.phaseFrame > 80) s.next = Math.min(FINISHERS.length - 1, Math.floor(matchRandom(0, FINISHERS.length))); }
+    else s.next = pickFinisher(inputs[s.side]);
+  }
+  if (s.next >= 0 && !w.airborne && !v.airborne) {
+    const F = FINISHERS[s.next], far = F.pass || 26;
+    Object.assign(s, { move: s.next, frame: 0, dir: v.x >= w.x ? 1 : -1, from: w.x, vfrom: v.x });
+    s.x = clamp(v.x, CONFIG.wallLeft + (s.dir > 0 ? F.gap : far), CONFIG.wallRight - (s.dir > 0 ? far : F.gap));
+    w.setState('finisher');
+    v.setState('finished');
+    w.vx = w.vy = w.kvx = v.vx = v.vy = v.kvx = 0;
+    w.facing = s.dir; v.facing = -s.dir;
+    m.message = null;
+    return;
+  }
+  w.update({ ...idle, left: inputs[s.side].left, right: inputs[s.side].right }, v);
+  separateFighters(w, v);
+  if (m.phaseFrame > CONFIG.finisher.wait && s.next < 0) {         // no ha querido rematar: K.O. de los de siempre
+    m.finish = null;
+    dropDead(v, v.x >= w.x ? 1 : -1);
+    playHit('heavy', { x: v.x, ko: true, bleeds: BLOOD_FX });
+    endRound(m, s.side, true);
+  }
+}
+
+function dropDead(f, dir) {
+  f.hp = f.ultTime = 0;
+  f.setState('ko');
+  f.kvx = dir * CONFIG.koPush.x * 0.5;
+  f.vy = -CONFIG.koPush.y * 0.7;
+  f.y -= 0.01;
+  f.flash = 10;
+}
+
+function runFinisher(m, s, w, v) {
+  const F = FINISHERS[s.move], t = ++s.frame - FINISH_WALK, k = Math.min(1, s.frame / FINISH_WALK), ease = k * k * (3 - 2 * k);
+  w.stateFrame++;
+  w.x = lerp(s.from, s.x + s.dir * (F.heroX ? F.heroX(t) : -F.gap), ease);
+  w.y = CONFIG.groundY - (F.heroY ? Math.max(0, F.heroY(t)) : 0);
+  v.x = lerp(s.vfrom, s.x, ease);
+  v.y = CONFIG.groundY;
+  if (t === F.hit) { v.hp = 0; m.hitstop = F.stop === undefined ? 7 : F.stop; addShake(F.shake || 10); duckMusic(0.2, 1.2); }
+  if (t >= 0) F.step(t, finishEnv(s));
+  if (t < F.frames) return;
+  w.y = CONFIG.groundY;
+  w.setState('idle');
+  v.hp = 0;
+  m.phase = 'roundEnd';
+  m.phaseFrame = CONFIG.finalFrames - 75;
+  m.roundWinner = s.side;
+  m.wins[s.side]++;
+}
+
+/* ---------- Casquería ---------- */
+// at(lejos, alto): punto del mundo; "lejos" crece alejándose del ganador.
+const finishEnv = s => ({ s, d: s.dir, X: s.x, G: CONFIG.groundY, at: (away, up) => [s.x + s.dir * away, CONFIG.groundY - up] });
+
+function spray(x, y, count, vx, vy, spread = 1.2, size = 3) {
+  if (!BLOOD_FX) return;
+  for (let i = 0; i < count; i++) {
+    fx.push({ type: 'blood', x: x + rand(-2, 2), y: y + rand(-2, 2), vx: vx + rand(-spread, spread), vy: vy + rand(-spread, spread) * 0.8, g: 0.24,
+              size: randInt(1, size), life: 110, max: 110, wall: i % 6 === 1 ? randInt(8, 22) : 0, color: i % 3 ? PAL.blood : PAL.bloodDark });
+  }
+}
+function chunks(x, y, count, dir, power = 6, kinds = ['meat', 'bone', 'meat', 'meat']) {
+  for (let i = 0; i < count; i++) {
+    const kind = kinds[i % kinds.length];
+    if (!BLOOD_FX && kind !== 'bone') continue;
+    fx.push({ type: 'gib', kind, x: x + rand(-8, 8), y: y + rand(-14, 14), vx: dir * rand(0, power) + rand(-power, power) * 0.5, vy: -rand(1.5, power * 1.25), g: 0.32,
+              size: randInt(3, 8), turn: randInt(0, 3), rest: false, life: 900, max: 900 });
+  }
+}
+const smoke = (x, y, vx, vy, size, color, alpha = 0.5, life = randInt(18, 34)) => fx.push({ type: 'puff', x, y, vx, vy, size, alpha, life, max: life, color });
+const spark = (x, y, vx, vy, color, size = 2, life = randInt(10, 22), g = -0.03) => fx.push({ type: 'dot', x, y, vx, vy, g, size, life, max: life, color });
+const ringFx = (x, y, size, color) => fx.push({ type: 'ring', x, y, size, life: 18, max: 18, color });
+const bleedOut = (e, away) => { if (BLOOD_FX) addStain({ pool: 9, x: Math.round(clamp(e.at(away, 0)[0], 20, 620)), y: e.G + 3, h: 1, max: 14 }); };
+const thud = (e, away) => { spawnDust(e.at(away, 0)[0]); playSound('fall', { x: e.X }); addShake(4); bleedOut(e, away); };
+
+// Trozo lanzado: recorre frame a frame su vuelo, con botes. h = altura sobre el suelo.
+function toss(t, { vx = 0, up = 0, g = 0.32, h = 0, r = 7, spin = 0 }) {
+  let x = 0, a = 0;
+  for (let i = 0; i < t; i++) {
+    x += vx; h += up; up -= g; a += spin;
+    if (h <= r) { h = r; up = up < -1.2 ? -up * 0.42 : 0; vx *= 0.62; spin *= up ? 0.7 : 0.55; }
+  }
+  return { x, h, a };
+}
+const part = (t, from, frames) => clamp((t - from) / frames, 0, 1);
+const fallK = (t, from, frames = 24) => { const k = part(t, from, frames); return k * k; };       // cae cada vez más deprisa
+const keepIn = (e, away) => e.d > 0 ? Math.min(away, 624 - e.X) : Math.min(away, e.X - 16);
+
+/* ---------- Muñeco ----------
+   Foto del vencido (2 píxeles por píxel lógico, mirando a la derecha, pies en 0,0) y sus
+   cortes. La cara la localiza el mismo lector que coloca las heridas. */
+const DOLL = { w: 170, h: 140, x: 85, y: 134 };
+const dolls = new WeakMap();
+function dollOf(f) {
+  let d = dolls.get(f);
+  if (d) return d;
+  const cv = document.createElement('canvas');
+  cv.width = DOLL.w * 2; cv.height = DOLL.h * 2;
+  const c = cv.getContext('2d', { willReadFrequently: true }), keep = { flash: f.flash, facing: f.facing };
+  c.imageSmoothingEnabled = false;
+  c.setTransform(2, 0, 0, 2, DOLL.x * 2, DOLL.y * 2);
+  f.flash = 0;
+  const look = f.art.sprite && f.art.sprite.base, entry = look && auraFrame(spriteCache[look.src]);
+  if (entry && entry.ready) {
+    const k = look.scale || 0.5;
+    drawRig(tinted(entry, f), entry, [-5, -8, 1, 0.98, 1.04, 0.95, 0, 0, 0, 0], 0.5 / k, 0);
+    c.drawImage(rig, -RIG_X * k, -RIG_Y * k, rig.width * k, rig.height * k);
+  } else { f.facing = 1; drawNpc(c, f); }
+  Object.assign(f, keep);
+  c.setTransform(1, 0, 0, 1, 0, 0);
+
+  let top = -98, fx0 = 2, neck = -78, wide = 13;
+  try {
+    const { data } = c.getImageData(0, 0, cv.width, cv.height), a = readAnatomy(data, cv.width, 0, 0, cv.width, cv.height, null);
+    let y = 0;
+    find: for (; y < cv.height; y++) { let n = 0; for (let x = 0; x < cv.width; x++) if (data[(y * cv.width + x) * 4 + 3] > 128 && ++n > 6) break find; }
+    top = y / 2 - DOLL.y;
+    neck = top * 0.8;
+    if (a && a.face) {
+      fx0 = clamp((a.face.x + a.face.w / 2) / 2 - DOLL.x, -14, 16);
+      neck = clamp((a.face.y + a.face.h) / 2 - DOLL.y + 1.5, top * 0.84, top * 0.74);
+    }
+    // Ancho real de la cabeza (con capucha, gorro o pelo): el tramo seguido de cada fila que pasa por su centro.
+    const solid = (px, py) => data[(py * cv.width + px) * 4 + 3] > 128, rows = [], y1 = Math.round((neck - 7 + DOLL.y) * 2);
+    for (let py = y + 4; py < y1; py += 2) {
+      let l = Math.round((fx0 + DOLL.x) * 2), r = l;
+      if (!solid(l, py)) continue;
+      while (l > 0 && solid(l - 1, py)) l--;
+      while (r < cv.width - 1 && solid(r + 1, py)) r++;
+      if (r - l < 96) rows.push([l / 2 - DOLL.x, r / 2 - DOLL.x]);
+    }
+    if (rows.length > 4) {
+      const l = Math.min(...rows.map(q => q[0])), r = Math.max(...rows.map(q => q[1]));
+      fx0 = clamp((l + r) / 2, -16, 18);
+      wide = clamp((r - l) / 2 + 1, 10, 23);
+    }
+  } catch (err) { /* imagen externa abierta sin servidor: medidas normales */ }
+  d = { cv, top, neck, fx: fx0, wide, cuts: {} };
+  dolls.set(f, d);
+  return d;
+}
+// Recorte con nombre: lo de dentro del polígono o, con out, todo lo demás.
+function cut(d, name, points, out) {
+  if (d.cuts[name]) return d.cuts[name];
+  const cv = copyCanvas(d.cv), c = cv.getContext('2d');
+  c.setTransform(2, 0, 0, 2, DOLL.x * 2, DOLL.y * 2);
+  c.globalCompositeOperation = out ? 'destination-out' : 'destination-in';
+  c.beginPath();
+  points.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y));
+  c.fill();
+  return d.cuts[name] = cv;
+}
+const headShape = d => { const { fx: x, wide: w, neck: n } = d; return [[x - w - 2, -140], [x + w + 2, -140], [x + w + 1, n - 6], [x + 7, n], [x - 7, n + 2], [x - w - 1, n - 4]]; };
+const headOf = d => cut(d, 'head', headShape(d)), trunkOf = d => cut(d, 'trunk', headShape(d), true);
+const WAIST = 0.5;
+const topOf = d => cut(d, 'top', [[-85, -140], [85, -140], [85, d.top * WAIST - 9], [-85, d.top * WAIST + 9]]);
+const legsOf = d => cut(d, 'legs', [[-85, d.top * WAIST + 9], [85, d.top * WAIST - 9], [85, 10], [-85, 10]]);
+const frontOf = d => cut(d, 'front', [[d.fx * 0.6, -140], [85, -140], [85, 10], [0, 10]]), backOf = d => cut(d, 'back', [[-85, -140], [d.fx * 0.6, -140], [0, 10], [-85, 10]]);
+
+/* Pega un trozo girándolo sobre su eje (px, py). x = cuánto se aleja del ganador, y = cuánto
+   baja y r = giro (positivo: cae de espaldas). extra pinta encima, en el sitio del trozo. */
+function put(c, cv, { px = 0, py = 0, x = 0, y = 0, r = 0, a = 1, sx = 1, sy = 1, extra } = {}) {
+  c.save();
+  c.globalAlpha = a;
+  c.translate(px - x, py + y);
+  if (r) c.rotate(-r);
+  if (sx !== 1 || sy !== 1) c.scale(sx, sy);
+  c.translate(-px, -py);
+  c.drawImage(cv, -DOLL.x, -DOLL.y, DOLL.w, DOLL.h);
+  if (extra) extra(c);
+  c.restore();
+}
+// Corte: carne con su hueso en el centro.
+function stump(c, x0, y0, x1, y1, r = 3) {
+  const flesh = BLOOD_FX ? PAL.blood : '#c9a27a', deep = BLOOD_FX ? PAL.bloodDark : '#9a7650', mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+  capsule(c, x0, y0, x1, y1, r + 1, PAL.ink);
+  capsule(c, x0, y0, x1, y1, r, deep);
+  capsule(c, lerp(x0, x1, 0.12), lerp(y0, y1, 0.12) - 0.6, lerp(x0, x1, 0.88), lerp(y0, y1, 0.88) - 0.6, r - 1, flesh);
+  capsule(c, mx - 1, my - 0.5, mx + 1, my - 0.5, Math.min(1.7, r - 0.8), PAL.cream);
+}
+const neckStump = d => c => stump(c, d.fx - 4, d.neck + 1, d.fx + 4, d.neck, 2.2);
+const headStump = d => c => stump(c, d.fx - 4, d.neck, d.fx + 4, d.neck - 1, 1.8);
+const waistStump = d => c => stump(c, -10, d.top * WAIST + 1, 10, d.top * WAIST - 1.5, 2.7);
+
+const boneArt = {};
+function standingBones(dark) {
+  if (boneArt[dark]) return boneArt[dark];
+  const cv = document.createElement('canvas');
+  cv.width = DOLL.w * 2; cv.height = DOLL.h * 2;
+  const c = cv.getContext('2d'), BONE = dark ? '#5b5049' : '#efe6cd', SHADE = dark ? '#332b28' : '#b9a985', INK = PAL.ink;
+  c.setTransform(2, 0, 0, 2, DOLL.x * 2, DOLL.y * 2);
+  const line = (pts, r) => [[r + 1.1, INK, 0], [r, SHADE, 0], [Math.max(0.6, r - 0.5), BONE, -0.4]].forEach(([rad, col, o]) => {
+    for (let i = 1; i < pts.length; i++) capsule(c, pts[i - 1][0] + o, pts[i - 1][1] + o, pts[i][0] + o, pts[i][1] + o, rad, col);
+  });
+  const ball = (x, y, r) => line([[x, y], [x + 0.1, y]], r);
+  line([[-3, -44], [-10, -24], [-15, -3]], 1.6); ball(-10, -24, 2.4); line([[-16, -2], [-7, -1]], 1.5);        // piernas
+  line([[4, -44], [12, -25], [11, -3]], 1.7); ball(12, -25, 2.5); line([[10, -2], [20, -1]], 1.5);
+  line([[-7, -47], [0, -43], [8, -47]], 2.6);
+  line([[0, -46], [-1, -58], [0, -76]], 1.7);
+  for (let i = 0; i < 5; i++) { const y = -74 + i * 4.4, w = 9 - Math.abs(i - 1.4) * 1.3; line([[-w, y + 1.5], [0, y], [w, y + 2.5]], 0.9); }
+  line([[-9, -77], [0, -78], [9, -77]], 1.3);
+  line([[-9, -76], [-16, -62], [-8, -52]], 1.3); line([[9, -76], [17, -64], [24, -73]], 1.3); ball(24, -74, 2);
+  line([[1, -90], [5, -90]], 8.2);                                                                             // cráneo
+  line([[0, -81], [8, -81]], 2.6);
+  for (const [x, r] of [[1, 2.4], [8, 2.2]]) capsule(c, x, -90, x, -90, r, dark ? '#ff7a2a' : INK);
+  c.fillStyle = INK; c.fillRect(4.5, -86, 1.5, 2);
+  for (let i = 0; i < 4; i++) c.fillRect(0.5 + i * 2.2, -82.5, 0.8, 3);
+  return boneArt[dark] = cv;
+}
+// Montón de huesos final: el mismo de los K.O., chamuscado si toca.
+let burntPile = null;
+function bonePile(c, f, dark, age) {
+  let cv = skeletonArt(f.color, BLOOD_FX && !dark);
+  if (dark) {
+    if (!burntPile) {
+      burntPile = copyCanvas(cv);
+      const b = burntPile.getContext('2d');
+      b.globalCompositeOperation = 'source-atop'; b.fillStyle = 'rgba(24,18,18,0.72)'; b.fillRect(0, 0, 400, 200);
+    }
+    cv = burntPile;
+  }
+  c.drawImage(cv, -59, -36 - (age < 9 ? Math.round(Math.sin(age / 9 * Math.PI) * 5) : 0), 118, 42);
+}
+let charred = { of: null, cv: null };
+function charOf(d) {                                // silueta negra del muñeco, para quemarlo poco a poco
+  if (charred.of === d) return charred.cv;
+  const cv = copyCanvas(d.cv), c = cv.getContext('2d');
+  c.globalCompositeOperation = 'source-atop'; c.fillStyle = '#1b1413'; c.fillRect(0, 0, cv.width, cv.height);
+  charred = { of: d, cv };
+  return cv;
+}
+function drawHeart(c, x, y, k) {
+  for (const [r, col] of [[1.4, PAL.ink], [0, BLOOD_FX ? PAL.blood : '#c9a27a']]) {
+    capsule(c, x - 3 * k, y - 2 * k, x, y + 4 * k, 3.2 * k + r, col);
+    capsule(c, x + 3 * k, y - 2 * k, x, y + 4 * k, 3.2 * k + r, col);
+  }
+  capsule(c, x - 4 * k, y - 3 * k, x - 3 * k, y - 3 * k, 1 * k, '#ff8d84');
+  capsule(c, x + 1, y - 5 * k, x + 2 * k, y - 8 * k, 1.5 * k, PAL.bloodDark);
+}
+
+/* ---------- Los diez ---------- */
+const tremble = t => ({ x: Math.sin(t * 1.9) * 0.9 });
+const stands = (c, d, t) => put(c, d.cv, tremble(t));
+const liesDown = (t, from, to = 1.5, frames = 24) => { const k = fallK(t, from, frames); return { r: to * k, y: -7 * k }; };
+
+const FINISHERS = [
+  { name: 'CABEZA FUERA', gap: 46, hit: 26, frames: 165,
+    hero: [[0, 'heavyWindup', 0.3], [23, 'heavy', 0.9], [40, 'heavyFollow', 0.2], [66, 'idle', 0.12]],
+    step(t, e) {
+      const [x, y] = e.at(0, 80);
+      if (t === 20) playSound('swingHeavy', { x });
+      if (t === 26) { playSound('goreBig', { x }); playSound('heavy', { x }); ringFx(x, y, 60, '#ff3b30'); chunks(x, y, 5, e.d, 4); spray(x, y, 34, e.d * 3, -2, 2.4, 4); }
+      if (t > 28 && t < 98) { const p = 0.55 + 0.45 * Math.abs(Math.sin(t / 5)), k = 1 - (t - 28) / 90; spray(x, y, 3, 0, -5.2 * p * k - 1, 1); }      // a latidos
+      if (t === 60 || t === 82) playSound('gore', { x, vol: 0.5 });
+      if (t === 122) thud(e, 46);
+    },
+    draw(c, t, d, e) {
+      if (t < 26) return stands(c, d, t);
+      const q = toss(t - 26, { vx: 2, up: 6, h: -d.neck + 9, spin: 0.2, r: 8 }), sink = part(t, 84, 14) * 5;
+      put(c, trunkOf(d), { ...liesDown(t, 98), sy: 1 - sink / 90, extra: neckStump(d) });
+      put(c, headOf(d), { px: d.fx, py: d.neck - 9, x: keepIn(e, q.x), y: -d.neck + 9 - q.h, r: q.a, extra: headStump(d) });
+    } },
+
+  { name: 'PARTIDO EN DOS', gap: 74, pass: 80, hit: 24, frames: 170, stop: 10,
+    hero: [[0, 'specialWindup', 0.35], [18, 'special', 0.9], [34, 'specialFollow', 0.25], [60, 'idle', 0.08]],
+    heroX: t => lerp(-74, 66, part(t, 18, 8)),
+    step(t, e) {
+      const [x, y] = e.at(0, 48);
+      if (t === 17) playSound('swingSpecial', { x });
+      if (t === 24) { playSound('stab', { x }); for (let i = 0; i < 14; i++) spark(x + rand(-30, 30), y + rand(-4, 4), e.d * rand(2, 6), rand(-0.5, 0.5), PAL.white, 2, 14, 0); }
+      if (t > 40 && t < 62 && t % 4 === 0) spray(x, y, 2, 0, 0, 1);
+      if (t === 62) { playSound('goreBig', { x }); addShake(8); spray(x, y, 40, 0, -4, 3, 4); chunks(x, y, 6, 1, 4); }
+      if (t > 62 && t < 118) spray(x, y, 3, 0, -4 * (1 - (t - 62) / 70) - 0.6, 1.3);
+      if (t === 84) thud(e, 26);
+      if (t === 140) thud(e, -34);
+    },
+    draw(c, t, d) {
+      const w = d.top * WAIST;
+      if (t < 62) {
+        put(c, d.cv, t < 24 ? tremble(t) : {});
+        if (t >= 24) { const k = part(t, 24, 6); capsule(c, -20 * k, w + 2, 20 * k, w - 2, t < 32 ? 1.6 : 0.7, t < 32 ? PAL.white : BLOOD_FX ? PAL.blood : PAL.ink); }
+        return;
+      }
+      const q = toss(t - 62, { vx: 0.9, up: 0.6, g: 0.22, h: -w, r: 9, spin: 0.055 });
+      put(c, legsOf(d), { ...liesDown(t, 116, -1.5), extra: waistStump(d) });
+      put(c, topOf(d), { py: w, x: q.x, y: -w - q.h, r: Math.min(1.5, q.a), extra: waistStump(d) });
+    } },
+
+  { name: 'POR LA MITAD', front: true, gap: 72, pass: 50, hit: 38, frames: 165, stop: 11,
+    hero: [[0, 'jumpUp', 0.3], [14, 'heavyWindup', 0.3], [34, 'heavy', 0.95], [58, 'heavyFollow', 0.15], [80, 'idle', 0.1]],
+    heroX: t => lerp(-58, -44, part(t, 12, 24)) - 26 * part(t, 60, 20),
+    heroY: t => { const k = part(t, 10, 27); return 340 * k * (1 - k); },
+    step(t, e) {
+      const [x] = e.at(0, 0);
+      if (t === 10) playSound('jump', { x });
+      if (t === 30) playSound('swingHeavy', { x });
+      if (t === 38) { playSound('stab', { x }); playSound('heavy', { x }); spawnDust(x); ringFx(x, e.G - 40, 70, PAL.white); }
+      if (t === 50) { playSound('goreBig', { x }); addShake(9); chunks(x, e.G - 55, 12, 1, 5); }
+      if (t >= 40 && t < 92) for (let i = 0; i < 3; i++) spray(x, e.G - rand(12, 92), 1, rand(-2.4, 2.4), -rand(0, 3), 0.8, 4);
+      if (t === 84) { thud(e, 44); thud(e, -44); }
+    },
+    draw(c, t, d) {
+      if (t < 50) {
+        put(c, d.cv, t < 38 ? tremble(t) : {});
+        if (t >= 38) { const k = part(t, 38, 4); capsule(c, d.fx * 0.6, d.top - 6, 0, lerp(d.top, 4, k), t < 44 ? 1.7 : 0.7, t < 44 ? PAL.white : BLOOD_FX ? PAL.blood : PAL.ink); }
+        return;
+      }
+      const k = fallK(t, 50, 34), open = part(t, 50, 14) * 4;
+      const inside = c2 => {                         // carne y costillas del corte
+        const X = y => d.fx * 0.6 * y / d.top;
+        capsule(c2, X(d.top + 8), d.top + 8, X(-42), -42, 2.4, BLOOD_FX ? PAL.bloodDark : '#9a7650');
+        capsule(c2, X(d.top + 10), d.top + 10, X(-44), -44, 1.2, BLOOD_FX ? PAL.blood : '#c9a27a');
+        for (let i = 0; i < 6; i++) capsule(c2, X(-54 - i * 5) - 1, -54 - i * 5, X(-54 - i * 5) + 1, -54 - i * 5, 0.9, PAL.cream);
+      };
+      put(c, backOf(d), { x: open, y: -5 * k, r: 1.48 * k, extra: inside });
+      put(c, frontOf(d), { x: -open, y: -5 * k, r: -1.48 * k, extra: inside });
+    } },
+
+  { name: 'SIN CORAZÓN', gap: 44, hit: 22, frames: 190,
+    hero: [[0, 'heavyWindup', 0.3], [19, 'heavy', 0.95], [54, 'guard', 0.45], [70, 'light', 0.2], [122, 'win', 0.12]],
+    step(t, e) {
+      const [x, y] = e.at(2, 66), [hx, hy] = e.at(-16, 74);
+      if (t === 16) playSound('swingHeavy', { x });
+      if (t === 22) { playSound('goreBig', { x }); playSound('heavy', { x }); spray(x + e.d * 12, y, 44, e.d * 5, -1.5, 2.2, 4); chunks(x + e.d * 12, y, 7, e.d, 5); }
+      if (t > 24 && t < 54 && t % 3 === 0) spray(x + e.d * 10, y, 2, e.d * 1.5, 0.5);
+      if (t === 54) { playSound('gore', { x }); spray(x, y, 26, -e.d * 3.4, -2, 1.8, 4); addShake(6); }
+      if (t > 56 && t < 130 && t % 2 === 0) spray(x - e.d * 6, y, 2, -e.d * 1.2, 0, 0.8);
+      if (t >= 72 && t < 114 && t % 14 === 2) { playSound('step', { x, rate: 0.6, vol: 1.6 }); spray(hx, hy, 3, 0, -1.2); }      // sigue latiendo
+      if (t === 116) { playSound('goreBig', { x: hx }); spray(hx, hy, 46, 0, -2.5, 3.6, 4); chunks(hx, hy, 5, e.d, 3, ['meat']); addShake(7); }
+      if (t === 152) thud(e, 46);
+    },
+    draw(c, t, d) {
+      const y = d.neck + 13, k = fallK(t, 128);
+      const push = t >= 22 && t < 54 ? { x: 3, r: 0.1 } : t < 22 ? tremble(t) : { x: Math.sin(t / 6) * 1.5, r: Math.sin(t / 9) * 0.05 };
+      put(c, d.cv, { ...push, ...(k ? liesDown(t, 128) : {}), extra: t < 22 ? null : g => {
+        capsule(g, 1, y, 4, y + 1, 6.4, PAL.ink); capsule(g, 1, y, 4, y + 1, 5.4, BLOOD_FX ? PAL.bloodDark : '#9a7650'); capsule(g, 2, y, 3, y + 1, 3, '#2a0508');
+        if (BLOOD_FX) for (let i = 0; i < 4; i++) capsule(g, -2 + i * 3, y + 6, -2 + i * 3, y + 9 + (i * 7 % 5) * 3 + Math.min(12, (t - 22) / 5), 0.9, PAL.blood);
+      } });
+    },
+    over(c, t, e) {                                  // el corazón, en la mano del ganador
+      if (t < 58 || t >= 116) return;
+      const [x, y] = e.at(lerp(-26, -14, part(t, 66, 12)), 74), beat = (t % 14 < 4 ? 1.25 : 1) * (t > 104 ? 1 - (t - 104) * 0.03 : 1);
+      drawHeart(c, x, y, 1.15 * beat);
+    } },
+
+  { name: 'PALIZA FINAL', gap: 42, hit: 100, frames: 185, stop: 12, shake: 16,
+    hero(t) {
+      if (t < 8) return ['heavyWindup', 0.4];
+      if (t < 82) { const n = Math.floor((t - 8) / 6), open = (t - 8) % 6 < 3; return [open ? (n % 2 ? 'heavy' : 'light') : n % 2 ? 'lightWindup' : 'heavyWindup', 0.85]; }
+      return t < 98 ? ['riseWindup', 0.25] : t < 116 ? ['rise', 0.9] : ['idle', 0.12];
+    },
+    heroY: t => { const k = part(t, 98, 24); return 150 * k * (1 - k); },
+    step(t, e) {
+      if (t >= 8 && t < 82 && (t - 8) % 6 === 0) {
+        const n = (t - 8) / 6, high = n % 2, [x, y] = e.at(-4, high ? 60 : 84);
+        playSound(n % 3 ? 'light' : 'heavy', { x }); if (n % 3 === 2) playSound('gore', { x });
+        fx.push({ type: 'burst', x, y, size: 11, life: 8, max: 8, color: PAL.yellow });
+        spray(x, y, 7 + n, e.d * 2.6, -1.4, 2, 3); addShake(3 + n * 0.3);
+        if (n === 5 || n === 9) chunks(x, y, 1, e.d, 4, [n === 5 ? 'eye' : 'bone']);
+      }
+      if (t === 100) {
+        const [x, y] = e.at(0, 62);
+        playSound('boom', { x }); playSound('goreBig', { x }); ringFx(x, y, 100, '#ff3b30'); ringFx(x, y, 60, PAL.yellow);
+        chunks(x, y, 30, 0, 9, ['meat', 'bone', 'meat', 'meat', 'bone', 'meat', 'eye']); spray(x, y, 90, 0, -3.5, 5.5, 5);
+      }
+      if (t > 104 && t < 136) spray(...e.at(0, 46), 2, 0, -2.4 * (1 - (t - 104) / 40), 1);
+      if (t === 160) thud(e, 20);
+    },
+    draw(c, t, d) {
+      if (t >= 100) return put(c, legsOf(d), { ...liesDown(t, 138), extra: waistStump(d) });
+      const n = t < 8 ? 0 : Math.min(13, (t - 8) / 6), kick = t >= 8 && t < 82 ? Math.max(0, 3 - (t - 8) % 6) : 0, big = 1 + n * 0.035 + (t > 86 ? (t - 86) * 0.02 : 0);
+      const lean = kick * 0.05 + (t >= 82 ? Math.sin(t / 4) * 0.07 : 0);
+      put(c, trunkOf(d), { x: kick * 1.6, r: lean, sx: 1 + (t > 86 ? (t - 86) * 0.012 : 0) });
+      put(c, headOf(d), { px: d.fx, py: d.neck, x: kick * 3 - lean * d.neck, r: lean + kick * 0.09, sx: big, sy: big, extra: BLOOD_FX && n > 2 ? g => {
+        for (let i = 0; i < n - 2; i++) { const a = i * 2.4; capsule(g, d.fx + Math.cos(a) * 7, d.neck - 11 + Math.sin(a) * 6, d.fx + Math.cos(a) * 7, d.neck - 8 + Math.sin(a) * 6, 1.4, i % 2 ? PAL.blood : '#7a2f56'); }
+      } : null });
+    } },
+
+  { name: 'APLASTADO', zoom: 1.2, gap: 56, pass: 40, hit: 66, frames: 165, stop: 12, shake: 20,
+    hero: [[0, 'riseWindup', 0.35], [12, 'jumpUp', 0.4], [40, 'diveWindup', 0.4], [52, 'dive', 0.6], [66, 'land', 0.9], [84, 'idle', 0.1]],
+    heroX: t => t < 118 ? lerp(-56, 0, part(t, 12, 26)) : lerp(0, -52, part(t, 118, 18)),
+    heroY(t) {
+      if (t < 12) return 0;
+      if (t < 38) return 430 * (1 - (1 - part(t, 12, 26)) ** 2);
+      if (t < 66) return 430 * (1 - part(t, 52, 14) ** 2);
+      if (t < 118) return 5;
+      const k = part(t, 118, 18); return 5 * (1 - k) + 90 * k * (1 - k);
+    },
+    step(t, e) {
+      const [x] = e.at(0, 0);
+      if (t === 12) { playSound('jump', { x }); spawnDust(e.at(-56, 0)[0]); }
+      if (t === 52) playSound('swingAir', { x });
+      if (t === 66) {
+        playSound('boom', { x }); playSound('goreBig', { x }); playSound('bones', { x }); ringFx(x, e.G - 8, 110, '#ff3b30');
+        for (const s of [-1, 1]) { spray(x, e.G - 6, 46, s * 5, -2.2, 2.6, 5); chunks(x, e.G - 8, 8, s, 8, ['meat', 'bone', 'meat', 'eye']); }
+        if (BLOOD_FX) for (let i = 0; i < 40; i++) floorStain(x + rand(-95, 95), randInt(1, 5));
+        bleedOut(e, 0);
+      }
+      if (t > 70 && t < 112 && t % 9 === 0) { spray(x, e.G - 4, 4, 0, -1.6, 1.6); playSound('splat', { x, vol: 0.4 }); }
+    },
+    draw(c, t, d) {
+      if (t < 66) {
+        const w = 8 + part(t, 38, 26) * 26;          // la sombra de lo que se le viene encima
+        if (t > 38) { c.fillStyle = 'rgba(20,8,10,0.45)'; for (let i = -2; i < 4; i++) { const h = w * Math.sqrt(1 - (i / 4.5) ** 2); c.fillRect(-h, i, h * 2, 1); } }
+        return put(c, d.cv, tremble(t * (t > 38 ? 2 : 1)));
+      }
+      const k = part(t, 66, 5);
+      if (BLOOD_FX) { capsule(c, -34 * k, 0, 34 * k, 0, 5, PAL.bloodDark); capsule(c, -28 * k, -2, 26 * k, -2, 3.4, PAL.blood); }
+      put(c, d.cv, { sx: 1 + k * 0.95, sy: 0.12 });
+      for (const [x, y, w] of [[-26, -5, 7], [4, -7, 9], [24, -4, 6]]) capsule(c, x, y, x + w, y - 1, 1.2, PAL.cream);
+    } },
+
+  { name: 'VIAJE AL CIELO', zoom: 1.2, gap: 42, hit: 24, frames: 200, shake: 14,
+    hero: [[0, 'riseWindup', 0.3], [21, 'rise', 0.95], [44, 'idle', 0.15], [150, 'win', 0.12]],
+    heroY: t => { const k = part(t, 21, 26); return 190 * k * (1 - k); },
+    step(t, e) {
+      const [x, y] = e.at(0, 80);
+      if (t === 19) playSound('swingSpecial', { x });
+      if (t === 24) { playSound('special', { x }); playSound('gore', { x }); fx.push({ type: 'burst', x, y, size: 30, life: 12, max: 12, color: PAL.yellow }); spray(x, y, 26, e.d, -5, 2.4, 4); }
+      if (t > 24 && t < 44) spray(x, e.G - 60 - (t - 24) * 14, 5, 0, 1, 1.4, 4);
+      if (t === 74) { playSound('boom', { x, vol: 0.7 }); addShake(6); }
+      if (t >= 82 && t < 138) {                      // y llueve
+        const px = x + rand(-85, 85);
+        if (t % 2 === 0) fx.push({ type: 'blood', x: px, y: -6, vx: 0, vy: rand(3, 6), g: 0.24, size: randInt(2, 4), life: 110, max: 110, wall: 0, color: t % 4 ? PAL.blood : PAL.bloodDark });
+        if (t % 5 === 0) { fx.push({ type: 'gib', kind: ['meat', 'bone', 'meat', 'bone', 'meat'][t / 5 % 5 | 0], x: px, y: -10, vx: rand(-0.6, 0.6), vy: rand(2, 5), g: 0.32, size: randInt(4, 8), turn: randInt(0, 3), rest: false, life: 900, max: 900 }); }
+        if (t % 11 === 0) playSound('splat', { x: px, vol: 0.5 });
+      }
+      if (t === 149) { playSound('goreBig', { x }); playSound('fall', { x }); spray(e.at(20, 0)[0], e.G - 6, 30, 0, -2.6, 2.6, 4); addShake(6); bleedOut(e, 20); }
+    },
+    draw(c, t, d, e) {
+      if (t < 24) return stands(c, d, t);
+      if (t < 60) { const k = t - 24; put(c, d.cv, { py: -50, y: -(k * 10 + k * k * 0.32), r: k * 0.16 }); return; }
+      if (t < 112) return;
+      const q = toss(t - 112, { vx: 0.5, up: 0, g: 0.42, h: 340, r: 8, spin: 0.17 });          // lo último en caer
+      put(c, headOf(d), { px: d.fx, py: d.neck - 9, x: keepIn(e, 6 + q.x), y: -d.neck + 9 - q.h, r: q.a, extra: headStump(d) });
+    } },
+
+  { name: 'A LA BRASA', gap: 78, hit: 84, frames: 185, stop: 5,
+    hero: [[0, 'shootWindup', 0.3], [14, 'breathe', 0.4], [80, 'idle', 0.12]],
+    step(t, e) {
+      const k = part(t, 14, 66), [x] = e.at(0, 0);
+      if (t === 6) playSound('fireCast', { x });
+      if (t >= 14 && t < 78) {
+        if (t % 12 === 2) playSound('fire', { x, vol: 0.8 });
+        for (let i = 0; i < 4; i++) {                // chorro desde las manos
+          const [fx0, fy0] = e.at(-48 + rand(-3, 3), 66 + rand(-3, 3)), v = rand(3.4, 6);
+          smoke(fx0, fy0, e.d * v, rand(-0.7, 0.5), rand(4, 8), ['#ffd05a', '#ff8a24', '#e0431a'][i % 3], 0.85, randInt(9, 15));
+        }
+        for (let i = 0; i < 1 + k * 4; i++) spark(x + rand(-15, 15), e.G - rand(4, 92), rand(-0.4, 0.4), -rand(0.8, 2.6), ['#ffd05a', '#ff7a2a', '#fff0b0'][i % 3], 3);
+        if (t % 5 === 0) smoke(x + rand(-8, 8), e.G - 98, rand(-0.4, 0.4), -1.2, rand(5, 9), '#2b2422', 0.5);
+      }
+      if (t === 84) { playSound('fireOn', { x, vol: 0.7 }); ringFx(x, e.G - 50, 70, '#ff8a24'); for (let i = 0; i < 46; i++) spark(x + rand(-14, 14), e.G - rand(4, 94), rand(-2.6, 2.6), -rand(0, 3), i % 3 ? '#1b1413' : '#ff7a2a', 3, randInt(20, 44), 0.06); }
+      if (t > 84 && t < 126 && t % 3 === 0) smoke(x + rand(-10, 10), e.G - rand(20, 90), 0, -0.9, rand(3, 6), '#4a403c', 0.4);
+      if (t === 128) { playSound('bones', { x }); addShake(4); for (let i = 0; i < 12; i++) smoke(x + rand(-34, 34), e.G - rand(0, 10), rand(-1, 1), -rand(0.2, 0.8), rand(5, 10), '#5a504b', 0.45); chunks(x, e.G - 40, 5, 1, 3, ['bone']); }
+    },
+    draw(c, t, d, e) {
+      if (t < 84) {
+        const k = part(t, 16, 60), shaky = { x: Math.sin(t * 1.7) * (t > 14 ? 2 : 0.8), r: Math.sin(t * 0.6) * 0.05 * k };
+        put(c, d.cv, shaky);
+        if (k) put(c, charOf(d), { ...shaky, a: k * 0.96 });
+      } else if (t < 128) put(c, standingBones(true), { x: t > 112 ? Math.sin(t * 2) * 1.5 : 0, y: t > 122 ? (t - 122) * 3 : 0 });
+      else bonePile(c, e.v, true, t - 128);
+    } },
+
+  { name: 'PELOTAZO', zoom: 1.12, gap: 46, hit: 22, frames: 190,
+    hero: [[0, 'lightWindup', 0.3], [19, 'special', 0.95], [36, 'idle', 0.25], [54, 'heavyWindup', 0.35], [65, 'heavy', 0.95], [84, 'heavyFollow', 0.15], [110, 'win', 0.1]],
+    step(t, e) {
+      const [x, y] = e.at(0, 80), wall = e.d > 0 ? 630 : 10;
+      if (t === 17) playSound('swingHeavy', { x });
+      if (t === 22) { playSound('goreBig', { x }); playSound('heavy', { x }); spray(x, y, 30, e.d * 4, -1, 2, 4); }
+      if (t > 24 && t < 88) spray(x, y, 2, 0, -4.4 * (1 - (t - 24) / 80) * (0.6 + 0.4 * Math.abs(Math.sin(t / 5))), 0.9);
+      if (t === 42) { playSound('ball', { x: wall }); playSound('gore', { x: wall }); addShake(7); spray(wall - e.d * 4, e.G - 110, 26, -e.d * 2, -1, 2.4, 4); if (BLOOD_FX) for (let i = 0; i < 9; i++) wallStain(wall - e.d * rand(2, 26), e.G - 110 + rand(-16, 16), randInt(3, 8)); }
+      if (t === 66) { playSound('special', { x }); playSound('ball', { x }); const [hx, hy] = e.at(-14, 62); fx.push({ type: 'burst', x: hx, y: hy, size: 26, life: 11, max: 11, color: PAL.yellow }); spray(hx, hy, 24, e.d * 2, -2, 2.6, 4); addShake(8); }
+      if (t === 84) { playSound('goreBig'); playSound('break'); addShake(16); }      // contra el cristal
+      if (t === 124) thud(e, 46);
+    },
+    draw(c, t, d) {
+      if (t < 22) return stands(c, d, t);
+      put(c, trunkOf(d), { ...liesDown(t, 100), extra: neckStump(d) });
+    },
+    over(c, t, e, d) {                               // la cabeza va por delante de todo
+      if (t < 22 || t >= 84) return;
+      const wall = e.d > 0 ? 622 - e.X : e.X - 18, h0 = -d.neck + 9;
+      let x, h, k = 1;
+      if (t < 42) { const q = part(t, 22, 20); x = wall * q; h = lerp(h0, 110, q) + 60 * q * (1 - q); }
+      else if (t < 66) { const q = part(t, 42, 24); x = lerp(wall, -14, q); h = lerp(110, 62, q) + 190 * q * (1 - q); }
+      else { const q = part(t, 66, 18); x = lerp(-14, (320 - e.X) * e.d, q); h = lerp(62, e.G - 170, q); k = 1 + q * q * 9; }
+      c.save();
+      c.translate(e.X, e.G);
+      c.scale(-e.d, 1);
+      put(c, headOf(d), { px: d.fx, py: d.neck - 9, x: x + d.fx, y: h0 - h, r: t * 0.34, sx: k, sy: k, extra: headStump(d) });
+      c.restore();
+    },
+    screen(c, t) {                                   // la pantalla, perdida
+      if (t < 84 || !BLOOD_FX) return;
+      const k = Math.min(1, (t - 84) / 3), slide = Math.max(0, t - 92) * 0.35, fade = 1 - part(t, 150, 34);
+      if (fade <= 0) return;
+      c.save();
+      c.globalAlpha = fade * 0.94;
+      const rnd = seeded(5);
+      for (const [grow, col] of [[3, PAL.bloodDark], [0, PAL.blood]]) {
+        const q = seeded(9);
+        for (let i = 0; i < 11; i++) {               // mancha irregular
+          const a = q() * Math.PI * 2, far = q() * 34 * k, x = 320 + Math.cos(a) * far * 1.5, y = 168 + Math.sin(a) * far + slide;
+          capsule(c, x, y, x + (q() - 0.5) * 26, y + (q() - 0.5) * 14, (13 + q() * 15) * k + grow, col);
+        }
+        for (let i = 0; i < 34; i++) {               // gotas estiradas hacia fuera
+          const a = q() * Math.PI * 2, far = (52 + q() * q() * 190) * k, r = 1.4 + q() * 6 * (1 - far / 290), len = q() * 22;
+          const cx = Math.cos(a) * 1.3, cy = Math.sin(a) * 0.85, y = slide * (0.4 + q() * 0.6);
+          capsule(c, 320 + cx * far, 168 + cy * far + y, 320 + cx * (far + len), 168 + cy * (far + len) + y, r + grow * 0.4, col);
+        }
+      }
+      for (let i = 0; i < 9; i++) { const x = 270 + i * 13, y = 184 + rnd() * 22; capsule(c, x, y, x, y + slide * (1.4 + rnd() * 2.6), 1.6 + rnd() * 1.8, i % 2 ? PAL.blood : PAL.bloodDark); }
+      c.strokeStyle = 'rgba(255,255,255,0.75)'; c.lineWidth = 1.2;                       // cristal roto
+      c.beginPath();
+      for (let i = 0; i < 9; i++) { const a = i * 0.7 + rnd() * 0.3; let x = 320, y = 168; c.moveTo(x, y); for (let j = 0; j < 3; j++) { x += Math.cos(a + (rnd() - 0.5)) * 38; y += Math.sin(a + (rnd() - 0.5)) * 30; c.lineTo(x, y); } }
+      c.stroke();
+      c.restore();
+    } },
+
+  { name: 'LICUADORA', gap: 72, hit: 98, frames: 190, shake: 16,
+    hero: [[0, 'specialWindup', 0.3], [14, 'cast', 0.3], [98, 'special', 0.8], [120, 'idle', 0.12], [150, 'win', 0.12]],
+    step(t, e) {
+      const [x] = e.at(0, 0), k = part(t, 16, 60);
+      if (t === 10) playSound('ultCast', { x });
+      if (t >= 20 && t < 98) {
+        if (t % 9 === 2) playSound('swingSpecial', { x, rate: 0.8 + k * 0.7, vol: 0.7 });
+        if (t % 14 === 6) playSound('gore', { x });
+        const a = t * 0.9;
+        for (let i = 0; i < 2 + k * 6; i++) { const b = a + i * 2.1; spray(x + Math.cos(b) * 22, e.G - 14 - rand(0, 84), 1, Math.cos(b) * (3 + k * 3.4), -rand(0, 2.4), 0.8, 4); }
+        if (k > 0.35 && t % 6 === 0) chunks(x, e.G - 50, 1, t % 12 ? 1 : -1, 5 + k * 3, [t % 18 ? 'meat' : 'bone']);
+        if (t % 4 === 0) addShake(2 + k * 4);
+      }
+      if (t === 98) { playSound('boom', { x }); playSound('goreBig', { x }); ringFx(x, e.G - 50, 110, '#ff3b30'); spray(x, e.G - 50, 90, 0, -2.4, 5.6, 5); chunks(x, e.G - 50, 16, 0, 8, ['meat', 'meat', 'eye', 'meat', 'meat']); }
+      if (t === 142) { playSound('bones', { x }); addShake(4); chunks(x, e.G - 50, 5, 1, 3, ['bone']); }
+    },
+    draw(c, t, d, e) {
+      const k = part(t, 16, 60);
+      if (t < 98) {
+        const turn = t < 16 ? 1 : Math.cos((t - 16) * (0.12 + k * 0.62)), lift = -12 * k + Math.sin(t / 4) * 2 * k;
+        put(c, d.cv, { sx: Math.sign(turn || 1) * Math.max(0.12, Math.abs(turn)), y: lift, ...(t < 16 ? tremble(t) : {}) });
+        if (BLOOD_FX && k > 0.3) put(c, charOf(d), { sx: Math.sign(turn || 1) * Math.max(0.12, Math.abs(turn)), y: lift, a: 0 });
+        for (let i = 0; i < 9; i++) {                // espirales del torbellino
+          const h = 6 + i * 12, w = (13 + i * 2.6) * k, a = t * 0.55 + i * 0.8, x0 = Math.cos(a) * w, x1 = Math.cos(a + 1.5) * w;
+          c.globalAlpha = 0.75 * k;
+          capsule(c, x0, -h, x1, -h - 4, 1.2 + k, BLOOD_FX && i % 2 ? PAL.blood : PAL.cream);
+        }
+        c.globalAlpha = 1;
+        return;
+      }
+      if (t < 142) put(c, standingBones(false), { x: t > 126 ? Math.sin(t * 2.2) * 1.6 : 0, y: t > 136 ? (t - 136) * 3 : 0, extra: BLOOD_FX ? g => {
+        for (let i = 0; i < 9; i++) capsule(g, -8 + i * 7 % 17, -76 + i * 9 % 62, -8 + i * 7 % 17, -72 + i * 9 % 62, 1.1, i % 2 ? PAL.blood : PAL.bloodDark);
+      } : null });
+      else bonePile(c, e.v, false, t - 142);
+    } }
+];
+
+// Pose del ganador en cada frame del remate.
+function finisherPose(f) {
+  const s = game.match && game.match.finish, P = SPRITE_POSES;
+  if (!s || s.move < 0) return [P.idle, 0.2];
+  const t = s.frame - FINISH_WALK, { hero } = FINISHERS[s.move];
+  if (t < 0) return [P[s.frame % 12 < 6 ? 'walkA' : 'walkB'], 0.3];
+  if (typeof hero === 'function') { const [name, rate] = hero(t); return [P[name], rate]; }
+  let at = hero[0];
+  for (const h of hero) if (t >= h[0]) at = h;
+  return [P[at[1]], at[2]];
+}
+
+function drawFinished(c, m, f) {
+  const s = m.finish;
+  c.save();
+  c.translate(Math.round(f.x), Math.round(f.y));
+  c.scale(f.facing, 1);
+  FINISHERS[s.move].draw(c, s.frame - FINISH_WALK, dollOf(f), { ...finishEnv(s), v: f });
+  c.restore();
+}
+
+// Lo que va por encima de los dos luchadores.
+function drawFinishOver(c, m) {
+  if (m.finish.move < 0) { if (m.phaseFrame > 12) dollOf(m.fighters[1 - m.finish.side]); return; }      // el muñeco se prepara durante la espera, sin tirón
+  const s = m.finish, F = s.move >= 0 && FINISHERS[s.move];
+  if (F && F.over) F.over(c, s.frame - FINISH_WALK, finishEnv(s), dollOf(m.fighters[1 - s.side]));
+}
+
+const FINISH_STYLE = { size: 'm', k: 4, pal: 'p2', bevel: 6, drop: 7 };
+const finishInputs = () => {
+  const [l, h, s, u] = touchUi.active || padFor(0) ? ['□', '△', '○', 'R2'] : ['light', 'heavy', 'special', 'ult'].map(k => CONTROLS[0][k].slice(3));
+  return [l, h, s].flatMap(b => [b, '←/→ + ' + b, '↓ + ' + b]).concat(u);
+};
+function drawFinishHud(c, m) {
+  const s = m.finish, w = m.fighters[s.side];
+  if (s.move < 0) {
+    const art = sign('FINISH HIM!', WIN_STYLE), n = m.phaseFrame, pop = 1 + Math.max(0, 8 - n) * 0.14 + (REDUCED_MOTION ? 0 : Math.max(0, Math.sin(n / 7)) * 0.03);
+    drawSign(c, art, 320 - art.w / 2, 92, pop);
+    if (n < CONFIG.finisher.grace) return;
+    const left = clamp(1 - m.phaseFrame / CONFIG.finisher.wait, 0, 1), mine = netOn('p2p') ? net.side === s.side : !m.brains[s.side];
+    c.fillStyle = PAL.ink; c.fillRect(218, 176, 204, 8);
+    c.fillStyle = left < 0.3 && game.tick % 12 < 6 ? PAL.white : '#e3121b'; c.fillRect(220, 178, Math.round(200 * left), 4);
+    if (mine) {
+      type(c, T('¡PULSA UN ATAQUE PARA REMATAR!'), 320, 187, { size: 'm', align: 'center', color: game.tick % 30 < 15 ? PAL.white : UI.gold, outline: UI.ink });
+      type(c, T('CON ← → O ↓ CAMBIA EL REMATE'), 320, 204, { align: 'center', color: PAL.cream, outline: UI.ink });
+    }
+    return;
+  }
+  const F = FINISHERS[s.move], t = s.frame - FINISH_WALK;
+  if (F.screen) F.screen(c, t);
+  if (t < F.hit + 10) return;
+  const k = 1 + Math.max(0, 6 - (t - F.hit - 10)) * 0.12, art = sign(T(F.name), FINISH_STYLE);
+  drawSign(c, art, 320 - art.w / 2, 78, k);
+}
+
+// Lista de la pausa.
+function drawFinishList(c) {
+  const keys = finishInputs();
+  type(c, T('EN LA RONDA DECISIVA, CON EL RIVAL ATURDIDO'), 482, 66, { align: 'center', color: UI.mute, outline: UI.ink, max: 280 });
+  FINISHERS.forEach((F, i) => {
+    const y = 84 + i * 22;
+    c.fillStyle = i % 2 ? 'rgba(10,14,28,0.72)' : 'rgba(34,42,70,0.78)';
+    c.fillRect(338, y, 288, 20);
+    type(c, keys[i], 346, y + 6, { color: UI.gold, outline: UI.ink });
+    type(c, T(F.name), 420, y + 3, { size: 'm', outline: UI.ink, max: 200 });
+  });
 }
 
 
@@ -7783,7 +8551,8 @@ function listenMatch(m) {
   if (m.phase !== heard.phase) {
     if (m.phase === 'intro') { playSound('round'); }
     else if (m.phase === 'fight') { playSound('fight'); playSound('bell'); }
-    else if (m.phase === 'roundEnd') {
+    else if (m.phase === 'finish') { playSound('koSting'); playSound('bell'); duckMusic(0.25, 1.4); }
+    else if (m.phase === 'roundEnd' && !m.finish) {
       const ko = m.fighters.some(f => f.hp <= 0);
       playSound(ko ? 'koSting' : 'timeUp');
     }
@@ -7801,7 +8570,7 @@ function listenMatch(m) {
   heard.second = second;
   if (m.clash) startLoop('clash', 'clash', m.clash.x); else stopLoop('clash', 0.1);
 }
-const inDanger = m => m.phase === 'fight' && m.fighters.some(f => f.hp > 0 && f.hp / f.def.maxHp < DANGER.hp);
+const inDanger = m => (m.phase === 'fight' || m.phase === 'finish' && m.finish.move < 0) && m.fighters.some(f => f.hp > 0 && f.hp / f.def.maxHp < DANGER.hp);
 
 // Golpe: impacto, sangre y hueco en la música según lo fuerte que sea.
 function playHit(kind, { x, ko, blocked, air, low, bleeds }) {
@@ -7946,6 +8715,8 @@ function dialogButtons() {
   let options = [[T('CONTINUAR'), () => setPaused(false), 'play'], [T(cup.live ? 'VOLVER AL CUADRO' : 'VOLVER AL MENÚ'), requestMenu, 'home']];
   if (touchUi.capable) options.push([touchLabel(), cycleTouchMode, 'touch']);
   options.push([T('SONIDO'), page('sound'), 'sound']);
+  options.push([T('REMATES'), page('finish'), 'fist']);
+  if (game.pausePage === 'finish') options = [[T('VOLVER'), page(''), 'back']];
   if (game.pausePage === 'sound') {                // cada pulsación sube un paso y del máximo vuelve a cero
     const level = bus => VOLUME_STEPS[audio.set[bus]] + '%';
     options = [[T('MÚSICA') + ': ' + level('bgm'), () => cycleVolume('bgm'), 'sound'], [T('EFECTOS') + ': ' + level('sfx'), () => cycleVolume('sfx'), 'fist'],
@@ -8277,6 +9048,7 @@ function drawFighter(c, f, jitter) {
   c.save();
   c.translate(Math.round(f.x) + jitter, Math.round(f.y));
   if (f.bones > 0) { drawSkeleton(c, f); c.restore(); return; }
+  if (f.state === 'finished') { c.restore(); drawFinished(c, game.match, f); return; }
   // PUNTO DE ENGANCHE: si el personaje tiene spritesheet cargado se usa;
   // si no, se dibuja el NPC procedural.
   if (!drawSpriteFighter(c, f)) drawNpc(c, f);
@@ -8800,9 +9572,11 @@ function drawPortrait(c, def, x, y, w, h, alt) {
 
 function renderWorld(c, m) {
   c.save();
-  if (isMatchOver(m) && !REDUCED_MOTION && !m.attract) {          // último golpe: la cámara se acerca
-    const k = Math.min(1, m.phaseFrame / 16), zoom = 1 + 0.22 * k * (2 - k), loser = m.fighters[1 - m.roundWinner];
-    c.translate(clamp(loser.x, 40, 600) * (1 - zoom), 270 * (1 - zoom));
+  const fin = m.finish;
+  if ((isMatchOver(m) || fin && fin.move >= 0) && !REDUCED_MOTION && !m.attract) {          // último golpe: la cámara se acerca
+    const k = Math.min(1, (fin ? fin.frame : m.phaseFrame) / 16), zoom = 1 + (fin ? (FINISHERS[fin.move].zoom || 1.5) - 1 : 0.22) * k * (2 - k), loser = m.fighters[1 - (fin ? fin.side : m.roundWinner)];
+    const full = fin ? FINISHERS[fin.move].zoom || 1.5 : 1, low = fin ? clamp((336 - CONFIG.groundY * full) / (1 - full), 270, 360) : 270;      // que no se corten los pies
+    c.translate(clamp(loser.x, 40, 600) * (1 - zoom), low * (1 - zoom));
     c.scale(zoom, zoom);
   }
   applyCamera(c);
@@ -8810,11 +9584,15 @@ function renderWorld(c, m) {
   drawStage(c, m.stage);
   drawStains(c, true);
   drawStains(c, false);
-  m.fighters.forEach(f => drawShadow(c, f));
+  if (fin) {                                       // el escenario se apaga: solo quedan ellos dos
+    c.fillStyle = 'rgba(14,2,8,' + (0.55 * Math.min(1, (fin.move < 0 ? m.phaseFrame : 30) / 24)).toFixed(2) + ')';
+    c.fillRect(-20, -20, CONFIG.width + 40, CONFIG.height + 40);
+  }
+  m.fighters.forEach(f => { if (f.state !== 'finished') drawShadow(c, f); });
   drawJumpProps(c);
   m.fighters.forEach(f => drawRope(c, f));
   // Quien golpeó por última vez se dibuja por encima.
-  const order = [m.fighters[1 - m.lastAttacker], m.fighters[m.lastAttacker]];
+  const top = fin ? (fin.move >= 0 && FINISHERS[fin.move].front ? 1 - fin.side : fin.side) : m.lastAttacker, order = [m.fighters[1 - top], m.fighters[top]];
   if (m.clash) for (const f of order) drawClashArm(c, m, f, 'back');
   for (const f of order) {
     const stunned = m.hitstop > 0 && (f.state === 'hitstun' || f.state === 'ko');
@@ -8824,8 +9602,9 @@ function renderWorld(c, m) {
   if (m.clash) { for (const f of order) drawClashArm(c, m, f, 'front'); if (m.clash.frame >= CONFIG.clash.snap) drawClashGlow(c, m, ...clashPoint(m)); }
   drawProjectiles(c, m);
   drawEffects(c);
+  if (fin) drawFinishOver(c, m);
   if (game.screen === 'match') m.fighters.forEach((f, i) => {     // nada de esto en el fondo del menú
-    if (f.state === 'ko' || m.clash) return;
+    if (f.state === 'ko' || m.clash || fin) return;
     const form = (f.ultTime > 0 || f.offstage) && f.art.form, tall = form && form.tall || 0;
     const tagY = Math.max(66, Math.round(f.y) - 128 - tall), color = i ? PAL.p2 : PAL.p1;
     if (tagY > 66) drawTag(c, m.mode.tags[i], f.x, tagY, color);     // muy arriba taparía la cara
@@ -9664,6 +10443,7 @@ function renderPause(c) {
     drawButton(c, b, game.focus === i);
     c.restore();
   });
+  if (game.pausePage === 'finish') { drawFinishList(c); return; }
   const names = m.fighters.map((f, i) => pickedName(m, i)), score = m.wins.join(' - ');
   const mid = 470, w = typeWidth(score, 'l');
   type(c, score, mid, 327, { size: 'l', align: 'center', color: UI.gold, outline: UI.ink });
@@ -9727,6 +10507,7 @@ function render() {
     renderWorld(ctx, m);
     drawHud(ctx, m);
     if (m.clash && !game.paused) drawClashHud(ctx, m);
+    if (m.finish && !game.paused) drawFinishHud(ctx, m);
     if (m.banner && !game.paused) drawUltBanner(ctx, m.banner);
     if (m.message && !game.paused) drawMessage(ctx, m.message);
     if (game.paused) renderPause(ctx);
