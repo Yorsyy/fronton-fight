@@ -1,0 +1,7 @@
+# Repetidor para jugar en línea entre redes distintas (Open Relay, gratis).
+# Pega debajo, sin # delante, el bloque iceServers que te da la web de Metered,
+# ya con tu usuario y tu clave. También vale poner solo estas dos líneas:
+#   username: ...
+#   credential: ...
+# Este archivo es público: NO pongas aquí la "secretKey" ni la contraseña de tu cuenta.
+# Si lo dejas vacío, el juego prueba el acceso público de Open Relay.

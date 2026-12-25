@@ -181,6 +181,11 @@ let BLOOD_FX = true;
 const LANGUAGES = [{ id: 'es', name: 'ESPAÑOL' }, { id: 'en', name: 'ENGLISH' }, { id: 'hu', name: 'MAGYAR' }];
 const TEXTS = {
   en: {
+    "No se ha podido conectar, ni siquiera por el repetidor. Cread una sala nueva y pegad la respuesta cuanto antes.": "Could not connect, not even through the relay. Create a new room and paste the reply as soon as you can.",
+    "Vuestras redes no dejan conectar directamente y el repetidor no responde. Probad en la misma wifi y sin VPN, y cread una sala nueva.": "Your networks block direct connections and the relay is not responding. Try the same Wi-Fi without a VPN, and create a new room.",
+    "Conexión por repetidor: puede ir con algo más de retardo.": "Connected through a relay: there may be a little more delay.",
+    "Conexión directa.": "Direct connection.",
+    "Conecta dos dispositivos sin instalar nada. Los dos deben tener abierto este mismo juego. Va mejor en la misma wifi.": "Connect two devices with nothing to install. Both need this same game open. The same Wi-Fi works best.",
     'CHORRO DE LECHE': 'MILK JET',
     'DEFAULT': 'DEFAULT',
     'DEJAO': 'SCRUFFY',
@@ -396,7 +401,6 @@ const TEXTS = {
     'Eso es una respuesta. Aquí va el código de quien creó la sala.': 'That is a reply. The code from the person who created the room goes here.',
     'Tenéis versiones distintas del juego. Recargad la página los dos y cread una sala nueva.': 'You have different versions of the game. Both reload the page and create a new room.',
     'El otro dispositivo ha cerrado la conexión.': 'The other device closed the connection.',
-    'No se ha podido conectar. Probad en la misma wifi y sin VPN, y cread una sala nueva.': 'Could not connect. Try the same Wi-Fi without a VPN, and create a new room.',
     'Preparando el código…': 'Preparing the code…',
     'No hay código.': 'No code.',
     'Código para enviar': 'Code to send',
@@ -404,7 +408,6 @@ const TEXTS = {
     '¡COPIADO!': 'COPIED!',
     'CÓPIALO A MANO': 'COPY IT BY HAND',
     'COMPARTIR': 'SHARE',
-    'Conecta dos dispositivos sin instalar nada. Los dos deben tener abierto este mismo juego y, mejor, la misma wifi.': 'Connect two devices without installing anything. Both need this same game open and, ideally, the same Wi-Fi.',
     'CREAR SALA (HOST)': 'CREATE ROOM (HOST)',
     'UNIRSE': 'JOIN',
     'El código incluye la dirección de red de tu dispositivo: envíalo solo a quien vaya a jugar contigo.': 'The code includes your device\'s network address: only send it to the person you will play with.',
@@ -432,6 +435,11 @@ const TEXTS = {
     'SALIR AL MENÚ': 'EXIT TO MENU'
   },
   hu: {
+    "No se ha podido conectar, ni siquiera por el repetidor. Cread una sala nueva y pegad la respuesta cuanto antes.": "Nem sikerült csatlakozni, még a közvetítőn át sem. Hozzatok létre új szobát, és illesszétek be a választ minél előbb.",
+    "Vuestras redes no dejan conectar directamente y el repetidor no responde. Probad en la misma wifi y sin VPN, y cread una sala nueva.": "A hálózataitok nem engednek közvetlen kapcsolatot, és a közvetítő nem válaszol. Próbáljátok ugyanazon a wifin, VPN nélkül, és hozzatok létre új szobát.",
+    "Conexión por repetidor: puede ir con algo más de retardo.": "Kapcsolat közvetítőn át: kicsit nagyobb lehet a késés.",
+    "Conexión directa.": "Közvetlen kapcsolat.",
+    "Conecta dos dispositivos sin instalar nada. Los dos deben tener abierto este mismo juego. Va mejor en la misma wifi.": "Köss össze két eszközt telepítés nélkül. Mindkettőn ez a játék legyen nyitva. Ugyanazon a wifin megy a legjobban.",
     'CHORRO DE LECHE': 'TEJSUGÁR',
     'DEFAULT': 'ALAP',
     'DEJAO': 'LOMPOS',
@@ -647,7 +655,6 @@ const TEXTS = {
     'Eso es una respuesta. Aquí va el código de quien creó la sala.': 'Ez egy válasz. Ide a szobát létrehozó játékos kódja kerül.',
     'Tenéis versiones distintas del juego. Recargad la página los dos y cread una sala nueva.': 'Különböző játékverziót használtok. Mindketten töltsétek újra az oldalt, és hozzatok létre új szobát.',
     'El otro dispositivo ha cerrado la conexión.': 'A másik eszköz bontotta a kapcsolatot.',
-    'No se ha podido conectar. Probad en la misma wifi y sin VPN, y cread una sala nueva.': 'Nem sikerült csatlakozni. Próbáljátok ugyanazon a wifin, VPN nélkül, és hozzatok létre új szobát.',
     'Preparando el código…': 'Kód előkészítése…',
     'No hay código.': 'Nincs kód.',
     'Código para enviar': 'Elküldendő kód',
@@ -655,7 +662,6 @@ const TEXTS = {
     '¡COPIADO!': 'KIMÁSOLVA!',
     'CÓPIALO A MANO': 'MÁSOLD KI KÉZZEL',
     'COMPARTIR': 'MEGOSZTÁS',
-    'Conecta dos dispositivos sin instalar nada. Los dos deben tener abierto este mismo juego y, mejor, la misma wifi.': 'Köss össze két eszközt telepítés nélkül. Mindkettőn ez a játék legyen megnyitva, lehetőleg ugyanazon a wifin.',
     'CREAR SALA (HOST)': 'SZOBA LÉTREHOZÁSA',
     'UNIRSE': 'CSATLAKOZOM',
     'El código incluye la dirección de red de tu dispositivo: envíalo solo a quien vaya a jugar contigo.': 'A kód tartalmazza az eszközöd hálózati címét: csak annak küldd el, akivel játszani fogsz.',
@@ -3850,8 +3856,16 @@ const NET = {
   version: 18,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }],
   delays: [2, 3, 4, 6, 8],      // opciones de retardo de botones, en frames
+  /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
+     de punta a punta; el repetidor no puede leerlos. Se toma del archivo turn.txt, junto a
+     este HTML, donde vale pegar la URL de credenciales o el bloque iceServers de Open Relay.
+     Sin ese archivo se prueba el acceso público de Open Relay, con la clave que ellos publican. */
+  relayFile: 'turn.txt',
+  relayPublic: { host: 'staticauth.openrelay.metered.ca', secret: 'openrelayprojectsecret' },
+  relayMs: 3500,             // espera máxima para conseguir las credenciales
   gatherMs: 2500,            // espera máxima para reunir direcciones
-  connectMs: 25000,          // tiempo para conectar tras pegar la respuesta
+  gatherRelayMs: 5000,       // lo mismo si además hay que hablar con el repetidor
+  connectMs: 30000,          // tiempo para conectar tras pegar la respuesta
   silenceMs: 2500,           // sin noticias: "reconectando"
   lostMs: 12000,             // sin noticias: desconectado
   snapEvery: 60              // frames entre comprobaciones de sincronía
@@ -3871,6 +3885,8 @@ const net = {
   lastSeen: 0, ping: 0, deadline: 0,
   panel: null,               // página abierta del panel o null
   error: '', busy: false, code: '',
+  paths: ['', ''],           // direcciones propias y del rival: L = local, P = pública, R = repetidor
+  route: '',                 // 'direct' | 'relay': por dónde va la conexión abierta
   delay: 3, mid: 0,
   ls: null,                  // estado del lockstep
   pad: { seq: 0, counts: new Uint8Array(8), mask: 0, burst: 0, tick: 0, seen: null, info: null, sent: '' }
@@ -3918,12 +3934,13 @@ function encodeCode(type, sdp) {
   const get = re => { const m = sdp.match(re); if (!m) throw new Error('SDP incompleto'); return m[1].trim(); };
   const text = s => [s.length, ...[...s].map(c => c.charCodeAt(0))];
   const finger = get(/a=fingerprint:sha-256 ([0-9A-F:]+)/i).split(':').map(h => parseInt(h, 16));
-  const seen = new Set(), list = [];
-  for (const m of sdp.matchAll(/a=candidate:\S+ 1 udp \d+ (\S+) (\d+) typ (host|srflx)/gi)) {
-    const ip = packIp(m[1]), id = m[1] + m[2];
-    if (!ip || seen.has(id) || list.length >= 8) continue;
+  const seen = new Set(), list = [], room = { host: 8, srflx: 8, relay: 2 };
+  for (const m of sdp.matchAll(/a=candidate:\S+ 1 udp \d+ (\S+) (\d+) typ (host|srflx|relay)/gi)) {
+    const ip = packIp(m[1]), id = m[1] + m[2], typ = m[3].toLowerCase();
+    if (!ip || seen.has(id) || typ !== 'relay' && list.length - (2 - room.relay) >= 8 || !room[typ]) continue;
     seen.add(id);
-    list.push([ip.kind | (m[3].toLowerCase() === 'srflx' ? 8 : 0), ...ip.bytes, m[2] >> 8, m[2] & 255]);
+    room[typ]--;
+    list.push([ip.kind | { host: 0, srflx: 8, relay: 16 }[typ], ...ip.bytes, m[2] >> 8, m[2] & 255]);
   }
   if (!list.length) throw new Error('sin direcciones');
   const passive = /a=setup:passive/.test(sdp) ? 2 : 0;
@@ -3950,8 +3967,8 @@ function decodeCode(input) {
     const type = b[0] & 1 ? 'answer' : 'offer', lines = [];
     for (let i = 0, n = take(1)[0]; i < n; i++) {
       const head = take(1)[0], kind = head & 7, ip = unpackIp(kind, take(kind === 0 ? 4 : 16)), port = take(2);
-      const tail = head & 8 ? 'typ srflx raddr 0.0.0.0 rport 0' : 'typ host';
-      lines.push(`a=candidate:${i + 1} 1 udp ${(head & 8 ? 1686052607 : 2122260223) - i * 256} ${ip} ${port[0] << 8 | port[1]} ${tail}`);
+      const tail = head & 16 ? 'typ relay raddr 0.0.0.0 rport 0' : head & 8 ? 'typ srflx raddr 0.0.0.0 rport 0' : 'typ host';
+      lines.push(`a=candidate:${i + 1} 1 udp ${(head & 16 ? 41885439 : head & 8 ? 1686052607 : 2122260223) - i * 256} ${ip} ${port[0] << 8 | port[1]} ${tail}`);
     }
     const sdp = ['v=0', 'o=- 1 2 IN IP4 127.0.0.1', 's=-', 't=0 0', 'a=group:BUNDLE 0',
       'm=application 9 UDP/DTLS/SCTP webrtc-datachannel', 'c=IN IP4 0.0.0.0', ...lines,
@@ -4088,20 +4105,89 @@ function qrCanvas(text) {
   return cv;
 }
 
+/* ---------- Repetidor ---------- */
+// Entiende lo que se pegue: una lista JSON, el bloque iceServers tal cual o usuario y clave sueltos.
+function readRelay(text) {
+  const usable = list => (Array.isArray(list) ? list : list && list.iceServers || []).map(v => ({
+    urls: [].concat(v && (v.urls || v.url) || []).filter(u => typeof u === 'string' && /^turns?:/.test(u)), username: v && v.username, credential: v && v.credential
+  })).filter(v => v.urls.length && v.username && v.credential);
+  let list = [];
+  try { list = usable(JSON.parse(text)); } catch (err) { /* no es JSON: se busca dentro del texto */ }
+  if (!list.length) {
+    const clean = text.replace(/^\s*(#|\/\/).*$/gm, ''), pick = re => (clean.match(re) || [])[1];
+    const username = pick(/username["']?\s*[:=]\s*["']?([^"'\s,}]+)/i), credential = pick(/(?:credential|password)["']?\s*[:=]\s*["']?([^"'\s,}]+)/i);
+    const urls = [...new Set(clean.match(/turns?:[\w.-]+(?::\d+)?(?:\?transport=(?:udp|tcp))?/g) || [])];
+    if (username && credential && !/[<>]/.test(username + credential)) list = [{ urls: urls.length ? urls : relayUrls('standard.relay.metered.ca'), username, credential }];
+  }
+  const by = new Map();                                // mismas claves, un solo servidor
+  for (const v of list) { const k = v.username + '\n' + v.credential; if (by.has(k)) by.get(k).urls.push(...v.urls); else by.set(k, { ...v, urls: [...v.urls] }); }
+  return [...by.values()].slice(0, 2).map(v => ({ ...v, urls: v.urls.slice(0, 4) }));
+}
+// Puertos 80 y 443, también por TCP: pasan casi cualquier cortafuegos.
+const relayUrls = host => [`turn:${host}:80`, `turn:${host}:80?transport=tcp`, `turn:${host}:443`, `turns:${host}:443?transport=tcp`];
+
+async function fetchRelay() {
+  const get = async url => {
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), NET.relayMs);
+    try { const r = await fetch(url, { signal: stop.signal, cache: 'no-store' }); return r.ok ? (await r.text()).slice(0, 20000) : ''; }
+    catch (err) { return ''; }
+    finally { clearTimeout(timer); }
+  };
+  if (/^https?:$/.test(location.protocol)) {
+    const text = await get(NET.relayFile), api = text.replace(/^\s*(#|\/\/).*$/gm, '').match(/https:\/\/[\w.-]+\/api\/v1\/turn\/credentials\?apiKey=[\w-]+/);
+    const own = readRelay(api ? await get(api[0]) : text);
+    if (own.length) return own;
+  }
+  const { host, secret } = NET.relayPublic;
+  if (!host || !window.crypto || !crypto.subtle) return [];
+  // Clave temporal (un día): el usuario es la hora de caducidad y la clave, su firma.
+  const bytes = t => new TextEncoder().encode(t), username = String(Math.floor(Date.now() / 1000) + 86400);
+  const key = await crypto.subtle.importKey('raw', bytes(secret), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+  const sign = new Uint8Array(await crypto.subtle.sign('HMAC', key, bytes(username)));
+  return [{ urls: relayUrls(host), username, credential: btoa(String.fromCharCode(...sign)) }];
+}
+const relay = { task: null, at: 0 };
+function relayServers() {
+  if (!relay.task || Date.now() - relay.at > 36e5) {       // se renueva cada hora
+    relay.at = Date.now();
+    relay.task = fetchRelay().catch(err => { console.warn('Repetidor:', err); relay.task = null; return []; });
+  }
+  return relay.task;
+}
+
+const sdpPaths = sdp => ['host', 'srflx', 'relay'].map((t, i) => sdp.includes(' typ ' + t) ? 'LPR'[i] : '').join('');
+// Qué camino ha ganado, para enseñarlo en la sala.
+async function findRoute(pc) {
+  try {
+    const stats = await pc.getStats(), all = [...stats.values()], pair = all.find(v => v.type === 'transport' && v.selectedCandidatePairId);
+    const best = pair ? stats.get(pair.selectedCandidatePairId) : all.find(v => v.type === 'candidate-pair' && v.nominated && v.state === 'succeeded');
+    if (!best || pc !== net.pc) return;
+    const route = [best.localCandidateId, best.remoteCandidateId].some(id => (stats.get(id) || {}).candidateType === 'relay') ? 'relay' : 'direct';
+    if (route !== net.route) { net.route = route; if (net.panel === 'lobby') drawPanel(); }
+  } catch (err) { /* sin estadísticas: no se enseña */ }
+}
+
 /* ---------- Conexión ---------- */
 function dropPeer() {
   net.gen++;
   if (net.pc) { net.pc.onconnectionstatechange = null; net.pc.close(); }
   net.pc = net.ctl = net.fast = net.peer = null;
+  net.route = '';
   net.shaky = false;
   net.deadline = 0;
   releaseRemoteKeys();
 }
 
-function newPeer(role) {
+async function newPeer(role) {
   dropPeer();
   if (typeof RTCPeerConnection === 'undefined') throw new Error('Este navegador no permite conexiones directas.');
-  const gen = net.gen, pc = net.pc = new RTCPeerConnection({ iceServers: NET.iceServers });
+  const gen = net.gen, extra = await relayServers();
+  if (gen !== net.gen) return null;                    // se ha salido mientras tanto
+  let pc;
+  try { pc = new RTCPeerConnection({ iceServers: [...NET.iceServers, ...extra] }); pc.relay = extra.length > 0; }
+  catch (err) { console.warn('Repetidor mal configurado:', err); pc = new RTCPeerConnection({ iceServers: NET.iceServers }); }
+  net.pc = pc;
+  net.paths = ['', ''];
   net.role = role;
   net.status = 'connecting';
   // Canales acordados de antemano: no dependen de quién crea la sala.
@@ -4121,13 +4207,13 @@ function newPeer(role) {
   return pc;
 }
 
-// Espera a tener las direcciones; con una pública o pasado el tiempo, basta.
+// Espera a tener las direcciones: la del repetidor si lo hay, o si no una pública. Pasado el tiempo, vale lo que haya.
 function gathered(pc) {
   return new Promise(done => {
     if (pc.iceGatheringState === 'complete') return done();
-    const timer = setTimeout(done, NET.gatherMs), finish = () => { clearTimeout(timer); done(); };
+    const timer = setTimeout(done, pc.relay ? NET.gatherRelayMs : NET.gatherMs), finish = () => { clearTimeout(timer); done(); };
     pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') finish(); });
-    pc.addEventListener('icecandidate', e => { if (e.candidate && / typ srflx/.test(e.candidate.candidate)) setTimeout(finish, 400); });
+    pc.addEventListener('icecandidate', e => { if (e.candidate && (pc.relay ? / typ relay/ : / typ srflx/).test(e.candidate.candidate)) setTimeout(finish, 400); });
   });
 }
 
@@ -4149,10 +4235,11 @@ function createRoom() {
   net.code = '';
   openPanel('host');
   return runNet(async () => {
-    const pc = newPeer('host'), gen = net.gen;
+    const pc = await newPeer('host'), gen = net.gen;
+    if (!pc) return;
     await pc.setLocalDescription(await pc.createOffer());
     await gathered(pc);
-    if (gen === net.gen) net.code = encodeCode('offer', pc.localDescription.sdp);
+    if (gen === net.gen) { net.paths[0] = sdpPaths(pc.localDescription.sdp); net.code = encodeCode('offer', pc.localDescription.sdp); }
   });
 }
 
@@ -4164,6 +4251,7 @@ function acceptAnswer(text) {
   }
   if (!net.pc || net.pc.signalingState !== 'have-local-offer') { net.error = T('Esta sala ya no sirve. Crea otra.'); return drawPanel(); }
   return runNet(async () => {
+    net.paths[1] = sdpPaths(answer.sdp);
     await net.pc.setRemoteDescription(answer);
     net.status = 'connecting';
     net.deadline = performance.now() + NET.connectMs;
@@ -4178,11 +4266,12 @@ function joinRoom(text) {
   }
   net.code = '';
   return runNet(async () => {
-    const pc = newPeer('guest'), gen = net.gen;
+    const pc = await newPeer('guest'), gen = net.gen;
+    if (!pc) return;
     await pc.setRemoteDescription(offer);
     await pc.setLocalDescription(await pc.createAnswer());
     await gathered(pc);
-    if (gen === net.gen) net.code = encodeCode('answer', pc.localDescription.sdp);
+    if (gen === net.gen) { net.paths = [sdpPaths(pc.localDescription.sdp), sdpPaths(offer.sdp)]; net.code = encodeCode('answer', pc.localDescription.sdp); }
   });
 }
 
@@ -4684,10 +4773,13 @@ function netHeartbeat() {
     if (shaky && !net.shaky) releaseRemoteKeys();
     net.shaky = shaky;
     if (quiet > NET.lostMs) connectionLost();
+    else if (net.panel === 'lobby' && net.pc) findRoute(net.pc);
   } else if (net.status === 'connecting' && net.deadline && now > net.deadline) {
     dropPeer();
     net.status = 'lost';
-    net.error = T('No se ha podido conectar. Probad en la misma wifi y sin VPN, y cread una sala nueva.');
+    net.error = (net.paths.join('').includes('R')
+      ? T('No se ha podido conectar, ni siquiera por el repetidor. Cread una sala nueva y pegad la respuesta cuanto antes.')
+      : T('Vuestras redes no dejan conectar directamente y el repetidor no responde. Probad en la misma wifi y sin VPN, y cread una sala nueva.')) + ' [' + net.paths.map(v => v || '-').join('/') + ']';
     openPanel('lost');
   }
   if (net.panel === 'lobby' && net.ping && !net.pinged) { net.pinged = true; drawPanel(); }   // ya se conoce el ping
@@ -4771,7 +4863,8 @@ function drawPanel() {
   const restart = () => openPanel('home');
   if (net.panel === 'nick') parts.push(...nickPanel());
   else if (net.panel === 'home') {
-    parts.push(paragraph(T('Conecta dos dispositivos sin instalar nada. Los dos deben tener abierto este mismo juego y, mejor, la misma wifi.')),
+    relayServers();                                  // se va pidiendo mientras se lee la pantalla
+    parts.push(paragraph(T('Conecta dos dispositivos sin instalar nada. Los dos deben tener abierto este mismo juego. Va mejor en la misma wifi.')),
       buttonRow(panelButton(T('CREAR SALA (HOST)'), createRoom), panelButton(T('UNIRSE'), () => { net.code = ''; net.error = ''; openPanel('join'); })),
       paragraph(T('El código incluye la dirección de red de tu dispositivo: envíalo solo a quien vaya a jugar contigo.'), 'small'), buttonRow(back));
   } else if (net.panel === 'host') {
@@ -4798,6 +4891,7 @@ function drawPanel() {
         paragraph([T('Cada uno juega en su pantalla: tú eres P1.'), net.ping ? T('Para vuestra conexión conviene un retardo de {0} frames.',
           NET.delays.find(d => d >= net.ping / 2 / STEP + 1) || 8) : '', T('Súbelo si va a tirones.')].filter(Boolean).join(' '), 'small'));
     } else parts.push(paragraph(T('¡Listo! El host elige ahora cómo jugar.')));
+    if (net.route) parts.push(paragraph(net.route === 'relay' ? T('Conexión por repetidor: puede ir con algo más de retardo.') : T('Conexión directa.'), 'small'));
     parts.push(buttonRow(panelButton(T('DESCONECTAR'), () => { closeNet(); openPanel('home'); }, 'dark')));
   } else {
     parts.push(paragraph(net.sub ? T('La partida se ha guardado. Volved a conectar con un código nuevo y seguirá donde estaba.') : T('La conexión se ha cerrado.')),
