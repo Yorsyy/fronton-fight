@@ -181,7 +181,21 @@ let BLOOD_FX = true;
 const LANGUAGES = [{ id: 'es', name: 'ESPAÑOL' }, { id: 'en', name: 'ENGLISH' }, { id: 'hu', name: 'MAGYAR' }];
 const TEXTS = {
   en: {
-    "No se ha podido conectar, ni siquiera por el repetidor. Cread una sala nueva y pegad la respuesta cuanto antes.": "Could not connect, not even through the relay. Create a new room and paste the reply as soon as you can.",
+    "No se ha podido conectar, ni siquiera por el repetidor. Cread una sala nueva y probad otra vez.": "Could not connect, not even through the relay. Create a new room and try again.",
+    "Quien tenga el código puede entrar en la sala y ver la dirección de red de tu dispositivo: dáselo solo a quien vaya a jugar contigo.": "Anyone with the code can enter the room and see your device's network address: only give it to the person you are playing with.",
+    "Este navegador no puede usar salas de 4 letras. Usad el código largo.": "This browser cannot use 4-letter rooms. Use the long code.",
+    "No encuentro la sala {0}. Comprueba el código y que tu amigo siga en la pantalla de la sala.": "Room {0} not found. Check the code and that your friend is still on the room screen.",
+    "El servicio de salas no responde. Usad el código largo.": "The room service is not responding. Use the long code.",
+    "Dile estas 4 letras a tu amigo o mándale el enlace. Se conecta solo.": "Tell your friend these 4 letters or send the link. It connects by itself.",
+    "Tu amigo está entrando…": "Your friend is joining…",
+    "Esperando a tu amigo. No cierres esta pantalla.": "Waiting for your friend. Keep this screen open.",
+    "CÓDIGO DE LA SALA": "ROOM CODE",
+    "Ese código no vale. Son 4 letras, sin I ni O.": "That code is not valid. It is 4 letters, without I or O.",
+    "ENTRAR": "JOIN",
+    "Preparando la sala…": "Preparing the room…",
+    "USAR CÓDIGO LARGO": "USE LONG CODE",
+    "Entrando en la sala… No cierres esta pantalla.": "Joining the room… Keep this screen open.",
+    "ESCRIBE EL CÓDIGO DE LA SALA": "TYPE THE ROOM CODE",
     "Vuestras redes no dejan conectar directamente y el repetidor no responde. Probad en la misma wifi y sin VPN, y cread una sala nueva.": "Your networks block direct connections and the relay is not responding. Try the same Wi-Fi without a VPN, and create a new room.",
     "Conexión por repetidor: puede ir con algo más de retardo.": "Connected through a relay: there may be a little more delay.",
     "Conexión directa.": "Direct connection.",
@@ -410,7 +424,6 @@ const TEXTS = {
     'COMPARTIR': 'SHARE',
     'CREAR SALA (HOST)': 'CREATE ROOM (HOST)',
     'UNIRSE': 'JOIN',
-    'El código incluye la dirección de red de tu dispositivo: envíalo solo a quien vaya a jugar contigo.': 'The code includes your device\'s network address: only send it to the person you will play with.',
     '1. ENVÍA ESTE CÓDIGO': '1. SEND THIS CODE',
     '2. PEGA AQUÍ SU RESPUESTA': '2. PASTE THE REPLY HERE',
     'Respuesta de tu amigo': 'Your friend\'s reply',
@@ -435,7 +448,21 @@ const TEXTS = {
     'SALIR AL MENÚ': 'EXIT TO MENU'
   },
   hu: {
-    "No se ha podido conectar, ni siquiera por el repetidor. Cread una sala nueva y pegad la respuesta cuanto antes.": "Nem sikerült csatlakozni, még a közvetítőn át sem. Hozzatok létre új szobát, és illesszétek be a választ minél előbb.",
+    "No se ha podido conectar, ni siquiera por el repetidor. Cread una sala nueva y probad otra vez.": "Nem sikerült csatlakozni, még a közvetítőn át sem. Hozzatok létre új szobát, és próbáljátok újra.",
+    "Quien tenga el código puede entrar en la sala y ver la dirección de red de tu dispositivo: dáselo solo a quien vaya a jugar contigo.": "Akinél ott a kód, beléphet a szobába, és láthatja az eszközöd hálózati címét: csak annak add oda, akivel játszol.",
+    "Este navegador no puede usar salas de 4 letras. Usad el código largo.": "Ez a böngésző nem tud 4 betűs szobát használni. Használjátok a hosszú kódot.",
+    "No encuentro la sala {0}. Comprueba el código y que tu amigo siga en la pantalla de la sala.": "Nem találom a(z) {0} szobát. Ellenőrizd a kódot, és hogy a barátod még a szoba képernyőjén van-e.",
+    "El servicio de salas no responde. Usad el código largo.": "A szobaszolgáltatás nem válaszol. Használjátok a hosszú kódot.",
+    "Dile estas 4 letras a tu amigo o mándale el enlace. Se conecta solo.": "Mondd meg ezt a 4 betűt a barátodnak, vagy küldd el a linket. Magától csatlakozik.",
+    "Tu amigo está entrando…": "A barátod belép…",
+    "Esperando a tu amigo. No cierres esta pantalla.": "Várakozás a barátodra. Hagyd nyitva ezt a képernyőt.",
+    "CÓDIGO DE LA SALA": "SZOBAKÓD",
+    "Ese código no vale. Son 4 letras, sin I ni O.": "Ez a kód nem jó. 4 betű, I és O nélkül.",
+    "ENTRAR": "BELÉPÉS",
+    "Preparando la sala…": "Szoba előkészítése…",
+    "USAR CÓDIGO LARGO": "HOSSZÚ KÓD",
+    "Entrando en la sala… No cierres esta pantalla.": "Belépés a szobába… Hagyd nyitva ezt a képernyőt.",
+    "ESCRIBE EL CÓDIGO DE LA SALA": "ÍRD BE A SZOBAKÓDOT",
     "Vuestras redes no dejan conectar directamente y el repetidor no responde. Probad en la misma wifi y sin VPN, y cread una sala nueva.": "A hálózataitok nem engednek közvetlen kapcsolatot, és a közvetítő nem válaszol. Próbáljátok ugyanazon a wifin, VPN nélkül, és hozzatok létre új szobát.",
     "Conexión por repetidor: puede ir con algo más de retardo.": "Kapcsolat közvetítőn át: kicsit nagyobb lehet a késés.",
     "Conexión directa.": "Közvetlen kapcsolat.",
@@ -664,7 +691,6 @@ const TEXTS = {
     'COMPARTIR': 'MEGOSZTÁS',
     'CREAR SALA (HOST)': 'SZOBA LÉTREHOZÁSA',
     'UNIRSE': 'CSATLAKOZOM',
-    'El código incluye la dirección de red de tu dispositivo: envíalo solo a quien vaya a jugar contigo.': 'A kód tartalmazza az eszközöd hálózati címét: csak annak küldd el, akivel játszani fogsz.',
     '1. ENVÍA ESTE CÓDIGO': '1. KÜLDD EL EZT A KÓDOT',
     '2. PEGA AQUÍ SU RESPUESTA': '2. ILLESZD BE A VÁLASZT',
     'Respuesta de tu amigo': 'A barátod válasza',
@@ -3885,6 +3911,7 @@ const net = {
   lastSeen: 0, ping: 0, deadline: 0,
   panel: null,               // página abierta del panel o null
   error: '', busy: false, code: '',
+  short: '', long: false,    // código de 4 letras de la sala; true = se usa el código largo
   paths: ['', ''],           // direcciones propias y del rival: L = local, P = pública, R = repetidor
   route: '',                 // 'direct' | 'relay': por dónde va la conexión abierta
   delay: 3, mid: 0,
@@ -4231,7 +4258,9 @@ async function runNet(task) {
   drawPanel();
 }
 
-function createRoom() {
+function createLongRoom() {
+  closeMail();
+  net.long = true;
   net.code = '';
   openPanel('host');
   return runNet(async () => {
@@ -4275,6 +4304,211 @@ function joinRoom(text) {
   });
 }
 
+/* ---------- Salas de 4 letras ----------
+   Quien crea la sala y quien entra se cruzan los datos de conexión por un buzón público
+   (MQTT), así nadie tiene que copiar códigos largos ni devolver respuestas. Por ahí no
+   pasa la partida: en cuanto se conectan, el buzón se cierra. Los mensajes van cifrados
+   con una clave que sale del propio código. Se usan varios buzones a la vez: con que
+   funcione uno, vale. Si no responde ninguno, queda el código largo de siempre. */
+const ROOM = {
+  brokers: ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'],
+  letters: 'ABCDEFGHJKLMNPQRSTUVWXYZ',      // sin I ni O, que se confunden
+  size: 4, repeatMs: 1200, upMs: 7000, findMs: 20000, guestMs: 9000
+};
+const cleanRoom = text => { const s = String(text).toUpperCase().replace(/\s/g, ''); return s.length === ROOM.size && [...s].every(l => ROOM.letters.includes(l)) ? s : ''; };
+const newRoomCode = () => [...crypto.getRandomValues(new Uint8Array(ROOM.size))].map(v => ROOM.letters[v % ROOM.letters.length]).join('');
+let mail = null;             // buzón abierto o null
+
+function closeMail() {
+  if (!mail) return;
+  const old = mail;
+  mail = null;
+  clearInterval(old.timer);
+  old.sockets.forEach(ws => { if (ws) { ws.onclose = ws.onmessage = ws.onopen = null; ws.close(); } });
+}
+
+// Cliente MQTT 3.1.1 mínimo: conectar, suscribirse a un tema y publicar sin acuse.
+function openMail(room, side, onLetter) {
+  closeMail();
+  const box = mail = { room, side, up: 0, started: performance.now(), sockets: [], live: [], timer: 0, key: null, topic: '', tick: null };
+  const enc = new TextEncoder(), dec = new TextDecoder(), alive = () => mail === box;
+  const str = s => { const b = enc.encode(s); return [b.length >> 8, b.length & 255, ...b]; };
+  const packet = (type, body) => { const len = []; let n = body.length; do { len.push(n % 128 | (n > 127 ? 128 : 0)); n = Math.floor(n / 128); } while (n); return Uint8Array.from([type, ...len, ...body]); };
+  const setUp = (i, on) => {
+    if (!alive() || !!box.live[i] === on) return;
+    box.live[i] = on;
+    const before = box.up;
+    box.up = box.live.filter(Boolean).length;
+    if (!before !== !box.up) drawPanel();
+  };
+
+  const receive = async (type, body) => {
+    if (type >> 4 !== 3) return;
+    const at = 2 + (body[0] << 8 | body[1]);
+    if (dec.decode(body.slice(2, at)) !== box.topic + side) return;
+    try {
+      const data = body.slice(at), plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: data.slice(0, 12) }, box.key, data.slice(12));
+      const letter = JSON.parse(dec.decode(plain));
+      if (alive() && letter && typeof letter === 'object') onLetter(letter);
+    } catch (err) { /* de otra gente o dañado: se ignora */ }
+  };
+  const connect = i => {
+    if (!alive()) return;
+    let ws, rest = new Uint8Array(0);
+    const retry = () => { setUp(i, false); if (alive()) setTimeout(connect, 2000, i); };
+    try { ws = box.sockets[i] = new WebSocket(ROOM.brokers[i], 'mqtt'); } catch (err) { return retry(); }
+    ws.binaryType = 'arraybuffer';
+    ws.onopen = () => ws.send(packet(0x10, [...str('MQTT'), 4, 2, 0, 60, ...str('fc' + Math.random().toString(36).slice(2, 14))]));
+    ws.onclose = retry;
+    ws.onmessage = e => {
+      if (typeof e.data === 'string') return;
+      const all = new Uint8Array(rest.length + e.data.byteLength);
+      all.set(rest); all.set(new Uint8Array(e.data), rest.length);
+      let p = 0;
+      while (all.length - p >= 2) {                  // puede llegar partido o varios juntos
+        let n = 0, k = 0, b;
+        do { b = all[p + 1 + k]; n += (b & 127) * 128 ** k; k++; } while (b & 128 && k < 4 && p + 1 + k < all.length);
+        if (b & 128 || all.length < p + 1 + k + n) break;
+        const type = all[p], body = all.slice(p + 1 + k, p + 1 + k + n);
+        p += 1 + k + n;
+        if (type === 0x20) { if (body[1]) ws.close(); else ws.send(packet(0x82, [0, 1, ...str(box.topic + side), 0])); }
+        else if (type === 0x90) { if (body[2] < 3) setUp(i, true); }
+        else receive(type, body);
+      }
+      rest = all.slice(p);
+      if (rest.length > 60000) ws.close();
+    };
+  };
+
+  box.send = async letter => {
+    if (!box.key) return;
+    const iv = crypto.getRandomValues(new Uint8Array(12)), data = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, box.key, enc.encode(JSON.stringify(letter))));
+    const bytes = packet(0x30, [...str(box.topic + (side === 'h' ? 'g' : 'h')), ...iv, ...data]);
+    if (alive()) box.sockets.forEach((ws, i) => { if (box.live[i] && ws.readyState === 1) ws.send(bytes); });
+  };
+  (async () => {
+    const base = await crypto.subtle.importKey('raw', enc.encode(room), 'PBKDF2', false, ['deriveBits']);
+    const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('friends-combat'), iterations: 150000 }, base, 384));
+    box.key = await crypto.subtle.importKey('raw', bits.slice(16), 'AES-GCM', false, ['encrypt', 'decrypt']);
+    box.topic = 'friends-combat/' + [...bits.slice(0, 16)].map(b => b.toString(16).padStart(2, '0')).join('') + '/';
+    ROOM.brokers.forEach((url, i) => connect(i));
+  })().catch(err => console.warn('Sala:', err));
+  let beats = 0;
+  box.timer = setInterval(() => {
+    if (++beats % 20 === 0) box.sockets.forEach((ws, i) => { if (box.live[i] && ws.readyState === 1) ws.send(Uint8Array.of(0xC0, 0)); });
+    if (box.tick) box.tick();
+  }, ROOM.repeatMs);
+  return box;
+}
+
+const roomsWork = () => typeof WebSocket !== 'undefined' && !!(window.crypto && crypto.subtle);
+
+// La oferta se prepara cuando llega el amigo: siempre es reciente, aunque la sala lleve rato abierta.
+function createRoom() {
+  if (!roomsWork()) return createLongRoom();
+  dropPeer();
+  net.code = net.error = '';
+  net.long = false;
+  net.role = 'host';
+  net.status = 'connecting';
+  net.short = net.sub && net.short || newRoomCode();       // al retomar una partida, el mismo código
+  let guest = null, seen = 0, offer = '', done = false;
+  const box = openMail(net.short, 'h', letter => {
+    const id = String(letter.id).slice(0, 20), now = performance.now();
+    if (letter.t === 'hi') {
+      if (guest === id) { seen = now; if (offer && !done) box.send({ t: 'offer', id, v: offer }); return; }
+      if (done || guest && now - seen < ROOM.guestMs) return;       // ya hay alguien entrando
+      guest = id; seen = now; offer = '';
+      runNet(async () => {
+        const pc = await newPeer('host');
+        if (!pc || guest !== id) return;
+        const gen = net.gen;
+        await pc.setLocalDescription(await pc.createOffer());
+        await gathered(pc);
+        if (gen !== net.gen || mail !== box || guest !== id) return;
+        net.paths[0] = sdpPaths(pc.localDescription.sdp);
+        offer = encodeCode('offer', pc.localDescription.sdp);
+        box.send({ t: 'offer', id, v: offer });
+      });
+    } else if (letter.t === 'answer' && guest === id) {
+      seen = now;
+      const answer = !done && offer && decodeCode(letter.v);
+      if (answer && answer.type === 'answer' && net.pc && net.pc.signalingState === 'have-local-offer') { done = true; acceptAnswer(letter.v); }
+    }
+  });
+  box.tick = () => {
+    if (guest && !done && offer && performance.now() - seen > ROOM.guestMs) { guest = null; offer = ''; dropPeer(); drawPanel(); }      // se fue a medias: sala libre
+    if (!box.up && !box.late && performance.now() - box.started > ROOM.upMs) { box.late = true; drawPanel(); }
+  };
+  openPanel('host');
+}
+
+function joinShort(room) {
+  if (!roomsWork()) { net.error = T('Este navegador no puede usar salas de 4 letras. Usad el código largo.'); return drawPanel(); }
+  dropPeer();
+  net.code = net.error = '';
+  net.short = room;
+  net.role = 'guest';
+  net.status = 'connecting';
+  const id = Math.random().toString(36).slice(2, 12);
+  let got = false;
+  const box = openMail(room, 'g', async letter => {
+    if (letter.t !== 'offer' || letter.id !== id || got) return;
+    const offer = decodeCode(letter.v);
+    if (!offer || offer.type !== 'offer') return;
+    got = true;
+    await joinRoom(letter.v);
+    if (mail !== box || !net.code) return;
+    net.deadline = performance.now() + NET.connectMs;
+    box.send({ t: 'answer', id, v: net.code });
+  });
+  box.tick = () => {
+    if (got) { if (net.code) box.send({ t: 'answer', id, v: net.code }); return; }
+    if (box.up) box.send({ t: 'hi', id });
+    if (performance.now() - box.started < ROOM.findMs) return;
+    const up = box.up;
+    closeMail(); dropPeer();
+    net.status = net.sub ? 'lost' : 'idle';
+    net.error = up ? T('No encuentro la sala {0}. Comprueba el código y que tu amigo siga en la pantalla de la sala.', room) : T('El servicio de salas no responde. Usad el código largo.');
+    drawPanel();
+  };
+  openPanel('join');
+}
+
+function shareButtons(text) {
+  const copy = panelButton(T('COPIAR'), async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (err) { /* se copia a mano */ }
+    pixelLabel(copy, [ok ? T('¡COPIADO!') : T('CÓPIALO A MANO')], 2, PAL.ink);
+  });
+  return buttonRow(navigator.share && panelButton(T('COMPARTIR'), () => navigator.share({ text }).catch(() => {})), copy);
+}
+function hostRoomPanel() {
+  const web = /^https?:$/.test(location.protocol) && window === window.parent, link = web ? location.href.split('#')[0] + '#sala=' + net.short : net.short;
+  const box = document.createElement('div'), side = document.createElement('div'), qr = web && qrCanvas(link);
+  box.className = 'n-code'; side.className = 'n-side';
+  side.append(pixelNode([...net.short].join(' '), innerWidth < 420 ? 6 : 7, UI.gold), paragraph(T('Dile estas 4 letras a tu amigo o mándale el enlace. Se conecta solo.')), shareButtons(link),
+    paragraph(net.pc || net.busy ? T('Tu amigo está entrando…') : T('Esperando a tu amigo. No cierres esta pantalla.'), 'small'));
+  if (qr) box.append(qr);
+  box.append(side);
+  return [pixelNode(T('CÓDIGO DE LA SALA'), 2, UI.gold), box];
+}
+function joinInput() {
+  const input = document.createElement('input');
+  input.type = 'text'; input.placeholder = 'ABCD'; input.value = net.short || '';
+  input.setAttribute('aria-label', T('Código de la sala'));
+  input.autocomplete = 'off'; input.autocapitalize = 'characters'; input.spellcheck = false;
+  const go = final => {
+    const long = decodeCode(input.value), room = cleanRoom((input.value.match(/sala=(\w{4})$/) || [])[1] || input.value);
+    if (long || final && input.value.trim().length > 12) joinRoom(input.value);      // también vale el código largo
+    else if (room) joinShort(room);
+    else if (final) { net.error = T('Ese código no vale. Son 4 letras, sin I ni O.'); drawPanel(); }
+  };
+  input.addEventListener('input', () => go(false));
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(true); } });
+  return [input, buttonRow(panelButton(T('ENTRAR'), () => go(true)))];
+}
+
 function sendControl(msg) {
   if (!net.ctl || net.ctl.readyState !== 'open') return;
   try { net.ctl.send(JSON.stringify(msg)); } catch (err) { console.warn('Envío fallido:', err); }
@@ -4292,6 +4526,7 @@ function onHello(peer) {
     const pc = net.pc;
     net.pc = null; net.gen++;
     setTimeout(() => pc.close(), 300);               // deja salir nuestra presentación
+    closeMail();
     dropPeer();
     net.status = 'lost';
     net.error = T('Tenéis versiones distintas del juego. Recargad la página los dos y cread una sala nueva.');
@@ -4313,6 +4548,7 @@ function onHello(peer) {
       }
     }
   }
+  closeMail();
   net.status = 'connected';
   net.shaky = false;
   net.deadline = 0;
@@ -4335,6 +4571,7 @@ function onHello(peer) {
 
 function connectionLost() {
   if (net.status === 'lost' || net.status === 'idle') return;
+  closeMail();
   dropPeer();
   net.status = 'lost';
   keys.pressed.clear();
@@ -4344,6 +4581,7 @@ function connectionLost() {
 
 // Salida voluntaria: avisa, cierra y olvida la sesión.
 function closeNet() {
+  closeMail();
   sendControl({ t: 'bye' });
   const pc = net.pc;
   if (pc) { net.pc = null; net.gen++; setTimeout(() => pc.close(), 150); }   // deja salir el aviso
@@ -4775,10 +5013,11 @@ function netHeartbeat() {
     if (quiet > NET.lostMs) connectionLost();
     else if (net.panel === 'lobby' && net.pc) findRoute(net.pc);
   } else if (net.status === 'connecting' && net.deadline && now > net.deadline) {
+    closeMail();
     dropPeer();
     net.status = 'lost';
     net.error = (net.paths.join('').includes('R')
-      ? T('No se ha podido conectar, ni siquiera por el repetidor. Cread una sala nueva y pegad la respuesta cuanto antes.')
+      ? T('No se ha podido conectar, ni siquiera por el repetidor. Cread una sala nueva y probad otra vez.')
       : T('Vuestras redes no dejan conectar directamente y el repetidor no responde. Probad en la misma wifi y sin VPN, y cread una sala nueva.')) + ' [' + net.paths.map(v => v || '-').join('/') + ']';
     openPanel('lost');
   }
@@ -4866,19 +5105,23 @@ function drawPanel() {
     relayServers();                                  // se va pidiendo mientras se lee la pantalla
     parts.push(paragraph(T('Conecta dos dispositivos sin instalar nada. Los dos deben tener abierto este mismo juego. Va mejor en la misma wifi.')),
       buttonRow(panelButton(T('CREAR SALA (HOST)'), createRoom), panelButton(T('UNIRSE'), () => { net.code = ''; net.error = ''; openPanel('join'); })),
-      paragraph(T('El código incluye la dirección de red de tu dispositivo: envíalo solo a quien vaya a jugar contigo.'), 'small'), buttonRow(back));
+      paragraph(T('Quien tenga el código puede entrar en la sala y ver la dirección de red de tu dispositivo: dáselo solo a quien vaya a jugar contigo.'), 'small'), buttonRow(back));
   } else if (net.panel === 'host') {
-    parts.push(pixelNode(T('1. ENVÍA ESTE CÓDIGO'), 2, UI.gold), ...codeOutput(),
-      pixelNode(T('2. PEGA AQUÍ SU RESPUESTA'), 2, UI.gold), ...codeInput(T('Respuesta de tu amigo'), T('CONECTAR'), 'answer', acceptAnswer),
-      buttonRow(panelButton(T('VOLVER'), () => { dropPeer(); net.status = net.sub ? 'lost' : 'idle'; net.error = ''; openPanel(net.sub ? 'lost' : 'home'); }, 'dark')));
+    if (!net.long && mail && !mail.up && !mail.late) parts.push(paragraph(T('Preparando la sala…')));
+    else if (!net.long && mail && mail.up) parts.push(...hostRoomPanel());
+    else if (!net.long) parts.push(paragraph(T('El servicio de salas no responde. Usad el código largo.')));
+    else parts.push(pixelNode(T('1. ENVÍA ESTE CÓDIGO'), 2, UI.gold), ...codeOutput(),
+      pixelNode(T('2. PEGA AQUÍ SU RESPUESTA'), 2, UI.gold), ...codeInput(T('Respuesta de tu amigo'), T('CONECTAR'), 'answer', acceptAnswer));
+    parts.push(buttonRow(!net.long && !net.pc && panelButton(T('USAR CÓDIGO LARGO'), createLongRoom, 'dark'), panelButton(T('VOLVER'), () => { closeMail(); dropPeer(); net.status = net.sub ? 'lost' : 'idle'; net.error = ''; openPanel(net.sub ? 'lost' : 'home'); }, 'dark')));
   } else if (net.panel === 'join') {
-    if (!net.code && !net.busy) {
-      parts.push(pixelNode(T('1. PEGA EL CÓDIGO DEL HOST'), 2, UI.gold), ...codeInput(T('Código de la sala'), T('CREAR RESPUESTA'), 'offer', joinRoom));
+    if (mail) parts.push(pixelNode([...net.short].join(' '), 5, UI.gold), paragraph(T('Entrando en la sala… No cierres esta pantalla.')));
+    else if (!net.code && !net.busy) {
+      parts.push(pixelNode(T('ESCRIBE EL CÓDIGO DE LA SALA'), 2, UI.gold), ...joinInput());
     } else {
       parts.push(pixelNode(T('2. DEVUELVE ESTA RESPUESTA'), 2, UI.gold), ...codeOutput(),
         paragraph(T('Cuando el host la pegue, la conexión se abre sola. Deja esta pantalla abierta.')));
     }
-    parts.push(buttonRow(panelButton(T('VOLVER'), () => { dropPeer(); net.code = ''; net.status = net.sub ? 'lost' : 'idle'; net.error = ''; openPanel(net.sub ? 'lost' : 'home'); }, 'dark')));
+    parts.push(buttonRow(panelButton(T('VOLVER'), () => { closeMail(); dropPeer(); net.code = ''; net.status = net.sub ? 'lost' : 'idle'; net.error = ''; openPanel(net.sub ? 'lost' : 'home'); }, 'dark')));
   } else if (net.panel === 'lobby') {
     if (net.side === 0) {
       const pad = pickPadSide(), delay = panelButton(T('RETARDO: {0} FRAMES', net.delay), () => {
@@ -4924,8 +5167,9 @@ function initNet() {
     const m = location.hash.match(/sala=([\w-]+)/);
     if (!m || net.status === 'connected') return;
     try { history.replaceState(null, '', location.href.split('#')[0]); } catch (err) { /* vista previa */ }
+    const room = cleanRoom(m[1]);
     openPanel('join');
-    joinRoom(m[1]);
+    if (room) joinShort(room); else joinRoom(m[1]);
   };
   window.addEventListener('hashchange', openLink);
   openLink();
