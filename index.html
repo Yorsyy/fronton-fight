@@ -181,6 +181,13 @@ let BLOOD_FX = true;
 const LANGUAGES = [{ id: 'es', name: 'ESPAÑOL' }, { id: 'en', name: 'ENGLISH' }, { id: 'hu', name: 'MAGYAR' }];
 const TEXTS = {
   en: {
+    'CAMBIAR': 'CHANGE',
+    "ESTOY LISTO": "I'M READY",
+    "RIVAL": "RIVAL",
+    "NO VES SU ELECCIÓN NI ÉL LA TUYA": "PICKS ARE HIDDEN",
+    "ESPERANDO A QUE TU RIVAL ESTÉ LISTO": "WAITING FOR YOUR RIVAL TO BE READY",
+    "FLECHAS: CAMBIAR DE ROPA": "ARROWS: CHANGE OUTFIT",
+    "Versión {0}. Los dos debéis tener la misma.": "Version {0}. You both need the same one.",
     "CADA UNO EN SU MÓVIL": "EACH ON THEIR OWN PHONE",
     "Cada uno elige su personaje y juega en su pantalla: tú eres P1.": "Each of you picks a fighter and plays on your own screen: you are P1.",
     "Solo si estáis juntos con una pantalla.": "Only if you are together sharing one screen.",
@@ -364,7 +371,6 @@ const TEXTS = {
     '¡LISTO!': 'READY!',
     'ELIGIENDO...': 'CHOOSING...',
     'EN ESPERA': 'WAITING',
-    'P1 PASA A LOS ESCENARIOS': 'P1 GOES TO THE STAGES',
     '¡ELEGID LOS DOS!': 'BOTH CHOOSE!',
     'ELIGE A {0}': 'CHOOSE {0}',
     '{0} ELEGIR     {1} CONFIRMAR     {2} ATRÁS': '{0} CHOOSE     {1} CONFIRM     {2} BACK',
@@ -457,6 +463,13 @@ const TEXTS = {
     'SALIR AL MENÚ': 'EXIT TO MENU'
   },
   hu: {
+    'CAMBIAR': 'MÓDOSÍTÁS',
+    "ESTOY LISTO": "KÉSZ VAGYOK",
+    "RIVAL": "ELLENFÉL",
+    "NO VES SU ELECCIÓN NI ÉL LA TUYA": "EGYMÁS VÁLASZTÁSA REJTVE",
+    "ESPERANDO A QUE TU RIVAL ESTÉ LISTO": "VÁRAKOZÁS AZ ELLENFÉLRE",
+    "FLECHAS: CAMBIAR DE ROPA": "NYILAK: RUHACSERE",
+    "Versión {0}. Los dos debéis tener la misma.": "{0}. verzió. Mindkettőtöknél ugyanaz kell.",
     "CADA UNO EN SU MÓVIL": "MINDENKI A SAJÁT TELEFONJÁN",
     "Cada uno elige su personaje y juega en su pantalla: tú eres P1.": "Mindenki maga választ harcost, és a saját képernyőjén játszik: te vagy P1.",
     "Solo si estáis juntos con una pantalla.": "Csak ha együtt vagytok, egy képernyő előtt.",
@@ -640,7 +653,6 @@ const TEXTS = {
     '¡LISTO!': 'KÉSZ!',
     'ELIGIENDO...': 'VÁLASZT...',
     'EN ESPERA': 'VÁRAKOZIK',
-    'P1 PASA A LOS ESCENARIOS': 'P1 LÉP A PÁLYÁKHOZ',
     '¡ELEGID LOS DOS!': 'VÁLASSZATOK!',
     'ELIGE A {0}': 'VÁLASSZ: {0}',
     '{0} ELEGIR     {1} CONFIRMAR     {2} ATRÁS': '{0} VÁLASZTÁS     {1} OK     {2} VISSZA',
@@ -3910,7 +3922,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 20,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 21,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -3937,6 +3949,9 @@ const net = {
   side: 0,                   // 0 = P1 (decide el modo), 1 = P2
   sess: null,                // identifica la sesión para poder retomarla
   sub: null, padSide: 1,
+  live: false,               // al presentarnos teníamos un combate a medias
+  rival: { c: 0, k: 0 },     // lo que ha elegido P2; solo lo sabe P1 y no se enseña
+  beat: 0, off: 0,                    // avisos seguidos en los que no estamos en la misma pantalla
   peer: null,                // presentación del otro dispositivo
   lastSeen: 0, ping: 0, deadline: 0,
   panel: null,               // página abierta del panel o null
@@ -4444,7 +4459,7 @@ function openMail(room, side, onLetter) {
     box.keep = setInterval(() => ROOM.brokers.forEach((url, i) => {      // el que falla se reintenta cada vez menos; si no queda ninguno, todos enseguida
       const now = performance.now(), ws = box.sockets[i];
       if (!ws) { if (now > again[i] || !box.up && now - tried[i] > 1500) connect(i); }
-      else if (!box.live[i] && now - tried[i] > 8000) ws.close();      // atascado
+      else if (!box.live[i] && now - tried[i] > 4000) { ws.onclose = null; ws.close(); box.sockets[i] = null; again[i] = 0; }      // atascado
     }), 400);
   })().catch(err => console.warn('Sala:', err));
   let beats = 0;
@@ -4584,6 +4599,7 @@ function createRoom(again = false) {
   box.onRaw = (bytes, i) => { if (net.bridge) net.bridge.receive(bytes, i); };
   box.tick = () => {
     if (net.bridge) return;
+    if (again === true && !guest && box.up) box.send({ t: 'again' });
     if (done && performance.now() - done > BRIDGE.directMs && !(net.ctl && net.ctl.readyState === 'open')) return startBridge(box, guest);
     if (guest && !done && offer && performance.now() - seen > ROOM.guestMs) { guest = null; offer = ''; dropPeer(); drawPanel(); }      // se fue a medias: sala libre
     if (!box.up && !box.late && performance.now() - box.started > ROOM.upMs) { box.late = true; drawPanel(); }
@@ -4601,6 +4617,7 @@ function joinShort(room) {
   const id = Math.random().toString(36).slice(2, 12);
   let got = 0;
   const box = openMail(room, 'g', async letter => {
+    if (letter.t === 'again') { if (net.bridge && net.status === 'connected' && net.shaky) connectionLost(); return; }      // P1 ha tenido que volver a abrir la sala
     if (letter.t === 'bridge' && letter.id === id) { got = got || performance.now(); return startBridge(box, id); }
     if (letter.t !== 'offer' || letter.id !== id || got) return;
     const offer = decodeCode(letter.v);
@@ -4672,7 +4689,10 @@ function sendFast(bytes) {
   try { net.fast.send(bytes); } catch (err) { /* cola llena: el siguiente paquete lo repite */ }
 }
 
-const sendHello = () => sendControl({ t: 'hello', v: NET.version, cfg: TUNING_TAG, touch: touchUi.detected, sess: net.sess, side: net.side, sub: net.sub });
+const sendHello = () => {
+  net.live = netOn('p2p') && !!game.match && game.screen === 'match';
+  sendControl({ t: 'hello', v: NET.version, cfg: TUNING_TAG, touch: touchUi.detected, sess: net.sess, side: net.side, live: net.live });
+};
 
 // Con las dos presentaciones se decide quién es P1 y si hay partida que retomar.
 function onHello(peer) {
@@ -4687,20 +4707,18 @@ function onHello(peer) {
     openPanel('lost');
     return;
   }
+  if (net.peer) return;                                // presentación repetida
   net.peer = { touch: !!peer.touch };
-  const peerSess = typeof peer.sess === 'string' ? peer.sess.slice(0, 20) : null, peerSide = peer.side ? 1 : 0;
+  const peerSess = typeof peer.sess === 'string' ? peer.sess.slice(0, 20) : null, peerSide = peer.side ? 1 : 0, theirs = !!peer.live;
   const same = net.sess && peerSess === net.sess && peerSide !== net.side;
-  if (!same) {
-    const keepMine = net.sess && net.sub && !(peerSess && peer.sub && net.role === 'guest');
-    if (!keepMine) {
-      if (net.sub) leaveNetGame();
-      net.sub = null;
-      if (peerSess && peer.sub) { net.sess = peerSess; net.side = 1 - peerSide; }
-      else {                                          // sesión nueva: quien crea la sala es P1
-        net.side = net.role === 'host' ? 0 : 1;
-        net.sess = null;
-      }
-    }
+  let mine = net.live;
+  // Solo un combate a medias sobrevive a una sala nueva. Lo demás empieza de cero en los dos.
+  if (!same && !(mine && !(theirs && net.role === 'guest'))) {
+    mine = false;
+    leaveNetGame();
+    net.sub = null;
+    if (theirs && peerSess) { net.sess = peerSess; net.side = 1 - peerSide; }
+    else { net.side = net.role === 'host' ? 0 : 1; net.sess = null; }      // quien crea la sala es P1
   }
   if (net.bridge) net.route = 'bridge'; else closeMail();
   net.status = 'connected';
@@ -4717,10 +4735,10 @@ function onHello(peer) {
     net.sess = Math.random().toString(36).slice(2, 12);
     sendControl({ t: 'sess', id: net.sess });
   }
-  if (net.sub && (net.side === 0 || !peer.sub)) {      // retomar donde estaba
-    if (netOn('p2p') && game.match && game.screen === 'match') netStartMatch(serializeMatch());
-    else chooseSub(net.sub, net.padSide);
-  } else if (!net.sub && net.side === 0) chooseSub('p2p', 1);      // recién conectados: cada uno elige y juega en su pantalla
+  // Decide uno solo: si los dos mandaran su modo, las órdenes se cruzarían y cada uno acabaría en el del otro.
+  net.off = 0;
+  if (mine && (net.side === 0 || !theirs)) netStartMatch(serializeMatch());
+  else if (net.side === 0 && !theirs) chooseSub(net.sub || 'p2p', net.sub ? net.padSide : 1);      // recién conectados: cada uno elige y juega en su pantalla
 }
 
 // retry: volver a entrar solos en la misma sala, sin teclear nada. No si el otro se ha ido a propósito.
@@ -4740,7 +4758,7 @@ function connectionLost(retry = true) {
 
 // Salida voluntaria: avisa, cierra y olvida la sesión.
 function closeNet() {
-  sendControl({ t: 'bye' });
+  sendControl({ t: 'bye', quit: true });
   closeMail(net.bridge ? 700 : 0);
   net.bridged = net.tuned = false;
   const pc = net.pc;
@@ -4773,18 +4791,20 @@ function onControl(data) {
     case 'sess': if (typeof msg.id === 'string') net.sess = msg.id.slice(0, 20); break;
     case 'bye':
       connectionLost(false);
+      if (msg.quit) { leaveNetGame(); net.sub = net.sess = null; }
       net.error = T('El otro dispositivo ha cerrado la conexión.');
       drawPanel();
       break;
-    case 'sub': if (['pad', 'p2p'].includes(msg.sub)) enterSub(msg.sub, msg.pad ? 1 : 0); break;
+    case 'sub': if (net.side === 1 && ['pad', 'p2p'].includes(msg.sub)) enterSub(msg.sub, msg.pad ? 1 : 0); break;
     case 'lobby': backToLobby(false); break;
     case 'pick':
-      if (netOn('p2p') && game.screen === 'select' && validIndex(msg.c, ROSTER.length)) {
-        game.menu.chars[1 - net.side] = msg.c;
-        game.menu.skins[1 - net.side] = validIndex(msg.k, skinsOf(ROSTER[msg.c]).length) ? msg.k : 0;
+      if (netOn('p2p') && ['select', 'stage'].includes(game.screen)) {
         game.select.ready[1 - net.side] = !!msg.r;
+        if (net.side === 0 && msg.r && validIndex(msg.c, ROSTER.length)) net.rival = { c: msg.c, k: validIndex(msg.k, skinsOf(ROSTER[msg.c]).length) ? msg.k : 0 };
       }
       break;
+    case 'st': if (net.side === 1) followHost(msg); break;
+    case 'need': if (net.side === 0 && inNetMatch()) netStartMatch(serializeMatch()); break;
     case 'stage': onNetStage(msg.s); break;
     case 'start': beginNetMatch(msg); break;
     case 'rematch': if (netOn('p2p') && net.side === 0 && game.screen === 'victory') netStartMatch(); break;
@@ -4792,6 +4812,19 @@ function onControl(data) {
     case 'pause': if (isPadScreen() && game.screen === 'match') setPaused(!game.paused); break;
     case 'info': net.pad.info = { ult: !!msg.ult, active: !!msg.active, sp: !!msg.sp, char: validIndex(msg.char, ROSTER.length) ? msg.char : null }; break;
   }
+}
+
+// P1 dice cada dos segundos dónde está. Si P2 lleva dos avisos en otro sitio, va adonde P1.
+function followHost(msg) {
+  const here = game.screen, pre = ['select', 'stage'], sub = ['pad', 'p2p'].includes(msg.sub) ? msg.sub : null;
+  const off = sub !== net.sub ? 'sub' : sub !== 'p2p' ? '' : pre.includes(msg.scr) && pre.includes(here) && msg.scr !== here ? 'scr' : msg.scr === 'match' && !net.ls ? 'match' : '';
+  if (!off) { net.off = 0; return; }
+  if (++net.off < 2) return;
+  net.off = 0;
+  if (off === 'match') sendControl({ t: 'need' });
+  else if (off === 'scr') onNetStage(msg.scr === 'stage' ? msg.stage : -1);
+  else if (sub) enterSub(sub, msg.pad ? 1 : 0);
+  else backToLobby(false);
 }
 
 function chooseSub(sub, padSide) {
@@ -4812,6 +4845,8 @@ function enterSub(sub, padSide) {
   net.ls = null;
   net.sub = sub;
   net.padSide = padSide;
+  net.rival = { c: 0, k: 0 };
+  net.off = 0;
   closePanel();
   if (sub === 'p2p') {
     goToSelect();
@@ -4829,7 +4864,7 @@ function backToLobby(notify) {
   if (notify) sendControl({ t: 'lobby' });
   leaveNetGame();
   net.sub = null;
-  if (game.screen === 'pad') goToMenu();
+  if (['pad', 'select', 'stage'].includes(game.screen)) goToMenu();
   openPanel('lobby');
 }
 
@@ -4841,28 +4876,28 @@ const requestRematch = () => {
 };
 const requestMenu = () => { if (netOn('p2p')) backToLobby(true); else if (cup.live) leaveBout(); else goToMenu(); };
 
-/* ---------- Selector en 2 pantallas: cada uno elige lo suyo ---------- */
+/* ---------- Selector en 2 pantallas ----------
+   Cada uno ve y toca solo lo suyo. Del rival se sabe si está listo y nada más: P2 manda su
+   elección a P1 al confirmar (hace falta para empezar) y la de P1 viaja con el combate. */
 function sendPick() {
-  sendControl({ t: 'pick', c: game.menu.chars[net.side], k: game.menu.skins[net.side], r: game.select.ready[net.side] });
+  const i = net.side, r = game.select.ready[i];
+  sendControl(i && r ? { t: 'pick', r, c: game.menu.chars[i], k: game.menu.skins[i] } : { t: 'pick', r });
 }
+const hiddenSide = i => netOn('p2p') && i !== net.side;
+const netReadyButton = () => game.select.ready[net.side] ? { ...selectFightButton, label: T('CAMBIAR'), primary: false } : { ...selectFightButton, label: T('ESTOY LISTO'), primary: true };
 
 function updateNetSelect() {
-  const s = game.select, i = net.side, { chars, skins } = game.menu;
-  const now = () => [chars[i], skins[i], s.ready[i]].join(), before = now(), cancel = anyPressed('Escape', 'Backspace');
-  const both = s.ready[0] && s.ready[1], idle = !s.ready[i] && s.step[i] === 'char';
-  if ((pointer.clicked && inside(selectBackButton)) || (cancel && idle)) { backToLobby(true); return; }
-  if (both && i === 0 && (confirmPressed() || (pointer.clicked && inside(selectFightButton)))) { goToStage(); sendStage(game.menu.stage); return; }
-
-  if (!clickSkinArrows([i])) {
+  const s = game.select, i = net.side, was = s.ready[i], cancel = anyPressed('Escape', 'Backspace');
+  if ((pointer.clicked && inside(selectBackButton)) || (cancel && !was && s.step[i] === 'char')) { backToLobby(true); return; }
+  if (pointer.clicked && inside(selectFightButton)) { if (was) reopenFighter(i); else lockFighter(i); }
+  else if (cancel || anyPressed('KeyG', 'KeyK')) stepBack(i);
+  else if (!was) {
+    if (!clickSkinArrows([i])) selectCards().forEach((card, n) => { if (pointer.clicked && inside(card)) { setChar(i, n); s.step[i] = 'char'; } });
     steer(i, horizontalDir(), verticalDir());
-    selectCards().forEach((card, n) => {
-      if (inside(card) && pointer.clicked) { setChar(i, n); lockFighter(i); }
-    });
-    if (pointer.clicked && pointer.y > 90 && (i ? pointer.x > 470 : pointer.x < 170)) reopenFighter(i);
-    if (cancel || anyPressed('KeyG', 'KeyK')) stepBack(i);
-    else if (!s.ready[i] && (confirmPressed() || anyPressed('KeyF', 'KeyJ'))) stepForward(i);
+    if (confirmPressed() || anyPressed('KeyF', 'KeyJ')) stepForward(i);
   }
-  if (before !== now()) sendPick();
+  if (was !== s.ready[i]) sendPick();
+  if (i === 0 && s.ready[0] && s.ready[1]) { goToStage(); sendStage(game.menu.stage); }      // listos los dos: a los escenarios
 }
 
 // Escenario en 2 pantallas: elige P1 y P2 lo ve en directo. -1 = volver a los luchadores.
@@ -4872,7 +4907,7 @@ function onNetStage(index) {
   if (index === -1) { if (game.screen === 'stage') backToFighters(); return; }
   if (net.side !== 1 || !validIndex(index, STAGES.length)) return;
   game.menu.stage = index;
-  if (game.screen === 'select') { game.select.ready = [true, true]; goToStage(); }
+  if (game.screen === 'select') { game.select.ready = [true, true]; goToStage(); sendPick(); }
 }
 
 /* ---------- Lockstep (2 pantallas) ---------- */
@@ -5174,7 +5209,11 @@ function netHeartbeat() {
     if (shaky && !net.shaky) releaseRemoteKeys();
     net.shaky = shaky;
     if (now - net.lastSeen > (net.bridge ? NET.lostMs * 1.7 : NET.lostMs)) connectionLost();
-    else if (net.panel === 'lobby' && net.pc) findRoute(net.pc);
+    else {
+      if (net.panel === 'lobby' && net.pc) findRoute(net.pc);
+      if (netOn('p2p') && !net.panel && ['menu', 'cup'].includes(game.screen)) backToLobby(true);      // fuera de la partida: que lo sepan los dos
+      if (net.side === 0 && net.peer && ++net.beat % 4 === 0) sendControl({ t: 'st', sub: net.sub, pad: net.padSide, scr: game.screen, stage: game.menu.stage });
+    }
   } else if (net.status === 'connecting' && net.deadline && now > net.deadline) {
     const tail = net.bridge ? '/B' + net.bridge.box.up : '';
     closeMail();
@@ -5272,7 +5311,7 @@ function drawPanel() {
     relayServers();                                  // se va pidiendo mientras se lee la pantalla
     parts.push(paragraph(T('Conecta dos dispositivos sin instalar nada. Los dos deben tener abierto este mismo juego. Va mejor en la misma wifi.')),
       buttonRow(panelButton(T('CREAR SALA (HOST)'), createRoom), panelButton(T('UNIRSE'), () => { net.code = ''; net.error = ''; openPanel('join'); })),
-      paragraph(T('Quien tenga el código puede entrar en la sala y ver la dirección de red de tu dispositivo: dáselo solo a quien vaya a jugar contigo.'), 'small'), buttonRow(back));
+      paragraph(T('Quien tenga el código puede entrar en la sala y ver la dirección de red de tu dispositivo: dáselo solo a quien vaya a jugar contigo.'), 'small'), buttonRow(back), paragraph(T('Versión {0}. Los dos debéis tener la misma.', NET.version), 'small'));
   } else if (net.panel === 'host') {
     if (!net.long && mail && !mail.up && !mail.late) parts.push(paragraph(T('Preparando la sala…')));
     else if (!net.long && mail && mail.up) parts.push(...hostRoomPanel());
@@ -8076,7 +8115,7 @@ function selectPreview() {
   const { chars, skins } = game.menu, old = game.demo;
   game.demo = chars.map((n, i) => old && old[i].def === ROSTER[n] ? old[i] : new Fighter(ROSTER[n], i));
   game.demo.forEach((f, i) => { f.skin = skins[i]; });
-  game.demo[1].altOutfit = chars[0] === chars[1] && skins[0] === skins[1];
+  game.demo[1].altOutfit = !netOn('p2p') && chars[0] === chars[1] && skins[0] === skins[1];      // en línea delataría lo que lleva el otro
   game.demo.forEach((f, i) => { f.stateFrame++; f.won = game.screen === 'select' && game.select.ready[i]; f.animate(); });
 }
 
@@ -8110,7 +8149,10 @@ function updateStageSelect() {
   stageCards().forEach((card, i) => { if (pointer.clicked && inside(card)) menu.stage = i; });
   if (before !== menu.stage && netOn('p2p')) sendStage(menu.stage);
   if (confirmPressed() || anyPressed('KeyF', 'KeyJ') || (pointer.clicked && inside(stageStartButton))) {
-    if (netOn('p2p')) netStartMatch(); else startMatch();
+    if (netOn('p2p')) {
+      menu.chars[1] = net.rival.c; menu.skins[1] = net.rival.k;
+      netStartMatch();
+    } else startMatch();
   }
 }
 
@@ -9432,7 +9474,7 @@ function sideTag(c, text, x, y, side) {
 }
 
 function drawSkinBar(c, i) {
-  const bar = skinBar(i), list = skinsOf(ROSTER[game.menu.chars[i]]), at = game.menu.skins[i], mine = !netOn('p2p') || i === net.side;
+  const bar = skinBar(i), list = skinsOf(ROSTER[game.menu.chars[i]]), at = game.menu.skins[i], mine = !netOn('p2p') || !game.select.ready[i];
   const choosing = game.select.step[i] === 'skin' && !game.select.ready[i], middle = bar.x + bar.w / 2;
   frame2(c, bar.x, bar.y, bar.w, bar.h, choosing ? UI.gold : i ? '#7d2333' : '#24407c', choosing ? 1.5 : 1);
   c.fillStyle = 'rgba(12,18,34,0.95)'; c.fillRect(bar.x, bar.y, bar.w, bar.h);
@@ -9461,6 +9503,16 @@ const selectVeil = y => {                               // azul contra rojo, con
   };
 };
 
+// En línea, el sitio del rival: ni luchador ni ropa, solo si está listo.
+function drawRival(c, i) {
+  const x = i ? 552 : 88, ready = game.select.ready[i], off = (1 - uiEnter(1, 16)) * (i ? 190 : -190), mark = sign('?', { ...NAME_STYLE, pal: i ? 'p2' : 'p1' });
+  sideTag(c, T('RIVAL'), x + off, 40, i);
+  const k = ready || REDUCED_MOTION ? 5 : 5 + Math.sin(game.tick / 22) * 0.15;
+  drawSign(c, mark, x - mark.w / 2 + off, 185, k);
+  type(c, T(ready ? '¡LISTO!' : 'ELIGIENDO...'), x + off, 300, { size: 'l', align: 'center', color: ready ? '#8df0a4' : UI.gold, outline: UI.ink });
+  type(c, T('NO VES SU ELECCIÓN NI ÉL LA TUYA'), x + off, 322, { align: 'center', color: UI.mute, max: 160 });
+}
+
 function renderSelect(c) {
   const s = game.select, chars = game.menu.chars, mode = currentMode(), bothReady = s.ready[0] && s.ready[1];
   veil(c, 'select', selectVeil);
@@ -9468,6 +9520,7 @@ function renderSelect(c) {
 
   // Luchadores grandes
   (game.demo || []).forEach((f, i) => {
+    if (hiddenSide(i)) { drawRival(c, i); return; }
     const k = uiEnter(1, 16), x = i ? 552 : 88, off = (1 - k) * (i ? 190 : -190);
     c.save();
     c.translate(x + off, CONFIG.groundY);
@@ -9488,7 +9541,7 @@ function renderSelect(c) {
   // Cartas del roster: todos los nombres, al mismo tamaño
   const nameSize = ['m', 's'].find(z => ROSTER.every(d => typeWidth(d.name, z) <= SELECT_CARD.w - 6)) || 's';
   selectCards().forEach((card, i) => {
-    const { x, w, h } = card, here = [0, 1].filter(p => chars[p] === i && (isVersus() || s.ready[p] || s.active === p)), k = uiEnter(i % PER_ROW + 1);
+    const { x, w, h } = card, here = [0, 1].filter(p => chars[p] === i && !hiddenSide(p) && (isVersus() || s.ready[p] || s.active === p)), k = uiEnter(i % PER_ROW + 1);
     const y = card.y - (here.length ? 2 : 0) + half((1 - k) * 26), [hot] = ultColors({ def: ROSTER[i], color: UI.line });
     c.globalAlpha = k;
     frame2(c, x, y, w, h, here.length ? UI.cream : UI.line, 1);
@@ -9516,14 +9569,15 @@ function renderSelect(c) {
 
   drawHeader(c, T('ELIGE LUCHADOR'));
   type(c, mode.label + '  ·  ' + ROUND_OPTIONS[game.menu.rounds].label, 626, 20, { align: 'right', color: UI.mute });
-  if (bothReady && netOn('p2p') && net.side) type(c, T('P1 PASA A LOS ESCENARIOS'), 310, 268, { size: 'm', align: 'center', outline: UI.ink, max: 290 });
+  if (netOn('p2p')) drawButton(c, netReadyButton(), !s.ready[net.side]);
   else if (bothReady) drawButton(c, selectFightButton, true);
   else type(c, isVersus() ? T('¡ELEGID LOS DOS!') : T('ELIGE A {0}', mode.tags[s.active]), 310, 266, { size: 'l', align: 'center', color: UI.gold, outline: UI.ink });
 
   const pick = T('{0} ELEGIR     {1} CONFIRMAR     {2} ATRÁS', '←/→', hint(0, 'cross', 'ENTER'), hint(0, 'circle', 'ESC'));
   const own = i => T('{0}:  {1} ELEGIR   {2} CONFIRMAR   {3} CAMBIAR', 'P' + (i + 1), hint(i, '←/→', i ? '←/→' : 'A/D'),
     hint(i, 'cross', CONTROLS[i].light.slice(3)), hint(i, 'circle', CONTROLS[i].heavy.slice(3)));
-  const help = netOn('p2p') && !touchUi.active ? [pick, T('CADA UNO ELIGE EN SU PANTALLA')]
+  const online = s.ready[net.side] ? T('ESPERANDO A QUE TU RIVAL ESTÉ LISTO') : '';
+  const help = netOn('p2p') ? (online ? [online] : touchUi.active ? [T('TOCA UNA CARTA PARA ELEGIR'), T('FLECHAS: CAMBIAR DE ROPA')] : [pick, T('CADA UNO ELIGE EN SU PANTALLA')])
     : isPadScreen() ? [own(0), T('{0}:  {1} ELEGIR   {2} CONFIRMAR   {3} CAMBIAR', 'P2', '←/→', '□', '△')]
     : touchUi.active ? [T('TOCA UNA CARTA PARA ELEGIR'), T('FLECHAS: CAMBIAR DE ROPA.  TOCA A UN LUCHADOR PARA CAMBIARLO')]
     : isVersus() ? [own(0), own(1)]
@@ -9555,6 +9609,7 @@ function renderStageSelect(c) {
   c.translate(0, -STAGE_LIFT);
   drawStage(c, index);
   (game.demo || []).forEach((f, i) => {
+    if (hiddenSide(i)) return;
     c.save();
     c.translate(middle + 30 + (i ? 100 : -100), ground);
     c.fillStyle = 'rgba(30,24,20,0.32)';
