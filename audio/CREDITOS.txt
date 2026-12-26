@@ -14,3 +14,11 @@ No es la voz de nadie del juego.
 
 Dani y Laura (dj_cash, love_cast, kiss, fuse, love_on, heart_shot y loop_love): hechos por síntesis
 para este juego, sin grabaciones ni muestras de terceros.
+
+Club (club.mp3): tema hardtek compuesto y sintetizado para este juego, sin muestras de terceros.
+
+Nadine (web, web_shot, web_hit, meow_1 a 3, spider_cast, spider_on y loop_spider): hechos por
+sintesis para este juego, sin grabaciones ni muestras de terceros.
+
+Mateo (dj_smoke, auto_cast, auto_rev, auto_shift, auto_on, auto_ram y loop_auto): hechos por
+sintesis para este juego, sin grabaciones ni muestras de terceros.
