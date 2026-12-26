@@ -11,3 +11,6 @@ cuya licencia permite usarlo libremente en música, también comercial.
 Voz (voz_lechoso.mp3, base de sfx/lechoso.mp3): voz sintética hecha con Piper y el modelo español
 es_ES davefx (medium), entrenado con grabaciones CC0 de NabuCasa (github.com/NabuCasa/voice-datasets).
 No es la voz de nadie del juego.
+
+Dani y Laura (dj_cash, love_cast, kiss, fuse, love_on, heart_shot y loop_love): hechos por síntesis
+para este juego, sin grabaciones ni muestras de terceros.
