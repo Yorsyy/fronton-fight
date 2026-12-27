@@ -27,7 +27,7 @@ PACKS = {
     'sf2': ('https://registry.npmjs.org/generaluser/-/generaluser-1.47.1.tgz',
             'HLojVJe4MJk3Jatr0N4sHREeGyXNH75vU2RA3nNXBbqOmhpuccYByK7r8Dr7+uCpU5aCtKnT5xoK0m8P1/TWqg=='),
 }
-BGM = ['menu', 'select', 'fronton', 'calle', 'villa', 'pino', 'playa', 'zurich', 'victory']
+BGM = ['menu', 'select', 'fronton', 'calle', 'villa', 'pino', 'playa', 'zurich', 'guadaiza', 'fuente', 'victory']
 
 I, O, S, R, U, N, D, C = 'impact-sounds/', 'opengameart/', 'sci-fi-sounds/', 'rpg-audio/', 'ui-audio/', 'interface-sounds/', 'digital-audio/', 'casino-audio/'
 def L(src, db=0, at=0, rate=1, lp=0, hp=0, cut=0, skip=0):      # una capa de un efecto
