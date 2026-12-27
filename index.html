@@ -173,7 +173,7 @@
   10. RENDER ............ todo el dibujo (nunca cambia la lógica)
   10B. INTERFAZ ......... letra, rótulos, paneles y pantallas de menú
   10C. TORNEO ........... plazas, apodos, cuadro animado y sus combates
-  10D. MINIJUEGOS ....... salas de hasta 4 (también en línea) y sus 9 juegos
+  10D. MINIJUEGOS ....... salas de hasta 4 (también en línea) y sus 18 juegos
   11. BUCLE ............. requestAnimationFrame + timestep fijo
   12. SPRITE_DATA ....... imágenes incrustadas (segundo <script>, al final)
                           y STAGE_DATA, los fondos de los escenarios
@@ -342,6 +342,84 @@ const TEXTS = {
     'FIESTA: {0} AL AZAR': 'PARTY: {0} AT RANDOM',
     'FIESTA: LOS {0}': 'PARTY: ALL {0}',
     'TODOS': 'EVERYONE',
+    'LA COMBA': 'JUMP ROPE',
+    'PISTA DE BAILE': 'DANCE FLOOR',
+    'MOTOS DE NEÓN': 'NEON BIKES',
+    'DÍA DE PESCA': 'GONE FISHING',
+    'INFLA Y REZA': 'PUMP AND PRAY',
+    '¿TE ACUERDAS?': 'REMEMBER?',
+    'EL SUELO ES LAVA': 'THE FLOOR IS LAVA',
+    'GUERRA DE NIEVE': 'SNOW WAR',
+    'BROCHAZOS': 'PAINT SPLASH',
+    'SALTA A TIEMPO Y NO TE ENREDES': 'JUMP IN TIME AND DON\'T GET TANGLED',
+    'SALTA JUSTO CUANDO LA CUERDA PASE POR TUS PIES.': 'JUMP JUST AS THE ROPE REACHES YOUR FEET.',
+    'CADA VUELTA VA MÁS RÁPIDO, Y A VECES CAMBIA DE RITMO PARA PILLARTE.': 'IT GETS FASTER EVERY TURN, AND SOMETIMES CHANGES PACE TO CATCH YOU OUT.',
+    'SALTAR SIN PARAR NO SIRVE: AL CAER TARDAS UN INSTANTE. TRES ENREDOS Y FUERA.': 'NON-STOP JUMPING WON\'T HELP: LANDING TAKES A MOMENT. THREE TANGLES AND YOU ARE OUT.',
+    'VUELTAS': 'TURNS',
+    '{0} SALTOS': '{0} JUMPS',
+    '¡ENREDO!': 'TANGLED!',
+    'PALMADA': 'CLAP',
+    'FLECHAS Y PALMADA AL RITMO': 'ARROWS AND CLAP TO THE BEAT',
+    'CLAVA EL RITMO Y NO PIERDAS LA RACHA': 'NAIL THE BEAT AND KEEP YOUR STREAK',
+    'PULSA ←, → O EL BOTÓN CUANDO LA FICHA LLEGUE A LA LÍNEA.': 'PRESS ←, → OR THE BUTTON WHEN THE TILE REACHES THE LINE.',
+    'CADA 8 SEGUIDAS SUBE EL MULTIPLICADOR, HASTA X4. UN FALLO LO DEJA EN X1.': 'EVERY 8 IN A ROW RAISE THE MULTIPLIER, UP TO X4. ONE MISS TAKES IT BACK TO X1.',
+    'PULSAR SIN MIRAR TAMBIÉN CUENTA COMO FALLO. GANA QUIEN MÁS PUNTOS HAGA.': 'MASHING COUNTS AS A MISS TOO. MOST POINTS WINS.',
+    'RACHA': 'STREAK',
+    '¡BIEN!': 'GOOD!',
+    'TURBO': 'TURBO',
+    'GIRAR Y TURBO': 'TURN AND TURBO',
+    'ENCIÉRRALOS CON TU ESTELA': 'BOX THEM IN WITH YOUR TRAIL',
+    'LA MOTO NUNCA PARA: ← GIRA A SU IZQUIERDA Y → A SU DERECHA.': 'THE BIKE NEVER STOPS: ← TURNS TO ITS LEFT AND → TO ITS RIGHT.',
+    'NO TOQUES LOS BORDES NI NINGUNA ESTELA, TAMPOCO LA TUYA.': 'DON\'T TOUCH THE EDGES OR ANY TRAIL, NOT EVEN YOUR OWN.',
+    'EL BOTÓN DA TURBO Y SE RECARGA. SUMAS 1 POR CADA RIVAL QUE CAE ANTES QUE TÚ.': 'THE BUTTON GIVES TURBO AND RECHARGES. +1 FOR EACH RIVAL WHO FALLS BEFORE YOU.',
+    'BAJAR': 'LOWER',
+    'MANTENER PARA BAJAR EL ANZUELO': 'HOLD TO LOWER THE HOOK',
+    'CUANTO MÁS HONDO, MEJOR PESCA': 'THE DEEPER, THE BETTER THE CATCH',
+    'MANTÉN EL BOTÓN PARA BAJAR EL ANZUELO Y SUÉLTALO PARA SUBIR.': 'HOLD THE BUTTON TO LOWER THE HOOK AND LET GO TO RAISE IT.',
+    'CABEN TRES PIEZAS. SOLO PUNTÚAN SI LLEGAN A LA BARCA: 1, 2 O 5 EL PEZ DE ORO.': 'IT HOLDS THREE. THEY ONLY SCORE IF THEY REACH THE BOAT: 1, 2, OR 5 FOR THE GOLDEN FISH.',
+    'LAS MEDUSAS DAN CALAMBRE Y LO PIERDES TODO. LA BOTA VIEJA SOLO ESTORBA.': 'JELLYFISH SHOCK YOU AND YOU LOSE IT ALL. THE OLD BOOT JUST GETS IN THE WAY.',
+    '¡PEZ DE ORO!': 'GOLDEN FISH!',
+    '¡UNA BOTA!': 'A BOOT!',
+    '¡CALAMBRE!': 'ZAPPED!',
+    'INFLAR': 'PUMP',
+    'MANTENER PARA INFLAR': 'HOLD TO PUMP',
+    'EL GLOBO MÁS GRANDE GANA, SI NO EXPLOTA': 'BIGGEST BALLOON WINS, IF IT DOESN\'T POP',
+    'MANTÉN EL BOTÓN PARA INFLAR. CUANTO MÁS LO MANTIENES, MÁS DEPRISA CRECE.': 'HOLD THE BUTTON TO PUMP. THE LONGER YOU HOLD, THE FASTER IT GROWS.',
+    'CADA GLOBO AGUANTA LO SUYO. CUANDO TIEMBLA, LE QUEDA MUY POCO.': 'EVERY BALLOON HAS ITS OWN LIMIT. WHEN IT SHAKES, IT IS ALMOST THERE.',
+    'CINCO RONDAS: EL MAYOR SUMA 3, EL SEGUNDO 2 Y EL TERCERO 1. SI EXPLOTA, NADA.': 'FIVE ROUNDS: BIGGEST GETS 3, SECOND 2, THIRD 1. IF IT POPS, NOTHING.',
+    '¡PUM!': 'POP!',
+    'PUNTO': 'DOT',
+    'REPETIR LA SERIE': 'REPEAT THE SEQUENCE',
+    'MIRA, MEMORIZA Y REPITE': 'WATCH, MEMORISE AND REPEAT',
+    'PRIMERO SOLO MIRA: SALE UNA SERIE DE FLECHAS Y PUNTOS.': 'FIRST JUST WATCH: A SEQUENCE OF ARROWS AND DOTS APPEARS.',
+    'LUEGO REPÍTELA EN EL MISMO ORDEN ANTES DE QUE SE ACABE EL TIEMPO.': 'THEN REPEAT IT IN THE SAME ORDER BEFORE TIME RUNS OUT.',
+    'CADA RONDA AÑADE UNA MÁS. SI FALLAS, PIERDES UNA VIDA. GANA EL ÚLTIMO.': 'EACH ROUND ADDS ONE MORE. GET IT WRONG AND YOU LOSE A LIFE. LAST ONE WINS.',
+    'MEMORIZA': 'MEMORISE',
+    '¡TE TOCA!': 'YOUR TURN!',
+    'LA SERIE ERA': 'THE SEQUENCE WAS',
+    '¡EL PRIMERO!': 'FIRST!',
+    '¡ESA NO ERA!': 'WRONG ONE!',
+    '¡AGUANTA!': 'SURVIVED!',
+    'NO TE QUEDES QUIETO NI UN SEGUNDO': 'DON\'T STAND STILL FOR A SECOND',
+    'LAS LOSAS SE ROMPEN POCO DESPUÉS DE PISARLAS. ¡SIEMPRE EN MARCHA!': 'SLABS BREAK SOON AFTER YOU STEP ON THEM. KEEP MOVING!',
+    'HAY TRES PISOS. DEBAJO DEL ÚLTIMO, LAVA.': 'THERE ARE THREE FLOORS. UNDER THE LAST ONE, LAVA.',
+    'SALTA LOS HUECOS Y PISA CABEZAS PARA ATONTAR. SUMAS 1 POR CADA RIVAL QUE CAE ANTES QUE TÚ.': 'JUMP THE GAPS AND STOMP HEADS TO STUN. +1 FOR EACH RIVAL WHO FALLS BEFORE YOU.',
+    '¡A LA PARRILLA!': 'GRILLED!',
+    'LANZAR': 'THROW',
+    'MOVERTE, CARGAR Y LANZAR': 'MOVE, CHARGE AND THROW',
+    'CARGA, APUNTA Y BOLAZO': 'CHARGE, AIM, SPLAT',
+    'MANTÉN EL BOTÓN PARA CARGAR Y SUÉLTALO PARA LANZAR HACIA DONDE MIRAS.': 'HOLD THE BUTTON TO CHARGE AND LET GO TO THROW THE WAY YOU FACE.',
+    'CUANTO MÁS CARGAS, MÁS LEJOS VA. LOS MUROS PARAN LOS TIROS BAJOS.': 'THE LONGER YOU CHARGE, THE FURTHER IT GOES. WALLS STOP LOW THROWS.',
+    'CINCO BOLAZOS Y FUERA. A LOS 45 SEGUNDOS EMPIEZA LA VENTISCA.': 'FIVE HITS AND YOU ARE OUT. AFTER 45 SECONDS THE BLIZZARD STARTS.',
+    '¡VENTISCA!': 'BLIZZARD!',
+    '{0} BOLAZOS': '{0} HITS',
+    'PÍNTALO TODO DE TU COLOR': 'PAINT IT ALL YOUR COLOUR',
+    'LO QUE PISAS SE PINTA DE TU COLOR, AUNQUE FUERA DE OTRO.': 'WHATEVER YOU STEP ON TURNS YOUR COLOUR, EVEN IF IT WAS SOMEONE ELSE\'S.',
+    'EL CUBO DE PINTURA LO SALPICA TODO ALREDEDOR: ¡CÓGELO!': 'THE PAINT BUCKET SPLASHES EVERYTHING AROUND: GRAB IT!',
+    'PISA UNA CABEZA PARA ATONTAR. A LOS 45 SEGUNDOS GANA QUIEN TENGA MÁS SUELO.': 'JUMP ON A HEAD TO STUN. AFTER 45 SECONDS, MOST FLOOR WINS.',
+    '¡BROCHAZO!': 'SPLASH!',
+    'FIESTA DE {0}': 'PARTY: {0} GAMES',
+    'VER MÁS': 'MORE',
     "MAÑANA": "MORNING",
     "TARDE": "SUNSET",
     "NOCHE": "NIGHT",
@@ -830,6 +908,84 @@ const TEXTS = {
     'FIESTA: {0} AL AZAR': 'BULI: {0} VÉLETLENSZERŰ',
     'FIESTA: LOS {0}': 'BULI: MIND A(Z) {0}',
     'TODOS': 'MINDENKI',
+    'LA COMBA': 'UGRÓKÖTÉL',
+    'PISTA DE BAILE': 'TÁNCPARKETT',
+    'MOTOS DE NEÓN': 'NEONMOTOROK',
+    'DÍA DE PESCA': 'HORGÁSZNAP',
+    'INFLA Y REZA': 'FÚJD ÉS IMÁDKOZZ',
+    '¿TE ACUERDAS?': 'EMLÉKSZEL?',
+    'EL SUELO ES LAVA': 'A PADLÓ LÁVA',
+    'GUERRA DE NIEVE': 'HÓCSATA',
+    'BROCHAZOS': 'FESTÉKCSATA',
+    'SALTA A TIEMPO Y NO TE ENREDES': 'UGRÁLJ, ÉS NE GABALYODJ BELE',
+    'SALTA JUSTO CUANDO LA CUERDA PASE POR TUS PIES.': 'AKKOR UGORJ, AMIKOR A KÖTÉL A LÁBADHOZ ÉR.',
+    'CADA VUELTA VA MÁS RÁPIDO, Y A VECES CAMBIA DE RITMO PARA PILLARTE.': 'MINDEN KÖRREL GYORSUL, ÉS NÉHA RITMUST VÁLT, HOGY ELKAPJON.',
+    'SALTAR SIN PARAR NO SIRVE: AL CAER TARDAS UN INSTANTE. TRES ENREDOS Y FUERA.': 'A FOLYAMATOS UGRÁLÁS NEM SEGÍT: A FÖLDET ÉRÉS IDŐ. HÁROM BOTLÁS, ÉS KIESTÉL.',
+    'VUELTAS': 'KÖR',
+    '{0} SALTOS': '{0} UGRÁS',
+    '¡ENREDO!': 'BELEGABALYODOTT!',
+    'PALMADA': 'TAPS',
+    'FLECHAS Y PALMADA AL RITMO': 'NYILAK ÉS TAPS A RITMUSRA',
+    'CLAVA EL RITMO Y NO PIERDAS LA RACHA': 'TALÁLD EL A RITMUST, ÉS TARTSD A SOROZATOT',
+    'PULSA ←, → O EL BOTÓN CUANDO LA FICHA LLEGUE A LA LÍNEA.': 'NYOMD MEG: ←, → VAGY A GOMB, AMIKOR A JEL A VONALHOZ ÉR.',
+    'CADA 8 SEGUIDAS SUBE EL MULTIPLICADOR, HASTA X4. UN FALLO LO DEJA EN X1.': '8 EGYMÁS UTÁN NÖVELI A SZORZÓT X4-IG. EGY HIBA VISSZAVISZI X1-RE.',
+    'PULSAR SIN MIRAR TAMBIÉN CUENTA COMO FALLO. GANA QUIEN MÁS PUNTOS HAGA.': 'A VAKTÁBAN NYOMKODÁS IS HIBA. A LEGTÖBB PONT NYER.',
+    'RACHA': 'SOROZAT',
+    '¡BIEN!': 'JÓ!',
+    'TURBO': 'TURBÓ',
+    'GIRAR Y TURBO': 'KANYAR ÉS TURBÓ',
+    'ENCIÉRRALOS CON TU ESTELA': 'KERÍTSD BE ŐKET A CSÍKODDAL',
+    'LA MOTO NUNCA PARA: ← GIRA A SU IZQUIERDA Y → A SU DERECHA.': 'A MOTOR SOHA NEM ÁLL MEG: ← A SAJÁT BALJÁRA, → A JOBBJÁRA FORDUL.',
+    'NO TOQUES LOS BORDES NI NINGUNA ESTELA, TAMPOCO LA TUYA.': 'NE ÉRJ A SZÉLÉHEZ, SEM EGYETLEN CSÍKHOZ, A SAJÁTODHOZ SEM.',
+    'EL BOTÓN DA TURBO Y SE RECARGA. SUMAS 1 POR CADA RIVAL QUE CAE ANTES QUE TÚ.': 'A GOMB TURBÓT AD, ÉS ÚJRATÖLT. +1 MINDEN ELLENFÉLÉRT, AKI ELŐTTED ESIK KI.',
+    'BAJAR': 'LE',
+    'MANTENER PARA BAJAR EL ANZUELO': 'TARTSD NYOMVA A HOROG LEENGEDÉSÉHEZ',
+    'CUANTO MÁS HONDO, MEJOR PESCA': 'MINÉL MÉLYEBB, ANNÁL JOBB A FOGÁS',
+    'MANTÉN EL BOTÓN PARA BAJAR EL ANZUELO Y SUÉLTALO PARA SUBIR.': 'TARTSD NYOMVA A HOROG LEENGEDÉSÉHEZ, ENGEDD EL A FELHÚZÁSHOZ.',
+    'CABEN TRES PIEZAS. SOLO PUNTÚAN SI LLEGAN A LA BARCA: 1, 2 O 5 EL PEZ DE ORO.': 'HÁROM FÉR RÁ. CSAK A CSÓNAKBAN ÉRNEK PONTOT: 1, 2, AZ ARANYHAL 5.',
+    'LAS MEDUSAS DAN CALAMBRE Y LO PIERDES TODO. LA BOTA VIEJA SOLO ESTORBA.': 'A MEDÚZA MEGRÁZ, ÉS MINDENT ELVESZTESZ. AZ ÖREG CSIZMA CSAK ÚTBAN VAN.',
+    '¡PEZ DE ORO!': 'ARANYHAL!',
+    '¡UNA BOTA!': 'EGY CSIZMA!',
+    '¡CALAMBRE!': 'MEGRÁZOTT!',
+    'INFLAR': 'FÚJÁS',
+    'MANTENER PARA INFLAR': 'TARTSD NYOMVA A FÚJÁSHOZ',
+    'EL GLOBO MÁS GRANDE GANA, SI NO EXPLOTA': 'A LEGNAGYOBB LUFI NYER, HA KI NEM DURRAN',
+    'MANTÉN EL BOTÓN PARA INFLAR. CUANTO MÁS LO MANTIENES, MÁS DEPRISA CRECE.': 'TARTSD NYOMVA A FÚJÁSHOZ. MINÉL TOVÁBB, ANNÁL GYORSABBAN NŐ.',
+    'CADA GLOBO AGUANTA LO SUYO. CUANDO TIEMBLA, LE QUEDA MUY POCO.': 'MINDEN LUFI MÁST BÍR. HA REMEG, MÁR ALIG BÍRJA.',
+    'CINCO RONDAS: EL MAYOR SUMA 3, EL SEGUNDO 2 Y EL TERCERO 1. SI EXPLOTA, NADA.': 'ÖT KÖR: A LEGNAGYOBB 3, A MÁSODIK 2, A HARMADIK 1 PONT. HA KIDURRAN, SEMMI.',
+    '¡PUM!': 'DURR!',
+    'PUNTO': 'PONT',
+    'REPETIR LA SERIE': 'ISMÉTELD MEG A SORT',
+    'MIRA, MEMORIZA Y REPITE': 'NÉZD, JEGYEZD MEG, ISMÉTELD',
+    'PRIMERO SOLO MIRA: SALE UNA SERIE DE FLECHAS Y PUNTOS.': 'ELŐSZÖR CSAK NÉZD: NYILAK ÉS PONTOK SORA JELENIK MEG.',
+    'LUEGO REPÍTELA EN EL MISMO ORDEN ANTES DE QUE SE ACABE EL TIEMPO.': 'AZTÁN ISMÉTELD MEG UGYANABBAN A SORRENDBEN, MÍG LE NEM JÁR AZ IDŐ.',
+    'CADA RONDA AÑADE UNA MÁS. SI FALLAS, PIERDES UNA VIDA. GANA EL ÚLTIMO.': 'MINDEN KÖRBEN EGGYEL TÖBB. HA HIBÁZOL, ELVESZTESZ EGY ÉLETET. AZ UTOLSÓ NYER.',
+    'MEMORIZA': 'JEGYEZD MEG',
+    '¡TE TOCA!': 'TE JÖSSZ!',
+    'LA SERIE ERA': 'A SOR EZ VOLT',
+    '¡EL PRIMERO!': 'ELSŐ!',
+    '¡ESA NO ERA!': 'NEM AZ VOLT!',
+    '¡AGUANTA!': 'KITARTOTT!',
+    'NO TE QUEDES QUIETO NI UN SEGUNDO': 'EGY PERCRE SE ÁLLJ MEG',
+    'LAS LOSAS SE ROMPEN POCO DESPUÉS DE PISARLAS. ¡SIEMPRE EN MARCHA!': 'A LAPOK HAMAR ELTÖRNEK, MIUTÁN RÁJUK LÉPSZ. MOZOGJ!',
+    'HAY TRES PISOS. DEBAJO DEL ÚLTIMO, LAVA.': 'HÁROM SZINT VAN. AZ UTOLSÓ ALATT LÁVA.',
+    'SALTA LOS HUECOS Y PISA CABEZAS PARA ATONTAR. SUMAS 1 POR CADA RIVAL QUE CAE ANTES QUE TÚ.': 'UGORD ÁT A LYUKAKAT, ÉS UGORJ FEJEKRE. +1 MINDEN ELLENFÉLÉRT, AKI ELŐTTED ESIK LE.',
+    '¡A LA PARRILLA!': 'MEGSÜLT!',
+    'LANZAR': 'DOBÁS',
+    'MOVERTE, CARGAR Y LANZAR': 'MOZGÁS, TÖLTÉS ÉS DOBÁS',
+    'CARGA, APUNTA Y BOLAZO': 'TÖLTSD, CÉLOZZ, DOBD',
+    'MANTÉN EL BOTÓN PARA CARGAR Y SUÉLTALO PARA LANZAR HACIA DONDE MIRAS.': 'TARTSD NYOMVA A TÖLTÉSHEZ, ÉS ENGEDD EL: ARRA DOBSZ, AMERRE NÉZEL.',
+    'CUANTO MÁS CARGAS, MÁS LEJOS VA. LOS MUROS PARAN LOS TIROS BAJOS.': 'MINÉL TOVÁBB TÖLTÖD, ANNÁL MESSZEBB REPÜL. A FALAK MEGFOGJÁK AZ ALACSONY DOBÁST.',
+    'CINCO BOLAZOS Y FUERA. A LOS 45 SEGUNDOS EMPIEZA LA VENTISCA.': 'ÖT TALÁLAT, ÉS KIESTÉL. 45 MÁSODPERC UTÁN JÖN A HÓVIHAR.',
+    '¡VENTISCA!': 'HÓVIHAR!',
+    '{0} BOLAZOS': '{0} TALÁLAT',
+    'PÍNTALO TODO DE TU COLOR': 'FESTS BE MINDENT A SZÍNEDRE',
+    'LO QUE PISAS SE PINTA DE TU COLOR, AUNQUE FUERA DE OTRO.': 'AMIRE LÉPSZ, A TE SZÍNED LESZ, AKKOR IS, HA MÁSÉ VOLT.',
+    'EL CUBO DE PINTURA LO SALPICA TODO ALREDEDOR: ¡CÓGELO!': 'A FESTÉKES VÖDÖR MINDENT BEFRÖCSKÖL KÖRÜLÖTTE: KAPD EL!',
+    'PISA UNA CABEZA PARA ATONTAR. A LOS 45 SEGUNDOS GANA QUIEN TENGA MÁS SUELO.': 'UGORJ FEJRE, ÉS ELKÁBUL. 45 MÁSODPERC UTÁN A LEGTÖBB PADLÓ NYER.',
+    '¡BROCHAZO!': 'FRÖCCS!',
+    'FIESTA DE {0}': 'BULI: {0} JÁTÉK',
+    'VER MÁS': 'TOVÁBB',
     "MAÑANA": "REGGEL",
     "TARDE": "ALKONY",
     "NOCHE": "ÉJSZAKA",
@@ -5424,7 +5580,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 39,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 40,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -14811,9 +14967,618 @@ const BOX_TOWER = {
   ok: S => S.p.every(p => p.sc >= 0 && p.lv >= 0 && p.lv <= TOWER.wide),
   act: () => ['idle', 1]
 };
-const MINIS = [CAKE_BOMB, BLUE_CAR, CASH_RAIN, CRAZY_WALL, PADEL, CLIMB, RAFT_FIGHT, STATUES, BOX_TOWER];
+
+/* ---------- Partidas a varias rondas ----------
+   Cada vez que cae alguien, los que siguen en pie suman 1; quien aguanta el último, 1 más. */
+const ROUND_REST = 100;
+const ROUNDS = 3;
+function outlast(S, i) { S.p[i].al = 0; S.p[i].ko = S.t; S.p.forEach((p, j) => { if (j !== i && p.on && p.al) p.sc++; }); }
+// true mientras la ronda no se juega (descanso o final). reset(S) coloca la siguiente.
+function roundRest(S, reset) {
+  if (S.ph) return true;
+  if (S.wt > 0) {
+    if (--S.wt > 0) return true;
+    if (S.rd + 1 >= ROUNDS) { endMini(S, p => p.sc); return true; }
+    S.rd++; S.p.forEach(p => { p.al = p.on; }); reset(S); miniTell(S, 'round', 0, 320, 150, S.rd + 1);
+    return true;
+  }
+  const live = inGame(S);
+  if (live.length >= (S.n > 1 ? 2 : 1)) return false;
+  live.forEach(i => { S.p[i].sc++; miniTell(S, 'last', i, S.p[i].x, S.p[i].y - 50); });
+  if (S.n < 2) S.p.forEach(p => { if (p.on) p.sc += Math.floor((S.t - S.t0) / 60); });      // a solas: segundos aguantados
+  S.wt = ROUND_REST;
+  return true;
+}
+
+/* ---------- 10. La comba ----------
+   Dos amigos dan a la comba. Un botón: saltar cuando pasa por el suelo. */
+const ROPE = { slow: 80, fast: 38, high: 9 };
+const ropeSpot = (S, i) => { const n = S.p.filter(p => p.on).length, k = S.p.slice(0, i).filter(p => p.on).length; return 320 + (k - (n - 1) / 2) * 74; };
+const ROPE_JUMP = {
+  id: 'rope', name: 'LA COMBA', stage: 7, moves: false, button: 'SALTO', hint: 'SALTO', color: '#ffcf4a', hearts: 3,
+  about: 'SALTA A TIEMPO Y NO TE ENREDES',
+  how: ['SALTA JUSTO CUANDO LA CUERDA PASE POR TUS PIES.', 'CADA VUELTA VA MÁS RÁPIDO, Y A VECES CAMBIA DE RITMO PARA PILLARTE.', 'SALTAR SIN PARAR NO SIRVE: AL CAER TARDAS UN INSTANTE. TRES ENREDOS Y FUERA.'],
+  init(S) {
+    Object.assign(S, { a: 0.1, per: ROPE.slow, k: 0 });
+    S.p.forEach((p, i) => { p.x = p.on ? ropeSpot(S, i) : 0; p.lv = 3; });
+  },
+  step(S, o) {
+    S.p.forEach((p, i) => {
+      if (!p.on) return;
+      if (!p.al) { if (p.y < 460) { p.vy += 0.36; p.x += p.vx; p.y += p.vy; } return; }
+      if (p.st > 0) p.st--;
+      if (p.cd > 0) p.cd--;
+      if (p.ds > 0) p.ds--;
+      if (o[i].a && !p.st) p.jb = 6;
+      if (p.jb > 0) p.jb--;
+      if (p.jb > 0 && p.gr && !p.ds && !p.st) { p.vy = -5.5; p.gr = p.jb = 0; miniTell(S, 'jump', i, p.x, p.y); }
+      if (p.gr) return;
+      p.vy += 0.45; p.y += p.vy;
+      if (p.y >= MINI_G) { p.y = MINI_G; p.vy = 0; p.gr = 1; p.ds = 9; miniTell(S, 'land', i, p.x, MINI_G); }
+    });
+    if (S.ph) { S.a = (S.a + 1 / 90) % 1; return; }
+    S.a += 1 / S.per;
+    if (S.a < 1) return;
+    S.a -= 1; S.k++;
+    miniTell(S, 'whip', 0, 320, MINI_G, S.k);
+    for (const i of inGame(S)) {
+      const p = S.p[i];
+      if (p.cd > 0) continue;
+      if (MINI_G - p.y >= ROPE.high) { p.sc++; continue; }
+      p.lv--; p.st = 34; p.cd = Math.round(S.per * 1.3);
+      miniTell(S, 'tangle', i, p.x, p.y - 20);
+      if (p.lv <= 0) { p.al = 0; p.ko = S.t; p.vy = -8; p.vx = i % 2 ? 3 : -3; miniTell(S, 'out', i, p.x, p.y); }
+    }
+    const base = Math.max(ROPE.fast, ROPE.slow - S.k * 1.15), trick = S.k > 7 && miniRnd(S) < 0.34;
+    S.per = trick ? clamp(base * (miniRnd(S) < 0.5 ? 0.74 : 1.42), ROPE.fast - 2, 96) : base;
+    if (inGame(S).length < (S.n > 1 ? 2 : 1) || S.k >= 130) endMini(S, p => p.al ? 1e7 + p.lv : p.ko);
+  },
+  bot(S, i, mem, lv) {
+    const p = S.p[i];
+    if (S.ph || !p.gr || p.st) return 0;
+    if (mem.k !== S.k) { mem.k = S.k; mem.off = Math.random() < [0.17, 0.1, 0.055, 0.025][lv] * Math.min(2.6, 70 / S.per) ? (Math.random() < 0.5 ? 14 : -20) : miniBotRnd(-4, 4); }
+    const eta = (1 - S.a) * S.per;
+    return eta <= 12 + mem.off && eta > 11 + mem.off - 4 ? 4 : 0;
+  },
+  ok: S => S.per > 5,
+  act: (S, p, i) => [!p.al ? 'out' : p.st > 8 ? 'hurt' : !p.gr ? 'jump' : 'idle', i % 2 ? -1 : 1]
+};
+
+/* ---------- 11. Pista de baile ----------
+   Flechas que bajan al ritmo. Todos bailan la misma canción, que sale de la semilla. */
+const DANCE = { beat: 24, beats: 96, good: 9, fine: 3, fall: 66, y: 250 };
+const danceSong = { seed: -1, notes: [] };
+function danceNotes(S) {
+  if (danceSong.seed !== S.s0) {
+    const rnd = k => (climbHash(S.s0, k) % 1000) / 1000;
+    danceSong.seed = S.s0; danceSong.notes = [];
+    let last = 0, run = 0;
+    for (let h = 8; h < DANCE.beats * 2 - 4; h++) {           // corcheas: las de en medio, solo cuando se anima
+      const hard = h / (DANCE.beats * 2), on = h % 2 === 0, rest = Math.floor(h / 32) % 3 === 2 && h % 32 < 4;
+      if (rest || rnd(h) > (on ? 0.74 + hard * 0.2 : hard < 0.2 ? 0 : 0.1 + hard * 0.34)) continue;
+      let k = climbHash(S.s0, 4000 + h) % 3;
+      if (k === last && ++run > 2) { k = (k + 1) % 3; run = 0; }
+      if (k !== last) run = 0;
+      last = k; danceSong.notes.push({ t: h * DANCE.beat / 2, k });
+    }
+  }
+  return danceSong.notes;
+}
+const danceTimes = p => 1 + Math.min(3, Math.floor(p.lv / 8));        // multiplicador por racha
+const DANCE_FLOOR = {
+  id: 'dance', name: 'PISTA DE BAILE', stage: 6, moves: true, button: 'PALMADA', hint: 'FLECHAS Y PALMADA AL RITMO', color: '#ff5fd2', mute: true,
+  about: 'CLAVA EL RITMO Y NO PIERDAS LA RACHA',
+  how: ['PULSA ←, → O EL BOTÓN CUANDO LA FICHA LLEGUE A LA LÍNEA.', 'CADA 8 SEGUIDAS SUBE EL MULTIPLICADOR, HASTA X4. UN FALLO LO DEJA EN X1.', 'PULSAR SIN MIRAR TAMBIÉN CUENTA COMO FALLO. GANA QUIEN MÁS PUNTOS HAGA.'],
+  init(S) { S.s0 = S.seed % 1000000; },
+  step(S, o) {
+    const song = danceNotes(S);
+    S.p.forEach((p, i) => {
+      if (!p.on) return;
+      const dir = (o[i].l ? 1 : 0) | (o[i].r ? 2 : 0), fresh = dir & ~p.jb, x = climbLane(S, i).x;
+      p.jb = dir;
+      if (S.ph) return;
+      const fail = v => { if (p.lv > 7) miniTell(S, 'streak', i, x, 206); p.lv = 0; p.ak = 0; p.an = 0; p.st = 14; miniTell(S, 'offbeat', i, x, 226, v); };
+      if (p.st > 0) p.st--;
+      while (p.bx < song.length && S.t - song[p.bx].t > DANCE.good) { p.bx++; fail(0); }
+      const hits = [fresh & 1 ? 0 : -1, o[i].a ? 1 : -1, fresh & 2 ? 2 : -1].filter(k => k >= 0);
+      if (!hits.length) return;
+      const note = song[p.bx], off = note ? note.t - S.t : 999;
+      if (off > 26) { if (off < 200) p.lv = Math.max(0, p.lv - 1); return; }      // muy pronto: solo resta racha
+      if (off > DANCE.good) { fail(1); return; }
+      p.bx++;
+      if (!hits.includes(note.k)) { fail(1); return; }
+      const fine = Math.abs(off) <= DANCE.fine;
+      p.sc += (fine ? 3 : 2) * danceTimes(p);
+      p.lv++; p.ak = fine ? 2 : 1; p.an = 0; p.f = note.k + 1;
+      miniTell(S, 'note', i, x + (note.k - 1) * 34, DANCE.y, note.k + (fine ? 3 : 0));
+      if (p.lv % 8 === 0 && p.lv < 25) miniTell(S, 'combo', i, x, 196, danceTimes(p));
+    });
+    if (!S.ph && S.t > DANCE.beat * DANCE.beats) endMini(S, p => p.sc);
+  },
+  bot(S, i, mem, lv) {
+    const p = S.p[i], note = danceNotes(S)[p.bx];
+    if (S.ph || !note) return 0;
+    if (mem.n !== p.bx) { mem.n = p.bx; mem.off = Math.random() < [0.2, 0.11, 0.055, 0.02][lv] ? -20 : (Math.random() + Math.random() - 1) * [11, 8, 6, 4][lv]; mem.k = Math.random() < [0.08, 0.04, 0.02, 0.005][lv] ? miniBotRnd(0, 2) : note.k; mem.did = 0; }
+    if (mem.did || note.t - S.t > mem.off) return 0;
+    mem.did = 1;
+    return [1, 4, 2][mem.k];
+  },
+  ok: S => S.s0 >= 0 && S.p.every(p => Number.isInteger(p.bx) && p.bx >= 0),
+  act: (S, p) => p.an < 16 && S.t > 0 ? p.ak ? [['jab', 'win', 'jab'][p.f - 1] || 'idle', p.f === 1 ? -1 : 1] : ['hurt', 1] : [S.t > 0 && !S.ph && Math.floor(S.t / DANCE.beat) % 2 ? 'walk' : 'idle', Math.floor(S.t / DANCE.beat / 2) % 2 ? -1 : 1]
+};
+
+/* ---------- 12. Motos de neón ----------
+   Vistas desde arriba, en cuadrícula. Cada moto deja un muro de luz. ← → giran y el botón es el turbo.
+   S.tr guarda solo las esquinas: el muro va de una a otra y de la última a la moto. */
+const BIKE = { cols: 56, rows: 28, x: 40, y: 46, cell: 10, turns: 33, start: [[7, 14, 1, 0], [48, 13, -1, 0], [28, 4, 0, 1], [27, 23, 0, -1]], charge: 260 };
+const bikePx = v => BIKE.x + (v + 0.5) * BIKE.cell, bikePy = v => BIKE.y + (v + 0.5) * BIKE.cell;
+function bikeGrid(S) {
+  const g = new Uint8Array(BIKE.cols * BIKE.rows), last = [null, null, null, null];
+  const line = (a, b) => { const dx = Math.sign(b.x - a.x), dy = Math.sign(b.y - a.y); for (let x = a.x, y = a.y, n = 0; n < 60; n++) { if (x >= 0 && y >= 0 && x < BIKE.cols && y < BIKE.rows) g[y * BIKE.cols + x] = 1; if (x === b.x && y === b.y) break; x += dx; y += dy; } };
+  for (const q of S.tr) { if (last[q.i]) line(last[q.i], q); last[q.i] = q; }
+  S.p.forEach((p, i) => { if (p.on && p.al) { const h = { x: S.cx[i], y: S.cy[i] }; line(last[i] || h, h); if (p.bx > 0) line(h, { x: h.x + p.vx, y: h.y + p.vy }); } });
+  const e = bikeEdge(S);
+  if (e) for (let y = 0; y < BIKE.rows; y++) for (let x = 0; x < BIKE.cols; x++) if (x < e || y < e || x >= BIKE.cols - e || y >= BIKE.rows - e) g[y * BIKE.cols + x] = 1;
+  return g;
+}
+// A los 18 s el borde empieza a cerrarse, una casilla cada segundo y pico.
+const bikeEdge = S => clamp(Math.floor((S.t - S.t0 - 1080 - (S.ph ? ROUND_REST + S.ph : S.wt ? ROUND_REST - S.wt : 0)) / 75), 0, 11);
+const bikeShut = (g, x, y) => x < 0 || y < 0 || x >= BIKE.cols || y >= BIKE.rows || g[y * BIKE.cols + x] > 0;
+const bikeSpeed = S => Math.min(0.34, 0.19 + (S.t - S.t0) * 0.0001);
+function bikeReset(S) {
+  S.t0 = S.t; S.tr = [];
+  S.p.forEach((p, i) => {
+    const [x, y, vx, vy] = BIKE.start[(i + S.rd + S.s0) % 4];      // los sitios rotan
+    S.cx[i] = x; S.cy[i] = y;
+    Object.assign(p, { vx, vy, bx: 0, gr: 0, st: 0, ds: 0, cd: 0, x: bikePx(x), y: bikePy(y) });
+    if (p.on) S.tr.push({ x, y, i });
+  });
+}
+const NEON_BIKES = {
+  id: 'bikes', name: 'MOTOS DE NEÓN', stage: 9, moves: true, button: 'TURBO', hint: 'GIRAR Y TURBO', color: '#39f0ff',
+  about: 'ENCIÉRRALOS CON TU ESTELA',
+  how: ['LA MOTO NUNCA PARA: ← GIRA A SU IZQUIERDA Y → A SU DERECHA.', 'NO TOQUES LOS BORDES NI NINGUNA ESTELA, TAMPOCO LA TUYA.', 'EL BOTÓN DA TURBO Y SE RECARGA. SUMAS 1 POR CADA RIVAL QUE CAE ANTES QUE TÚ.'],
+  init(S) { Object.assign(S, { rd: 0, wt: 0, t0: 0, s0: S.seed % 4, tr: [], cx: [0, 0, 0, 0], cy: [0, 0, 0, 0] }); bikeReset(S); },
+  step(S, o) {
+    S.p.forEach((p, i) => { const dir = (o[i].l ? 1 : 0) | (o[i].r ? 2 : 0), fresh = dir & ~p.jb; p.jb = dir; if (fresh) p.gr = fresh & 1 ? -1 : 1; });
+    if (roundRest(S, bikeReset)) return;
+    let g = null;
+    const live = inGame(S);
+    if (S.t % 2) live.reverse();                             // nadie va siempre primero
+    for (const i of live) {
+      const p = S.p[i];
+      if (p.cd > 0) p.cd--;
+      if (o[i].a && !p.cd) { p.ds = 34; p.cd = BIKE.charge; miniTell(S, 'turbo', i, p.x, p.y); }
+      if (p.ds > 0) p.ds--;
+      if (p.bx > 0) p.bx += bikeSpeed(S) * (p.ds > 0 ? 1.9 : 1);
+      if (p.bx >= 1 || p.bx === 0) {
+        if (p.bx) { S.cx[i] += p.vx; S.cy[i] += p.vy; p.bx = 0; }
+        g = bikeGrid(S);
+        if (p.gr) {
+          const [vx, vy] = [-p.vy * p.gr, p.vx * p.gr];
+          p.gr = 0;
+          p.vx = vx || 0; p.vy = vy || 0;
+          S.tr.push({ x: S.cx[i], y: S.cy[i], i });
+          if (S.tr.filter(q => q.i === i).length > BIKE.turns) S.tr.splice(S.tr.findIndex(q => q.i === i), 1);
+        }
+        if (bikeEdge(S) && (Math.min(S.cx[i], BIKE.cols - 1 - S.cx[i]) < bikeEdge(S) - 1 || Math.min(S.cy[i], BIKE.rows - 1 - S.cy[i]) < bikeEdge(S) - 1) || bikeShut(g, S.cx[i] + p.vx, S.cy[i] + p.vy)) {   // un respiro para girar en el último momento
+          if (++p.st > 5) { miniTell(S, 'derez', i, p.x, p.y); outlast(S, i); S.tr = S.tr.filter(q => q.i !== i); continue; }
+        } else { p.st = 0; p.bx = 0.01; }
+      }
+      p.x = bikePx(S.cx[i] + p.vx * p.bx); p.y = bikePy(S.cy[i] + p.vy * p.bx);
+    }
+    if (S.t - S.t0 > 60 * 60) { inGame(S).forEach(i => S.p[i].sc++); S.wt = ROUND_REST; }
+  },
+  bot(S, i, mem, lv) {
+    const p = S.p[i], key = S.cx[i] + '/' + S.cy[i] + '/' + p.vx + p.vy;
+    if (S.ph || S.wt || mem.key === key) return 0;
+    mem.key = key;
+    if (Math.random() < [0.3, 0.16, 0.06, 0][lv]) return 0;
+    const g = bikeGrid(S), hx = S.cx[i] + (p.bx > 0 ? p.vx : 0), hy = S.cy[i] + (p.bx > 0 ? p.vy : 0);
+    const room = (x, y) => {                                 // cuánto espacio queda si va por ahí
+      if (bikeShut(g, x, y)) return 0;
+      const seen = new Uint8Array(g), list = [x, y]; let n = 0; seen[y * BIKE.cols + x] = 1;
+      while (list.length && n < 260) { const b = list.pop(), a = list.pop(); n++; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!bikeShut(seen, a + dx, b + dy)) { seen[(b + dy) * BIKE.cols + a + dx] = 1; list.unshift(b + dy); list.unshift(a + dx); } }
+      return n;
+    };
+    const ray = (vx, vy) => { let n = 0; while (n < 24 && !bikeShut(g, hx + vx * (n + 1), hy + vy * (n + 1))) n++; return n; };
+    const foe = inGame(S).filter(j => j !== i).sort((a, b) => Math.abs(S.cx[a] - hx) + Math.abs(S.cy[a] - hy) - Math.abs(S.cx[b] - hx) - Math.abs(S.cy[b] - hy))[0];
+    const score = (vx, vy) => { let v = room(hx + vx, hy + vy) + ray(vx, vy) * 2.5 + Math.random() * [40, 24, 12, 6][lv]; if (foe !== undefined && lv) v += Math.sign((S.cx[foe] + S.p[foe].vx * 5 - hx) * vx + (S.cy[foe] + S.p[foe].vy * 5 - hy) * vy) * 5 * lv; return v; };
+    const go = score(p.vx, p.vy) + (ray(p.vx, p.vy) > 2 + lv ? 26 : 0), left = score(p.vy, -p.vx), right = score(-p.vy, p.vx), top = Math.max(go, left, right);
+    const fast = !p.cd && ray(p.vx, p.vy) > 14 && Math.random() < 0.03 + lv * 0.02 ? 4 : 0;
+    return top === go ? fast : top === left ? 1 : 2;
+  },
+  ok: S => S.tr.every(q => validIndex(q.i, SEATS)) && S.cx.every(v => validIndex(v, BIKE.cols)) && S.cy.every(v => validIndex(v, BIKE.rows)),
+  act: () => ['idle', 1]
+};
+
+/* ---------- 13. Día de pesca ----------
+   Un botón: mantenerlo baja el anzuelo, soltarlo lo sube. Lo pescado cuenta al llegar a la barca.
+   Los peces cruzan todas las calles; m apunta quién ha cogido ya cada uno, para que nadie salga perdiendo por su sitio. */
+const FISH_TIME = 45 * 60, FISH_TOP = 132;
+const FISH = [{ v: 1, sp: 1.25, w: 9 }, { v: 2, sp: 1.7, w: 13 }, { v: 5, sp: 2.7, w: 11 }, { v: 0, sp: 0.75, w: 11 }, { v: 0, sp: 0.9, w: 9 }];      // sardina, dorada, pez de oro, medusa y bota
+const fishLoad = p => { const l = []; for (let v = p.ak; v > 0; v = Math.floor(v / 6)) l.push(Math.min(4, v % 6 - 1)); return l.filter(k => k >= 0); };
+const FISHING = {
+  id: 'fish', name: 'DÍA DE PESCA', stage: 4, moves: false, button: 'BAJAR', hint: 'MANTENER PARA BAJAR EL ANZUELO', color: '#4fd0c0',
+  about: 'CUANTO MÁS HONDO, MEJOR PESCA',
+  how: ['MANTÉN EL BOTÓN PARA BAJAR EL ANZUELO Y SUÉLTALO PARA SUBIR.', 'CABEN TRES PIEZAS. SOLO PUNTÚAN SI LLEGAN A LA BARCA: 1, 2 O 5 EL PEZ DE ORO.', 'LAS MEDUSAS DAN CALAMBRE Y LO PIERDES TODO. LA BOTA VIEJA SOLO ESTORBA.'],
+  init(S) {
+    Object.assign(S, { fi: [], sn: 1 });
+    S.p.forEach((p, i) => { p.x = climbLane(S, i).x + 22; p.y = 0; p.gr = 1; });
+  },
+  step(S, o) {
+    for (const f of S.fi) f.x += f.v;
+    S.fi = S.fi.filter(f => f.x > -70 && f.x < 710);
+    if (!S.ph && --S.sn <= 0) {
+      const r = miniRnd(S), k = r < 0.4 ? 0 : r < 0.66 ? 1 : r < 0.75 ? 2 : r < 0.92 ? 3 : 4, side = miniRnd(S) < 0.5 ? 1 : -1, u = miniRnd(S);
+      const y = [20 + u * 95, 70 + u * 100, 150 + u * 32, 45 + u * 130, 100 + u * 80][k];
+      S.fi.push({ x: side > 0 ? -60 : 700, y, k, m: 0, v: FISH[k].sp * side * (0.85 + miniRnd(S) * 0.35) });
+      S.sn = miniInt(S, 17, 30) - (S.t > FISH_TIME - 900 ? 6 : 0);
+    }
+    S.p.forEach((p, i) => {
+      if (!p.on) return;
+      const load = fishLoad(p);
+      if (p.st > 0) p.st--;
+      const down = o[i].h && !p.st && !S.ph;
+      p.vy = lerp(p.vy, down ? 2.7 : -3.1 + load.length * 0.35, 0.22);
+      p.y = clamp(p.y + p.vy, 0, 186);
+      if (p.y <= 0.5) {
+        p.vy = Math.max(0, p.vy);
+        if (load.length) { const v = load.reduce((a, k) => a + FISH[k].v, 0); p.sc += v; p.ak = 0; miniTell(S, 'haul', i, p.x, FISH_TOP - 26, v); }
+      }
+      if (S.ph || p.st || p.y < 8) return;
+      const at = S.fi.findIndex(f => !(f.m >> i & 1) && Math.abs(f.x - p.x) < FISH[f.k].w + 3 && Math.abs(f.y - p.y) < 9 && (load.length < 3 || f.k === 3));
+      if (at < 0) return;
+      const f = S.fi[at];
+      if (f.k === 3) { p.st = 55; p.ak = 0; miniTell(S, 'zap', i, p.x, FISH_TOP + p.y); return; }
+      f.m |= 1 << i;
+      p.ak = p.ak * 6 + f.k + 1;
+      miniTell(S, 'catch', i, p.x, FISH_TOP + p.y, f.k);
+    });
+    if (S.ph) return;
+    const left = FISH_TIME - S.t;
+    if (left <= 300 && left % 60 === 0 && left > 0) miniTell(S, 'tick');
+    if (left <= 0) endMini(S, p => p.sc);
+  },
+  bot(S, i, mem, lv) {
+    const p = S.p[i], load = fishLoad(p), left = FISH_TIME - S.t;
+    if (S.ph || p.st) return 0;
+    if (S.t >= (mem.next || 0)) {
+      mem.next = S.t + [16, 11, 7, 4][lv];
+      let best = 0; mem.to = -1;
+      for (const f of S.fi) {
+        if (f.k > 2 || f.m >> i & 1) continue;
+        const eta = (p.x - f.x) / f.v, need = Math.abs(f.y - p.y) / 2.7;
+        if (eta < need - 6 || eta > 110 || left < (eta + f.y / 2.6 + 20)) continue;
+        const v = FISH[f.k].v / (14 + eta + f.y / 5);
+        if (v > best) { best = v; mem.to = f.y; }
+      }
+      if (load.length >= 3 || load.length && (best === 0 || load.some(k => k === 2) || left < 150)) mem.to = -1;
+      mem.fear = 0;
+      if (Math.random() < 0.45 + lv * 0.18) for (const f of S.fi) { const eta = (p.x - f.x) / f.v; if (f.k === 3 && eta > -14 && eta < 26 && (Math.abs(f.y - p.y) < 24 || mem.to > f.y && p.y < f.y && f.y - p.y < 50)) mem.fear = f.y > p.y ? -1 : 1; }
+    }
+    if (mem.fear) return mem.fear > 0 ? 4 : 0;
+    return mem.to >= 0 && p.y + p.vy * 2 < mem.to ? 4 : 0;
+  },
+  ok: S => S.fi.every(f => validIndex(f.k, 5)),
+  act: (S, p) => [p.st > 0 ? 'hurt' : p.y > 6 && p.vy < -1 && p.ak ? 'walk' : 'idle', 1]
+};
+
+/* ---------- 14. Infla y reza ----------
+   Cinco rondas. Mantener infla; cada globo aguanta lo suyo y tiembla cuando le queda poco. */
+const BALLOON = { time: 360, rest: 110, rounds: 5 };
+function balloonReset(S) {
+  S.tm = BALLOON.time;
+  S.p.forEach(p => { p.x = 0; p.vx = 0; p.gr = 1; p.ak = 0; p.bx = 140 + miniRnd(S) * 240; p.jb = p.bx * (0.72 + miniRnd(S) * 0.2); });
+}
+const BALLOONS = {
+  id: 'balloon', name: 'INFLA Y REZA', stage: 2, moves: false, button: 'INFLAR', hint: 'MANTENER PARA INFLAR', color: '#ff6b6b',
+  about: 'EL GLOBO MÁS GRANDE GANA, SI NO EXPLOTA',
+  how: ['MANTÉN EL BOTÓN PARA INFLAR. CUANTO MÁS LO MANTIENES, MÁS DEPRISA CRECE.', 'CADA GLOBO AGUANTA LO SUYO. CUANDO TIEMBLA, LE QUEDA MUY POCO.', 'CINCO RONDAS: EL MAYOR SUMA 3, EL SEGUNDO 2 Y EL TERCERO 1. SI EXPLOTA, NADA.'],
+  init(S) { Object.assign(S, { rd: 0, wt: 0, tm: 0 }); balloonReset(S); },
+  step(S, o) {
+    if (S.ph) return;
+    if (S.wt > 0) {
+      if (--S.wt) return;
+      if (S.rd + 1 >= BALLOON.rounds) { endMini(S, p => p.sc); return; }
+      S.rd++; balloonReset(S); miniTell(S, 'round', 0, 320, 150, S.rd + 1);
+      return;
+    }
+    S.p.forEach((p, i) => {
+      if (!p.on || !p.gr) return;
+      const was = p.x;
+      p.vx = o[i].h ? Math.min(2.1, Math.max(0.7, p.vx + 0.022)) : p.vx < 0.1 ? 0 : p.vx * 0.6;
+      p.x += p.vx;
+      if (Math.floor(p.x / 26) > Math.floor(was / 26)) miniTell(S, 'blow', i, climbLane(S, i).x, 220, Math.round(p.x));
+      if (was < p.jb && p.x >= p.jb) miniTell(S, 'creak', i, climbLane(S, i).x, 200);
+      if (p.x >= p.bx) { p.gr = 0; p.an = 0; miniTell(S, 'burst', i, climbLane(S, i).x, 200, Math.round(p.x)); }
+    });
+    S.tm--;
+    if (S.tm > 0 && S.tm <= 180 && S.tm % 60 === 0) miniTell(S, 'tick');
+    const on = S.p.map((p, i) => i).filter(i => S.p[i].on), good = on.filter(i => S.p[i].gr && S.p[i].x > 20);
+    if (S.tm > 0 && on.some(i => S.p[i].gr)) return;
+    good.forEach(i => {
+      const p = S.p[i], place = good.filter(j => S.p[j].x > p.x).length;
+      p.ak = S.n < 2 ? Math.max(1, Math.round(p.x / p.bx * 3)) : Math.max(0, 3 - place);
+      p.sc += p.ak;
+      if (p.ak) miniTell(S, 'gain', i, climbLane(S, i).x, 118, p.ak);
+    });
+    S.wt = BALLOON.rest;
+  },
+  bot(S, i, mem, lv) {
+    const p = S.p[i];
+    if (S.ph || S.wt || !p.gr) return 0;
+    if (mem.rd !== S.rd) { mem.rd = S.rd; mem.go = S.t + miniBotRnd(4, 40); mem.max = 0; mem.nerve = (Math.random() + Math.random() - 0.8) * [60, 44, 32, 24][lv]; mem.shy = Math.random() < [0.3, 0.2, 0.1, 0.04][lv] ? miniBotRnd(120, 200) : 999; }
+    if (p.x >= p.jb && !mem.max) mem.max = p.x + Math.max(0, mem.nerve) + [26, 18, 11, 6][lv];      // reacciona al temblor con más o menos nervio
+    return S.t > mem.go && p.x < Math.min(mem.max || 999, mem.shy) ? 4 : 0;
+  },
+  ok: S => S.p.every(p => p.x >= 0 && p.x < 900 && p.bx > 0),
+  act: (S, p) => [!p.gr ? p.an < 60 ? 'hurt' : 'idle' : S.wt && p.ak > 2 ? 'win' : p.vx > 0.3 ? 'jab' : 'idle', 1]
+};
+
+/* ---------- 15. ¿Te acuerdas? ----------
+   Se enseña una serie de ←, ● y →, cada vez más larga, y hay que repetirla de memoria. */
+const RECALL = { max: 12, rounds: 10 };
+const recallPace = S => Math.max(17, 32 - S.rd * 1.6 | 0);
+function recallReset(S) {
+  S.ln = Math.min(RECALL.max, 3 + S.rd); S.g = 0; S.gt = 0;
+  S.sq = S.sq.map((v, k) => k < S.ln ? miniInt(S, 0, 2) : 0);
+  S.p.forEach(p => { p.bx = 0; p.ds = 0; p.gr = p.al; });
+}
+const REMEMBER = {
+  id: 'recall', name: '¿TE ACUERDAS?', stage: 1, moves: true, button: 'PUNTO', hint: 'REPETIR LA SERIE', color: '#b9a1ff', hearts: 3,
+  about: 'MIRA, MEMORIZA Y REPITE',
+  how: ['PRIMERO SOLO MIRA: SALE UNA SERIE DE FLECHAS Y PUNTOS.', 'LUEGO REPÍTELA EN EL MISMO ORDEN ANTES DE QUE SE ACABE EL TIEMPO.', 'CADA RONDA AÑADE UNA MÁS. SI FALLAS, PIERDES UNA VIDA. GANA EL ÚLTIMO.'],
+  init(S) { Object.assign(S, { rd: 0, g: 0, gt: 0, ln: 3, sq: Array(RECALL.max).fill(0) }); S.p.forEach(p => { p.lv = 3; }); recallReset(S); },       // g: 0 enseña, 1 repiten, 2 resultado
+  step(S, o) {
+    S.p.forEach((p, i) => {
+      const dir = (o[i].l ? 1 : 0) | (o[i].r ? 2 : 0), fresh = dir & ~p.jb, x = climbLane(S, i).x;
+      p.jb = dir;
+      if (!p.on || !p.al || S.ph || S.g !== 1 || !p.gr || p.bx >= S.ln) return;
+      const k = fresh & 1 ? 0 : o[i].a ? 1 : fresh & 2 ? 2 : -1, late = S.gt >= S.ln * 44 + 70;
+      if (k < 0 && !late) return;
+      p.an = 0; p.f = k + 1;
+      if (!late && k === S.sq[p.bx]) {
+        p.bx++;
+        miniTell(S, 'recall', i, x, 236, k);
+        if (p.bx < S.ln) return;
+        p.ds = 1 + S.p.filter(q => q.ds).length;
+        if (p.ds === 1) p.sc++;
+        miniTell(S, 'learnt', i, x, 210, p.ds);
+        return;
+      }
+      p.gr = 0; p.lv--; p.st = 60;
+      miniTell(S, 'forgot', i, x, 210, late ? 1 : 0);
+    });
+    S.p.forEach(p => { if (p.st > 0) p.st--; });
+    if (S.ph) return;
+    if (S.g === 0) {
+      const pace = recallPace(S), at = S.gt - 30;
+      if (at >= 0 && at % pace === 0 && at / pace < S.ln) miniTell(S, 'sym', 0, 320, 130, S.sq[at / pace]);
+      if (++S.gt >= 30 + pace * S.ln + 8) { S.g = 1; S.gt = 0; miniTell(S, 'yourturn', 0, 320, 110); }
+      return;
+    }
+    S.gt++;
+    if (S.g === 1) { if (inGame(S).every(i => !S.p[i].gr || S.p[i].bx >= S.ln)) { S.g = 2; S.gt = 0; } return; }
+    if (S.gt < 80) return;
+    for (const i of inGame(S)) if (S.p[i].lv <= 0) { S.p[i].al = 0; S.p[i].ko = S.t; miniTell(S, 'out', i, climbLane(S, i).x, 300); }
+    if (inGame(S).length < (S.n > 1 ? 2 : 1) || S.rd + 1 >= RECALL.rounds) { endMini(S, p => p.al ? 1e9 + p.lv * 1e4 + p.sc : p.ko * 100 + p.sc); return; }
+    S.rd++; recallReset(S);
+  },
+  bot(S, i, mem, lv) {
+    const p = S.p[i];
+    if (S.ph || S.g !== 1 || !p.gr || p.bx >= S.ln) return 0;
+    const key = S.rd + '/' + p.bx;
+    if (mem.key !== key) { mem.key = key; mem.at = S.t + (p.bx ? 0 : 14) + miniBotRnd([22, 17, 13, 10][lv], [40, 32, 24, 17][lv]); mem.k = Math.random() < [0.05, 0.03, 0.017, 0.008][lv] * S.ln / 4 ? (S.sq[p.bx] + 1) % 3 : S.sq[p.bx]; }
+    return S.t === mem.at || S.t === mem.at + 3 ? [1, 4, 2][mem.k] : 0;
+  },
+  ok: S => S.sq.every(v => validIndex(v, 3)) && validIndex(S.g, 3) && validIndex(S.ln, RECALL.max + 1) && S.rd >= 0,
+  act: (S, p) => [!p.al ? 'out' : S.g === 2 && p.ds ? 'win' : p.st > 0 ? 'hurt' : p.an < 14 && S.t > 0 ? p.f === 2 ? 'jump' : 'jab' : 'idle', p.an < 14 && p.f === 1 ? -1 : 1]
+};
+
+/* ---------- 16. El suelo es lava ----------
+   Tres pisos de losas que se rompen al pisarlas. */
+const LAVA = { ys: [140, 206, 272], x: 48, w: 34, n: 16, hold: 50, gone: 99, y: 326 };
+const lavaPlats = S => {                                    // losas seguidas, juntas en una plataforma
+  const out = [];
+  LAVA.ys.forEach((y, r) => { let from = -1; for (let k = 0; k <= LAVA.n; k++) { const on = k < LAVA.n && S.tl[r * LAVA.n + k] < LAVA.gone; if (on && from < 0) from = k; if (!on && from >= 0) { out.push([LAVA.x + from * LAVA.w + 3, y, (k - from) * LAVA.w - 6]); from = -1; } } });
+  return out;
+};
+function lavaReset(S) {
+  S.t0 = S.t; S.tl = S.tl.map(() => 0);
+  S.p.forEach((p, i) => { Object.assign(p, { x: [116, 524, 252, 388][i], y: LAVA.ys[0], vx: 0, vy: 0, st: 0, jb: 0, gr: 6, f: i % 2 ? -1 : 1 }); });
+}
+const LAVA_FLOOR = {
+  id: 'lava', name: 'EL SUELO ES LAVA', stage: 3, moves: true, button: 'SALTO', hint: 'MOVERTE Y SALTAR', color: '#ff7a2f',
+  about: 'NO TE QUEDES QUIETO NI UN SEGUNDO',
+  how: ['LAS LOSAS SE ROMPEN POCO DESPUÉS DE PISARLAS. ¡SIEMPRE EN MARCHA!', 'HAY TRES PISOS. DEBAJO DEL ÚLTIMO, LAVA.', 'SALTA LOS HUECOS Y PISA CABEZAS PARA ATONTAR. SUMAS 1 POR CADA RIVAL QUE CAE ANTES QUE TÚ.'],
+  init(S) { Object.assign(S, { rd: 0, wt: 0, t0: 0, tl: Array(LAVA.n * 3).fill(0) }); lavaReset(S); },
+  step(S, o) {
+    const plats = lavaPlats(S);
+    S.p.forEach((p, i) => { if (p.on && p.al) walkRunner(S, p, i, o[i], { max: 2.7, jump: 6.2, plats }); });
+    if (roundRest(S, lavaReset)) return;
+    S.tl.forEach((v, k) => { if (v > 0 && v < LAVA.gone && ++S.tl[k] > LAVA.hold) { S.tl[k] = LAVA.gone; miniTell(S, 'crumb', k % 4, LAVA.x + (k % LAVA.n + 0.5) * LAVA.w, LAVA.ys[Math.floor(k / LAVA.n)]); } });
+    const live = inGame(S);
+    for (const i of live) {
+      const p = S.p[i], r = LAVA.ys.indexOf(p.y);
+      if (p.gr === 6 && r >= 0 && S.t - S.t0 > 30) { const k = r * LAVA.n + clamp(Math.floor((p.x - LAVA.x) / LAVA.w), 0, LAVA.n - 1); if (!S.tl[k]) S.tl[k] = 1; else if (S.tl[k] === LAVA.gone) { const n = k + (p.x % LAVA.w < LAVA.w / 2 ? -1 : 1); if (S.tl[n] === 0) S.tl[n] = 1; } }
+      for (const j of live) { const q = S.p[j]; if (i !== j && p.vy > 1.5 && !q.st && Math.abs(p.x - q.x) < 17 && Math.abs(p.y - (q.y - 46)) < 9) { p.vy = -5.6; q.st = 22; q.vx *= 0.2; miniTell(S, 'stomp', j, q.x, q.y - 46); } }
+      if (p.y > LAVA.y + 6) { miniTell(S, 'burn', i, p.x, LAVA.y); outlast(S, i); }
+    }
+  },
+  bot(S, i, mem, lv) {
+    const p = S.p[i];
+    if (S.ph || S.wt || p.st) return 0;
+    if (S.t >= (mem.next || 0)) {
+      mem.next = S.t + [10, 7, 4, 2][lv] + miniBotRnd(0, 3);
+      const r = LAVA.ys.findIndex(y => p.y <= y + 1), row = Math.max(0, r), at = (p.x - LAVA.x) / LAVA.w, ok = k => k >= 0 && k < LAVA.n && S.tl[row * LAVA.n + k] < 12, here = clamp(Math.floor(at), 0, LAVA.n - 1);
+      const run = d => { let n = 0, gap = 0; for (let k = here + d; k >= 0 && k < LAVA.n && gap < 3; k += d) if (ok(k)) { n++; gap = 0; } else gap++; return n; };
+      const L = run(-1), R = run(1);
+      if (!mem.dir || (mem.dir < 0 ? L : R) < 1 || Math.random() < [0.1, 0.05, 0.02, 0.01][lv] && Math.max(L, R) > 1) mem.dir = L === R ? (Math.random() < 0.5 ? -1 : 1) : L > R ? -1 : 1;
+      const front = clamp(Math.floor(at + mem.dir * 0.45), -1, LAVA.n);
+      if (p.gr && !ok(front) && front !== here && Math.random() < 0.5 + lv * 0.16) mem.jump = S.t + 16;
+      // quieto en la losa mientras aguante: así se gastan menos
+      mem.wait = lv > 1 && p.gr && S.tl[row * LAVA.n + here] < LAVA.hold - 12 - (3 - lv) * 4 && Math.random() < 0.8;
+      if (!L && !R && r >= 0) mem.wait = false;
+    }
+    return (mem.wait && p.gr ? 0 : mem.dir < 0 ? 1 : 2) | (S.t < mem.jump ? 4 : 0);
+  },
+  act: (S, p) => [!p.al ? 'out' : p.st > 6 ? 'hurt' : !p.gr ? 'jump' : Math.abs(p.vx) > 0.5 ? 'walk' : 'idle', p.f]
+};
+
+/* ---------- 17. Guerra de nieve ----------
+   Mantener el botón carga el tiro y soltarlo lanza en parábola hacia donde miras. */
+const SNOW = { full: 54, g: 0.16, wait: 40, storm: 2700, walls: [[206, 32], [434, 32]] };
+const snowThrow = u => ({ vx: 3 + u * 4.6, vy: -(2.3 + u * 2.7) });
+const snowReach = u => { const v = snowThrow(u); let x = 14, y = 38, vy = v.vy; while (y > 26 || vy < 0) { x += v.vx; vy += SNOW.g; y -= vy; } return x; };
+const SNOW_WAR = {
+  id: 'snow', name: 'GUERRA DE NIEVE', stage: 5, moves: true, button: 'LANZAR', hint: 'MOVERTE, CARGAR Y LANZAR', color: '#a8dcff', hearts: 5,
+  about: 'CARGA, APUNTA Y BOLAZO',
+  how: ['MANTÉN EL BOTÓN PARA CARGAR Y SUÉLTALO PARA LANZAR HACIA DONDE MIRAS.', 'CUANTO MÁS CARGAS, MÁS LEJOS VA. LOS MUROS PARAN LOS TIROS BAJOS.', 'CINCO BOLAZOS Y FUERA. A LOS 45 SEGUNDOS EMPIEZA LA VENTISCA.'],
+  init(S) {
+    const from = miniInt(S, 0, 3), spots = S.n > 2 ? [60, 260, 580, 380] : [90, 550, 90, 550];
+    Object.assign(S, { sb: [], sn: 0 });
+    S.p.forEach((p, i) => { p.x = spots[(i + from) % 4]; p.f = p.x < 320 ? 1 : -1; p.lv = 5; });
+  },
+  step(S, o) {
+    S.p.forEach((p, i) => {
+      if (!p.on) return;
+      if (!p.al) { if (p.y < 460) { p.vy += 0.36; p.x += p.vx; p.y += p.vy; } return; }
+      if (p.cd > 0) p.cd--;
+      if (p.bx > 0) p.bx--;
+      walkRunner(S, p, i, o[i], { max: p.ak ? 1.7 : 2.8 });
+      if (S.ph || p.st) { p.ak = 0; return; }
+      if (o[i].h && !p.cd || o[i].a && p.cd < 8) p.ak = Math.min(SNOW.full, p.ak + 1);      // ak = carga
+      else if (p.ak) {
+        const v = snowThrow(p.ak / SNOW.full);
+        if (S.sb.length < 90) S.sb.push({ x: p.x + p.f * 14, y: p.y - 38, vx: v.vx * p.f, vy: v.vy, i });
+        p.ak = 0; p.cd = SNOW.wait; p.an = 0;
+        miniTell(S, 'throw', i, p.x, p.y - 38);
+      }
+    });
+    const storm = S.n < 2 ? 240 : SNOW.storm;
+    if (!S.ph && S.t > storm) {
+      if (S.t === storm + 1) miniTell(S, 'storm');
+      if (--S.sn <= 0) { S.sb.push({ x: 24 + miniRnd(S) * 592, y: 30, vx: 0, vy: 1.2, i: SEATS }); S.sn = Math.max(5, 34 - Math.floor((S.t - storm) / 75)); }
+    }
+    S.sb = S.sb.filter(b => {
+      b.vy += b.i === SEATS ? 0.035 : SNOW.g; b.x += b.vx; b.y += b.vy;
+      if (b.x < -30 || b.x > 670) return false;
+      const wall = SNOW.walls.some(([x, h]) => Math.abs(b.x - x) < 12 && b.y > MINI_G - h);
+      if (wall || b.y > MINI_G - 2) { miniTell(S, wall ? 'snowwall' : 'snowflop', 0, b.x, b.y); return false; }
+      if (S.ph) return true;
+      const j = inGame(S).find(n => n !== b.i && !S.p[n].bx && Math.abs(S.p[n].x - b.x) < 14 && b.y > S.p[n].y - 52 && b.y < S.p[n].y);
+      if (j === undefined) return true;
+      const q = S.p[j];
+      q.lv--; q.st = 24; q.bx = 95; q.ak = 0; q.vx = Math.sign(b.vx) * 3.4;
+      if (b.i < SEATS) S.p[b.i].sc++;
+      miniTell(S, 'snowhit', j, b.x, b.y);
+      if (q.lv <= 0) { q.al = 0; q.ko = S.t; q.vy = -7; q.vx = Math.sign(b.vx || 1) * 3; q.gr = 0; miniTell(S, 'out', j, q.x, q.y); }
+      return false;
+    });
+    if (!S.ph && inGame(S).length < (S.n > 1 ? 2 : 1)) endMini(S, p => p.al ? 1e7 : p.ko);
+  },
+  bot(S, i, mem, lv) {
+    const p = S.p[i];
+    if (S.ph || p.st) return 0;
+    if (S.t >= (mem.next || 0)) {
+      mem.next = S.t + [16, 11, 7, 4][lv] + miniBotRnd(0, 3);
+      mem.run = 0;
+      if (Math.random() < 0.3 + lv * 0.2) for (const b of S.sb) {      // esquivar lo que va a caerle encima
+        if (b.i === i) continue;
+        let x = b.x, y = b.y, vy = b.vy, n = 0;
+        while (y < MINI_G - 24 && n++ < 60) { x += b.vx; vy += b.i === SEATS ? 0.035 : SNOW.g; y += vy; }
+        if (n < 34 && Math.abs(x - p.x) < 24) mem.run = p.x < 50 ? 1 : p.x > 590 ? -1 : (Math.sign(p.x - x) || 1);
+      }
+      const foes = inGame(S).filter(j => j !== i), worth = j => Math.abs(S.p[j].x - p.x) - S.p[j].lv * 70 - S.p[j].sc * 12;
+      if (!foes.includes(mem.at) || !p.ak && Math.random() < 0.2) mem.at = foes.sort((a, b) => worth(a) - worth(b))[Math.random() < 0.7 ? 0 : foes.length - 1];
+      const at = mem.at;
+      mem.dir = 0;
+      if (at !== undefined) {
+        const q = S.p[at], d = q.x + q.vx * 16 * (lv > 1 ? 1 : 0) - p.x, far = Math.abs(d), side = Math.sign(d) || 1;
+        if (p.f !== side) mem.dir = side;
+        else if (far > 330) mem.dir = side; else if (far < 90 && !p.ak) mem.dir = p.x < 60 || p.x > 580 ? side : -side;
+        else if (Math.random() < 0.25) mem.dir = miniBotRnd(-1, 1);
+        if (!mem.want || p.ak === 0) { let u = 0; while (u < 1 && snowReach(u) < far) u += 0.04; mem.want = clamp(u + (Math.random() - 0.5) * [0.6, 0.42, 0.28, 0.16][lv], 0.02, 1) * SNOW.full; mem.shoot = far > 60 && p.f === side && Math.random() < 0.35 + lv * 0.18; }
+      } else mem.shoot = false;
+    }
+    const dir = mem.run || (p.ak && p.ak > mem.want - 6 ? 0 : mem.dir);
+    return (dir < 0 ? 1 : dir > 0 ? 2 : 0) | (mem.shoot && p.cd < 1 && p.ak < mem.want ? 4 : 0);
+  },
+  ok: S => S.sb.every(b => validIndex(b.i, SEATS + 1)) && S.p.every(p => p.ak <= SNOW.full),
+  act: (S, p) => [!p.al ? 'out' : p.st > 6 ? 'hurt' : p.an < 14 && S.t > 0 ? 'jab' : Math.abs(p.vx) > 0.5 ? 'walk' : 'idle', p.f]
+};
+
+/* ---------- 18. Brochazos ----------
+   Todo lo que pisas se pinta de tu color. Gana quien tenga más suelo al acabar. */
+const PAINT_TIME = 45 * 60, PAINT_W = 20;
+const PAINT_PLATS = [[0, MINI_G, 640], [80, 256, 140], [420, 256, 140], [230, 200, 180], [0, 196, 80], [560, 196, 80], [100, 142, 120], [420, 142, 120]];
+const PAINT_TILES = PAINT_PLATS.flatMap(([x, y, w]) => Array.from({ length: w / PAINT_W }, (_, k) => ({ x: x + k * PAINT_W + PAINT_W / 2, y })));
+const PAINT_FROM = PAINT_PLATS.map((q, k) => PAINT_PLATS.slice(0, k).reduce((v, o) => v + o[2] / PAINT_W, 0));
+const paintCount = (S, i) => S.pt.filter(v => v === i + 1).length;
+const PAINTERS = {
+  id: 'paint', name: 'BROCHAZOS', stage: 0, moves: true, button: 'SALTO', hint: 'MOVERTE Y SALTAR', color: '#ffd23c',
+  about: 'PÍNTALO TODO DE TU COLOR',
+  how: ['LO QUE PISAS SE PINTA DE TU COLOR, AUNQUE FUERA DE OTRO.', 'EL CUBO DE PINTURA LO SALPICA TODO ALREDEDOR: ¡CÓGELO!', 'PISA UNA CABEZA PARA ATONTAR. A LOS 45 SEGUNDOS GANA QUIEN TENGA MÁS SUELO.'],
+  init(S) {
+    Object.assign(S, { pt: PAINT_TILES.map(() => 0), bk: { x: 0, y: 0, t: 260 } });          // bk.t > 0: lo que falta para el cubo; -1: está puesto
+    S.p.forEach((p, i) => { p.x = [40, 600, 150, 490][i]; p.y = i > 1 ? 256 : MINI_G; p.f = i % 2 ? -1 : 1; });
+  },
+  step(S, o) {
+    const live = inGame(S);
+    for (const i of live) {
+      const p = S.p[i];
+      walkRunner(S, p, i, o[i], { max: 2.9, jump: 7.3, plats: PAINT_PLATS });
+      if (S.ph || p.gr !== 6) continue;
+      const k = PAINT_PLATS.findIndex(([x, y, w]) => y === p.y && p.x >= x - 5 && p.x <= x + w + 5);
+      if (k < 0) continue;
+      const n = PAINT_FROM[k] + clamp(Math.floor((p.x - PAINT_PLATS[k][0]) / PAINT_W), 0, PAINT_PLATS[k][2] / PAINT_W - 1);
+      if (S.pt[n] !== i + 1) { S.pt[n] = i + 1; miniTell(S, 'brush', i, PAINT_TILES[n].x, PAINT_TILES[n].y); }
+    }
+    if (S.ph) return;
+    for (const i of live) for (const j of live) {
+      const p = S.p[i], q = S.p[j];
+      if (i === j || p.vy < 1.5 || q.st || Math.abs(p.x - q.x) > 17 || Math.abs(p.y - (q.y - 46)) > 9) continue;
+      p.vy = -6.4; q.st = 40; q.vx *= 0.2; miniTell(S, 'stomp', j, q.x, q.y - 46);
+    }
+    if (S.bk.t > 0 && --S.bk.t === 0) { const c = PAINT_TILES[miniInt(S, 0, PAINT_TILES.length - 1)]; Object.assign(S.bk, { x: c.x, y: c.y, t: -1 }); miniTell(S, 'bucket', 0, c.x, c.y - 14); }
+    const i = S.bk.t < 0 ? live.find(n => Math.abs(S.p[n].x - S.bk.x) < 19 && Math.abs(S.p[n].y - S.bk.y) < 34) : undefined;
+    if (i !== undefined) { S.pt = S.pt.map((v, n) => Math.hypot(PAINT_TILES[n].x - S.bk.x, PAINT_TILES[n].y - S.bk.y) < 88 ? i + 1 : v); miniTell(S, 'splotch', i, S.bk.x, S.bk.y - 14); S.bk.t = miniInt(S, 300, 460); }
+    S.p.forEach((p, n) => { if (p.on) p.sc = paintCount(S, n); });
+    const left = PAINT_TIME - S.t;
+    if (left <= 300 && left % 60 === 0 && left > 0) miniTell(S, 'tick');
+    if (left <= 0) endMini(S, p => p.sc);
+  },
+  bot(S, i, mem, lv) {
+    const p = S.p[i];
+    if (S.ph || p.st) return 0;
+    if (S.t >= (mem.next || 0)) {
+      mem.next = S.t + [18, 12, 7, 4][lv] + miniBotRnd(0, 4);
+      const on = PAINT_PLATS.findIndex(([x, y, w]) => y === p.y && p.x >= x - 6 && p.x <= x + w + 6);
+      let best = -1, goal = null;
+      const rate = (x, y, v, n = -1) => { const up = p.y - y; if (up > 72) return; const cost = 14 + Math.abs(x - p.x) + (up > 6 ? 46 : up < -6 ? 34 : 0) - ((x - p.x) * (mem.dir || 0) > 0 ? 18 : 0), s = v / Math.max(8, cost); if (s > best) { best = s; goal = { x, y, n }; } };
+      if (mem.goal && (S.t > mem.till || S.pt[mem.goal.n] === i + 1 && mem.goal.n >= 0)) mem.goal = null;
+      if (!mem.goal) {
+        PAINT_TILES.forEach((c, n) => { if (S.pt[n] !== i + 1) rate(c.x, c.y, (S.pt[n] ? 1.5 : 1) + Math.random() * [1.4, 0.8, 0.4, 0.2][lv], n); });
+        if (S.bk.t < 0) rate(S.bk.x, S.bk.y, 5 + lv * 2);
+        mem.goal = goal; mem.till = S.t + 80;
+      }
+      const g = mem.goal;
+      if (!g) { mem.dir = Math.random() < 0.5 ? -1 : 1; return 0; }
+      const dx = g.x - p.x;
+      mem.dir = Math.abs(dx) < 5 ? 0 : Math.sign(dx);
+      if (p.gr && g.y > p.y + 6 && on > 0) { const [x, , w] = PAINT_PLATS[on]; if (g.x > x - 8 && g.x < x + w + 8) mem.dir = p.x - x < w / 2 && x > 0 || x + w > 639 ? -1 : 1; }      // está debajo: salir por el borde
+      if (p.gr && g.y < p.y - 6 && Math.abs(dx) < 74) mem.hop = S.t + 22;
+      if (p.gr && Math.random() < 0.02 * lv) mem.hop = S.t + 14;
+    }
+    return (mem.dir < 0 ? 1 : mem.dir > 0 ? 2 : 0) | (S.t < mem.hop ? 4 : 0);
+  },
+  ok: S => S.pt.every(v => validIndex(v, SEATS + 1)),
+  act: (S, p) => [p.st > 6 ? 'hurt' : !p.gr ? 'jump' : Math.abs(p.vx) > 0.5 ? 'walk' : 'idle', p.f]
+};
+const MINIS = [CAKE_BOMB, BLUE_CAR, CASH_RAIN, CRAZY_WALL, PADEL, CLIMB, RAFT_FIGHT, STATUES, BOX_TOWER, ROPE_JUMP, DANCE_FLOOR, NEON_BIKES, FISHING, BALLOONS, REMEMBER, LAVA_FLOOR, SNOW_WAR, PAINTERS];
 // Listas de tamaño variable de cada estado: así se revisa lo que llega por la red.
-const MINI_LISTS = { ev: MINI_EVENT, ob: { x: 0, k: 0, m: 0 }, it: { x: 0, y: 0, k: 0, w: 0 }, it2: { x: 0, y: 0, vx: 0, vy: 0, a: 0 }, bl: WALL_BALL };
+const MINI_LISTS = { ev: MINI_EVENT, ob: { x: 0, k: 0, m: 0 }, it: { x: 0, y: 0, k: 0, w: 0 }, it2: { x: 0, y: 0, vx: 0, vy: 0, a: 0 }, bl: WALL_BALL, tr: { x: 0, y: 0, i: 0 }, fi: { x: 0, y: 0, k: 0, m: 0, v: 0 }, sb: { x: 0, y: 0, vx: 0, vy: 0, i: 0 } };
 const miniBotRnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));       // azar de la CPU: solo en quien dirige la partida
 
 /* ---------- Estado de la sala ----------
@@ -14825,7 +15590,7 @@ const mg = {
   view: 'lobby', t: 0, focus: {}, level: 1,
   seats: Array.from({ length: SEATS }, (_, i) => ({ kind: i ? 'bot' : 'human', nick: '', char: [1, 0, 7, 9][i], skin: 0, remote: '', held: '' })),
   game: 0, queue: [], step: 0, fiesta: false, points: [0, 0, 0, 0], gid: 0,
-  S: null, dolls: [], roll: [null, null, null, null], bots: [], at: [], fx: [], seen: new Map(), shake: 0, flash: 0, rank: [0, 0, 0, 0],
+  page: 0, S: null, dolls: [], roll: [null, null, null, null], bots: [], at: [], fx: [], seen: new Map(), shake: 0, flash: 0, rank: [0, 0, 0, 0],
   touch: new Map(), taps: [0, 0, 0, 0], was: {}, keep: 0
 };
 const seatOn = i => mg.seats[i].kind !== 'empty';
@@ -14994,6 +15759,7 @@ function initPartyTouch() {
 
 /* ---------- Marcha de la partida ---------- */
 function startMini(id) {                                    // enseña las reglas
+  if (!mg.fiesta) mg.page = Math.floor(id / PAGE);          // al volver, se sigue en su página
   mg.game = id;
   mg.S = null;
   showParty('intro');
@@ -15026,7 +15792,7 @@ function finishMini() {
   mg.focus.result = 'next';
 }
 function nextMini() {
-  if (!mg.fiesta) { showParty('pick'); mg.focus.pick = 'mini' + mg.game; return; }
+  if (!mg.fiesta) { showParty('pick'); mg.page = Math.floor(mg.game / PAGE); mg.focus.pick = 'mini' + mg.game; return; }
   if (++mg.step < mg.queue.length) startMini(mg.queue[mg.step]);
   else { showParty('final'); mg.focus.final = 'again'; }
 }
@@ -15034,7 +15800,7 @@ function partyBack() {                                      // ESC, ○ o < VOLV
   if (isGuest()) { openPartyPanel(); return; }
   if (mg.view === 'lobby') leaveParty();
   else if (mg.view === 'pick') { showParty('lobby'); mg.focus.lobby = 'go'; }
-  else { mg.S = null; showParty('pick'); mg.focus.pick = 'mini' + mg.game; }
+  else { mg.S = null; showParty('pick'); mg.page = Math.floor(mg.game / PAGE); mg.focus.pick = 'mini' + mg.game; }
 }
 
 /* ---------- Botones de cada vista ---------- */
@@ -15082,7 +15848,10 @@ function stepRolls(now = false) {                           // now: se resuelven
     dressDolls(); saveParty();
   });
 }
-const miniBox = i => ({ x: 12 + i % 3 * 208, y: 50 + Math.floor(i / 3) * 75, w: 200, h: 70 });
+// Nueve tarjetas por página.
+const PAGE = 9, miniBox = i => ({ x: 12 + i % 3 * 208, y: 50 + Math.floor(i % PAGE / 3) * 75, w: 200, h: 70 });
+const miniPages = () => Math.ceil(MINIS.length / PAGE), pageGames = () => MINIS.map((m, i) => i).filter(i => Math.floor(i / PAGE) === mg.page);
+function turnPage(d = 1) { mg.page = (mg.page + d + miniPages()) % miniPages(); }
 function partyItems() {
   const item = (id, x, y, w, h, click, extra = {}) => ({ id, x, y, w, h, click, ...extra }), guest = isGuest(), list = [];
   if (mg.view === 'lobby') {
@@ -15106,11 +15875,12 @@ function partyItems() {
     } else list.push(item('net', 12, 300, 200, 36, openPartyPanel, { label: T('SALA') + ' ' + pn.code, icon: 'link' }));
     return list;
   }
-  if (guest) return [];
+  const page = () => item('page', 484, 280, 144, 38, () => turnPage(), { label: T('VER MÁS') + '  ' + (mg.page + 1) + '/' + miniPages(), icon: 'play' });
+  if (guest) return mg.view === 'pick' ? [page()] : [];
   if (mg.view === 'pick') return [
-    ...MINIS.map((m, i) => { const b = miniBox(i); return item('mini' + i, b.x, b.y, b.w, b.h, () => startSingle(i), { mini: i }); }),
-    item('fiesta', 12, 280, 304, 38, () => startFiesta(4), { label: T('FIESTA: {0} AL AZAR', 4), icon: 'cup', primary: true }),
-    item('all', 324, 280, 304, 38, () => startFiesta(), { label: T('FIESTA: LOS {0}', MINIS.length), icon: 'cup' })
+    ...pageGames().map(i => { const b = miniBox(i); return item('mini' + i, b.x, b.y, b.w, b.h, () => startSingle(i), { mini: i }); }),
+    ...[4, 9, MINIS.length].map((n, k) => item('fiesta' + (k || ''), 12 + k * 156, 280, 150, 38, () => startFiesta(n), { label: T('FIESTA DE {0}', n), icon: 'cup', primary: !k })),
+    page()
   ];
   if (mg.view === 'intro') return [item('go', 400, 284, 228, 48, playMini, { label: T('¡A JUGAR!'), icon: 'play', primary: true })];
   if (mg.view === 'result') return [
@@ -15146,7 +15916,9 @@ function updateParty() {
     if (pointer.clicked) { mg.focus[view] = hit.id; hit.click(); return; }
   }
   if (anyPressed('Escape', 'Backspace')) { partyBack(); return; }
-  const dx = horizontalDir(), dy = verticalDir(), to = at && (dx || dy) && nearestItem(items, at, Math.sign(dx), dx ? 0 : Math.sign(dy));
+  const dx = horizontalDir(), dy = verticalDir(), edge = view === 'pick' && at && at.mini !== undefined && dx && (dx > 0 ? at.x > 400 : at.x < 100);
+  if (edge) { const row = at.mini % PAGE - at.mini % 3 % PAGE; turnPage(Math.sign(dx)); const list = pageGames(), n = list[Math.min(list.length - 1, row + (dx > 0 ? 0 : 2))]; mg.focus.pick = 'mini' + n; return; }      // al llegar al borde, la otra página
+  const to = at && (dx || dy) && nearestItem(items, at, Math.sign(dx), dx ? 0 : Math.sign(dy));
   if (to) mg.focus[view] = to.id;
   else if (confirmPressed() && at) at.click();
 }
@@ -15183,6 +15955,7 @@ function updatePlay() {
     if (p.on) dollFor(S, p, i);
   });
   hearEvents(S);
+  if (def.mute) danceBeat(S);
   updatePartyFx();
   if (!guest && S.ph > 130) finishMini();
 }
@@ -15630,6 +16403,7 @@ function drawPartyFx(c) {
 const CREAM = ['#fffaf0', '#fbe9d2', '#ef4a44', '#efbf72'], MONEY = ['#3f9a57', '#8fd49a', '#d9f5d6'];
 function partyEvent(e, def) {
   const at = { x: e.x }, col = SEAT_COLOR[e.i];
+  if (moreEvent(e, at, col)) return;
   switch (e.k) {
     case 'count': playSound('timeTick', { rate: 1 + (3 - e.v) * 0.1 }); break;
     case 'go': playSound('fight'); playSound('bell'); break;
@@ -15731,7 +16505,8 @@ function drawPartyHud(c, S) {
       const track = w - 72, k2 = p.sc / CLIMB_TOP;
       bx(c, x + 31, y + 17, track, 4, '#2a3758'); bx(c, x + 31, y + 17, half(track * k2), 4, SEAT_COLOR[i]); bx(c, x + 31, y + 17, half(track * k2), 1, 'rgba(255,255,255,0.6)');
       if (!S.ph) type(c, p.sc >= CLIMB_TOP ? T('¡CIMA!') : p.sc + ' m', x + w - 5, y + 15, { align: 'right', color: p.sc >= CLIMB_TOP ? UI.gold : UI.cream });
-    } else for (let h = 0; h < (def.id === 'wall' || def.id === 'raft' ? 3 : S.n < 3 ? 3 : 2); h++) drawHeartIcon(c, x + 31 + h * 11, y + 15, h < p.lv);
+    } else if (def.tag) type(c, def.tag(p, S), x + 31, y + 14, { size: 'm', color: '#ffe9a8' });
+    else for (let h = 0; h < (def.hearts || def.id === 'wall' || def.id === 'raft' ? def.hearts || 3 : S.n < 3 ? 3 : 2); h++) drawHeartIcon(c, x + 31 + h * 11, y + 15, h < p.lv);
     if (S.ph && S.rk[i]) type(c, S.rk[i], x + w - 6, y + 12, { size: 'm', align: 'right', color: S.rk[i] === 1 ? UI.gold : UI.mute });
     c.globalAlpha = 1;
   });
@@ -16427,6 +17202,9 @@ function drawMiniCard(c, id, x, y, w, h) {
   if (id === 1) { c.drawImage(carStrip(0, 0), 0, 0, w, h * 0.7); c.save(); c.translate(0, h * 0.62 - 80); c.scale(0.5, 0.5); loopStrip(c, carStrip(1, 0), t * 0.8, 0, 160); c.restore(); bx(c, 0, h * 0.62, w, h, CAR_TONE[0].road); for (let q = -(t * 2 % 40); q < w; q += 40) bx(c, half(q), h * 0.8, 18, 1.5, 'rgba(255,255,255,0.5)'); }
   else if (id === 4) { const k = h / 215; c.save(); c.translate(w / 2 - 320 * k, h - 352 * k); c.scale(k, k); drawCourt(c, MINI_STILL, false); c.restore(); }
   else if (id === 5) { const cv = climbArt(1, 154), hgt = CLIMB_ROW * 8; for (let q = -1; q < Math.ceil(w / 154); q++) for (let y = -hgt + t * 0.35 % hgt; y < h; y += hgt) c.drawImage(cv, q * 154 + 40, half(y), 154, hgt); }
+  else if (id === 11) { const k = h / 230; c.save(); c.translate(w / 2 - 320 * k, h - 300 * k); c.scale(k, k); putWide(c, neonBack()); c.restore(); }
+  else if (id === 12) { const k = Math.max(h / 250, w / 640); c.save(); c.translate(w / 2 - 320 * k, h * 0.44 - 118 * k); c.scale(k, k); putWide(c, lakeBack(0)); c.restore(); }
+  else if (id === 15) c.drawImage(caveBack(), 160, 120, 1100, 640, 0, 0, w, h);
   else if (id === 6) { const k = h / 180; c.save(); c.translate(w / 2 - 320 * k, h - 320 * k); c.scale(k, k); putWide(c, seaBack(0)); c.restore(); }
   else { const s = m.stage, k = Math.max(h / 200, w / 620); c.save(); c.translate(w / 2 - 320 * k, h - 350 * k); c.scale(k, k); drawStage(c, s, 0); c.restore(); bx(c, 0, 0, w, h, 'rgba(10,10,26,0.25)'); }
   const seats = mg.seats.map((s, i) => i).filter(seatOn), hero = seats[Math.floor(t / 90) % seats.length] || 0, z1 = Math.min(1, h / 98);
@@ -16435,7 +17213,8 @@ function drawMiniCard(c, id, x, y, w, h) {
   if (id === 2) { drawDoll(c, hero, w / 2, h + 10 * z1, 0.85 * z1); for (let i = 0; i < 7; i++) drawBill(c, { x: 10 + i * 53 % (w - 14), y: (t * 0.8 + i * 29) % (h + 16) - 8, bundle: i === 3, rest: false, phase: i === 3 ? 0.2 : t / 8 + i, tilt: 0, life: 99 }); }
   if (id === 3) { drawDoll(c, hero, w * 0.34, h + 10 * z1, 0.85 * z1); const u = t % 70 / 70, q = Math.abs(u * 2 - 1), X = lerp(w * 0.62, w * 0.86, q), Y = lerp(h * 0.62, h * 0.24, q), r = lerp(10, 5, q) * z1; capsule(c, X, Y, X, Y, r + 1.5, UI.ink); capsule(c, X, Y, X, Y, r, SEAT_COLOR[Math.floor(t / 70) % 4]); capsule(c, X - r * 0.3, Y - r * 0.3, X - r * 0.3, Y - r * 0.3, r * 0.3, '#ffffff'); }
   if (id === 4) { const z = h / 98, u = t % 80 / 80, q = Math.abs(u * 2 - 1), X = lerp(w * 0.44, w * 0.94, q), Y = h * 0.52 - Math.sin(q * Math.PI) * h * 0.3; drawDoll(c, hero, w * 0.27, h - 4, 0.72 * z); drawPala(c, w * 0.27 + 19 * z, h - 4 - 57 * z, 0.35 + (u < 0.14 || u > 0.94 ? 0.9 : 0), hero, 0.78 * z); drawPadelBall(c, X, Y, 4.6 * z, false); }
-  if (id > 5) drawNewCard(c, id, w, h, t, hero);
+  if (id > 5 && id < 9) drawNewCard(c, id, w, h, t, hero);
+  if (id > 8) drawMoreCard(c, id, w, h, t, hero);
   if (id === 5) { const z = h / 98, k = Math.floor(t / 48) % 4, r = 13 + (48 - t % 48) * 0.5; [0, 1, 2].forEach(q => drawHold(c, (k + q) % 4, w * 0.5 + (q - 1) * 34 * z + 14 * z, h * 0.34, { size: 1.1 * z })); drawDoll(c, hero, w * 0.5 - 1 * z, h * 0.34 + 57 * z, 0.72 * z, { turn: -0.14 }); c.lineWidth = 4 * z; c.strokeStyle = UI.ink; c.beginPath(); c.arc(w * 0.5 + 14 * z, h * 0.34, r * z, 0, 7); c.stroke(); c.lineWidth = 2 * z; c.strokeStyle = HOLDS[(k + 1) % 4].c; c.stroke(); }
   c.restore();
 }
@@ -16448,7 +17227,7 @@ function drawNewCard(c, id, w, h, t, hero) {
 const MINI_STILL = { hr: 0, t: 0, wt: 0, pl: 0 };
 const climbSpot = i => { const S = mg.S, p = S.p[i], lane = climbLane(S, i); return { x: lane.x + p.vx * CLIMB_COL, y: CLIMB_HAND - (p.sc - p.y) * CLIMB_ROW }; };
 function renderPick(c) {
-  const items = partyItems(), at = mg.focus.pick, guest = isGuest(), cards = MINIS.map((m, i) => ({ id: 'mini' + i, mini: i, ...miniBox(i) }));
+  const items = partyItems(), at = mg.focus.pick, guest = isGuest(), cards = pageGames().map(i => ({ id: 'mini' + i, mini: i, ...miniBox(i) }));
   partyBack2(c, T('ELIGE MINIJUEGO'));
   cards.forEach((b, i) => {
     const m = MINIS[b.mini], on = at === b.id && !guest, k = uiEnter(i, 11), y = b.y - (on ? 2 : 0), art = b.h - 23;
@@ -16464,7 +17243,7 @@ function renderPick(c) {
     c.restore();
   });
   items.filter(b => b.mini === undefined).forEach(b => drawButton(c, b, at === b.id));
-  if (guest) type(c, T('EL ANFITRIÓN ESTÁ ELIGIENDO'), 320, 284, { size: 'l', align: 'center', color: UI.gold, outline: UI.ink });
+  if (guest) type(c, T('EL ANFITRIÓN ESTÁ ELIGIENDO'), 236, 291, { size: 'l', align: 'center', color: UI.gold, outline: UI.ink });
   else type(c, T('PUNTOS POR PUESTO: {0}', MINI_POINTS.slice(0, Math.max(2, seatCount())).join(' · ')), 320, 326, { align: 'center', color: UI.mute });
 }
 function wrapType(c, text, x, y, max, color, size = 's', step = 12) {
@@ -16475,7 +17254,7 @@ function wrapType(c, text, x, y, max, color, size = 's', step = 12) {
 }
 function renderIntro(c) {
   const m = MINIS[mg.game], items = partyItems(), k = uiEnter(0, 14), hr = Math.floor(mg.gid % 3);
-  if (m.id === 'car') { c.drawImage(carStrip(0, hr), 0, 0, 640, 200); loopStrip(c, carStrip(1, hr), game.tick, 40, 160); bx(c, 0, 200, 640, 160, CAR_TONE[hr].road); } else if (m.id === 'padel') drawCourt(c, { ...MINI_STILL, hr }, false); else if (m.id === 'climb') putWide(c, climbHall()); else if (m.id === 'raft') putWide(c, seaBack(hr)); else drawStage(c, m.stage, hr);
+  if (m.id === 'car') { c.drawImage(carStrip(0, hr), 0, 0, 640, 200); loopStrip(c, carStrip(1, hr), game.tick, 40, 160); bx(c, 0, 200, 640, 160, CAR_TONE[hr].road); } else if (m.id === 'padel') drawCourt(c, { ...MINI_STILL, hr }, false); else if (m.id === 'climb') putWide(c, climbHall()); else if (m.id === 'raft') putWide(c, seaBack(hr)); else if (m.id === 'bikes') putWide(c, neonBack()); else if (m.id === 'fish') putWide(c, lakeBack(hr)); else if (m.id === 'lava') putWide(c, caveBack()); else drawStage(c, m.stage, hr);
   veil(c, 'page', pageVeil);
   drawHeader(c, mg.fiesta ? T('FIESTA') + '  ' + (mg.step + 1) + '/' + mg.queue.length : T('MINIJUEGOS'));
   frame2(c, 24, 66, 214, 160, m.color, 2);
@@ -16521,6 +17300,7 @@ function renderResult(c) {
     type(c, names[i], x, 267, { size: 'm', align: 'center', color: SEAT_COLOR[i] === '#2f7bff' ? '#8fbcff' : SEAT_COLOR[i], outline: UI.ink, max: w });
     const p = mg.points[i], extra = !last && mg.rank[i] ? '  (+' + MINI_POINTS[mg.rank[i] - 1] + ')' : '';
     if (last || mg.fiesta) type(c, T(p === 1 ? '1 PUNTO' : '{0} PUNTOS', p) + extra, x, 281, { align: 'center', color: UI.gold, outline: UI.ink });
+    else if (MINIS[mg.game].score && mg.S) type(c, MINIS[mg.game].score(mg.S.p[i], mg.S), x, 281, { align: 'center', color: '#ffe9a8', outline: UI.ink });
     else if (MINIS[mg.game].id === 'padel' && mg.S) type(c, T(mg.S.p[i].sc === 1 ? '1 PUNTO' : '{0} PUNTOS', mg.S.p[i].sc), x, 281, { align: 'center', color: '#eaff7a', outline: UI.ink });
     else if (MINIS[mg.game].id === 'tower' && mg.S) type(c, T('{0} CAJAS', mg.S.p[i].sc), x, 281, { align: 'center', color: '#f8d197', outline: UI.ink });
     else if (MINIS[mg.game].id === 'statue' && mg.S) type(c, mg.S.p[i].ko ? (mg.S.p[i].ko / 60).toFixed(1) + ' s' : Math.round(clamp((mg.S.p[i].x - STATUE.from) / (STATUE.goal - STATUE.from), 0, 1) * 100) + ' %', x, 281, { align: 'center', color: '#ffd0a8', outline: UI.ink });
@@ -16545,7 +17325,7 @@ function drawPartyIcon(c, x, y, zoom = 1) { [[0, 0], [8, 0], [0, 8], [8, 8]].for
 function listenParty() {
   const S = mg.S, play = mg.view === 'play' && S;
   if (play && mg.game === 1 && !game.paused && !S.ph && SOUND_BANK.loops.auto) startLoop('minicar', 'auto', 60); else stopLoop('minicar', 0.4);
-  setMusic(['result', 'final'].includes(mg.view) ? 'victory' : play || mg.view === 'intro' ? STAGES[MINIS[mg.game].stage].id : 'select', mg.view === 'intro' ? 0.6 : 0.8);
+  setMusic(['result', 'final'].includes(mg.view) ? 'victory' : play && MINIS[mg.game].mute ? null : play || mg.view === 'intro' ? STAGES[MINIS[mg.game].stage].id : 'select', mg.view === 'intro' ? 0.6 : 0.8);
 }
 
 (function loadParty() {
@@ -16556,6 +17336,442 @@ function listenParty() {
 })();
 window.addEventListener('pagehide', () => { if (pn.role) closeRoom(); });
 setInterval(pumpParty, 500);
+
+/* =====================================================================
+   Dibujo de los minijuegos 10 a 18
+   ===================================================================== */
+const oval = (c, x, y, rx, ry, color, turn = 0) => { c.fillStyle = color; c.beginPath(); c.ellipse(x, y, rx, ry, turn, 0, Math.PI * 2); c.fill(); };
+const timeBox = (c, frames, x = 320) => { const hot = frames < 600; bx(c, x - 20, 40, 40, 22, UI.ink); bx(c, x - 19, 41, 38, 20, hot ? '#7c1029' : '#182238'); type(c, Math.max(0, Math.ceil(frames / 60)), x, 44, { size: 'l', align: 'center', color: hot ? '#ffd34a' : UI.cream }); };
+const midGap = S => S.n % 2 ? 320 + climbLane(S, S.p.findIndex(p => p.on)).w / 2 : 320;      // hueco entre calles, para no tapar a nadie
+// Rondas jugadas: una pastilla por ronda, arriba en el centro.
+const roundPips = (c, n, total, x = 320) => { const w = total * 11 + 5; bx(c, x - w / 2, 40, w, 11, UI.ink); for (let k = 0; k < total; k++) bx(c, x - w / 2 + 4 + k * 11, 43, 8, 5, k < n ? '#ffd34a' : k === n ? '#ffffff' : '#3a4468'); };
+
+/* ---------- La comba ---------- */
+function drawSkipRope(c, a, x0, x1, hy, low, high) {
+  const cos = Math.cos(a * Math.PI * 2), reach = cos > 0 ? (low - hy) * cos : (hy - high) * cos, n = 34;
+  const at = k => { const u = k / n, s = 1 - (2 * u - 1) ** 2; return [lerp(x0, x1, u), hy + reach * s * (0.75 + 0.25 * s)]; };
+  for (const [w, col] of [[5, UI.ink], [3, '#ffcf4a']]) { c.strokeStyle = col; c.lineWidth = w; c.lineJoin = 'round'; c.beginPath(); for (let k = 0; k <= n; k++) c.lineTo(...at(k)); c.stroke(); }
+  c.strokeStyle = '#e5273c'; c.lineWidth = 3; for (let k = 1; k < n; k += 4) { c.beginPath(); c.moveTo(...at(k)); c.lineTo(...at(k + 1)); c.stroke(); }
+}
+ROPE_JUMP.draw = (c, S, at) => {
+  mgStage(c, S, 0.12);
+  dressFans();
+  const front = S.a > 0.5, n = S.p.filter(p => p.on).length, half2 = Math.max(150, n * 37 + 78), L = 320 - half2, R = 320 + half2, cos = Math.cos(S.a * Math.PI * 2), sway = REDUCED_MOTION ? 0 : Math.sin(S.a * Math.PI * 2) * 0.05;
+  if (cos > 0) { c.globalAlpha = 0.12 + cos * 0.3; oval(c, 320, MINI_G + 2, half2 * 0.72 * cos, 4, '#0a0810'); c.globalAlpha = 1; }
+  const rope = () => drawSkipRope(c, S.a, L + 17, R - 17, 262 + cos * 3, MINI_G + 3, 172);
+  if (!front) rope();
+  [L, R].forEach((x, k) => {
+    if (!game.paused) poseDoll(SEATS + k, 'idle', k ? -1 : 1);
+    groundShadow(c, x, MINI_G + 1, 19, 0.45); drawDoll(c, SEATS + k, x, MINI_G, 0.76, { turn: sway * (k ? -1 : 1) });
+    const hx = x + (k ? -17 : 17), hy = 262 + cos * 3; capsule(c, hx - (k ? -6 : 6), hy + 5, hx, hy, 3.4, UI.ink); capsule(c, hx, hy, hx, hy, 2.4, '#ffd9b0');
+  });
+  S.p.forEach((p, i) => {
+    if (!p.on || p.y > 440) return;
+    const a = at[i];
+    if (p.al) { groundShadow(c, a.x, MINI_G + 1, 15, p.gr ? 0.45 : 0.22); seatRing(c, i, a.x, MINI_G); }
+    drawDoll(c, i, a.x, a.y, 0.6, { turn: !p.al ? S.t * 0.2 : p.st > 0 ? Math.sin(S.t * 0.7) * 0.12 : 0, alpha: p.st > 0 && S.t % 6 < 3 ? 0.6 : 1, squash: p.gr && p.ds > 4 ? 0.92 : 1 });
+    if (!p.al) return;
+    if (p.st > 6) dizzyStars(c, a.x, a.y - 62, S.t);
+    seatMark(c, i, a.x, a.y - 66);
+  });
+  if (front) rope();
+  const text = String(S.k), hot = S.per < 48; bx(c, 292, 40, 56, 26, UI.ink); bx(c, 293, 41, 54, 24, hot ? '#7c1029' : '#182238');
+  type(c, text, 320, 44, { size: 'l', align: 'center', color: '#ffcf4a' }); type(c, T('VUELTAS'), 320, 57, { align: 'center', color: UI.cream, max: 50 });
+};
+
+/* ---------- Señas ← ● → (pista de baile y ¿te acuerdas?) ---------- */
+const SIGNS = [{ c: '#ff5fa8', hi: '#ffc2de', lo: '#8f1d58', t: '←' }, { c: '#ffc93c', hi: '#fff3c4', lo: '#a8650c', t: '●' }, { c: '#2fc8f0', hi: '#c8f6ff', lo: '#0c5f86', t: '→' }];
+function drawSignal(c, k, x, y, s, on = true) {              // pintada una vez por tamaño
+  s = Math.round(s);
+  const cv = uiArt('signal' + k + on + s, s * 2 + 8, s * 2 + 8, t => { t.scale(2, 2); paintSignal(t, k, s / 2 + 2, s / 2 + 2, s, on); });
+  c.drawImage(cv, x - s / 2 - 2, y - s / 2 - 2, s + 4, s + 4);
+}
+function paintSignal(c, k, x, y, s, on) {
+  const g = SIGNS[k], u = s / 12;
+  bx(c, x - s / 2 - 1.5, y - s / 2 - 1.5, s + 3, s + 3, UI.ink);
+  bx(c, x - s / 2, y - s / 2, s, s, on ? g.c : '#222c4a'); bx(c, x - s / 2, y - s / 2, s, Math.max(1, u), on ? g.hi : '#3a4870'); bx(c, x - s / 2, y + s / 2 - u * 1.4, s, u * 1.4, on ? g.lo : '#141c33');
+  const ink = on ? '#ffffff' : '#5a6890', d = [1, 0, -1][k];
+  if (k === 1) { oval(c, x, y, u * 3.1, u * 3.1, on ? UI.ink : 'rgba(0,0,0,0)'); oval(c, x, y, u * 2.5, u * 2.5, ink); return; }
+  const arrow = (grow, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(x - d * (u * 3.6 + grow * 1.5), y); c.lineTo(x + d * grow, y - u * 3.6 - grow * 1.3); c.lineTo(x + d * grow, y + u * 3.6 + grow * 1.3); c.fill(); c.fillRect(Math.min(x, x + d * (u * 3.2 + grow)), y - u * 1.3 - grow, u * 3.2 + grow, u * 2.6 + grow * 2); };
+  if (on) arrow(1.2, UI.ink);
+  arrow(0, ink);
+}
+
+/* ---------- Pista de baile ---------- */
+// El club, pintado una vez por compás: sus luces cambian con el ritmo y el móvil no lo dibuja entero en cada imagen.
+const danceHall = { cv: null, key: '' };
+function drawDanceHall(c, S) {
+  const h = danceHall, key = mg.gid + '/' + Math.floor(S.t / DANCE.beat);
+  if (!h.cv) { h.cv = document.createElement('canvas'); h.cv.width = 1280; h.cv.height = 720; }
+  if (h.key !== key) { h.key = key; const t = h.cv.getContext('2d'); t.setTransform(2, 0, 0, 2, 0, 0); drawStage(t, DANCE_FLOOR.stage, S.hr); }
+  c.save();
+  if (touchPlay()) { c.translate(320, MINI_G); c.scale(1.14, 1.14); c.translate(-320, -MINI_G); }
+  c.drawImage(h.cv, 0, 0, 640, 360);
+  c.restore();
+  bx(c, -60, -20, 760, 400, 'rgba(10,10,26,0.42)');
+}
+DANCE_FLOOR.draw = (c, S, at) => {
+  drawDanceHall(c, S);
+  const song = danceNotes(S), beat = REDUCED_MOTION ? 0 : 1 - (S.t % DANCE.beat + DANCE.beat) % DANCE.beat / DANCE.beat, Y = DANCE.y, top = 40;
+  S.p.forEach((p, i) => {
+    if (!p.on) return;
+    const { x } = climbLane(S, i), W = 112, L = x - W / 2, hot = danceTimes(p);
+    bx(c, L - 3, top, W + 6, Y - top + 22, UI.ink); bx(c, L - 2, top, W + 4, Y - top + 20, SEAT_COLOR[i]); bx(c, L, top, W, Y - top + 18, '#0e1328');
+    if (hot > 1) { c.globalAlpha = 0.03 * hot + beat * 0.04; bx(c, L, top, W, Y - top + 18, ['', '', '#ffd34a', '#ff8f1f', '#ff3b9a'][hot]); c.globalAlpha = 1; }
+    for (let b = Math.ceil(S.t / DANCE.beat); b < (S.t + DANCE.fall) / DANCE.beat; b++) bx(c, L, Y - (b * DANCE.beat - S.t) * 3.03, W, 1, b % 4 ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.22)');
+    for (let k = 0; k < 3; k++) {
+      const X = x + (k - 1) * 34, held = p.jb >> (k / 2) & 1 && k !== 1 || k === 1 && S.in[i] & 4;
+      c.globalAlpha = held ? 0.3 : 0.1; bx(c, X - 14, top, 28, Y - top + 14, SIGNS[k].c); c.globalAlpha = 1;
+      drawSignal(c, k, X, Y, held ? 26 : 28 + beat * 1.5, held);
+    }
+    bx(c, L, Y - 0.5 - 17, W, 1, 'rgba(255,255,255,0.35)'); bx(c, L, Y + 16, W, 1, 'rgba(255,255,255,0.35)');
+    for (let n = p.bx; n < song.length; n++) { const y = Y - (song[n].t - S.t) * 3.03; if (y < top + 12) break; drawSignal(c, song[n].k, x + (song[n].k - 1) * 34, half(Math.min(y, Y + 12)), 24); }
+    // tarima, bailarín y racha
+    for (let k = 0; k < 3; k++) { const lit = (Math.floor(S.t / DANCE.beat) + k + i) % 3 === 0 && S.t > 0; bx(c, L + k * 38 - 1, 322, 38, 16, UI.ink); bx(c, L + k * 38, 323, 36, 14, lit ? SIGNS[k].c : SEAT_DARK[i]); bx(c, L + k * 38, 323, 36, 2, 'rgba(255,255,255,0.4)'); }
+    const hop = p.an < 14 && p.ak ? Math.sin(p.an / 14 * Math.PI) * 9 : beat * 2;
+    groundShadow(c, x, 325, 14, 0.4);
+    drawDoll(c, i, x, 325 - hop, 0.54, { turn: p.st > 0 ? Math.sin(p.st * 0.9) * 0.14 : 0 });
+    if (p.lv > 1) { type(c, p.lv, L + 17, 296, { size: 'l', align: 'center', color: ['', '#ffffff', '#ffd34a', '#ff8f1f', '#ff5fd2'][hot], outline: UI.ink }); type(c, T('RACHA'), L + 17, 311, { align: 'center', color: UI.cream, outline: UI.ink, max: 40 }); }
+    if (hot > 1) type(c, 'x' + hot, L + W - 17, 298, { size: 'l', align: 'center', color: ['', '', '#ffd34a', '#ff8f1f', '#ff5fd2'][hot], outline: UI.ink });
+    seatMark(c, i, x, 58, false);
+  });
+};
+
+/* ---------- Motos de neón ---------- */
+const neonBack = () => wideArt('neon', t => {
+  const { x, y, cols, rows, cell } = BIKE, w = cols * cell, h = rows * cell, rnd = cupRand(17);
+  for (let k = -20; k < 380; k += 4) bx(t, -60, k, 760, 4, 'rgb(' + mixRgb([10, 10, 32], [30, 10, 48], (k + 20) / 400).map(Math.round).join() + ')');
+  for (let i = 0; i < 150; i++) bx(t, rnd() * 760 - 60, rnd() * 400 - 20, 1, 1, i % 3 ? '#2c3470' : '#5a4aa0');
+  bx(t, x, y, w, h, '#0a0f26');
+  for (let k = 0; k <= cols; k++) bx(t, x + k * cell - 0.25, y, k % 4 ? 0.5 : 1, h, k % 4 ? '#16204a' : '#22306c'); for (let k = 0; k <= rows; k++) bx(t, x, y + k * cell - 0.25, w, k % 4 ? 0.5 : 1, k % 4 ? '#16204a' : '#22306c');
+});
+function drawTrail(c, pts, i, k = 1) {
+  if (pts.length < 2) return;
+  c.lineJoin = 'miter'; c.lineCap = 'square';
+  for (const [w, col, a] of [[9, SEAT_COLOR[i], 0.22], [5.5, SEAT_COLOR[i], 0.9], [1.6, '#ffffff', 0.85]]) { c.globalAlpha = a; c.strokeStyle = col; c.lineWidth = w * k; c.beginPath(); pts.forEach(q => c.lineTo(q[0], q[1])); c.stroke(); }
+  c.globalAlpha = 1; c.lineCap = 'butt';
+}
+function drawBike(c, i, x, y, vx, vy, fast, k = 1) {
+  c.save(); c.translate(x, y); c.rotate(Math.atan2(vy, vx)); c.scale(k, k);
+  if (fast) { c.globalAlpha = 0.7; bx(c, -21, -2, 10, 4, '#ffffff'); bx(c, -25 - S4(game.tick), -1, 8, 2, '#ffd34a'); c.globalAlpha = 1; }
+  bx(c, -11, -5, 22, 10, UI.ink); bx(c, -10, -4, 20, 8, SEAT_COLOR[i]); bx(c, -10, -4, 20, 2, 'rgba(255,255,255,0.5)'); bx(c, 7, -3, 3, 6, '#fff3c4'); bx(c, -10, -3, 3, 6, '#ff3b46');
+  c.restore();
+  const s = mg.seats[i], r = 8 * k;
+  bx(c, x - r - 1, y - r - 1, r * 2 + 2, r * 2 + 2, UI.ink); bx(c, x - r, y - r, r * 2, r * 2, SEAT_DARK[i]); cupFace(c, s.char, s.skin, half(x - r), half(y - r), r * 2);
+}
+const S4 = t => t % 4 * 1.5;
+NEON_BIKES.draw = (c, S, at) => {
+  putWide(c, neonBack());
+  const { x, y, cols, rows, cell } = BIKE, e = bikeEdge(S), warn = !S.wt && S.t - S.t0 > 960, w = cols * cell, h = rows * cell, pulse = REDUCED_MOTION ? 0.6 : 0.5 + Math.sin(S.t / 7) * 0.3;
+  if (e) { c.globalAlpha = 0.5; const d = e * cell; bx(c, x, y, w, d, '#8a1450'); bx(c, x, y + h - d, w, d, '#8a1450'); bx(c, x, y + d, d, h - d * 2, '#8a1450'); bx(c, x + w - d, y + d, d, h - d * 2, '#8a1450'); c.globalAlpha = 1; }
+  const d = e * cell; for (const [lw, col, a] of [[9, warn ? '#ff3b9a' : '#39f0ff', 0.18 + (warn ? pulse * 0.2 : 0)], [3, warn ? '#ff3b9a' : '#39f0ff', 1], [1, '#ffffff', 0.9]]) { c.globalAlpha = a; c.strokeStyle = col; c.lineWidth = lw; c.strokeRect(x + d - 1, y + d - 1, w - d * 2 + 2, h - d * 2 + 2); } c.globalAlpha = 1;
+  const pts = [[], [], [], []];
+  for (const q of S.tr) pts[q.i].push([bikePx(q.x), bikePy(q.y)]);
+  S.p.forEach((p, i) => { if (p.on && p.al) { pts[i].push([at[i].x, at[i].y]); drawTrail(c, pts[i], i); } });
+  S.p.forEach((p, i) => {
+    if (!p.on || !p.al) return;
+    drawBike(c, i, at[i].x, at[i].y, p.vx, p.vy, p.ds > 0);
+    if (S.t - S.t0 < 90 || S.t < 60) { seatMark(c, i, at[i].x, at[i].y - 16); for (let k = 1; k < 4; k++) oval(c, at[i].x + p.vx * (14 + k * 9), at[i].y + p.vy * (14 + k * 9), 2, 2, SEAT_COLOR[i]); }
+    bx(c, half(at[i].x) - 9, at[i].y + 11, 18, 3, UI.ink); bx(c, half(at[i].x) - 8, at[i].y + 12, half(16 * (1 - p.cd / BIKE.charge)), 1, p.cd ? '#8d7bd0' : '#fff3c4');
+  });
+  roundPips(c, S.rd + (S.wt || S.ph ? 1 : 0), ROUNDS, 320);
+};
+
+/* ---------- Día de pesca ---------- */
+const lakeBack = hr => wideArt('lake' + hr, t => {
+  const o = PADEL_TONE[hr], tone = SEA_TONE[hr], rnd = cupRand(29), Y = 118;
+  paintSky(t, o.sky, Y);
+  const sx = [540, 90, 540][hr]; t.globalAlpha = 0.25; oval(t, sx, 62, 25, 25, '#fff3c4'); t.globalAlpha = 1; oval(t, sx, 62, 16, 16, ['#fff6cf', '#ffe08a', '#e8ecff'][hr]);
+  for (let x = -60; x < 700; x += 2) { const h = 14 + Math.sin(x / 90) * 10 + Math.sin(x / 27) * 3; bx(t, x, Y - h, 2, h, o.hill); }
+  const a = rgb(['#2fb4dc', '#8a5aa0', '#1d4488'][hr]), b = rgb(['#0a3f7a', '#2a1a52', '#060d2c'][hr]);
+  for (let y = Y; y < 380; y += 2) bx(t, -60, y, 760, 2, 'rgb(' + mixRgb(a, b, Math.round((y - Y) / 220 * 14) / 14).map(Math.round).join() + ')');
+  t.globalAlpha = 0.07; for (let k = 0; k < 9; k++) { const x = k * 88 - 40; t.fillStyle = '#ffffff'; t.beginPath(); t.moveTo(x, Y); t.lineTo(x + 26, Y); t.lineTo(x - 30, 330); t.lineTo(x - 80, 330); t.fill(); } t.globalAlpha = 1;
+  t.fillStyle = ['#d9b878', '#8a5f6c', '#2c3150'][hr]; t.beginPath(); t.moveTo(-60, 390); for (let x = -60; x <= 700; x += 8) t.lineTo(x, 330 + Math.sin(x / 48) * 5 + Math.sin(x / 17) * 2); t.lineTo(700, 390); t.fill();
+  for (let k = 0; k < 26; k++) { const x = rnd() * 740 - 50, n = 3 + rnd() * 6; for (let j = 0; j < n; j++) bx(t, x + Math.sin(j * 1.1 + k) * 3, 332 - j * 6, 3, 7, ['#2f9a5c', '#1f7a4c', '#4fc07a'][k % 3]); }
+  for (let k = 0; k < 14; k++) { const x = rnd() * 740 - 50; oval(t, x, 336, 7 + rnd() * 9, 4 + rnd() * 4, UI.ink); oval(t, x, 335.5, 6 + rnd() * 8, 3.4 + rnd() * 3.5, ['#8b93a0', '#6f7889', '#a6aebb'][k % 3]); }
+  bx(t, -60, Y - 1, 760, 2, tone[2]);
+});
+function drawFish(c, k, x, y, d, t, z = 1) {                 // d: hacia dónde nada
+  c.save(); c.translate(half(x), half(y)); c.scale(d * z, z);
+  const w = Math.sin(t / 5 + x / 30) * 2.4;
+  if (k < 3) {
+    const [L, H, col, hi, lo] = [[10, 4.5, '#b9cbe6', '#f2f8ff', '#5f7ba8'], [14, 8, '#ff9d5c', '#ffd9a8', '#b8501f'], [12, 7, '#ffd23c', '#fff6c0', '#c07a08']][k];
+    for (const [g, cc] of [[1.3, UI.ink], [0, lo]]) { c.fillStyle = cc; c.beginPath(); c.moveTo(-L * 0.6 + g * 2, 0); c.lineTo(-L * 1.45 - g, -H * 0.85 - g + w); c.lineTo(-L * 1.45 - g, H * 0.85 + g + w); c.fill(); }
+    oval(c, 0, 0, L + 1.3, H + 1.3, UI.ink); oval(c, 0, 0, L, H, col); oval(c, 1, -H * 0.38, L * 0.7, H * 0.4, hi); bx(c, -L * 0.2, -H - 1, L * 0.7, 2, lo);
+    oval(c, L * 0.55, -H * 0.15, 2.1, 2.1, '#ffffff'); bx(c, L * 0.55, -H * 0.15 - 1, 2, 2, UI.ink);
+    if (k === 2) { const s = t % 40; if (s < 12) { bx(c, -4, -H - 6, 1.5, 7, '#ffffff'); bx(c, -7, -H - 3.2, 7, 1.5, '#ffffff'); } }
+  } else if (k === 3) {
+    for (let j = -2; j < 3; j++) for (let n = 0; n < 5; n++) bx(c, j * 4 + Math.sin(t / 8 + n + j) * 1.6 - 0.75, 2 + n * 3.4, 1.8, 3.4, n % 2 ? '#ff9adf' : '#e85fd0');
+    c.fillStyle = UI.ink; c.beginPath(); c.arc(0, 2, 11.5, Math.PI, 0); c.fill(); c.fillStyle = '#ff7ad8'; c.beginPath(); c.arc(0, 2, 10, Math.PI, 0); c.fill(); oval(c, -3, -3, 4, 2, '#ffd0f4');
+  } else {
+    bx(c, -7, -10, 10, 14, UI.ink); bx(c, -7, 1, 17, 9, UI.ink); bx(c, -6, -9, 8, 12, '#7a5a3a'); bx(c, -6, 2, 15, 5, '#7a5a3a'); bx(c, -6, 7, 15, 2, '#3d2b1c'); bx(c, -6, -9, 8, 2.5, '#a8825a');
+  }
+  c.restore();
+}
+function drawBoat(c, i, x, y) {
+  c.fillStyle = UI.ink; c.beginPath(); c.moveTo(x - 37, y - 9); c.lineTo(x + 37, y - 9); c.lineTo(x + 27, y + 8); c.lineTo(x - 27, y + 8); c.fill();
+  c.fillStyle = SEAT_COLOR[i]; c.beginPath(); c.moveTo(x - 35, y - 7); c.lineTo(x + 35, y - 7); c.lineTo(x + 26, y + 6.5); c.lineTo(x - 26, y + 6.5); c.fill();
+  bx(c, x - 36, y - 8, 72, 3, '#f0c184'); bx(c, x - 31, y - 1, 62, 1.5, '#ffffff'); bx(c, x - 27, y + 4, 54, 2.5, SEAT_DARK[i]);
+}
+FISHING.draw = (c, S, at) => {
+  putWide(c, lakeBack(S.hr));
+  const wave = x => REDUCED_MOTION ? 0 : Math.sin(S.t / 26 + x / 60) * 1.6;
+  for (const f of S.fi) drawFish(c, f.k, f.x, FISH_TOP + f.y + (f.k === 3 ? Math.sin(S.t / 16 + f.y) * 3 : 0), Math.sign(f.v) || 1, S.t);
+  S.p.forEach((p, i) => {
+    if (!p.on) return;
+    const cx = climbLane(S, i).x, x = p.x, y = 118 + wave(cx), hook = FISH_TOP + at[i].y, load = fishLoad(p), shock = p.st > 0;
+    drawDoll(c, i, cx - 20, y - 7, 0.5, { turn: shock ? Math.sin(S.t) * 0.1 : 0 });
+    capsule(c, cx - 7, y - 26, x, y - 40, 1.7, UI.ink); capsule(c, cx - 7, y - 26, x, y - 40, 0.8, '#c98a4b');
+    bx(c, x - 0.75, y - 40, 1.5, hook - y + 40, shock && S.t % 6 < 3 ? '#ffe94a' : '#f2f6ff');
+    drawBoat(c, i, cx - 8, y);
+    load.forEach((k, n) => { c.save(); c.translate(x, hook + 9 + n * 9); c.rotate((n % 2 ? 0.5 : -0.5) + Math.PI / 2 * -1); drawFish(c, k, 0, 0, 1, S.t + n * 9, 0.72); c.restore(); });
+    capsule(c, x, hook - 4, x, hook + 3, 2.6, UI.ink); capsule(c, x, hook - 4, x, hook + 3, 1.6, '#e8edf8'); capsule(c, x, hook + 3, x + 4, hook + 1, 1.2, '#e8edf8'); oval(c, x, hook - 6, 3.6, 3.6, UI.ink); oval(c, x, hook - 6, 2.6, 2.6, SEAT_COLOR[i]);
+    if (shock) { c.strokeStyle = '#ffe94a'; c.lineWidth = 2; for (let k = 0; k < 3; k++) { const a = S.t * 0.9 + k * 2.1; c.beginPath(); c.moveTo(x, hook); c.lineTo(x + Math.cos(a) * 9, hook + Math.sin(a) * 9); c.lineTo(x + Math.cos(a + 0.5) * 17, hook + Math.sin(a + 0.5) * 17); c.stroke(); } }
+    for (let k = 0; k < 3; k++) { oval(c, cx - 58, y - 28 + k * 8, 3.4, 3.4, UI.ink); oval(c, cx - 58, y - 28 + k * 8, 2.3, 2.3, k < load.length ? '#ffd34a' : '#4a5a80'); }
+    seatMark(c, i, cx - 20, y - 56, false);
+  });
+  timeBox(c, FISH_TIME - Math.max(0, S.t), midGap(S));
+};
+
+/* ---------- Infla y reza ---------- */
+function drawBalloon(c, x, y, size, i, tense, t) {            // y = boquilla
+  const r = 6 + size * 0.122, k = tense && !REDUCED_MOTION ? Math.sin(t * 1.7) * (1 + tense * 1.6) : 0, X = x + k, cy = y - r * 1.12 - 3;
+  c.fillStyle = UI.ink; c.beginPath(); c.moveTo(X, y - 6); c.lineTo(X - 5, y + 2); c.lineTo(X + 5, y + 2); c.fill(); c.fillStyle = SEAT_DARK[i]; c.beginPath(); c.moveTo(X, y - 5); c.lineTo(X - 3.4, y + 1); c.lineTo(X + 3.4, y + 1); c.fill();
+  oval(c, X, cy, r + 1.6, r * 1.12 + 1.6, UI.ink); oval(c, X, cy, r, r * 1.12, tense && t % 8 < 4 ? '#ffffff' : SEAT_COLOR[i]);
+  c.globalAlpha = 0.25; oval(c, X + r * 0.18, cy + r * 0.25, r * 0.72, r * 0.76, SEAT_DARK[i]); c.globalAlpha = 0.8; oval(c, X - r * 0.36, cy - r * 0.42, r * 0.2, r * 0.32, '#ffffff', 0.5); c.globalAlpha = 1;
+  if (tense) for (const s of [-1, 1]) { c.strokeStyle = '#ff5a55'; c.lineWidth = 2; c.beginPath(); c.arc(X, cy, r + 6 + t % 6, s > 0 ? -0.5 : Math.PI - 0.5, s > 0 ? 0.5 : Math.PI + 0.5); c.stroke(); }
+}
+BALLOONS.draw = (c, S, at) => {
+  mgStage(c, S, 0.2);
+  S.p.forEach((p, i) => {
+    if (!p.on) return;
+    const { x } = climbLane(S, i), tense = p.gr && p.x >= p.jb && !S.wt ? clamp((p.x - p.jb) / Math.max(1, p.bx - p.jb), 0.1, 1) : 0;
+    groundShadow(c, x, MINI_G + 1, 20, 0.45); seatRing(c, i, x, MINI_G, 21);
+    drawDoll(c, i, x, MINI_G, 0.66, { turn: tense ? Math.sin(S.t * 1.3) * 0.03 : 0, squash: p.vx > 0.3 ? 1 + Math.sin(S.t / 3) * 0.02 : 1 });
+    if (p.gr) { bx(c, x - 1, MINI_G - 84, 2, 16, UI.ink); drawBalloon(c, x, MINI_G - 84, at[i].x, i, tense, S.t); }
+    else if (p.an < 200) for (let k = 0; k < 4; k++) bx(c, x - 24 + k * 14, MINI_G - 3 - (k % 2) * 2, 6, 3, SEAT_COLOR[i]);
+    seatMark(c, i, x, MINI_G + 13, false);
+    if (S.wt || S.ph) { const text = p.gr ? '+' + p.ak : T('¡PUM!'); type(c, text, x, 62, { size: 'l', align: 'center', color: p.gr && p.ak ? '#ffd34a' : '#ff8a80', outline: UI.ink }); }
+  });
+  roundPips(c, S.rd + (S.wt || S.ph ? 1 : 0), BALLOON.rounds, midGap(S));
+  const k = clamp(S.tm / BALLOON.time, 0, 1), mx = midGap(S); bx(c, mx - 31, 53, 62, 7, UI.ink); bx(c, mx - 30, 54, half(60 * k), 5, S.tm < 180 ? '#ff5a55' : '#6fdc8c');
+};
+
+/* ---------- ¿Te acuerdas? ---------- */
+REMEMBER.draw = (c, S, at) => {
+  mgStage(c, S, 0.5);
+  const pace = recallPace(S), t = S.gt - 30, n = Math.floor(t / pace), live = S.g === 0 && S.t >= 0 && t >= 0 && n < S.ln && t % pace < pace - 5, end = S.g === 2 || S.ph > 0;
+  bx(c, 214, 42, 212, 128, UI.ink); bx(c, 216, 44, 208, 124, REMEMBER.color); bx(c, 218, 46, 204, 120, '#10172a'); for (let y = 48; y < 166; y += 4) bx(c, 218, y, 204, 1, 'rgba(255,255,255,0.03)');
+  if (S.g === 0) {
+    type(c, T('RONDA {0}', S.rd + 1), 320, 51, { align: 'center', color: UI.gold });
+    if (live) { const u = t % pace, z = REDUCED_MOTION ? 74 : 74 + Math.max(0, 6 - u) * 2.5; c.globalAlpha = 0.18; oval(c, 320, 106, 62, 50, SIGNS[S.sq[n]].c); c.globalAlpha = 1; drawSignal(c, S.sq[n], 320, 107, z); }
+    else if (t < 0) type(c, T('MEMORIZA'), 320, 98, { size: 'l', align: 'center', color: UI.cream, max: 190 });
+    for (let k = 0; k < S.ln; k++) { const x = 320 + (k - (S.ln - 1) / 2) * 13; bx(c, x - 4, 154, 8, 7, UI.ink); bx(c, x - 3, 155, 6, 5, k <= n && t >= 0 ? '#ffffff' : '#3a4870'); }
+  } else if (!end) {
+    const full = S.ln * 44 + 70, k = clamp(1 - S.gt / full, 0, 1);
+    type(c, T('¡TE TOCA!'), 320, 66, { size: 'l', align: 'center', color: UI.gold, max: 190 });
+    [0, 1, 2].forEach(q => drawSignal(c, q, 320 + (q - 1) * 44, 110, 32));
+    bx(c, 239, 146, 162, 10, UI.ink); bx(c, 240, 147, 160, 8, '#2a2038'); bx(c, 240, 147, half(160 * k), 8, k < 0.3 ? '#ff5a55' : '#b9a1ff');
+  } else {
+    type(c, T('LA SERIE ERA'), 320, 53, { align: 'center', color: UI.gold, max: 190 });
+    const per = 6; for (let k = 0; k < S.ln; k++) { const row = Math.floor(k / per), cnt = Math.min(per, S.ln - row * per); drawSignal(c, S.sq[k], 320 + (k % per - (cnt - 1) / 2) * 32, (S.ln > per ? 92 : 108) + row * 36, 26); }
+  }
+  S.p.forEach((p, i) => {
+    if (!p.on || !p.al && S.t - p.ko > 60) return;
+    const { x } = climbLane(S, i), w = S.ln * 10 + 6;
+    groundShadow(c, x, MINI_G + 1, 20, 0.45); seatRing(c, i, x, MINI_G, 22);
+    drawDoll(c, i, x, MINI_G - (p.an < 14 && p.f === 2 && S.g === 1 ? Math.sin(p.an / 14 * Math.PI) * 10 : 0), 0.76, { turn: p.st > 0 ? Math.sin(p.st * 0.6) * 0.1 : 0 });
+    if (p.st > 6) dizzyStars(c, x, MINI_G - 78, S.t);
+    seatMark(c, i, x, MINI_G + 13, false);
+    if (S.g === 0 && !S.ph) return;
+    bx(c, x - w / 2 - 1, 212, w + 2, 15, UI.ink); bx(c, x - w / 2, 213, w, 13, !p.gr ? '#7c1029' : p.ds ? '#1f6e3e' : '#182238');
+    for (let k = 0; k < S.ln; k++) { const q = x - w / 2 + 4 + k * 10; bx(c, q, 216, 8, 7, k < p.bx ? (end ? SIGNS[S.sq[k]].c : '#ffffff') : !p.gr && k === p.bx ? '#ff5a55' : '#3a4870'); }
+    if (p.ds) type(c, p.ds, x, 198, { size: 'm', align: 'center', color: p.ds === 1 ? '#ffd34a' : '#cfe8d8', outline: UI.ink });
+  });
+};
+
+/* ---------- El suelo es lava ---------- */
+const caveBack = () => wideArt('cave', t => {
+  const rnd = cupRand(41);
+  for (let y = -20; y < 380; y += 3) bx(t, -60, y, 760, 3, 'rgb(' + mixRgb([28, 14, 40], [142, 40, 28], clamp((y - 40) / 300, 0, 1) ** 1.6).map(Math.round).join() + ')');
+  for (let k = 0; k < 70; k++) { const x = rnd() * 760 - 60, y = rnd() * 300, r = 14 + rnd() * 40; t.globalAlpha = 0.18; oval(t, x, y, r, r * 0.6, k % 2 ? '#12081c' : '#6a2230'); } t.globalAlpha = 1;
+  const spike = (x, w, h, up, col) => { t.fillStyle = col; t.beginPath(); t.moveTo(x - w, up ? 390 : -20); t.lineTo(x + w, up ? 390 : -20); t.lineTo(x + w * 0.1, up ? 390 - h : -20 + h); t.fill(); };
+  for (let x = -60; x < 700; x += 30) { const h = 60 + rnd() * 60; spike(x, 26, h, false, '#170b20'); spike(x - 5, 9, h * 0.8, false, '#2b1530'); }
+  for (let x = -60; x < 700; x += 46) { spike(x, 34, 90 + rnd() * 70, true, '#2a0f1c'); }
+});
+const lavaTile = k => uiArt('lavaTile' + k, 76, 40, t => {
+  t.scale(2, 2); t.translate(2, 1); const w = LAVA.w - 1, hot = [['#8f8a99', '#c9c4d2', '#54505f'], ['#a8806a', '#e0b090', '#5f3f34'], ['#d86a34', '#ffb060', '#7a2a14']][k];
+  bx(t, -1, -0.5, w + 2, 16.5, UI.ink); bx(t, 0, 0.5, w, 14.5, hot[0]); bx(t, 0, 0.5, w, 3, hot[1]); bx(t, 0, 12, w, 3, hot[2]); bx(t, 5, 6, 6, 1, hot[2]); bx(t, 22, 8, 5, 1, hot[2]); bx(t, 14, 5, 3, 1, hot[1]);
+  if (k) { t.strokeStyle = k > 1 ? '#fff0a0' : UI.ink; t.lineWidth = 1; t.beginPath(); t.moveTo(6, 1); t.lineTo(12, 6); t.lineTo(9, 10); t.lineTo(15, 15); t.moveTo(12, 6); t.lineTo(20, 5); if (k > 1) { t.moveTo(28, 1); t.lineTo(23, 7); t.lineTo(27, 15); t.moveTo(23, 7); t.lineTo(20, 5); } t.stroke(); }
+});
+LAVA_FLOOR.draw = (c, S, at) => {
+  putWide(c, caveBack());
+  drawWaves(c, S, 306, '#a01f1a', 34, 4); drawWaves(c, S, 315, '#e8481c', -27, 3);
+  S.tl.forEach((v, k) => {
+    if (v >= LAVA.gone) return;
+    const x = LAVA.x + k % LAVA.n * LAVA.w, y = LAVA.ys[Math.floor(k / LAVA.n)], u = v / LAVA.hold, shake = u > 0.35 && !REDUCED_MOTION ? Math.sin(S.t * 1.9 + k) * u * 1.3 : 0;
+    c.drawImage(lavaTile(u > 0.55 ? 2 : u > 0 ? 1 : 0), half(x - 1.5 + shake), y - 0.5 + (u > 0 ? 1 : 0), 38, 20);
+  });
+  S.p.forEach((p, i) => {
+    if (!p.on || !p.al) return;
+    const a = at[i];
+    if (p.gr) { groundShadow(c, a.x, a.y + 1, 14, 0.42); seatRing(c, i, a.x, a.y); }
+    drawDoll(c, i, a.x, a.y, 0.5, { alpha: p.st > 8 && S.t % 6 < 3 ? 0.6 : 1 });
+    if (p.st > 6) dizzyStars(c, a.x, a.y - 50, S.t);
+    seatMark(c, i, a.x, a.y - 54);
+  });
+  drawWaves(c, S, LAVA.y - 2, '#ff8a1f', 23, 3); drawWaves(c, S, LAVA.y + 6, '#ffc93c', -37, 2.5); drawWaves(c, S, LAVA.y + 14, '#ff8a1f', 29, 2);
+  if (!REDUCED_MOTION) for (let k = 0; k < 14; k++) { const u = (S.t * (0.006 + k % 3 * 0.002) + k * 0.37) % 1; c.globalAlpha = (1 - u) * 0.9; bx(c, half(k * 47 + 10 + Math.sin(S.t / 30 + k) * 8), half(322 - u * 150), 2, 2, k % 2 ? '#ffd34a' : '#ff8a1f'); }
+  c.globalAlpha = 1;
+  roundPips(c, S.rd + (S.wt || S.ph ? 1 : 0), ROUNDS);
+};
+
+/* ---------- Guerra de nieve ---------- */
+const snowGround = () => wideArt('snowGround', t => {
+  const rnd = cupRand(12);
+  t.fillStyle = '#8fb4d8'; t.beginPath(); t.moveTo(-60, 390); for (let x = -60; x <= 700; x += 6) t.lineTo(x, MINI_G - 5 + Math.sin(x / 37) * 1.5); t.lineTo(700, 390); t.fill();
+  t.fillStyle = '#eef6ff'; t.beginPath(); t.moveTo(-60, 390); for (let x = -60; x <= 700; x += 6) t.lineTo(x, MINI_G - 2 + Math.sin(x / 29 + 1) * 1.5); t.lineTo(700, 390); t.fill();
+  for (let k = 0; k < 220; k++) bx(t, rnd() * 760 - 60, MINI_G + 4 + rnd() * 60, 3 + rnd() * 6, 1, k % 3 ? '#cfe2f5' : '#ffffff');
+  for (const [x, h] of SNOW.walls) { oval(t, x, MINI_G + 1, 22, 4, '#a9c6e4'); for (let r = 0; r < 3; r++) for (let k = 0; k < 2; k++) { const w = 13, y = MINI_G - (r + 1) * h / 3; bx(t, x - 13 + k * w + (r % 2 ? 1 : -1) - 1, y - 1, w + 1, h / 3 + 1, '#5f86b4'); bx(t, x - 13 + k * w + (r % 2 ? 1 : -1), y, w - 1, h / 3 - 1, '#dcecfb'); bx(t, x - 13 + k * w + (r % 2 ? 1 : -1), y, w - 1, 2.5, '#ffffff'); } }
+});
+const drawSnowball = (c, x, y, r, i = 4) => { oval(c, x, y, r + 1.3, r + 1.3, i < SEATS ? SEAT_DARK[i] : '#3f6896'); oval(c, x, y, r, r, '#dbe9f8'); oval(c, x - r * 0.2, y - r * 0.25, r * 0.7, r * 0.65, '#ffffff'); };
+SNOW_WAR.draw = (c, S, at) => {
+  mgStage(c, S, 0.12);
+  putWide(c, snowGround());
+  const storm = S.t > (S.n < 2 ? 240 : SNOW.storm) && !S.ph;
+  if (!REDUCED_MOTION) for (let k = 0; k < (storm ? 90 : 36); k++) { const u = (S.t * (storm ? 3.4 : 1.1) * (0.7 + k % 4 * 0.2) + k * 71) % 380, x = ((k * 97 + Math.sin(S.t / 40 + k) * 12 - (storm ? S.t * 3 : S.t * 0.3)) % 760 + 760) % 760 - 60; bx(c, half(x), half(u - 20), k % 3 ? 2 : 3, k % 3 ? 2 : 3, 'rgba(255,255,255,0.85)'); }
+  S.p.forEach((p, i) => {
+    if (!p.on || p.y > 440) return;
+    const a = at[i];
+    if (p.al) { groundShadow(c, a.x, MINI_G + 1, 15, 0.35); seatRing(c, i, a.x, MINI_G); }
+    drawDoll(c, i, a.x, a.y, 0.58, { turn: p.al ? p.ak ? -p.f * 0.09 * p.ak / SNOW.full : 0 : S.t * 0.2, alpha: p.bx > 0 && S.t % 6 < 3 ? 0.55 : 1 });
+    if (!p.al) return;
+    if (p.st > 6) dizzyStars(c, a.x, a.y - 60, S.t);
+    seatMark(c, i, a.x, a.y - 64);
+    if (p.ak) {                                             // carga y por dónde va a volar
+      const u = p.ak / SNOW.full, v = snowThrow(u); let x = a.x + p.f * 14, y = a.y - 38, vy = v.vy;
+      for (let n = 1; n < 60 && y < MINI_G - 4; n++) { x += v.vx * p.f; vy += SNOW.g; y += vy; if (n % 5 === 0) { c.globalAlpha = 0.85 - n * 0.008; bx(c, half(x) - 1.5, half(y) - 1.5, 3, 3, UI.ink); bx(c, half(x) - 1, half(y) - 1, 2, 2, SEAT_COLOR[i]); } }
+      c.globalAlpha = 1;
+      drawSnowball(c, a.x - p.f * 12, a.y - 46, 3 + u * 2.6, i);
+      bx(c, half(a.x) - 14, a.y + 6, 28, 4, UI.ink); bx(c, half(a.x) - 13, a.y + 7, half(26 * u), 2, u >= 1 ? '#ff5a55' : '#ffd34a');
+    }
+  });
+  for (const b of S.sb) { if (b.i === SEATS) { c.globalAlpha = clamp(b.y / 300, 0.1, 0.5); oval(c, b.x, MINI_G + 1, 10, 3, '#33557e'); c.globalAlpha = 1; } drawSnowball(c, b.x, b.y, b.i === SEATS ? 8 : 5.6, b.i); }
+};
+
+/* ---------- Brochazos ---------- */
+function drawBucket(c, x, y, i, k = 1) {
+  c.save(); c.translate(x, y); c.scale(k, k);
+  c.strokeStyle = UI.ink; c.lineWidth = 2.5; c.beginPath(); c.arc(0, -15, 8, Math.PI, 0); c.stroke(); c.strokeStyle = '#d8e0ee'; c.lineWidth = 1; c.beginPath(); c.arc(0, -15, 8, Math.PI, 0); c.stroke();
+  bx(c, -10, -16, 20, 17, UI.ink); bx(c, -9, -15, 18, 15, '#aab4cc'); bx(c, -9, -15, 4, 15, '#e0e7f3'); bx(c, 5, -15, 4, 15, '#77829c'); bx(c, -10, -18, 20, 5, UI.ink);
+  SEAT_COLOR.forEach((col, n) => bx(c, -9 + n * 4.5, -17, 4.5, 3 + (n * 7 % 4) * 2, col));
+  c.restore();
+}
+PAINTERS.draw = (c, S, at) => {
+  mgStage(c, S, 0.36);
+  PAINT_PLATS.slice(1).forEach(([x, y, w]) => drawPlatform(c, x, y, w));
+  bx(c, -60, MINI_G, 760, 4, UI.ink); bx(c, -60, MINI_G + 1, 760, 2, '#c9ced8');
+  PAINT_TILES.forEach((q, n) => {
+    const v = S.pt[n]; if (!v) return;
+    const x = q.x - PAINT_W / 2, col = SEAT_COLOR[v - 1], drip = 3 + n * 7 % 6;
+    bx(c, x, q.y - 1.5, PAINT_W, 7.5, col); bx(c, x, q.y - 1.5, PAINT_W, 1.5, 'rgba(255,255,255,0.55)');
+    bx(c, x + n * 5 % 13, q.y + 6, 4, drip, col); bx(c, x + n * 3 % 15 + 1, q.y + 6, 2.5, drip * 0.5, col);
+    if (S.pt[n - 1] !== v) bx(c, x, q.y - 1.5, 1, 7.5, SEAT_DARK[v - 1]);
+  });
+  if (S.bk.t < 0 && !S.ph) { const b = REDUCED_MOTION ? 0 : Math.abs(Math.sin(S.t / 12)) * 5; c.globalAlpha = 0.25 + Math.abs(Math.sin(S.t / 9)) * 0.2; oval(c, S.bk.x, S.bk.y - 10, 22, 22, '#ffffff'); c.globalAlpha = 1; drawBucket(c, S.bk.x, S.bk.y - 1 - b, 0, 1.1); }
+  S.p.forEach((p, i) => {
+    if (!p.on) return;
+    const a = at[i];
+    if (p.gr) { groundShadow(c, a.x, a.y + 1, 14, 0.4); seatRing(c, i, a.x, a.y); }
+    drawDoll(c, i, a.x, a.y, 0.5, { alpha: p.st > 14 && S.t % 6 < 3 ? 0.6 : 1 });
+    if (p.st > 6) dizzyStars(c, a.x, a.y - 50, S.t); else { capsule(c, a.x - p.f * 9, a.y - 6, a.x - p.f * 14, a.y - 24, 1.8, UI.ink); capsule(c, a.x - p.f * 9, a.y - 6, a.x - p.f * 14, a.y - 24, 0.9, '#c98a4b'); bx(c, a.x - p.f * 9 - 5, a.y - 7, 10, 6, UI.ink); bx(c, a.x - p.f * 9 - 4, a.y - 6, 8, 4, SEAT_COLOR[i]); }
+    seatMark(c, i, a.x, a.y - 54);
+  });
+  // reparto del suelo
+  const total = PAINT_TILES.length, W = 200; let x = 320 - W / 2; bx(c, x - 1, 65, W + 2, 8, UI.ink); bx(c, x, 66, W, 6, '#3a4468');
+  S.p.forEach((p, i) => { if (!p.on) return; const w = half(W * p.sc / total); bx(c, x, 66, w, 6, SEAT_COLOR[i]); bx(c, x, 66, w, 1.5, 'rgba(255,255,255,0.5)'); x += w; });
+  timeBox(c, PAINT_TIME - Math.max(0, S.t));
+};
+
+/* ---------- Lo que pone en el marcador y en los resultados ---------- */
+ROPE_JUMP.score = p => T('{0} SALTOS', p.sc);
+DANCE_FLOOR.tag = p => p.sc; FISHING.tag = p => p.sc; BALLOONS.tag = p => p.sc; NEON_BIKES.tag = p => p.sc; LAVA_FLOOR.tag = p => p.sc; PAINTERS.tag = p => Math.round(p.sc / PAINT_TILES.length * 100) + ' %';
+for (const m of [DANCE_FLOOR, FISHING, BALLOONS]) m.score = p => T(p.sc === 1 ? '1 PUNTO' : '{0} PUNTOS', p.sc);
+for (const m of [NEON_BIKES, LAVA_FLOOR]) m.score = (p, S) => S.n < 2 ? p.sc + ' s' : T(p.sc === 1 ? '1 PUNTO' : '{0} PUNTOS', p.sc);
+SNOW_WAR.score = p => T('{0} BOLAZOS', p.sc); PAINTERS.score = PAINTERS.tag; REMEMBER.score = (p, S) => T('RONDA {0}', S.rd + 1);
+
+/* ---------- Tarjetas ---------- */
+function drawMoreCard(c, id, w, h, t, hero) {
+  const z = ['dance', 'fish', 'recall'].includes(MINIS[id].id) ? Math.min(h / 98, w / 205) : h / 98, move = REDUCED_MOTION ? 0 : 1, m = MINIS[id], other = mg.seats.map((s, i) => i).filter(i => seatOn(i) && i !== hero)[0];
+  if (m.id === 'rope') { const a = t / 56 % 1, up = Math.max(0, Math.cos(a * Math.PI * 2)) * 20 * z * move, rope = () => { c.save(); c.translate(w / 2, h); c.scale(z, z); drawSkipRope(c, a, -66, 66, -38, -3, -92); c.restore(); }; if (a < 0.5) rope(); drawDoll(c, hero, w / 2, h - 5 - up, 0.76 * z); if (a > 0.5) rope(); }
+  if (m.id === 'dance') { drawDoll(c, hero, w * 0.26, h - 4 - Math.abs(Math.sin(t / 8)) * 5 * z * move, 0.76 * z); for (let k = 0; k < 3; k++) { const x = w * 0.6 + k * 30 * z; bx(c, x - 13 * z, 0, 26 * z, h, 'rgba(10,14,34,0.72)'); drawSignal(c, k, x, h - 17 * z, 24 * z, false); drawSignal(c, k, x, (t * 1.3 + [0, 46, 88][k]) % 116 / 98 * h - 16 * z, 20 * z); } }
+  if (m.id === 'bikes') { const p = [[-10, h * 0.72], [w * 0.3, h * 0.72], [w * 0.3, h * 0.3], [w * (0.42 + (t % 90) / 260), h * 0.3]], q = [[w + 10, h * 0.55], [w * 0.8, h * 0.55], [w * 0.8, h * 0.8], [w * (0.72 - (t % 90) / 300), h * 0.8]]; drawTrail(c, p, hero, z); drawBike(c, hero, ...p[3], 1, 0, false, 1.25 * z); if (other !== undefined) { drawTrail(c, q, other, z); drawBike(c, other, ...q[3], -1, 0, false, 1.25 * z); } }
+  if (m.id === 'fish') { const d = h * (0.45 + Math.sin(t / 34) * 0.18 * move), x = w * 0.52; [[1, 0.44, 0.8, 1], [0, 0.6, 1.1, 1], [2, 0.86, 1.7, -1], [3, 0.72, 0.5, 1]].forEach(([k, y, v, s], n) => { const X = ((t * v + n * 70) % (w + 60)) - 30; drawFish(c, k, s > 0 ? X : w - X, h * y, s, t, z); }); bx(c, x, 0, 1.5, d, '#f2f6ff'); oval(c, x + 0.75, d - 4, 3.4 * z, 3.4 * z, UI.ink); oval(c, x + 0.75, d - 4, 2.4 * z, 2.4 * z, SEAT_COLOR[hero]); capsule(c, x + 0.75, d, x + 0.75, d + 5 * z, 1.6 * z, '#e8edf8'); drawDoll(c, hero, w * 0.24, h * 0.42, 0.44 * z); c.save(); c.translate(w * 0.24, h * 0.42); c.scale(z, z); drawBoat(c, hero, 4, 6); c.restore(); capsule(c, w * 0.24 + 12 * z, h * 0.42 - 22 * z, x, 3, 1.2 * z, '#c98a4b'); }
+  if (m.id === 'balloon') { const u = t % 170, size = u < 130 ? u * 2.3 : 0; drawDoll(c, hero, w * 0.32, h - 4, 0.76 * z); c.save(); c.translate(w * 0.66, h - 6); c.scale(z, z); if (size) drawBalloon(c, 0, 0, size, hero, u > 95 ? 0.6 : 0, t); else { const r = (u - 130) * 1.4; for (let k = 0; k < 9; k++) bx(c, Math.cos(k * 0.7) * r - 2, -42 + Math.sin(k * 0.7) * r, 5, 4, SEAT_COLOR[hero]); } c.restore(); }
+  if (m.id === 'recall') { drawDoll(c, hero, w * 0.24, h - 4, 0.76 * z); const n = Math.floor(t / 26) % 5; [1, 0, 2].forEach((k, q) => drawSignal(c, k, w * 0.5 + q * 32 * z, h * 0.5 - (q === n ? 5 * z : 0), 27 * z, q === n || n > 2)); }
+  if (m.id === 'lava') { const u = t % 100; c.save(); c.translate(w / 2 - 85 * z, h * 0.66); c.scale(z, z); for (let k = 0; k < 5; k++) { const v = k === 1 ? 1 : k === 0 ? 2 : 0, fall = k === 0 ? Math.max(0, u - 50) * 0.9 : 0; c.drawImage(lavaTile(v), k * 34, fall, 38, 20); } c.restore(); drawDoll(c, hero, w * 0.56, h * 0.67 - Math.abs(Math.sin(t / 14)) * 8 * z * move, 0.62 * z); const S = { t }; c.save(); c.translate(0, h - 14 * z); drawWaves(c, S, 0, '#ff8a1f', 23, 2.5); drawWaves(c, S, 6 * z, '#ffc93c', -31, 2); c.restore(); }
+  if (m.id === 'snow') { bx(c, 0, h - 7 * z, w, 8 * z, '#eef6ff'); drawDoll(c, hero, w * 0.24, h - 5, 0.74 * z); if (other !== undefined) drawDoll(c, other, w * 0.82, h - 5, 0.74 * z); const u = t % 60 / 60; drawSnowball(c, lerp(w * 0.32, w * 0.78, u), h * 0.5 - Math.sin(u * Math.PI) * h * 0.3, 6 * z, hero); for (let k = 0; k < 12; k++) bx(c, (k * 37 + t * 0.3) % w, (k * 23 + t * 0.7) % h, 1.5, 1.5, '#ffffff'); }
+  if (m.id === 'paint') { const cut = w * (0.35 + Math.sin(t / 60) * 0.18); bx(c, 0, h - 12 * z, w, 12 * z, UI.ink); bx(c, 0, h - 11 * z, cut, 11 * z, SEAT_COLOR[hero]); bx(c, cut, h - 11 * z, w, 11 * z, SEAT_COLOR[other === undefined ? (hero + 1) % 4 : other]); bx(c, 0, h - 11 * z, w, 1.5, 'rgba(255,255,255,0.6)'); drawDoll(c, hero, cut, h - 11 * z, 0.7 * z); drawBucket(c, w * 0.82, h - 12 * z, 0, 1.5 * z); }
+}
+
+/* ---------- Música propia de la pista de baile ----------
+   Lleva el mismo compás que las fichas, así que oído y vista van a la vez. */
+function danceBeat(S) {
+  if (audio.set.mute || !audible() || S.t < 0 || S.ph || S.t % 6) return;
+  const a = audio.ctx, now = a.currentTime, q = S.t / 6 % 32, [out] = voice(0.5, undefined, audio.duckNode);
+  const osc = (kind, f0, f1, vol, len) => { const o = a.createOscillator(), g = a.createGain(); o.type = kind; o.frequency.setValueAtTime(f0, now); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, now + len * 0.7); g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.001, now + len); o.connect(g); g.connect(out); o.start(now); o.stop(now + len + 0.02); };
+  if (q % 4 === 0) osc('sine', 160, 44, 1, 0.2);
+  if (q % 4 === 2) osc('square', 7200, 6800, 0.05, 0.04);
+  if (q % 8 === 4) osc('triangle', 330, 170, 0.35, 0.09);
+  const root = [55, 55, 65.4, 49][Math.floor(S.t / 192) % 4];
+  if (q % 4) osc('sawtooth', root * (q % 8 === 6 ? 2 : 1), root * (q % 8 === 6 ? 2 : 1), 0.16, 0.11);
+  if ([0, 6, 12, 18, 22, 28].includes(q)) osc('square', root * [4, 6, 4.76, 6, 8, 4.76][[0, 6, 12, 18, 22, 28].indexOf(q)], root * 4, 0.05, 0.14);
+  setTimeout(() => out.disconnect(), 400);
+}
+function danceTone(k, fine, x) {
+  if (audio.set.mute || !audible()) return;
+  const a = audio.ctx, now = a.currentTime, [out, end] = voice(0.16, x), o = a.createOscillator();
+  o.type = 'square'; o.frequency.value = [440, 554.4, 659.3][k] * (fine ? 2 : 1); out.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+  o.connect(out); o.start(now); o.stop(now + 0.18); o.onended = () => { out.disconnect(); end.disconnect(); };
+}
+
+// Sucesos de estos juegos. Devuelve false si no es suyo.
+function moreEvent(e, at, col) {
+  switch (e.k) {
+    case 'round': playSound('round'); sayFx(320, 160, T('RONDA {0}', e.v), '#ffd34a', 'l', 70); return true;
+    case 'last': playSound('uiPick'); playSound('crowd', { vol: 0.6 }); mgRing(e.x, e.y, 50, '#ffd34a', 20); sayFx(e.x, Math.max(80, e.y - 16), T('¡AGUANTA!'), '#ffd34a', 'l', 70); return true;
+    case 'whip': playSound('rope', { vol: 0.7, rate: clamp(60 / mg.S.per, 0.8, 1.6) }); puff(320, MINI_G, 6, '#d8cbb4', 2, 0.03, 2.5); return true;
+    case 'tangle': playSound('fall', { ...at, vol: 0.7 }); playSound('deny', at); mg.shake = Math.max(mg.shake, 3); puff(e.x, MINI_G - 4, 12, ['#ffcf4a', '#ffffff'], 2.8); sayFx(e.x, e.y - 56, T('¡ENREDO!'), '#ff8a80'); return true;
+    case 'note': danceTone(e.v % 3, e.v > 2, e.x); mgRing(e.x, e.y, e.v > 2 ? 30 : 20, SIGNS[e.v % 3].c, 12); puff(e.x, e.y, e.v > 2 ? 9 : 4, [SIGNS[e.v % 3].c, '#ffffff'], 2.6, 0.08, 3); sayFx(climbLane(mg.S, e.i).x, 206, T(e.v > 2 ? '¡PERFECTO!' : '¡BIEN!'), e.v > 2 ? '#ffd34a' : '#c8f6ff', 's', 22); return true;
+    case 'offbeat': playSound('deny', { ...at, vol: 0.45 }); sayFx(e.x, e.y - 20, T('¡FALLO!'), '#ff8a80', 's', 26); return true;
+    case 'streak': playSound('fall', { ...at, vol: 0.4 }); return true;
+    case 'combo': playSound('ultReady', { ...at, vol: 0.6 }); sayFx(e.x, e.y - 14, 'x' + e.v, ['', '', '#ffd34a', '#ff8f1f', '#ff5fd2'][e.v] || '#ffd34a', 'l', 46); return true;
+    case 'turbo': playSound('energyCharge', { ...at, rate: 1.5, vol: 0.7 }); mgRing(e.x, e.y, 26, '#ffffff'); return true;
+    case 'derez': playSound('boom', { ...at, vol: 0.8 }); playSound('ko', { ...at, vol: 0.6 }); mg.shake = 6; mgRing(e.x, e.y, 54, col, 20); mgRing(e.x, e.y, 34, '#ffffff', 14); puff(e.x, e.y, 40, [col, '#ffffff'], 5, 0, 4); sayFx(e.x, e.y - 20, T('¡FUERA!'), '#ff8a80', 'm', 60); return true;
+    case 'catch': playSound('uiPick', { ...at, vol: 0.7 }); puff(e.x, e.y, 8, ['#ffffff', '#bff0ff'], 2, -0.02, 3); if (e.v === 2) { mgRing(e.x, e.y, 34, '#ffd34a'); sayFx(e.x, e.y - 14, T('¡PEZ DE ORO!'), '#ffd34a', 'm', 40); } return true;
+    case 'haul': playSound(e.v ? 'candleUp' : 'deny', { ...at, rate: 1.2 }); playSound('slosh', { ...at, vol: 0.4 }); puff(e.x, e.y + 14, 12, ['#ffffff', '#bff0ff'], 2.6, 0.12, 3); sayFx(e.x + 14, e.y - 24, e.v ? '+' + e.v : T('¡UNA BOTA!'), e.v > 4 ? '#ffd34a' : '#a8f0b4', e.v > 4 ? 'l' : 'm', 50); return true;
+    case 'zap': playSound('energyHit', at); playSound('deny', at); mg.shake = Math.max(mg.shake, 3); mgRing(e.x, e.y, 34, '#ffe94a'); puff(e.x, e.y, 14, ['#ffe94a', '#ffffff'], 3); sayFx(e.x, e.y - 16, T('¡CALAMBRE!'), '#ffe94a', 'm', 45); return true;
+    case 'blow': playSound('swingLight', { ...at, vol: 0.35, rate: 0.7 + e.v / 300 }); return true;
+    case 'creak': playSound('timeTick', { rate: 1.7 }); return true;
+    case 'burst': playSound('boom', { ...at, vol: 0.9 }); mg.shake = Math.max(mg.shake, 5); mgRing(e.x, e.y - 6, 30 + e.v * 0.15, '#ffffff', 16); puff(e.x, e.y - 6, 34, [col, '#ffffff'], 5.4, 0.14, 5); sayFx(e.x, e.y - 30, T('¡PUM!'), '#ff8a80', 'l', 55); return true;
+    case 'gain': playSound(e.v > 2 ? 'uiPick' : 'candleUp', at); if (e.v > 2) puff(e.x, e.y, 18, ['#ffd34a', '#ffffff'], 3.6, 0.08, 4); return true;
+    case 'sym': danceTone(e.v, false, 320); return true;
+    case 'yourturn': playSound('bell', { vol: 0.6 }); return true;
+    case 'recall': danceTone(e.v, true, e.x); puff(e.x, e.y - 14, 4, '#ffffff', 1.6, 0.06, 2); return true;
+    case 'learnt': playSound(e.v === 1 ? 'ultReady' : 'uiPick', at); mgRing(e.x, 280, 36, '#6fdc8c'); if (e.v === 1) sayFx(e.x, e.y - 24, T('¡EL PRIMERO!'), '#ffd34a', 'm', 50); return true;
+    case 'forgot': playSound('fall', { ...at, vol: 0.7 }); playSound('deny', at); mg.shake = Math.max(mg.shake, 2); sayFx(e.x, e.y - 10, T(e.v ? '¡TIEMPO!' : '¡ESA NO ERA!'), '#ff8a80', 'm', 60); return true;
+    case 'crumb': playSound('break', { ...at, vol: 0.4 }); puff(e.x, e.y + 6, 9, ['#8f8a99', '#54505f', '#ff8a1f'], 2.2, 0.2, 5); return true;
+    case 'burn': playSound('fireCast', at); playSound('ko', { ...at, vol: 0.7 }); mg.shake = Math.max(mg.shake, 5); puff(e.x, e.y, 40, ['#ffd34a', '#ff8a1f', '#e8481c'], 5.4, 0.16, 5); mgRing(e.x, e.y, 40, '#ffc93c'); sayFx(e.x, e.y - 50, T('¡A LA PARRILLA!'), '#ffb060', 'm', 65); return true;
+    case 'throw': playSound('swingHeavy', { ...at, vol: 0.6 }); return true;
+    case 'snowhit': playSound('heavy', at); playSound('splat', { ...at, vol: 0.4 }); mg.shake = Math.max(mg.shake, 3); mgRing(e.x, e.y, 28, '#ffffff'); puff(e.x, e.y, 24, ['#ffffff', '#dbe9f8', '#a8dcff'], 4, 0.14, 4); return true;
+    case 'snowwall': case 'snowflop': playSound('sand', { ...at, vol: 0.4 }); puff(e.x, e.y, 9, ['#ffffff', '#cfe2f5'], 2.4, 0.14, 3); return true;
+    case 'storm': playSound('ultReady'); sayFx(320, 120, T('¡VENTISCA!'), '#c8ecff', 'l', 90); return true;
+    case 'brush': playSound('slosh', { ...at, vol: 0.12, rate: 1.5 }); puff(e.x, e.y, 2, col, 1.4, 0.14, 2.5); return true;
+    case 'bucket': playSound('ultReady', { ...at, vol: 0.6 }); mgRing(e.x, e.y, 36, '#ffffff', 20); return true;
+    case 'splotch': playSound('splat', at); playSound('cake', { ...at, vol: 0.7 }); mg.shake = Math.max(mg.shake, 5); mgRing(e.x, e.y, 88, col, 20); puff(e.x, e.y, 60, [col, col, '#ffffff'], 6, 0.16, 5); sayFx(e.x, e.y - 30, T('¡BROCHAZO!'), col === '#2f7bff' ? '#8fbcff' : col, 'l', 60); return true;
+  }
+  return false;
+}
 
 
 /* =====================================================================
