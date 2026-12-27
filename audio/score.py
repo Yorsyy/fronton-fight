@@ -1,4 +1,4 @@
-"""FRIENDS COMBAT - partitura original (11 temas en bucle y 3 remates).
+"""FRIENDS COMBAT - partitura original (12 temas en bucle y 3 remates).
 
 Todo se mide en semicorcheas; un compás = 16. Cada tema tiene 32 compases:
 A - B - A' (con segunda voz) - C (puente que empuja de vuelta al principio).
@@ -334,6 +334,24 @@ def fuente():                           # Fuentenueva: rock de fin de curso con 
     return s
 
 
+def tresb():                            # 3B: latin house de fiesta en casa
+    s = Track('tresb', 126, ('Am F C G Am F Dm E7', 'F G Em Am Dm G C E7'), (
+        '''A5.3 C6.3 E6.2 D6.4 C6.4 | A5.3 C6.3 F5.2 A5.8 | G5.3 C6.3 E6.2 D6.4 C6.4 | B5.6 G5.2 D5.4 G5.4 |
+           A5.3 C6.3 E6.2 G6.4 E6.4 | F6.3 E6.3 C6.2 A5.8 | D6.3 C6.3 A5.2 F5.4 A5.4 | G#5.4 B5.4 E6.8''',
+        '''C6.6 A5.2 F5.4 A5.4 | B5.6 G5.2 D6.4 B5.4 | G5.6 B5.2 E6.4 D6.4 | C6.8 A5.4 E5.4 | F5.4 A5.4 D6.6 C6.2 | B5.4 D6.4 G5.4 B5.4 | C6.6 D6.2 E6.4 G6.4 | G#5.6 B5.2 E6.4 D6.4'''), 16)
+    s.lead(s.part('lead', 56, 'lead', 0.05, 0.25, 'lead'), (0, 1, 2)); s.lead(s.parts['lead']['notes'], (3,), first=64)
+    s.lead(s.part('second', 66, 'second', 0.35, 0.25), (1, 2, 3), harmony=True, vel=90)
+    s.comp(s.part('piano', 1, 'chords', -0.3, 0.16, 'comp'), ALL, 'X..X..X..X.X..X.', 67, 88, 0.6)
+    s.arp(s.part('steel', 114, 'arp', 0.45, 0.25), (1, 3), '01232123', 2, 69, 74, 0.6)
+    s.comp(s.part('pad', 89, 'pad', 0.15, 0.4), ALL, 'x---------------', 62, 80, 1.0)
+    b = s.part('bass', 38, 'bass', 0, 0.02, 'bass'); s.bass(b, (0, 2), '..R...R...R...8.', gate=0.8); s.bass(b, (1, 3), 'R..R..5.R..R..8.', gate=0.85)
+    d = s.part('drums', 24, 'drums', 0, 0.08, 'drums', 126)
+    s.drums(d, (0,), dict(k='X...X...X...X...', o='..x...x...x...x.', c='....x.......x...', h='x.xxx.xxx.xxx.xx'))
+    s.drums(d, (1, 2), dict(k='X...X...X...X...', o='..x...x...x...x.', c='....X.......X...', w='x..x..x...x.x...', h='x.xxx.xxx.xxx.xx'))
+    s.drums(d, (3,), dict(k='X...X...X...X...', o='..X...X...X...X.', c='....X.......X..x', w='x..x..x...x.x...', r='x.x.x.x.x.x.x.x.'), 'ssssssss')
+    return s
+
+
 def victory():
     s = Track('victory', 126, ('C G Am F C G F G', 'C G Am F C G F G'), (
         '''E5.3 E5.1 F5.2 G5.2 C6.4 G5.4 | D5.3 D5.1 E5.2 G5.2 B5.4 G5.4 | C6.4 B5.2 A5.2 E5.8 | A5.4 G5.2 F5.2 C5.4 F5.4 |
@@ -350,7 +368,7 @@ def victory():
 
 
 def tracks():
-    return [f() for f in (menu, select, fronton, calle, villa, pino, playa, zurich, guadaiza, fuente, victory)]
+    return [f() for f in (menu, select, fronton, calle, villa, pino, playa, zurich, guadaiza, fuente, tresb, victory)]
 
 
 # Remates sueltos: (bpm, semicorcheas, [(programa, banco, volumen, paneo, [(t, dur, notas, vel)])])

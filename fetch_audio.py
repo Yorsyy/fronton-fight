@@ -27,7 +27,7 @@ PACKS = {
     'sf2': ('https://registry.npmjs.org/generaluser/-/generaluser-1.47.1.tgz',
             'HLojVJe4MJk3Jatr0N4sHREeGyXNH75vU2RA3nNXBbqOmhpuccYByK7r8Dr7+uCpU5aCtKnT5xoK0m8P1/TWqg=='),
 }
-BGM = ['menu', 'select', 'fronton', 'calle', 'villa', 'pino', 'playa', 'zurich', 'guadaiza', 'fuente', 'victory']
+BGM = ['menu', 'select', 'fronton', 'calle', 'villa', 'pino', 'playa', 'zurich', 'guadaiza', 'fuente', 'tresb', 'victory']
 
 I, O, S, R, U, N, D, C = 'impact-sounds/', 'opengameart/', 'sci-fi-sounds/', 'rpg-audio/', 'ui-audio/', 'interface-sounds/', 'digital-audio/', 'casino-audio/'
 def L(src, db=0, at=0, rate=1, lp=0, hp=0, cut=0, skip=0):      # una capa de un efecto
@@ -104,7 +104,7 @@ SFX = {
 }
 # Bucles: suenan mientras dura su estado y se cortan con él.
 LOOPS = {
-    'loop_heart': [L(O + 'heartbeat-1', 0, lp=900)], 'loop_electric': [L(O + 'electric-1', 0, cut=3)], 'loop_mist': [L(O + 'wind-1', 0, cut=4)],
+    'loop_party': [L(O + 'crowd-1', 0, lp=2600, cut=7)],     'loop_heart': [L(O + 'heartbeat-1', 0, lp=900)], 'loop_electric': [L(O + 'electric-1', 0, cut=3)], 'loop_mist': [L(O + 'wind-1', 0, cut=4)],
     'loop_fire': [L(O + 'campfire-1', 0, cut=4)], 'loop_mech': [L(S + 'spaceEngineLow_002', 0, cut=3), L(S + 'engineCircular_000', -9, cut=3)],
     'loop_beast': [L(O + 'breath-3', 0, rate=0.7)], 'loop_trader': [L(O + 'typing-1', 0, cut=4)], 'loop_milk': [L(O + 'bubbles-1', 0, cut=3), L(O + 'cooking-2', -10, rate=0.7, cut=3)], 'loop_clash': [L(S + 'lowFrequency_explosion_000', -2, cut=1.8), L(R + 'creak2', -5, 0.1, 0.7), L(R + 'creak1', -7, 0.95, 0.7)],
 }
