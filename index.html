@@ -58,6 +58,23 @@
     opacity: 0.75;
   }
 
+  /* Minijuegos: un grupo de botones por persona, con su color */
+  #pt { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; pointer-events: none; touch-action: none;
+    padding: 0 calc(env(safe-area-inset-right) + 6px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 6px); }
+  #pt[hidden] { display: none; }
+  .pt-g { flex: 1 1 0; min-width: 0; display: flex; gap: 6px; align-items: flex-end; padding: 0 5px; }
+  .pt-b { flex: 1 1 0; min-width: 0; height: min(19vh, 84px); display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 3px solid #18222c; background: var(--c);
+    opacity: 0.66; box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.22); pointer-events: auto; touch-action: none; overflow: hidden; }
+  .pt-b canvas { image-rendering: pixelated; pointer-events: none; max-width: 92%; }
+  .pt-b.act { flex-grow: 1.4; }
+  .pt-b.down { opacity: 1; transform: translateY(3px); box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.25); }
+  .many .pt-g + .pt-g { border-left: 3px solid rgba(7, 10, 18, 0.85); }
+  .solo .pt-b { flex: none; width: min(22vh, 10vw, 96px); height: min(20vh, 10vw, 92px); opacity: 0.78; }
+  .solo .pt-b.act { margin-left: auto; width: min(38vh, 18vw, 160px); height: min(22vh, 11vw, 100px); }
+  .touch-portrait #pt { bottom: 8vh; }
+  .touch-portrait .solo .pt-b { width: 24vw; height: 24vw; }
+  .touch-portrait .solo .pt-b.act { width: 34vw; height: 28vw; }
+
   #rotate {
     position: fixed; inset: 0; z-index: 3; background: rgba(7, 10, 18, 0.86);
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px;
@@ -156,6 +173,7 @@
   10. RENDER ............ todo el dibujo (nunca cambia la lógica)
   10B. INTERFAZ ......... letra, rótulos, paneles y pantallas de menú
   10C. TORNEO ........... plazas, apodos, cuadro animado y sus combates
+  10D. MINIJUEGOS ....... salas de hasta 4 (también en línea) y sus 6 juegos
   11. BUCLE ............. requestAnimationFrame + timestep fijo
   12. SPRITE_DATA ....... imágenes incrustadas (segundo <script>, al final)
                           y STAGE_DATA, los fondos de los escenarios
@@ -181,6 +199,118 @@ let BLOOD_FX = true;
 const LANGUAGES = [{ id: 'es', name: 'ESPAÑOL' }, { id: 'en', name: 'ENGLISH' }, { id: 'hu', name: 'MAGYAR' }];
 const TEXTS = {
   en: {
+    // Minijuegos
+    'MINIJUEGOS': 'MINIGAMES',
+    'MINIJUEGOS ONLINE': 'ONLINE MINIGAMES',
+    'TARTA BOMBA': 'CAKE BOMB',
+    'EL COCHE AZUL': 'THE BLUE CAR',
+    'LLUVIA DE BILLETES': 'MONEY RAIN',
+    'FRONTÓN LOCO': 'CRAZY FRONTON',
+    'SALTO': 'JUMP',
+    'EMPUJAR': 'SHOVE',
+    'GOLPEAR': 'HIT',
+    'MOVERTE Y SALTAR': 'MOVE AND JUMP',
+    'MOVERTE Y EMPUJAR': 'MOVE AND SHOVE',
+    'UN SOLO BOTÓN': 'JUST ONE BUTTON',
+    'PASA LA TARTA ANTES DE QUE EXPLOTE': 'PASS THE CAKE BEFORE IT BLOWS UP',
+    'CORRE, SALTA Y QUE NO TE PILLE': 'RUN, JUMP AND DON\'T GET CAUGHT',
+    'EL QUE MÁS DINERO COJA, GANA': 'WHOEVER GRABS THE MOST CASH WINS',
+    'SI LA PELOTA LLEVA TU COLOR, DALE': 'IF THE BALL IS YOUR COLOUR, HIT IT',
+    'QUIEN LLEVA LA TARTA CORRE MÁS: TOCA A OTRO PARA PASÁRSELA.': 'WHOEVER HAS THE CAKE RUNS FASTER: TOUCH SOMEONE TO PASS IT ON.',
+    'CUANDO SE ACABA LA MECHA, EXPLOTA Y PIERDES UNA VIDA.': 'WHEN THE FUSE RUNS OUT IT EXPLODES AND YOU LOSE A LIFE.',
+    'SALTA SOBRE UNA CABEZA PARA ATONTAR. GANA EL ÚLTIMO EN PIE.': 'JUMP ON A HEAD TO STUN. LAST ONE STANDING WINS.',
+    'SALTA CONOS, VALLAS, GATOS Y CHARCOS DE LECHE.': 'JUMP OVER CONES, BARRIERS, CATS AND PUDDLES OF MILK.',
+    'MANTÉN EL BOTÓN PARA SALTAR MÁS ALTO Y COGER EL ZUMO.': 'HOLD THE BUTTON TO JUMP HIGHER AND GRAB THE JUICE.',
+    'CADA TROPIEZO TE ACERCA AL COCHE. GANA EL ÚLTIMO.': 'EVERY STUMBLE BRINGS THE CAR CLOSER. LAST ONE LEFT WINS.',
+    'BILLETE = 1   ·   FAJO = 3   ·   TARTA EN LA CABEZA = PIERDES 3.': 'NOTE = 1   ·   WAD = 3   ·   CAKE ON THE HEAD = YOU LOSE 3.',
+    'EMPUJA A LOS DEMÁS PARA QUE SUELTEN BILLETES.': 'SHOVE THE OTHERS TO MAKE THEM DROP CASH.',
+    'LOS ÚLTIMOS 10 SEGUNDOS LLUEVE EL DOBLE.': 'IN THE LAST 10 SECONDS IT RAINS TWICE AS MUCH.',
+    'LA PELOTA VUELVE DE LA PARED CON EL COLOR DE QUIEN LE TOCA.': 'THE BALL COMES BACK IN THE COLOUR OF WHOEVER MUST HIT IT.',
+    'PULSA CUANDO EL ARO SE CIERRE SOBRE TI. CADA VEZ VA MÁS RÁPIDO.': 'PRESS WHEN THE RING CLOSES ON YOU. IT KEEPS GETTING FASTER.',
+    'OJO: A VECES CAMBIA DE COLOR EN EL AIRE. TRES FALLOS Y FUERA.': 'WATCH OUT: SOMETIMES IT CHANGES COLOUR MID-AIR. THREE MISSES AND YOU ARE OUT.',
+    'ELEGIR MINIJUEGO': 'CHOOSE A MINIGAME',
+    'ELIGE MINIJUEGO': 'CHOOSE A MINIGAME',
+    'JUGAR ONLINE': 'PLAY ONLINE',
+    'SALA': 'ROOM',
+    'FIESTA': 'PARTY',
+    'FIESTA: LOS {0} SEGUIDOS, A PUNTOS': 'PARTY: ALL {0} IN A ROW, FOR POINTS',
+    'PÁDEL AMERICANO': 'PADEL AMERICANO',
+    'MURO DE COLORES': 'COLOUR WALL',
+    'MOVERTE Y GOLPEAR': 'MOVE AND HIT',
+    'AGARRAR': 'GRAB',
+    'ELEGIR Y AGARRAR': 'CHOOSE AND GRAB',
+    'PAREJAS QUE CAMBIAN, PUNTOS PARA TI': 'PAIRS CHANGE, THE POINTS ARE YOURS',
+    'SIGUE EL COLOR Y CLAVA EL MOMENTO': 'FOLLOW THE COLOUR AND NAIL THE TIMING',
+    'PONTE DEBAJO DE LA BOLA Y GOLPEA. PUEDE BOTAR UNA VEZ Y REBOTAR EN EL CRISTAL.': 'GET UNDER THE BALL AND HIT. IT MAY BOUNCE ONCE AND COME OFF THE GLASS.',
+    'AL GOLPEAR: HACIA LA RED = AL FONDO, HACIA ATRÁS = DEJADA.': 'WHEN HITTING: TOWARDS THE NET = DEEP, BACKWARDS = DROP SHOT.',
+    'BOLA ALTA CERCA DE LA RED = REMATE. EL GOLPE GANADOR VALE 2 Y CADA 3 PUNTOS CAMBIAN LAS PAREJAS.': 'HIGH BALL NEAR THE NET = SMASH. THE WINNING SHOT IS WORTH 2 AND PAIRS CHANGE EVERY 3 POINTS.',
+    'ARRIBA VES EL COLOR QUE TOCA: ELIGE ESA PRESA CON ← →.': 'THE COLOUR YOU NEED IS SHOWN AT THE TOP: CHOOSE THAT HOLD WITH ← →.',
+    'AGÁRRATE CUANDO EL ARO SE CIERRE. SI TE EQUIVOCAS DE COLOR, CAES.': 'GRAB IT WHEN THE RING CLOSES. PICK THE WRONG COLOUR AND YOU FALL.',
+    'CUATRO PERFECTOS SEGUIDOS LANZAN MAGNESIO A QUIEN VA PRIMERO.': 'FOUR PERFECTS IN A ROW THROW CHALK AT WHOEVER IS IN FRONT.',
+    'ROSA': 'PINK',
+    'NARANJA': 'ORANGE',
+    'TURQUESA': 'TEAL',
+    'LILA': 'PURPLE',
+    '¡REMATE!': 'SMASH!',
+    '¡PUNTO!': 'POINT!',
+    '¡SE VA POR 3!': 'OUT OF THE COURT!',
+    '¡CAMBIO DE PAREJAS!': 'NEW PAIRS!',
+    '¡SEGUIMOS!': 'KEEP GOING!',
+    'PAREJAS {0}/{1}': 'PAIRS {0}/{1}',
+    '¡RESBALÓN!': 'SLIPPED!',
+    '¡ESE NO ES!': 'WRONG ONE!',
+    '¡MAGNESIO!': 'CHALK!',
+    '¡CIMA!': 'TOP!',
+    'PUNTOS POR PUESTO: {0}': 'POINTS PER PLACE: {0}',
+    '¡A JUGAR!': 'LET\'S PLAY!',
+    'VER CAMPEÓN': 'SEE THE CHAMPION',
+    'OTRO MINIJUEGO': 'ANOTHER MINIGAME',
+    'OTRA FIESTA': 'ANOTHER PARTY',
+    'CAMBIAR PLAZAS': 'CHANGE SEATS',
+    '¡CAMPEÓN DE LA FIESTA!': 'PARTY CHAMPION!',
+    'ONLINE': 'ONLINE',
+    'SE FUE': 'LEFT',
+    'MANDO {0}': 'PAD {0}',
+    'EN SU MÓVIL': 'ON THEIR PHONE',
+    'LE GUARDA EL SITIO LA CPU': 'CPU IS KEEPING THEIR SEAT',
+    'TOCA JUGADOR, CPU O VACÍA PARA CAMBIAR CADA PLAZA': 'TAP PLAYER, CPU OR EMPTY TO CHANGE EACH SEAT',
+    'ESPERANDO A QUE EMPIECE LA PARTIDA': 'WAITING FOR THE GAME TO START',
+    'ELIGE LUCHADOR Y ROPA EN TU TARJETA': 'PICK YOUR FIGHTER AND OUTFIT ON YOUR CARD',
+    'EL ANFITRIÓN ESTÁ ELIGIENDO': 'THE HOST IS CHOOSING',
+    'EL ANFITRIÓN ESTÁ A PUNTO DE EMPEZAR': 'THE HOST IS ABOUT TO START',
+    'ESPERANDO AL ANFITRIÓN': 'WAITING FOR THE HOST',
+    '¡FUERA!': 'OUT!',
+    '¡PARA TI!': 'YOURS!',
+    '¡IMPULSO!': 'BOOST!',
+    '¡ATROPELLO!': 'RUN OVER!',
+    'ATROPELLADO': 'RUN OVER',
+    '¡LLUEVE EL DOBLE!': 'DOUBLE RAIN!',
+    '¡PERFECTO!': 'PERFECT!',
+    '¡EFECTO!': 'SPIN!',
+    '¡DOS PELOTAS!': 'TWO BALLS!',
+    '¡FALLO!': 'MISS!',
+    '¡AÚN NO!': 'NOT YET!',
+    '¡FIN!': 'THE END!',
+    '¡YA!': 'GO!',
+    '1 PUNTO': '1 POINT',
+    '{0} PUNTOS': '{0} POINTS',
+    '{0} BILLETES': '{0} CASH',
+    'DEJAR EL MINIJUEGO': 'LEAVE THE MINIGAME',
+    'SALIR DE LA SALA': 'LEAVE THE ROOM',
+    'La sala {0} está llena.': 'Room {0} is full.',
+    'Quien creó la sala la ha cerrado.': 'The person who created the room has closed it.',
+    'Se ha perdido la conexión con la sala.': 'The connection to the room was lost.',
+    'El servicio de salas no responde. Comprueba tu conexión.': 'The room service is not responding. Check your connection.',
+    'Hasta 3 amigos, cada uno en su móvil: que entren en MINIJUEGOS, JUGAR ONLINE, o que abran el enlace.': 'Up to 3 friends, each on their own phone: they go to MINIGAMES, PLAY ONLINE, or open the link.',
+    'Conectados: {0}': 'Connected: {0}',
+    'Esperando a tus amigos. Pueden entrar aunque ya hayáis empezado.': 'Waiting for your friends. They can join even after you have started.',
+    'SEGUIR': 'CONTINUE',
+    'CERRAR SALA': 'CLOSE ROOM',
+    'Entrando en la sala…': 'Joining the room…',
+    'Estás en la sala {0}.': 'You are in room {0}.',
+    'Jugad hasta 4, cada uno en su móvil. Uno crea la sala y los demás escriben sus 4 letras.': 'Up to 4 players, each on their own phone. One creates the room and the others type its 4 letters.',
+    'CREAR SALA': 'CREATE ROOM',
+    'O ENTRA EN UNA': 'OR JOIN ONE',
     "MAÑANA": "MORNING",
     "TARDE": "SUNSET",
     "NOCHE": "NIGHT",
@@ -526,6 +656,118 @@ const TEXTS = {
     'SALIR AL MENÚ': 'EXIT TO MENU'
   },
   hu: {
+    // Minijuegos
+    'MINIJUEGOS': 'MINIJÁTÉKOK',
+    'MINIJUEGOS ONLINE': 'ONLINE MINIJÁTÉKOK',
+    'TARTA BOMBA': 'TORTABOMBA',
+    'EL COCHE AZUL': 'A KÉK AUTÓ',
+    'LLUVIA DE BILLETES': 'PÉNZESŐ',
+    'FRONTÓN LOCO': 'ŐRÜLT FRONTÓN',
+    'SALTO': 'UGRÁS',
+    'EMPUJAR': 'LÖKÉS',
+    'GOLPEAR': 'ÜTÉS',
+    'MOVERTE Y SALTAR': 'MOZGÁS ÉS UGRÁS',
+    'MOVERTE Y EMPUJAR': 'MOZGÁS ÉS LÖKÉS',
+    'UN SOLO BOTÓN': 'EGYETLEN GOMB',
+    'PASA LA TARTA ANTES DE QUE EXPLOTE': 'ADD TOVÁBB A TORTÁT, MIELŐTT FELROBBAN',
+    'CORRE, SALTA Y QUE NO TE PILLE': 'FUSS, UGORJ, ÉS NE HAGYD, HOGY ELKAPJON',
+    'EL QUE MÁS DINERO COJA, GANA': 'AKI A LEGTÖBB PÉNZT GYŰJTI, NYER',
+    'SI LA PELOTA LLEVA TU COLOR, DALE': 'HA A LABDA A TE SZÍNED, ÜSD MEG',
+    'QUIEN LLEVA LA TARTA CORRE MÁS: TOCA A OTRO PARA PASÁRSELA.': 'AKINÉL A TORTA VAN, GYORSABB: ÉRINTS MEG VALAKIT, ÉS ÁTADOD.',
+    'CUANDO SE ACABA LA MECHA, EXPLOTA Y PIERDES UNA VIDA.': 'HA LEÉG A KANÓC, FELROBBAN, ÉS ELVESZTESZ EGY ÉLETET.',
+    'SALTA SOBRE UNA CABEZA PARA ATONTAR. GANA EL ÚLTIMO EN PIE.': 'UGORJ VALAKI FEJÉRE, ÉS ELKÁBUL. AZ UTOLSÓ TALPON MARADÓ NYER.',
+    'SALTA CONOS, VALLAS, GATOS Y CHARCOS DE LECHE.': 'UGORD ÁT A BÓJÁKAT, KORLÁTOKAT, MACSKÁKAT ÉS TEJTÓCSÁKAT.',
+    'MANTÉN EL BOTÓN PARA SALTAR MÁS ALTO Y COGER EL ZUMO.': 'TARTSD NYOMVA A GOMBOT A MAGASABB UGRÁSHOZ ÉS A GYÜMÖLCSLÉHEZ.',
+    'CADA TROPIEZO TE ACERCA AL COCHE. GANA EL ÚLTIMO.': 'MINDEN BOTLÁSSAL KÖZELEBB ÉR AZ AUTÓ. AZ UTOLSÓ NYER.',
+    'BILLETE = 1   ·   FAJO = 3   ·   TARTA EN LA CABEZA = PIERDES 3.': 'BANKJEGY = 1   ·   KÖTEG = 3   ·   TORTA A FEJRE = -3.',
+    'EMPUJA A LOS DEMÁS PARA QUE SUELTEN BILLETES.': 'LÖKD MEG A TÖBBIEKET, HOGY PÉNZT EJTSENEK.',
+    'LOS ÚLTIMOS 10 SEGUNDOS LLUEVE EL DOBLE.': 'AZ UTOLSÓ 10 MÁSODPERCBEN DUPLÁN ESIK.',
+    'LA PELOTA VUELVE DE LA PARED CON EL COLOR DE QUIEN LE TOCA.': 'A LABDA ANNAK A SZÍNÉBEN JÖN VISSZA, AKINEK ÜTNIE KELL.',
+    'PULSA CUANDO EL ARO SE CIERRE SOBRE TI. CADA VEZ VA MÁS RÁPIDO.': 'NYOMD MEG, AMIKOR A KARIKA RÁD ZÁRUL. EGYRE GYORSABB.',
+    'OJO: A VECES CAMBIA DE COLOR EN EL AIRE. TRES FALLOS Y FUERA.': 'VIGYÁZZ: NÉHA A LEVEGŐBEN SZÍNT VÁLT. HÁROM HIBA, ÉS KIESTÉL.',
+    'ELEGIR MINIJUEGO': 'MINIJÁTÉK VÁLASZTÁSA',
+    'ELIGE MINIJUEGO': 'VÁLASSZ MINIJÁTÉKOT',
+    'JUGAR ONLINE': 'ONLINE JÁTÉK',
+    'SALA': 'SZOBA',
+    'FIESTA': 'BULI',
+    'FIESTA: LOS {0} SEGUIDOS, A PUNTOS': 'BULI: MIND A(Z) {0} EGYMÁS UTÁN, PONTOKRA',
+    'PÁDEL AMERICANO': 'PADEL AMERICANO',
+    'MURO DE COLORES': 'SZÍNES FAL',
+    'MOVERTE Y GOLPEAR': 'MOZGÁS ÉS ÜTÉS',
+    'AGARRAR': 'FOGÁS',
+    'ELEGIR Y AGARRAR': 'VÁLASZTÁS ÉS FOGÁS',
+    'PAREJAS QUE CAMBIAN, PUNTOS PARA TI': 'A PÁROK CSERÉLŐDNEK, A PONT A TIÉD',
+    'SIGUE EL COLOR Y CLAVA EL MOMENTO': 'KÖVESD A SZÍNT, ÉS TALÁLD EL A PILLANATOT',
+    'PONTE DEBAJO DE LA BOLA Y GOLPEA. PUEDE BOTAR UNA VEZ Y REBOTAR EN EL CRISTAL.': 'ÁLLJ A LABDA ALÁ, ÉS ÜSD MEG. EGYSZER PATTANHAT, ÉS AZ ÜVEGRŐL IS VISSZAJÖHET.',
+    'AL GOLPEAR: HACIA LA RED = AL FONDO, HACIA ATRÁS = DEJADA.': 'ÜTÉSKOR: A HÁLÓ FELÉ = HOSSZÚ, HÁTRAFELÉ = EJTÉS.',
+    'BOLA ALTA CERCA DE LA RED = REMATE. EL GOLPE GANADOR VALE 2 Y CADA 3 PUNTOS CAMBIAN LAS PAREJAS.': 'MAGAS LABDA A HÁLÓNÁL = LECSAPÁS. A NYERŐ ÜTÉS 2 PONT, ÉS 3 PONTONKÉNT CSERÉLŐDNEK A PÁROK.',
+    'ARRIBA VES EL COLOR QUE TOCA: ELIGE ESA PRESA CON ← →.': 'FENT LÁTOD A KÖVETKEZŐ SZÍNT: VÁLASZD KI AZT A FOGÁST A ← → GOMBBAL.',
+    'AGÁRRATE CUANDO EL ARO SE CIERRE. SI TE EQUIVOCAS DE COLOR, CAES.': 'KAPASZKODJ MEG, AMIKOR A KARIKA BEZÁRUL. ROSSZ SZÍNNÉL LEESEL.',
+    'CUATRO PERFECTOS SEGUIDOS LANZAN MAGNESIO A QUIEN VA PRIMERO.': 'NÉGY TÖKÉLETES EGYMÁS UTÁN MAGNÉZIÁT SZÓR AZ ELSŐRE.',
+    'ROSA': 'RÓZSASZÍN',
+    'NARANJA': 'NARANCS',
+    'TURQUESA': 'TÜRKIZ',
+    'LILA': 'LILA',
+    '¡REMATE!': 'LECSAPÁS!',
+    '¡PUNTO!': 'PONT!',
+    '¡SE VA POR 3!': 'KIREPÜLT!',
+    '¡CAMBIO DE PAREJAS!': 'PÁRCSERE!',
+    '¡SEGUIMOS!': 'FOLYTATJUK!',
+    'PAREJAS {0}/{1}': 'PÁROK {0}/{1}',
+    '¡RESBALÓN!': 'MEGCSÚSZTÁL!',
+    '¡ESE NO ES!': 'NEM AZ!',
+    '¡MAGNESIO!': 'MAGNÉZIA!',
+    '¡CIMA!': 'CSÚCS!',
+    'PUNTOS POR PUESTO: {0}': 'PONTOK HELYEZÉSENKÉNT: {0}',
+    '¡A JUGAR!': 'JÁTÉK!',
+    'VER CAMPEÓN': 'A BAJNOK',
+    'OTRO MINIJUEGO': 'MÁSIK MINIJÁTÉK',
+    'OTRA FIESTA': 'ÚJ BULI',
+    'CAMBIAR PLAZAS': 'HELYEK CSERÉJE',
+    '¡CAMPEÓN DE LA FIESTA!': 'A BULI BAJNOKA!',
+    'ONLINE': 'ONLINE',
+    'SE FUE': 'KILÉPETT',
+    'MANDO {0}': 'KONTROLLER {0}',
+    'EN SU MÓVIL': 'A SAJÁT TELEFONJÁN',
+    'LE GUARDA EL SITIO LA CPU': 'A GÉP TARTJA A HELYÉT',
+    'TOCA JUGADOR, CPU O VACÍA PARA CAMBIAR CADA PLAZA': 'ÉRINTSD MEG A JÁTÉKOS, GÉP VAGY ÜRES FELIRATOT A CSERÉHEZ',
+    'ESPERANDO A QUE EMPIECE LA PARTIDA': 'VÁRAKOZÁS A JÁTÉK KEZDETÉRE',
+    'ELIGE LUCHADOR Y ROPA EN TU TARJETA': 'VÁLASSZ HARCOST ÉS RUHÁT A KÁRTYÁDON',
+    'EL ANFITRIÓN ESTÁ ELIGIENDO': 'A HÁZIGAZDA VÁLASZT',
+    'EL ANFITRIÓN ESTÁ A PUNTO DE EMPEZAR': 'A HÁZIGAZDA MINDJÁRT INDÍT',
+    'ESPERANDO AL ANFITRIÓN': 'VÁRAKOZÁS A HÁZIGAZDÁRA',
+    '¡FUERA!': 'KIESETT!',
+    '¡PARA TI!': 'A TIÉD!',
+    '¡IMPULSO!': 'LENDÜLET!',
+    '¡ATROPELLO!': 'ELÜTÖTTE!',
+    'ATROPELLADO': 'ELÜTÖTTÉK',
+    '¡LLUEVE EL DOBLE!': 'DUPLA ESŐ!',
+    '¡PERFECTO!': 'TÖKÉLETES!',
+    '¡EFECTO!': 'CSAVAR!',
+    '¡DOS PELOTAS!': 'KÉT LABDA!',
+    '¡FALLO!': 'HIBA!',
+    '¡AÚN NO!': 'MÉG NE!',
+    '¡FIN!': 'VÉGE!',
+    '¡YA!': 'RAJT!',
+    '1 PUNTO': '1 PONT',
+    '{0} PUNTOS': '{0} PONT',
+    '{0} BILLETES': '{0} PÉNZ',
+    'DEJAR EL MINIJUEGO': 'KILÉPÉS A MINIJÁTÉKBÓL',
+    'SALIR DE LA SALA': 'KILÉPÉS A SZOBÁBÓL',
+    'La sala {0} está llena.': 'A(z) {0} szoba megtelt.',
+    'Quien creó la sala la ha cerrado.': 'A szoba létrehozója bezárta a szobát.',
+    'Se ha perdido la conexión con la sala.': 'Megszakadt a kapcsolat a szobával.',
+    'El servicio de salas no responde. Comprueba tu conexión.': 'A szobaszolgáltatás nem válaszol. Ellenőrizd a kapcsolatodat.',
+    'Hasta 3 amigos, cada uno en su móvil: que entren en MINIJUEGOS, JUGAR ONLINE, o que abran el enlace.': 'Legfeljebb 3 barát, mindenki a saját telefonján: MINIJÁTÉKOK, ONLINE JÁTÉK, vagy nyissák meg a linket.',
+    'Conectados: {0}': 'Csatlakozva: {0}',
+    'Esperando a tus amigos. Pueden entrar aunque ya hayáis empezado.': 'Várakozás a barátaidra. Akkor is beléphetnek, ha már elkezdtétek.',
+    'SEGUIR': 'TOVÁBB',
+    'CERRAR SALA': 'SZOBA BEZÁRÁSA',
+    'Entrando en la sala…': 'Belépés a szobába…',
+    'Estás en la sala {0}.': 'A(z) {0} szobában vagy.',
+    'Jugad hasta 4, cada uno en su móvil. Uno crea la sala y los demás escriben sus 4 letras.': 'Legfeljebb 4 játékos, mindenki a saját telefonján. Egyikőtök szobát nyit, a többiek beírják a 4 betűt.',
+    'CREAR SALA': 'SZOBA LÉTREHOZÁSA',
+    'O ENTRA EN UNA': 'VAGY LÉPJ BE EGYBE',
     "MAÑANA": "REGGEL",
     "TARDE": "ALKONY",
     "NOCHE": "ÉJSZAKA",
@@ -4634,7 +4876,8 @@ const keys = { held: new Set(), pressed: new Set() };
 const pointer = { x: -1, y: -1, moved: false, clicked: false };
 
 const GAME_KEYS = new Set([
-  ...CONTROLS.flatMap(Object.values), 'Enter', 'NumpadEnter', 'Space', 'Escape', 'Backspace', 'KeyP', 'KeyN', 'KeyB'
+  ...CONTROLS.flatMap(Object.values), 'Enter', 'NumpadEnter', 'Space', 'Escape', 'Backspace', 'KeyP', 'KeyN', 'KeyB',
+  'KeyC', 'KeyV', 'Numpad4', 'Numpad5', 'Numpad6', 'Numpad8'      // tercer y cuarto jugador de los minijuegos
 ]);
 
 window.addEventListener('keydown', e => {
@@ -4652,6 +4895,8 @@ function onFocusLost() {
   keys.pressed.clear();
   releaseTouches();
   if (game.screen === 'match' && !inNetMatch()) setPaused(true);     // en línea no se corta al rival
+  if (game.screen === 'party' && mg.view === 'play' && !pn.role) setPaused(true);
+  mg.touch.clear();
 }
 window.addEventListener('blur', onFocusLost);
 document.addEventListener('visibilitychange', () => { if (document.hidden) onFocusLost(); });
@@ -4861,10 +5106,11 @@ function paintPressed() {
 // Muestra u oculta cada parte según la pantalla del juego. Se llama una vez por frame.
 function syncTouch() {
   const t = touchUi, side = touchSide(), pad = game.screen === 'pad' && !net.panel;
-  const playing = pad || (game.screen === 'match' && !game.paused && !net.panel);
+  const mini = game.screen === 'party' && mg.view === 'play' && !game.paused && !net.panel;
+  const playing = pad || mini || (game.screen === 'match' && !game.paused && !net.panel);
   const rotate = t.portrait && !t.keepPortrait && Math.min(innerWidth, innerHeight) < 900;
-  if (rotate && playing && !pad && !inNetMatch()) { setPaused(true); return syncTouch(); }
-  const buttons = t.active && playing && side !== null;
+  if (rotate && playing && !pad && !inNetMatch() && !(mini && pn.role)) { setPaused(true); return syncTouch(); }
+  const buttons = t.active && playing && !mini && side !== null;
   const pause = playing && (t.active || t.detected) && !padTakesOver();         // siempre hay forma de pausar en móvil; con mando, OPTIONS
   const info = net.pad.info || {};
   const f = !buttons ? null : pad ? { ultReady: info.ult, ultTime: info.active ? 1 : 0, canUse: () => info.sp !== false }
@@ -4910,7 +5156,7 @@ function initTouch() {
   }
   $('t-pause').addEventListener('click', () => {
     if (game.screen === 'pad') sendControl({ t: 'pause' });
-    else if (game.screen === 'match') setPaused(true);
+    else if (game.screen === 'match' || game.screen === 'party') setPaused(!game.paused);
   });
   $('r-go').addEventListener('click', () => { touchUi.keepPortrait = true; syncTouch(); });
 
@@ -4983,6 +5229,7 @@ const padFor = side => pads.list.length > (localVersus() ? side : 0);      // ¿
 // Qué tecla equivale a un botón del mando según la pantalla.
 function padCode(name, side) {
   const map = CONTROLS[side];
+  if (game.screen === 'party' && mg.view === 'play' && !game.paused) return name === 'options' ? 'Escape' : null;
   if (game.screen === 'pad' && net.pad.info && net.pad.info.menu && (name === 'cross' || name === 'circle')) return name === 'cross' ? map.light : map.heavy;      // eligiendo en la otra pantalla
   if ((game.screen === 'match' && !game.paused) || game.screen === 'pad') {
     return name === 'options' ? 'Escape' : map[PAD_FIGHT[name]];
@@ -5032,7 +5279,7 @@ function pollGamepads() {
     releasePad(st);
     pads.state.delete(index);
     padToast(T('MANDO DESCONECTADO'));
-    if (game.screen === 'match' && !inNetMatch()) setPaused(true);
+    if (game.screen === 'match' && !inNetMatch() || game.screen === 'party' && mg.view === 'play' && !pn.role) setPaused(true);
   }
   const changed = pads.list.length !== found.length;
   pads.list = found;
@@ -5115,7 +5362,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 37,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 38,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -6538,6 +6785,7 @@ function drawPanel() {
   const parts = [], back = panelButton(T('VOLVER'), leavePanel, 'dark');
   const restart = () => openPanel('home');
   if (net.panel === 'nick') parts.push(...nickPanel());
+  else if (net.panel === 'party') parts.push(...partyPanel());
   else if (net.panel === 'home') {
     relayServers();                                  // se va pidiendo mientras se lee la pantalla
     parts.push(paragraph(T('Conecta dos dispositivos sin instalar nada. Los dos deben tener abierto este mismo juego. Va mejor en la misma wifi.')),
@@ -6582,7 +6830,7 @@ function drawPanel() {
         ? panelButton(T('SEGUIR SIN MANDO'), () => { closeNet(); closePanel(); }, 'dark')
         : panelButton(T('SALIR AL MENÚ'), leavePanel, 'dark')));
   }
-  $('net-error').textContent = net.panel === 'nick' ? '' : net.error;
+  $('net-error').textContent = net.panel === 'nick' ? '' : net.panel === 'party' ? pn.error : net.error;
   const old = [...body.querySelectorAll('button')], at = drawPanel.page === net.panel ? old.indexOf(document.activeElement) : -1;
   body.replaceChildren(...parts);
   if (pads.list.length && net.panel !== 'nick') {            // con mando siempre hay un botón marcado: ✕ funciona a la primera
@@ -6595,7 +6843,7 @@ function drawPanel() {
 
 function updatePanelStatus() {
   if (!net.panel) return;
-  const el = $('net-status'), text = net.panel === 'nick' || net.panel === 'home' && net.status === 'idle' ? '' : netStatusText() +
+  const el = $('net-status'), text = net.panel === 'nick' || net.panel === 'party' || net.panel === 'home' && net.status === 'idle' ? '' : netStatusText() +
     (net.status === 'connected' && net.ping ? ' - ' + Math.round(net.ping) + ' MS' : '');
   if (el.dataset.text === text) return;
   el.dataset.text = text;
@@ -6614,6 +6862,12 @@ function initNet() {
   });
   window.addEventListener('pagehide', () => { if (net.status === 'connected') sendControl({ t: 'bye' }); });
   const openLink = () => {                          // enlace con sala: va directo a responder
+    const fiesta = location.hash.match(/fiesta=(\w{4})/), code = fiesta && cleanRoom(fiesta[1]);
+    if (code) {                                      // enlace a una sala de minijuegos
+      try { history.replaceState(null, '', location.href.split('#')[0]); } catch (err) { /* vista previa */ }
+      setTimeout(() => { openMinis(); joinParty(code); }, 0);
+      return;
+    }
     const m = location.hash.match(/sala=([\w-]+)/);
     if (!m || net.status === 'connected') return;
     try { history.replaceState(null, '', location.href.split('#')[0]); } catch (err) { /* vista previa */ }
@@ -9897,11 +10151,11 @@ function synthLoop(name) {
 /* ---------- Oído: convierte lo que pasa en sonidos ----------
    Compara cada imagen con la anterior, así que la lógica no necesita llamadas nuevas. */
 const heard = { scene: '', depth: 0, menu: null, match: null, phase: '', round: 0, second: 0, side: [{}, {}], shots: new WeakSet() };
-const sceneDepth = () => ({ menu: game.menu.page === 'home' ? 0 : 1, select: 2, stage: 3, match: 4, victory: 5, pad: 1, cup: { setup: 2, slot: 3, bracket: 3, sim: 3 }[cup.view] }[game.screen]);
+const sceneDepth = () => ({ menu: game.menu.page === 'home' ? 0 : 1, select: 2, stage: 3, match: 4, victory: 5, pad: 1, cup: { setup: 2, slot: 3, bracket: 3, sim: 3 }[cup.view], party: { lobby: 1, pick: 2, intro: 3, play: 4, result: 5, final: 6 }[mg.view] }[game.screen]);
 
 function listenMenus() {
-  const m = game.menu, s = game.select, scene = game.screen + (game.screen === 'menu' ? m.page : game.screen === 'cup' ? cup.view : '') + (game.paused ? 'P' + (game.pausePage || '') : '') + (net.panel || '');
-  const now = { row: m.row, focus: game.focus, chars: m.chars.join() + (s ? s.any : '') + m.levels + m.rival, skins: m.skins.join(), stage: game.screen === 'stage' ? [game.vote.pick, game.vote.hour].join() : 0, cup: cup.focus[cup.view], opt: [cup.edit, cup.fill, cup.rounds, cup.stage, cup.hour, cup.level, cup.shuffle, ...cup.slots.map(o => o.kind + o.char + o.skin), m.mode, m.rounds, audio.set.bgm, audio.set.sfx, audio.set.mute].join(), lang: language,
+  const m = game.menu, s = game.select, scene = game.screen + (game.screen === 'menu' ? m.page : game.screen === 'cup' ? cup.view : game.screen === 'party' ? mg.view : '') + (game.paused ? 'P' + (game.pausePage || '') : '') + (net.panel || '');
+  const now = { row: m.row, focus: game.focus, chars: m.chars.join() + (s ? s.any : '') + m.levels + m.rival, skins: m.skins.join(), stage: game.screen === 'stage' ? [game.vote.pick, game.vote.hour].join() : 0, cup: game.screen === 'party' ? mg.focus[mg.view] : cup.focus[cup.view], mini: JSON.stringify(mg.seats) + mg.level, opt: [cup.edit, cup.fill, cup.rounds, cup.stage, cup.hour, cup.level, cup.shuffle, ...cup.slots.map(o => o.kind + o.char + o.skin), m.mode, m.rounds, audio.set.bgm, audio.set.sfx, audio.set.mute].join(), lang: language,
                 ready: (s ? s.ready.filter(Boolean).length : 0) + (game.screen === 'stage' ? game.vote.ready.filter(Boolean).length : 0), step: (s ? s.step.join() : '') + (game.screen === 'stage' ? game.vote.step.join() : '') }, was = heard.menu;
   heard.menu = now;
   if (scene !== heard.scene) {
@@ -9912,11 +10166,11 @@ function listenMenus() {
     heard.scene = scene; heard.depth = depth;
     return;
   }
-  if (!was || (game.screen === 'match' && !game.paused)) return;
+  if (!was || (game.screen === 'match' || game.screen === 'party' && mg.view === 'play') && !game.paused) return;
   if (now.lang !== was.lang) playSound('uiOk');
   else if (now.ready !== was.ready) playSound(now.ready > was.ready ? 'uiPick' : 'uiBack');
-  else if (now.opt !== was.opt) playSound('uiToggle');
-  else if (now.chars !== was.chars || now.row !== was.row || now.focus !== was.focus || now.stage !== was.stage || (now.cup !== was.cup && game.screen === 'cup')) playSound('uiMove');
+  else if (now.opt !== was.opt || now.mini !== was.mini) playSound('uiToggle');
+  else if (now.chars !== was.chars || now.row !== was.row || now.focus !== was.focus || now.stage !== was.stage || (now.cup !== was.cup && ['cup', 'party'].includes(game.screen))) playSound('uiMove');
   else if (now.skins !== was.skins) playSound('uiSkin');
   else if (now.step !== was.step) playSound('uiOk');
 }
@@ -10009,7 +10263,9 @@ function listenGame() {
   if (danger && !game.paused) startLoop('danger', 'danger'); else stopLoop('danger');
   setMusicRate(danger ? DANGER.rate : 1);
   muffleMusic(!!(playing && (game.paused || over)), game.paused ? 0.45 : 0.55);
-  if (game.screen === 'pad') setMusic(null);
+  if (game.screen === 'party') listenParty(); else stopLoop('minicar', 0.2);
+  if (game.screen === 'party') { /* su música la lleva listenParty */ }
+  else if (game.screen === 'pad') setMusic(null);
   else if (game.screen === 'menu') setMusic('menu');
   else if (game.screen === 'victory') setMusic(game.victoryFrame > 215 ? 'victory' : null, game.victoryFrame > 215 ? 0.4 : 0.3);      // primero, la fanfarria
   else if (cupCrowned()) setMusic(cup.anim.t >= cup.anim.total ? 'victory' : null, 0.4);
@@ -10049,7 +10305,7 @@ function goToSelect() {
 }
 
 // page: 'home' (principal) | 'play' (modo y rondas) | 'controls' | 'sound' | 'language'
-const HOME_ROWS = ['play', 'practice', 'cup', 'controls', 'sound', 'language'];
+const HOME_ROWS = ['play', 'practice', 'cup', 'party', 'controls', 'sound', 'language'];
 function setMenuPage(page) {
   const from = game.menu.page;                       // al volver, el foco queda donde estaba
   game.menu.page = page;
@@ -10082,9 +10338,9 @@ function menuRows() {
   const menu = game.menu, wide = 192, gap = 8, x0 = 24;
   const single = (key, label, y, click, extra = {}) => ({ key, y, move() {}, cells: [{ x: 30, y, w: 226, h: 34, label, click, ...extra }] });
   if (menu.page === 'home') return [
-    ['play', 'JUGAR', () => setMenuPage('play'), 'fist'], ['practice', 'PRÁCTICA', openPractice, 'retry'], ['cup', 'TORNEO', openCup, 'cup'],
+    ['play', 'JUGAR', () => setMenuPage('play'), 'fist'], ['practice', 'PRÁCTICA', openPractice, 'retry'], ['cup', 'TORNEO', openCup, 'cup'], ['party', 'MINIJUEGOS', openMinis, 'party'],
     ['controls', 'CONTROLES', () => setMenuPage('controls'), 'pad'], ['sound', 'SONIDO', () => setMenuPage('sound'), 'sound'], ['language', 'IDIOMA', () => setMenuPage('language'), 'globe']
-  ].map(([key, label, click, icon], i) => single(key, T(label), 137 + i * 33.5, click, { primary: !i, icon, h: 30, size: 'l' }));
+  ].map(([key, label, click, icon], i) => single(key, T(label), 134 + i * 28.75, click, { primary: !i, icon, h: 26, size: 'l' }));
   if (menu.page === 'sound') {
     const levels = (bus, label, y) => ({ key: bus, y, label,
       cells: VOLUME_STEPS.map((v, i) => ({ x: x0 + i * 120, y, w: 112, h: 44, label: v + '%', selected: audio.set[bus] === i, click: () => { audio.set[bus] = i; applyVolumes(); } })),
@@ -10121,6 +10377,9 @@ function dialogButtons() {
     { x: 226, y: 294, w: 206, h: 40, label: T('VOLVER AL MENÚ'), icon: 'home', click: requestMenu }
   ];
   const page = name => () => { game.pausePage = name; game.focus = 0; };
+  if (game.screen === 'party' && !game.pausePage) return [[T('CONTINUAR'), () => setPaused(false), 'play'],
+    isGuest() ? [T('SALIR DE LA SALA'), () => { closeRoom(); mg.S = null; showParty('lobby'); }, 'home'] : [T('DEJAR EL MINIJUEGO'), () => { mg.S = null; showParty('pick'); }, 'home'],
+    ...(touchUi.capable ? [[touchLabel(), cycleTouchMode, 'touch']] : []), [T('SONIDO'), page('sound'), 'sound']].map(([label, click, icon], i) => ({ x: 30, y: 126 + i * 46, w: 226, h: 38, label, click, icon }));
   let options = [[T('CONTINUAR'), () => setPaused(false), 'play'], [T(cup.live ? 'VOLVER AL CUADRO' : 'VOLVER AL MENÚ'), requestMenu, 'home']];
   if (touchUi.capable) options.push([touchLabel(), cycleTouchMode, 'touch']);
   options.push([T('SONIDO'), page('sound'), 'sound']);
@@ -10558,6 +10817,7 @@ function update() {
   else if (game.screen === 'stage') { updateStageSelect(); if (game.screen === 'stage') selectPreview(); }
   else if (game.screen === 'victory') updateVictory();
   else if (game.screen === 'cup') updateCup();
+  else if (game.screen === 'party') updateParty();
   else if (game.paused && game.pausePage && anyPressed('Escape')) { game.pausePage = ''; game.focus = 0; }      // de una página de la pausa se vuelve a la pausa
   else if (anyPressed('Escape', 'KeyP')) setPaused(!game.paused);
   else if (game.paused) updateDialog();
@@ -12209,6 +12469,7 @@ function slabShine(c, x, y, w, h, phase) {
 // Icono blanco teñido. Mide 16 px (o 16 x zoom).
 function icon(c, name, x, y, color = UI.cream, zoom = 1) {
   if (name === 'cup') { drawTrophy(c, x + 1, y + 1, zoom); return; }
+  if (name === 'party') { drawPartyIcon(c, x, y, zoom); return; }
   if (!ui.img.icons) return;
   const cv = uiArt('i|' + name + color, 32, 32, t => {
     t.drawImage(ui.img.icons, -UI_DATA.at[name], 0);
@@ -12802,6 +13063,7 @@ function renderPause(c) {
     c.restore();
   });
   if (game.pausePage === 'finish') { drawFinishList(c); return; }
+  if (!m) return;                                    // minijuegos: sin marcador de combate
   const drill = !!m.practice, names = m.fighters.map((f, i) => pickedName(m, i)), score = m.practice ? 'VS' : m.wins.join(' - ');
   const mid = 470, w = typeWidth(score, 'l');
   type(c, score, mid, 327, { size: 'l', align: 'center', color: UI.gold, outline: UI.ink });
@@ -12829,7 +13091,7 @@ function warmUi() {
 
 /* ---------- Cambio de pantalla ---------- */
 function trackScene() {
-  const scene = game.screen + (game.screen === 'menu' ? game.menu.page : game.screen === 'cup' ? cup.view : '') + (game.paused ? '-pausa' : '');
+  const scene = game.screen + (game.screen === 'menu' ? game.menu.page : game.screen === 'cup' ? cup.view : game.screen === 'party' ? mg.view : '') + (game.paused ? '-pausa' : '');
   if (scene !== ui.scene) { ui.scene = scene; ui.start = game.tick; }
   if (game.screen !== ui.screen) {
     if (ui.screen && game.screen !== 'victory' && game.screen !== 'pad') ui.wipe = game.tick;
@@ -12864,6 +13126,7 @@ function render() {
   else if (game.screen === 'stage') renderStageSelect(ctx);
   else if (game.screen === 'victory') renderVictory(ctx, m);
   else if (game.screen === 'cup') renderCup(ctx);
+  else if (game.screen === 'party') renderParty(ctx);
   else {
     renderWorld(ctx, m);
     drawHud(ctx, m);
@@ -13671,6 +13934,2215 @@ function renderCup(c) { (cup.view === 'setup' ? renderCupSetup : cup.view === 's
 
 
 /* =====================================================================
+   10D. MINIJUEGOS   (de 1 a 4 jugadores; la CPU ocupa las plazas que quieras)
+   ---------------------------------------------------------------------
+   Cada minijuego es un objeto de MINIS:
+     name, about, how ... textos (español: se traducen con TEXTS)
+     moves .............. true = se usan ← → además del botón; hint = cómo se explica
+     stage .............. escenario de fondo y su música (índice de STAGES)
+     init(S) ............ coloca a los jugadores y añade lo suyo al estado
+     step(S, o) ......... avanza 1/60 s. o[i] = { l, r, h, a }: izquierda, derecha,
+                          botón mantenido y botón recién pulsado
+     bot(S, i, mem, lv) . botones de la CPU: 1 izquierda, 2 derecha, 4 botón
+     draw(c, S, at) ..... dibujo. at[i] = posición suavizada de cada jugador
+     ok(S) .............. (opcional) ¿es válido un estado que llega por la red?
+     act(S, p, i) ....... (opcional) [pose, hacia dónde mira]; si falta, la de dollFor
+   El estado S es solo números, textos cortos y listas: así viaja por la red tal
+   cual y los demás móviles pueden adelantarse y corregirse. Por eso el azar del
+   juego sale siempre de S.seed (miniRnd) y nunca de Math.random.
+   ===================================================================== */
+const SEATS = 4, SEAT_COLOR = ['#2f7bff', '#ff3b46', '#2fc066', '#ffc93c'], SEAT_DARK = ['#173f9e', '#93132c', '#14683a', '#a8650c'];
+const MINI_POINTS = [5, 3, 2, 1], MINI_LEAD = 190;          // puntos por puesto; frames de cuenta atrás
+const MINI_G = 318;                                         // suelo de los minijuegos
+
+const miniRnd = S => (S.seed = S.seed * 48271 % 2147483647) / 2147483647;
+const miniInt = (S, a, b) => a + Math.floor(miniRnd(S) * (b - a + 1));
+const newRunner = () => ({ on: 0, x: 0, y: MINI_G, vx: 0, vy: 0, f: 1, st: 0, al: 1, sc: 0, lv: 0, cd: 0, ds: 0, gr: 1, jb: 0, ko: 0, bx: 0, an: 99, ak: 0 });
+const MINI_EVENT = { k: '', i: 0, t: 0, x: 0, y: 0, v: 0 };
+const miniTell = (S, k, i = 0, x = 320, y = 180, v = 0) => { S.ev.push({ k, i, t: S.t, x: Math.round(x), y: Math.round(y), v }); if (S.ev.length > 40) S.ev.shift(); };
+const inGame = S => S.p.map((p, i) => i).filter(i => S.p[i].on && S.p[i].al);
+
+function newMini(id, seed, who) {
+  const S = { t: -MINI_LEAD, ph: 0, seed: seed | 0 || 1, hr: 0, n: who.filter(Boolean).length, in: [0, 0, 0, 0], rk: [0, 0, 0, 0], ev: [], p: Array.from({ length: SEATS }, newRunner) };
+  S.p.forEach((p, i) => { p.on = who[i] ? 1 : 0; p.al = p.on; });
+  S.hr = miniInt(S, 0, 2);
+  MINIS[id].init(S);
+  return S;
+}
+// Fin: puestos de mejor a peor; los empates comparten puesto.
+function endMini(S, value) {
+  const v = S.p.map((p, i) => p.on ? value(p, i) : -1e9);
+  S.rk = v.map((x, i) => S.p[i].on ? 1 + v.filter((y, j) => S.p[j].on && y > x).length : 0);
+  S.ph = 1;
+  miniTell(S, 'end');
+}
+function stepMini(S, def, bits) {
+  S.t++;
+  S.in = bits.map(b => b & 7);
+  while (S.ev.length && S.t - S.ev[0].t > 70) S.ev.shift();
+  for (const p of S.p) p.an++;
+  if (S.t < 0) { if (S.t % 60 === 0) miniTell(S, 'count', 0, 320, 150, -S.t / 60); return; }
+  if (S.t === 0) miniTell(S, 'go');
+  if (S.ph) S.ph++;
+  def.step(S, bits.map(b => S.ph ? { l: false, r: false, h: false, a: false } : { l: !!(b & 1), r: !!(b & 2), h: !!(b & 4), a: !!(b & 8) }));
+}
+
+// Correr, saltar y caer sobre plataformas [x, y, ancho]. La y es la de los pies.
+function walkRunner(S, p, i, o, { max = 2.7, jump = 0, plats = null, lo = 18, hi = 622 } = {}) {
+  if (p.st > 0) p.st--;
+  const dir = p.st > 0 || p.ds > 0 ? 0 : (o.r ? 1 : 0) - (o.l ? 1 : 0);
+  if (dir) { p.vx = clamp(p.vx + dir * 0.5, -Math.max(max, Math.abs(p.vx) - 0.3), Math.max(max, Math.abs(p.vx) - 0.3)); p.f = dir; }
+  else if (!(p.ds > 0)) p.vx = Math.abs(p.vx) < 0.12 ? 0 : p.vx * (p.gr ? 0.76 : 0.95);
+  if (jump) {
+    if (o.a && !p.st) p.jb = 7;
+    if (p.jb > 0) p.jb--;
+    if (p.jb > 0 && p.gr > 0 && !p.st) { p.vy = -jump; p.gr = p.jb = 0; miniTell(S, 'jump', i, p.x, p.y); }
+    if (p.vy < -1 && !o.h) p.vy += 0.3;                     // soltar pronto = salto corto
+  }
+  const was = p.y;
+  p.vy = Math.min(8, p.vy + 0.36);
+  p.x = clamp(p.x + p.vx, lo, hi);
+  p.y += p.vy;
+  if (p.gr > 0) p.gr--;
+  for (const [x, y, w] of plats || [[0, MINI_G, 640]]) {
+    if (p.vy < 0 || was > y + 0.5 || p.y < y || p.x < x - 5 || p.x > x + w + 5) continue;
+    if (p.vy > 5) miniTell(S, 'land', i, p.x, y);
+    p.y = y; p.vy = 0; p.gr = 6;                            // unos frames de margen para saltar al borde
+    break;
+  }
+}
+
+/* ---------- 1. Tarta bomba ----------
+   Una tarta con mecha pasa de cabeza en cabeza. A quien le explota, pierde una vida. */
+const CAKE_PLATS = [[0, MINI_G, 640], [78, 258, 146], [416, 258, 146], [226, 202, 188], [0, 198, 76], [564, 198, 76], [270, 146, 100]];
+const cakeSlot = S => {                                     // tarta nueva, para cualquiera
+  const list = inGame(S);
+  S.hold = list[miniInt(S, 0, list.length - 1)];
+  S.fm = S.fuse = Math.round(60 * (6.5 + miniRnd(S) * 5));
+  S.im = -1; S.it = 0;
+  miniTell(S, 'cake', S.hold, S.p[S.hold].x, S.p[S.hold].y - 60);
+};
+const CAKE_BOMB = {
+  id: 'cake', name: 'TARTA BOMBA', stage: 3, moves: true, button: 'SALTO', hint: 'MOVERTE Y SALTAR', color: '#ff7ab0',
+  about: 'PASA LA TARTA ANTES DE QUE EXPLOTE',
+  how: ['QUIEN LLEVA LA TARTA CORRE MÁS: TOCA A OTRO PARA PASÁRSELA.', 'CUANDO SE ACABA LA MECHA, EXPLOTA Y PIERDES UNA VIDA.', 'SALTA SOBRE UNA CABEZA PARA ATONTAR. GANA EL ÚLTIMO EN PIE.'],
+  init(S) {
+    Object.assign(S, { hold: -1, fuse: 0, fm: 1, wait: 40, im: -1, it: 0 });
+    S.p.forEach((p, i) => { p.x = [110, 530, 250, 390][i]; p.f = i % 2 ? -1 : 1; p.lv = S.n < 3 ? 3 : 2; });
+  },
+  step(S, o) {
+    const live = inGame(S);
+    S.p.forEach((p, i) => {
+      if (!p.on || (!p.al && p.y > 420)) return;
+      if (!p.al) { p.vy += 0.36; p.x += p.vx; p.y += p.vy; return; }                   // sale volando de la pantalla
+      walkRunner(S, p, i, o[i], { max: S.hold === i ? 3.2 : 2.75, jump: 7.4, plats: CAKE_PLATS });
+    });
+    if (S.ph) return;
+    for (const i of live) for (const j of live) {           // pisotón
+      const p = S.p[i], q = S.p[j];
+      if (i === j || p.vy < 1.5 || q.st || Math.abs(p.x - q.x) > 17 || Math.abs(p.y - (q.y - 46)) > 9) continue;
+      p.vy = -6.4; q.st = 26; q.vx *= 0.2;
+      miniTell(S, 'stomp', j, q.x, q.y - 46);
+    }
+    if (S.hold < 0) {
+      if (--S.wait > 0) return;
+      if (live.length < 2) return endMini(S, p => p.al ? 1e6 + p.lv : p.ko);
+      return cakeSlot(S);
+    }
+    const p = S.p[S.hold];
+    if (S.it > 0) S.it--;
+    for (const j of live) {
+      const q = S.p[j];
+      if (j === S.hold || (j === S.im && S.it > 0) || Math.abs(p.x - q.x) > 20 || Math.abs(p.y - q.y) > 38) continue;
+      S.im = S.hold; S.it = 45; S.hold = j; q.st = Math.max(q.st, 15);                 // sin devoluciones inmediatas
+      miniTell(S, 'pass', j, (p.x + q.x) / 2, q.y - 40);
+      break;
+    }
+    if (S.fuse % Math.max(7, Math.round(S.fuse / 9)) === 0) miniTell(S, 'fuse', S.hold, S.p[S.hold].x, S.p[S.hold].y - 70);
+    if (--S.fuse > 0) return;
+    const b = S.p[S.hold], i = S.hold;
+    miniTell(S, 'boom', i, b.x, b.y - 50);
+    for (const j of live) {
+      const q = S.p[j];
+      if (j === i || Math.hypot(q.x - b.x, q.y - b.y) > 70) continue;
+      q.vy = -5.5; q.vx = Math.sign(q.x - b.x || 1) * 5; q.st = 30; q.gr = 0;
+    }
+    b.lv--; b.vy = -7.5; b.vx = -b.f * 2; b.st = 70; b.gr = 0;
+    if (b.lv <= 0) { b.al = 0; b.ko = S.t; miniTell(S, 'out', i, b.x, b.y); }
+    S.hold = -1;
+    S.wait = inGame(S).length < 2 ? 50 : 95;
+  },
+  bot(S, i, mem, lv) {
+    const p = S.p[i], live = inGame(S).filter(j => j !== i);
+    if (!live.length || S.ph) return 0;
+    if (S.t >= (mem.next || 0)) {
+      mem.next = S.t + [15, 10, 6, 3][lv] + miniBotRnd(0, 4);
+      const near = live.map(j => [Math.hypot(S.p[j].x - p.x, (S.p[j].y - p.y) * 1.4), j]).sort((a, b) => a[0] - b[0]);
+      let dir = 0, hop = false;
+      if (S.hold === i) {
+        const j = (near.find(n => n[1] !== S.im || S.it < 12) || near[0])[1], q = S.p[j], dx = q.x + q.vx * 8 - p.x, dy = q.y - p.y;
+        dir = Math.abs(dx) > 5 ? Math.sign(dx) : 0;
+        hop = dy < -24 && Math.abs(dx) < 120 || Math.abs(dx) < 60 && Math.random() < 0.15;
+        if (dy > 30 && Math.abs(dx) < 30) dir = p.x < 320 ? 1 : -1;                     // está debajo: bajar por el borde
+        if (dy < -24 && Math.abs(dx) < 24 && p.gr) { dir = mem.side || (mem.side = Math.random() < 0.5 ? -1 : 1); if (Math.random() < 0.2) mem.side *= -1; }
+      } else if (S.hold >= 0) {
+        const q = S.p[S.hold], dx = p.x - q.x, d = Math.hypot(dx, p.y - q.y);
+        if (d < 170) {
+          dir = Math.sign(dx) || 1;
+          if (p.x < 46 && dir < 0 || p.x > 594 && dir > 0) { hop = true; if (d < 100) dir = -dir; }
+          if (d < 85 && Math.abs(p.y - q.y) < 40) hop = Math.random() < 0.3 + lv * 0.15;
+          if (q.y < p.y - 20) hop = false;
+        } else if (Math.random() < 0.12) { dir = Math.random() < 0.5 ? -1 : 1; hop = Math.random() < 0.4; } else dir = mem.dir || 0;
+      } else { dir = Math.random() < 0.3 ? miniBotRnd(-1, 1) : mem.dir || 0; hop = Math.random() < 0.1; }
+      mem.dir = dir; mem.hop = hop ? S.t + 16 : 0;
+    }
+    return (mem.dir < 0 ? 1 : mem.dir > 0 ? 2 : 0) | (S.t < mem.hop ? 4 : 0);
+  }
+};
+
+/* ---------- 2. El coche azul ----------
+   Los cuatro corren por la calle con el coche de Mateo detrás. Un botón: saltar.
+   Cada tropiezo te acerca al parachoques. Pista igual para todos. */
+const CAR_LANES = [196, 232, 268, 304];
+const CAR_THINGS = [{ w: 12, h: 15 }, { w: 14, h: 31 }, { w: 58, h: 3 }, { w: 22, h: 16 }, { w: 16, h: 0 }];      // cono, valla, leche, gato y zumo
+const BLUE_CAR = {
+  id: 'car', name: 'EL COCHE AZUL', stage: 1, moves: false, button: 'SALTO', hint: 'SALTO', color: '#4ea1ff',
+  about: 'CORRE, SALTA Y QUE NO TE PILLE',
+  how: ['SALTA CONOS, VALLAS, GATOS Y CHARCOS DE LECHE.', 'MANTÉN EL BOTÓN PARA SALTAR MÁS ALTO Y COGER EL ZUMO.', 'CADA TROPIEZO TE ACERCA AL COCHE. GANA EL ÚLTIMO.'],
+  init(S) {
+    Object.assign(S, { sp: 3.4, cx: -40, d: 0, nx: 70, ob: [] });
+    S.p.forEach((p, i) => { p.x = p.bx = 300; p.y = CAR_LANES[i]; });
+  },
+  step(S, o) {
+    if (S.ph < 2) S.sp = Math.min(8.6, 3.4 + S.t * 0.00115);
+    else S.sp *= 0.965;
+    S.d += S.sp;
+    if (!S.ph) S.cx = Math.min(190, S.cx + (S.cx < 40 ? 0.7 : 0.028));
+    else S.cx -= 3;
+    if (!S.ph && --S.nx <= 0) {
+      const r = miniRnd(S), hard = Math.min(1, S.t / 2400), k = r < 0.3 ? 0 : r < 0.52 ? 1 : r < 0.72 ? 2 : r < 0.88 ? 3 : 4;
+      S.ob.push({ x: 690, k, m: 0 });
+      if (k < 4 && k !== 2 && miniRnd(S) < 0.18 * hard) S.ob.push({ x: 690 + S.sp * 26, k: 0, m: 0 });      // dos seguidos
+      S.nx = Math.round(lerp(72, 47, hard) + miniRnd(S) * lerp(44, 22, hard));
+    }
+    for (const b of S.ob) b.x -= S.sp + (b.k === 3 ? 1.3 : 0);
+    if (S.ob.length && S.ob[0].x < -60) S.ob.shift();
+    S.p.forEach((p, i) => {
+      if (!p.on || p.y > 440) return;
+      if (!p.al) { p.vy += 0.4; p.x += p.vx; p.y += p.vy; return; }
+      const floor = CAR_LANES[i];
+      if (p.st > 0) p.st--;
+      if (p.cd > 0) p.cd--;
+      if (o[i].a) p.jb = 6;
+      if (p.jb > 0) p.jb--;
+      if (p.jb > 0 && p.gr && p.st < 10) { p.vy = -6; p.gr = p.jb = 0; p.ds = 15; miniTell(S, 'jump', i, p.x, p.y); }
+      if (p.ds > 0) p.ds = o[i].h ? p.ds - 1 : 0;
+      p.vy += p.ds > 0 ? 0.14 : 0.42;
+      p.y += p.vy;
+      if (p.y >= floor) { if (!p.gr) miniTell(S, 'land', i, p.x, floor); p.y = floor; p.vy = 0; p.gr = 1; }
+      p.x += (p.bx - p.x) * 0.07;
+      if (S.ph) return;
+      for (const b of S.ob) {
+        if (b.m >> i & 1) continue;
+        const T = CAR_THINGS[b.k], up = floor - p.y;
+        if (Math.abs(b.x - p.x) > T.w / 2 + (b.k === 2 ? -6 : 7)) continue;
+        if (b.k === 4) { if (up > 30 && up < 92) { b.m |= 1 << i; p.bx = Math.min(470, p.bx + 34); p.sc++; miniTell(S, 'juice', i, p.x, p.y - 40); } continue; }
+        if (up >= T.h - 2) continue;
+        b.m |= 1 << i;
+        if (p.cd > 0) continue;
+        p.st = 24; p.cd = 46; p.bx -= 58; p.vy = Math.min(p.vy, -2.4); p.gr = 0; p.ds = 0;
+        miniTell(S, 'trip', i, p.x, p.y - 10, b.k);
+      }
+      if (p.x < S.cx + 20) { p.al = 0; p.ko = S.t; p.vy = -9; p.vx = 5; p.gr = 0; miniTell(S, 'crash', i, p.x, p.y - 20); }
+    });
+    if (!S.ph && inGame(S).length < (S.n > 1 ? 2 : 1)) endMini(S, p => p.al ? 1e6 : p.ko);
+    else if (!S.ph && S.t > 60 * 100) endMini(S, p => p.al ? 1e6 + Math.round(p.bx) : p.ko);
+  },
+  bot(S, i, mem, lv) {
+    const p = S.p[i], next = S.ob.find(b => b.x > p.x - 4 && !(b.m >> i & 1) && b.k < 4), juice = S.ob.find(b => b.k === 4 && b.x > p.x && !(b.m >> i & 1));
+    if (mem.until > S.t) return 4;
+    if (!p.gr) return 0;
+    if (next) {
+      if (mem.ob !== next) { mem.ob = next; mem.off = Math.random() < [0.24, 0.15, 0.08, 0.035][lv] * (0.6 + S.sp / 6) ? miniBotRnd(-14, -9) : miniBotRnd(-1, 2); }
+      const T = CAR_THINGS[next.k], eta = (next.x - T.w / 2 - 7 - p.x) / (S.sp + (next.k === 3 ? 1.3 : 0));
+      const hold = next.k === 1 ? 13 : next.k === 2 ? 15 : 4, early = next.k === 1 ? 8 : 5;
+      if (eta <= early + mem.off && eta > -3) { mem.until = S.t + hold; return 4; }
+    }
+    if (juice && (!next || Math.abs(next.x - juice.x) > S.sp * 30)) {
+      const eta = (juice.x - p.x) / S.sp;
+      if (eta < 13 && eta > 5) { mem.until = S.t + 15; return 4; }
+    }
+    return 0;
+  }
+};
+
+/* ---------- 3. Lluvia de billetes ----------
+   Llueve dinero en el Club. Los fajos valen 3; las tartas te aplastan y sueltas billetes. */
+const CASH_TIME = 45 * 60;
+const dropCash = (S, p, i, n) => {
+  n = Math.min(n, p.sc);
+  p.sc -= n;
+  for (let k = 0; k < n; k++) S.it2.push({ x: p.x, y: p.y - 40, vx: (miniRnd(S) - 0.5) * 6, vy: -4 - miniRnd(S) * 2.5, a: 0 });
+};
+const CASH_RAIN = {
+  id: 'cash', name: 'LLUVIA DE BILLETES', stage: 6, moves: true, button: 'EMPUJAR', hint: 'MOVERTE Y EMPUJAR', color: '#58d68a',
+  about: 'EL QUE MÁS DINERO COJA, GANA',
+  how: ['BILLETE = 1   ·   FAJO = 3   ·   TARTA EN LA CABEZA = PIERDES 3.', 'EMPUJA A LOS DEMÁS PARA QUE SUELTEN BILLETES.', 'LOS ÚLTIMOS 10 SEGUNDOS LLUEVE EL DOBLE.'],
+  init(S) {
+    Object.assign(S, { sn: 20, it: [], it2: [] });
+    S.p.forEach((p, i) => { p.x = [90, 550, 240, 400][i]; p.f = i % 2 ? -1 : 1; });
+  },
+  step(S, o) {
+    const live = inGame(S), left = CASH_TIME - S.t, mad = left < 600;
+    S.p.forEach((p, i) => {
+      if (!p.on) return;
+      if (p.cd > 0) p.cd--;
+      if (o[i].a && !p.cd && !p.st) { p.ds = 12; p.cd = 56; p.vx = p.f * 7.6; p.an = 0; miniTell(S, 'dash', i, p.x, p.y - 24); }
+      if (p.ds > 0) { p.ds--; p.vx *= 0.97; }
+      walkRunner(S, p, i, o[i], { max: 3.1 });
+    });
+    for (const i of live) {
+      const p = S.p[i];
+      if (p.ds <= 0) continue;
+      for (const j of live) {
+        const q = S.p[j];
+        if (i === j || q.st > 12 || Math.abs(p.x - q.x) > 26) continue;
+        q.st = 38; q.vx = p.f * 6; q.ds = 0; p.ds = 0; p.vx = 0;
+        miniTell(S, 'shove', j, (p.x + q.x) / 2, p.y - 30);
+        dropCash(S, q, j, 3);
+        break;
+      }
+    }
+    if (!S.ph && --S.sn <= 0) {
+      const r = miniRnd(S), bomb = mad ? 0.27 : 0.18;
+      S.it.push({ x: 30 + miniRnd(S) * 580, y: 20, k: r < bomb ? 2 : r < bomb + 0.13 ? 1 : 0, w: miniInt(S, 0, 90) });
+      S.sn = mad ? miniInt(S, 5, 10) : Math.round(lerp(24, 16, S.t / CASH_TIME));
+    }
+    const taker = (x, y) => live.find(i => { const p = S.p[i]; return !p.st && Math.abs(p.x - x) < 19 && y > p.y - 54 && y < p.y + 6; });
+    S.it = S.it.filter(b => {
+      b.y += [1.7, 2.7, 2.5][b.k];
+      if (!b.k) b.x += Math.sin((S.t + b.w) / 15) * 0.8;
+      if (S.ph) return b.y < MINI_G;
+      const i = b.k === 2 ? live.find(n => Math.abs(S.p[n].x - b.x) < 21 && b.y > S.p[n].y - 50) : taker(b.x, b.y);
+      if (i !== undefined) {
+        const p = S.p[i];
+        if (b.k === 2) { p.st = 48; p.vx = 0; p.ds = 0; miniTell(S, 'splat', i, b.x, p.y - 50); dropCash(S, p, i, 3); } else { p.sc += b.k ? 3 : 1; miniTell(S, 'coin', i, b.x, b.y, b.k ? 3 : 1); }
+        return false;
+      }
+      if (b.k === 2 && b.y >= MINI_G - 4) { miniTell(S, 'flop', 0, b.x, MINI_G); return false; }
+      if (b.y >= MINI_G - 2) { S.it2.push({ x: b.x, y: MINI_G - 2, vx: 0, vy: 0, a: 40 + b.k * 1000 }); return false; }
+      return true;
+    });
+    S.it2 = S.it2.filter(b => {                             // sueltos por el suelo: duran un par de segundos
+      b.a++;
+      if (b.y < MINI_G - 2 || b.vy < 0) { b.vy += 0.3; b.x = clamp(b.x + b.vx, 14, 626); b.y = Math.min(MINI_G - 2, b.y + b.vy); if (b.y >= MINI_G - 2) b.vx = b.vy = 0; }
+      const fat = b.a > 900, i = b.a % 1000 > 24 && !S.ph ? taker(b.x, b.y) : undefined;
+      if (i !== undefined) { S.p[i].sc += fat ? 3 : 1; miniTell(S, 'coin', i, b.x, b.y - 20, fat ? 3 : 1); return false; }
+      return b.a % 1000 < 190;
+    });
+    if (S.ph) return;
+    if (left === 600) miniTell(S, 'mad');
+    if (left <= 300 && left % 60 === 0 && left > 0) miniTell(S, 'tick');
+    if (left <= 0) endMini(S, p => p.sc);
+  },
+  bot(S, i, mem, lv) {
+    const p = S.p[i];
+    if (S.ph || p.st) return 0;
+    if (S.t >= (mem.next || 0)) {
+      mem.next = S.t + [16, 11, 7, 4][lv] + miniBotRnd(0, 4);
+      let best = 0, goal = null;
+      const rate = (x, y, v, fall) => { const far = Math.abs(x - p.x), late = Math.max(far / 3.1, fall ? (MINI_G - 50 - y) / fall : 0), s = v / (18 + late); if (s > best && far / 3.1 < late + 26) { best = s; goal = x; } };
+      for (const b of S.it) if (b.k < 2 && b.y > 60) rate(b.x, b.y, b.k ? 3 : 1, b.k ? 2.7 : 1.7);
+      for (const b of S.it2) rate(b.x, b.y, b.a > 900 ? 3 : 1, 0);
+      const bomb = S.it.find(b => b.k === 2 && b.y > MINI_G - 190 + lv * -20 && Math.abs(b.x - p.x) < 30);
+      mem.dir = goal === null ? 0 : Math.abs(goal - p.x) < 8 ? 0 : Math.sign(goal - p.x);
+      if (goal !== null && S.it.some(b => b.k === 2 && b.y > 110 && (b.x - p.x) * mem.dir > 0 && Math.abs(b.x - p.x) < 44) && Math.random() < 0.35 + lv * 0.2) mem.dir = 0;
+      if (bomb && Math.random() < 0.45 + lv * 0.18) mem.dir = p.x < 60 ? 1 : p.x > 580 ? -1 : p.x < bomb.x ? -1 : 1;
+      const prey = inGame(S).find(j => j !== i && !S.p[j].st && S.p[j].sc > 1 && (S.p[j].x - p.x) * p.f > 0 && Math.abs(S.p[j].x - p.x) < 74);
+      mem.hit = prey !== undefined && !p.cd && Math.random() < 0.1 + lv * 0.12 ? S.t + 3 : 0;
+    }
+    return (mem.dir < 0 ? 1 : mem.dir > 0 ? 2 : 0) | (S.t < mem.hit ? 4 : 0);
+  }
+};
+
+/* ---------- 4. Frontón loco ----------
+   La pelota rebota en la pared y vuelve con el color de quien tiene que darle. Un botón. */
+const WALL_X = { 1: [320], 2: [210, 430], 3: [140, 320, 500], 4: [104, 248, 392, 536] };
+const WALL_EARLY = 26, WALL_GOOD = 9, WALL_FINE = 3;
+const nextTarget = (S, not) => { const l = inGame(S), others = l.filter(i => i !== not), from = others.length ? others : l; return from.length ? from[miniInt(S, 0, from.length - 1)] : 0; };
+const WALL_BALL = { s: 2, t: 0, T: 50, x0: 320, y0: 150, x1: 320, y1: 250, to: 0, nx: 0, fk: 0, h: 0 };
+function sendBall(S, b, to, x, y) {                          // de la pared al jugador
+  Object.assign(b, { s: 1, t: 0, T: Math.round(S.rt), x0: x, y0: y, x1: S.p[to].x + 16, y1: MINI_G - 52, to, fk: 0, h: b.h + 1 });
+  if (S.hits > 5 && inGame(S).length > 1 && miniRnd(S) < 0.24) { b.fk = Math.round(b.T * 0.42); b.nx = nextTarget(S, to); }      // efecto: cambia de dueño en el aire
+}
+const CRAZY_WALL = {
+  id: 'wall', name: 'FRONTÓN LOCO', stage: 0, moves: false, button: 'GOLPEAR', hint: 'GOLPEAR', color: '#ffb52e',
+  about: 'SI LA PELOTA LLEVA TU COLOR, DALE',
+  how: ['LA PELOTA VUELVE DE LA PARED CON EL COLOR DE QUIEN LE TOCA.', 'PULSA CUANDO EL ARO SE CIERRE SOBRE TI. CADA VEZ VA MÁS RÁPIDO.', 'OJO: A VECES CAMBIA DE COLOR EN EL AIRE. TRES FALLOS Y FUERA.'],
+  init(S) {
+    Object.assign(S, { rt: 66, hits: 0, bl: [{ ...WALL_BALL, T: 40 }] });
+    const spots = WALL_X[S.n];
+    let k = 0;
+    S.p.forEach(p => { if (p.on) p.x = spots[k++]; p.lv = 3; });
+  },
+  step(S, o) {
+    for (const p of S.p) { if (p.st > 0) p.st--; if (p.on && !p.al && p.y < 440) { p.vy += 0.36; p.y += p.vy; p.x += p.vx; } }
+    if (S.ph) return;
+    const fail = (i, b) => {
+      const p = S.p[i];
+      p.lv--; p.st = 46;
+      miniTell(S, 'miss', i, p.x, p.y - 40);
+      if (p.lv <= 0) { p.al = 0; p.ko = S.t; p.vy = -7; p.vx = i % 2 ? 2 : -2; miniTell(S, 'out', i, p.x, p.y); }
+      S.rt = Math.min(62, S.rt * 1.3);
+      Object.assign(b, { s: 2, t: 0, T: 58 });
+    };
+    inGame(S).forEach(i => {
+      const p = S.p[i];
+      if (!o[i].a || p.st) return;
+      p.an = 0;
+      const mine = S.bl.filter(b => b.s === 1 && b.to === i).sort((a, b) => (a.T - a.t) - (b.T - b.t))[0], rest = mine ? mine.T - mine.t : 999;
+      if (rest <= WALL_GOOD) {
+        const fine = Math.abs(rest) <= WALL_FINE;
+        p.ak = fine ? 2 : 1; p.sc += fine ? 2 : 1; S.hits++;
+        S.rt = Math.max(27, S.rt * (fine ? 0.945 : 0.965));
+        miniTell(S, 'hit', i, p.x + 16, MINI_G - 52, fine ? 1 : 0);
+        Object.assign(mine, { s: 0, t: 0, T: Math.round(S.rt * 0.56), x0: p.x + 16, y0: MINI_G - 52, x1: 130 + miniRnd(S) * 380, y1: 138 + miniRnd(S) * 62, nx: nextTarget(S, i), fk: 0 });
+        if (S.hits === 14 && S.bl.length < 2 && inGame(S).length > 2) { S.bl.push({ ...WALL_BALL, T: 70 }); miniTell(S, 'two'); }
+      } else { p.ak = 0; p.st = rest <= WALL_EARLY ? 24 : 30; miniTell(S, 'early', i, p.x, p.y - 60); }
+    });
+    for (const b of S.bl) {
+      b.t++;
+      if (b.s === 2) { if (b.t >= b.T) { const x = 180 + miniRnd(S) * 280, y = 140 + miniRnd(S) * 50, to = nextTarget(S, -1); miniTell(S, 'wall', to, x, y); sendBall(S, b, to, x, y); } }
+      else if (b.s === 0) { if (b.t >= b.T) { const to = S.p[b.nx].al ? b.nx : nextTarget(S, b.to); miniTell(S, 'wall', to, b.x1, b.y1); sendBall(S, b, to, b.x1, b.y1); } }
+      else {
+        if (b.fk && b.t === b.fk) {
+          const u = b.t / b.T, to = S.p[b.nx].al ? b.nx : b.to;
+          if (to !== b.to) { b.x0 = lerp(b.x0, b.x1, u); b.y0 = lerp(b.y0, b.y1, u); b.x1 = S.p[to].x + 16; b.to = to; miniTell(S, 'swap', to, b.x0, b.y0 - 20); }
+        }
+        if (!S.p[b.to].al) Object.assign(b, { s: 2, t: 0, T: 30 });
+        else if (b.t > b.T + WALL_GOOD) fail(b.to, b);
+      }
+    }
+    if (inGame(S).length < 3 && S.bl.length > 1) S.bl.length = 1;
+    if (inGame(S).length < (S.n > 1 ? 2 : 1)) endMini(S, p => p.al ? 1e6 : p.ko);
+  },
+  bot(S, i, mem, lv) {
+    const b = S.bl.filter(v => v.s === 1 && v.to === i).sort((x, y) => (x.T - x.t) - (y.T - y.t))[0];
+    if (!b) return 0;
+    const key = b.h + (b.fk && b.t >= b.fk ? 0.5 : 0);
+    if (mem.key !== key || mem.ball !== S.bl.indexOf(b)) {
+      mem.key = key; mem.ball = S.bl.indexOf(b);
+      const blunder = Math.random() < [0.26, 0.16, 0.09, 0.04][lv] * (58 / b.T) * (key % 1 ? 1.6 : 1), sway = (Math.random() + Math.random() - 1) * [9, 7, 5, 3][lv];
+      mem.aim = blunder ? (Math.random() < 0.5 ? 15 : -15) : sway;
+    }
+    return b.T - b.t <= mem.aim ? 4 : 0;
+  }
+};
+/* ---------- 5. Pádel ----------
+   Pista azul vista de lado. Se juega en "americano": cada tres puntos cambian las parejas y
+   los puntos son de cada uno: 2 para quien da el golpe ganador y 1 para su pareja. La bola puede botar una vez y salir del cristal. */
+const COURT = { net: 320, lo: 40, hi: 600, high: 32, glass: 112, g: 0.16 };
+const PADEL_PAIRS = { 1: [[[0], []]], 2: [[[0], [1]]], 3: [[[0], [1, 2]], [[0, 2], [1]], [[2], [0, 1]]], 4: [[[0, 1], [2, 3]], [[0, 2], [1, 3]], [[0, 3], [1, 2]]] };
+const padelPer = n => n > 2 ? 3 : n > 1 ? 9 : 8;            // puntos por turno de parejas
+const padelTeam = (S, side) => S.p.map((p, i) => i).filter(i => S.p[i].on && S.tm[i] === side);
+function pairUp(S) {                                        // reparte parejas y sitios: uno a la red y otro al fondo, que se turnan en cada punto
+  const who = S.p.map((p, i) => i).filter(i => S.p[i].on), round = PADEL_PAIRS[S.n][S.rd % PADEL_PAIRS[S.n].length];
+  S.tm = [-1, -1, -1, -1];
+  round.forEach((list, side) => list.forEach((k, spot) => {
+    const i = who[k], x = list.length < 2 ? 140 : (spot + S.pl) % 2 ? 100 : 216;
+    S.tm[i] = side; S.p[i].bx = side ? 640 - x : x; S.p[i].f = side ? -1 : 1;
+  }));
+}
+// Golpe: vuelo de T frames (a ritmo 1; dt lo acelera golpe a golpe) hasta botar en tx. Si no pasaría la red, sube el globo.
+function padelShot(b, side, x, y, tx, T, sm = 0) {
+  if (Math.abs(x - COURT.net) < 34) y = Math.min(y, MINI_G - COURT.high - 18);      // pegado a la red: la levanta
+  for (; T < 120; T += 3) {
+    const vx = (tx - x) / T, vy = (MINI_G - y - COURT.g * T * T / 2) / T, tn = (COURT.net - x) / vx;
+    if (tn <= 0 || tn >= T || MINI_G - (y + vy * tn + COURT.g * tn * tn / 2) > COURT.high + (sm ? 6 : 14)) break;
+  }
+  Object.assign(b, { x, y, vx: (tx - x) / T, vy: (MINI_G - y - COURT.g * T * T / 2) / T, tm: side, bo: 0, sm, on: 1, tx, n: b.n + 1, dt: 1 + clamp((b.n - 1) * 0.1, 0, 1.7) });
+}
+// Un frame de bola. Devuelve lo que ha pasado: '', 'bote', 'red', 'cristal', 'doble', 'fuera', 'por3' o 'corta'.
+function padelFly(b) {
+  const was = b.x;
+  const y0 = b.y, vy0 = b.vy;
+  b.x += b.vx * b.dt; b.y += (b.vy + COURT.g * b.dt / 2) * b.dt; b.vy += COURT.g * b.dt;
+  const tn = (COURT.net - was) / b.vx, hn = MINI_G - (y0 + vy0 * tn + COURT.g * tn * tn / 2);       // altura justo al cruzar la red
+  if (b.vx && tn > 0 && tn <= b.dt && hn < COURT.high && hn > -4) { b.x = COURT.net - Math.sign(b.vx) * 5; b.vx *= -0.12; return 'red'; }
+  if (b.x < COURT.lo - 12 || b.x > COURT.hi + 12) {
+    if (MINI_G - b.y > COURT.glass) return b.bo ? 'por3' : 'fuera';
+    if (!b.bo) return 'fuera';
+    b.x = clamp(b.x, COURT.lo - 12, COURT.hi + 12); b.vx *= -0.7;
+    return 'cristal';
+  }
+  if (b.y < MINI_G) return '';
+  b.y = MINI_G;
+  if ((b.x < COURT.net ? 0 : 1) === b.tm) return b.bo ? 'doble' : 'corta';
+  if (++b.bo > 1) return 'doble';
+  b.vy *= [-0.7, -1, -1.5][b.sm]; b.vx *= [0.84, 0.72, 0.95][b.sm];
+  return 'bote';
+}
+function padelPoint(S, side, how) {
+  const b = S.b, team = padelTeam(S, side);
+  if (!b.on) return;
+  b.on = 0;
+  team.forEach(i => { const v = S.n < 3 ? 1 : team.length < 2 ? 3 : i === b.by ? 2 : 1; S.p[i].sc += v; miniTell(S, 'plus', i, S.p[i].x, MINI_G - 74, v); });
+  if (side) S.r1++; else S.r0++;
+  S.pl++; S.wt = 96;
+  miniTell(S, 'point', team.length ? team[0] : 0, side ? 480 : 160, 120, ['doble', 'fuera', 'por3', 'corta', 'red'].indexOf(how));
+  S.nr = S.pl % padelPer(S.n) === 0 ? 1 : 0;
+  const pool = team.length ? team : padelTeam(S, 1 - side);
+  S.sv = pool[S.pl % pool.length];
+  if (!S.nr) pairUp(S);
+}
+const PADEL = {
+  id: 'padel', name: 'PÁDEL AMERICANO', stage: 4, moves: true, button: 'GOLPEAR', hint: 'MOVERTE Y GOLPEAR', color: '#4e8dff',
+  about: 'PAREJAS QUE CAMBIAN, PUNTOS PARA TI',
+  how: ['PONTE DEBAJO DE LA BOLA Y GOLPEA. PUEDE BOTAR UNA VEZ Y REBOTAR EN EL CRISTAL.', 'AL GOLPEAR: HACIA LA RED = AL FONDO, HACIA ATRÁS = DEJADA.', 'BOLA ALTA CERCA DE LA RED = REMATE. EL GOLPE GANADOR VALE 2 Y CADA 3 PUNTOS CAMBIAN LAS PAREJAS.'],
+  init(S) {
+    Object.assign(S, { tm: [-1, -1, -1, -1], rd: 0, pl: 0, r0: 0, r1: 0, wt: 60, sv: 0, nr: 0, b: { x: 320, y: 200, vx: 0, vy: 0, tm: 0, bo: 0, sm: 0, on: 0, tx: 320, n: 0, dt: 1, by: 0 } });
+    pairUp(S);
+    S.p.forEach(p => { if (p.on) p.x = p.bx; });
+    S.sv = padelTeam(S, 0)[0];
+  },
+  step(S, o) {
+    const b = S.b;
+    S.p.forEach((p, i) => {
+      if (!p.on) return;
+      const side = S.tm[i], solo = padelTeam(S, side).length < 2, face = side ? -1 : 1;
+      if (p.cd > 0) p.cd--;
+      if (p.jb > 0) p.jb--;
+      if (S.wt > 0 || S.ph) {                               // entre puntos cada uno vuelve a su sitio
+        const to = S.ph ? p.x : p.bx, d = to - p.x;
+        p.vx = Math.abs(d) < 1.5 ? 0 : clamp(d * 0.12, -5, 5); p.x += p.vx; p.f = p.vx && S.wt > 0 ? Math.sign(p.vx) : face; p.y = MINI_G; p.st = 0;
+        return;
+      }
+      if (o[i].a && !p.cd) { p.jb = 8; p.cd = 24; p.an = 0; miniTell(S, 'swish', i, p.x, p.y - 40); }
+      walkRunner(S, p, i, o[i], { max: solo && S.n === 3 ? 4.1 : solo ? 3.7 : 3.2, lo: side ? COURT.net + 30 : COURT.lo, hi: side ? COURT.hi : COURT.net - 30 });
+      p.f = face; p.jb = Math.max(0, p.jb);
+      const h = MINI_G - b.y, d = Math.abs(b.x - (p.x + face * 14));
+      if (!b.on || !p.jb || b.tm === side || (b.x < COURT.net ? 0 : 1) !== side || d > 36 || h > 94) return;
+      const deep = side ? o[i].l : o[i].r, soft = side ? o[i].r : o[i].l, q = d <= 13 ? 2 : d <= 25 ? 1 : 0, at = v => COURT.net + face * v;
+      p.jb = 0; p.ak = q; b.by = i;
+      if (h > 60 && q && Math.abs(p.x - COURT.net) < 125) {   // remate; el perfecto bota y se va por encima del cristal
+        padelShot(b, side, b.x, b.y, at(70 + miniRnd(S) * 40), 22, d <= 16 ? 2 : 1);
+        miniTell(S, 'smash', i, b.x, b.y, b.sm);
+      } else {
+        const tx = deep ? at(215 + miniRnd(S) * 45) : soft ? at(42 + miniRnd(S) * 26) : at(110 + miniRnd(S) * 110);
+        padelShot(b, side, b.x, b.y, tx, soft ? 56 : [88, 62, 47][q]);
+        miniTell(S, 'pok', i, b.x, b.y, q);
+      }
+    });
+    if (S.ph) return;
+    if (S.wt > 0) {
+      S.wt--;
+      if (S.wt === 70 && S.nr) {
+        if (S.rd + 1 >= PADEL_PAIRS[S.n].length) return endMini(S, p => p.sc);
+        S.rd++; S.r0 = S.r1 = 0; pairUp(S); S.nr = 0; S.sv = padelTeam(S, S.rd % 2)[0];
+        miniTell(S, 'pairs');
+      }
+      if (S.wt === 0) {
+        const p = S.p[S.sv], side = S.tm[S.sv], face = side ? -1 : 1;
+        b.n = 0; b.by = S.sv; p.an = 0; p.f = face;
+        padelShot(b, side, p.x + face * 14, MINI_G - 40, COURT.net + face * (150 + miniRnd(S) * 90), 74);
+        miniTell(S, 'pok', S.sv, p.x, MINI_G - 40, 1);
+      }
+      return;
+    }
+    if (!b.on) return;
+    const what = padelFly(b), other = 1 - b.tm;
+    if (what === 'bote') {
+      miniTell(S, 'bounce', b.tm, b.x, MINI_G);
+      if (!padelTeam(S, other).length && miniRnd(S) > (b.sm ? 0.6 : 0.1 + Math.min(0.3, b.n * 0.02))) {      // una sola persona: devuelve una máquina, que a veces falla
+        padelShot(b, other, b.x, MINI_G - 18, COURT.net - 50 - miniRnd(S) * 220, 60);
+        miniTell(S, 'pok', 1, b.x, MINI_G - 18, 1);
+      }
+    } else if (what === 'cristal') miniTell(S, 'glass', b.tm, b.x, b.y);
+    else if (what === 'red') miniTell(S, 'net', b.tm, b.x, b.y);
+    else if (what === 'doble' || what === 'por3') padelPoint(S, b.tm, what);
+    else if (what) padelPoint(S, other, what);
+  },
+  bot(S, i, mem, lv) {
+    const p = S.p[i], side = S.tm[i], b = S.b, face = side ? -1 : 1, speed = 3.2;
+    if (S.ph || S.wt > 0) return 0;
+    let goal = p.bx, bits = 0;
+    if (b.on && b.tm !== side) {
+      if (mem.n !== b.n) Object.assign(mem, { n: b.n, late: S.t + [22, 15, 9, 4][lv], next: 0, soft: Math.random(), miss: Math.random() < [0.24, 0.15, 0.08, 0.035][lv] + Math.max(0, b.n - 6) * 0.008, off: (Math.random() + Math.random() - 1) * [26, 19, 12, 6][lv], way: Math.random() });
+      if (S.t >= mem.late && S.t >= mem.next) {
+        mem.next = S.t + [16, 11, 7, 4][lv];
+        const ghost = { ...b }, best = {}, team = padelTeam(S, side);
+        for (let t = 1; t < 150; t++) {
+          const what = padelFly(ghost), h = MINI_G - ghost.y;
+          if (['doble', 'fuera', 'por3', 'corta', 'red'].includes(what)) break;
+          if ((ghost.x < COURT.net ? 0 : 1) !== side || h < 12 || h > 78) continue;
+          for (const j of team) { const need = Math.max(0, Math.abs(ghost.x - face * 14 - S.p[j].x) - 6) / speed; if (!best[j] && need <= t - 2) best[j] = { x: ghost.x - face * 14, t, spare: t - need }; }
+        }
+        const mine = best[i], mates = team.filter(j => j !== i && best[j]);
+        mem.go = !!mine && mates.every(j => mine.t < best[j].t || mine.t === best[j].t && i < j);
+        if (!mine && !mates.length) { mem.go = true; mem.x = b.x - face * 14; } else mem.x = mine ? mine.x + mem.off * 0.6 : p.bx;
+      }
+      if (mem.go) {
+        goal = mem.x;
+        const h = MINI_G - b.y, d = b.x + b.vx * 2 - (p.x + face * 14);
+        if (!mem.miss && (b.x < COURT.net ? 0 : 1) === side && !p.cd && h < 88 && h > 6 && Math.abs(d) < [24, 22, 19, 17][lv] + Math.abs(mem.off) * 0.3) {
+          const deep = mem.way < 0.5, soft = mem.way > 0.84;
+          return 4 | (deep ? side ? 1 : 2 : soft ? side ? 2 : 1 : 0);
+        }
+      }
+    }
+    if (Math.abs(goal - p.x) > 5) bits = goal < p.x ? 1 : 2;
+    return bits;
+  },
+  ok: S => S.tm.every(v => [-1, 0, 1].includes(v)) && validIndex(S.rd, 9) && validIndex(S.sv, SEATS) && validIndex(S.b.tm, 2) && validIndex(S.b.by, SEATS),
+  act: (S, p, i) => [p.an < 20 && S.t > 0 && !S.ph ? 'drive' : Math.abs(p.vx) > 0.5 ? 'walk' : 'idle', p.f]
+};
+
+/* ---------- 6. Escalada ----------
+   Rocódromo de presas de colores. Cada uno sube por su calle, todos por la misma vía: hay que
+   elegir con ← → la presa del color que toca y agarrarla cuando se cierra el aro. */
+const CLIMB_TOP = 26, CLIMB_FINE = 3, CLIMB_GOOD = 8;
+const HOLDS = [{ name: 'ROSA', c: '#ff5fa8', hi: '#ffc2de', lo: '#8f1d58' }, { name: 'NARANJA', c: '#ff8a1f', hi: '#ffd6a0', lo: '#8c3d06' }, { name: 'TURQUESA', c: '#1fc9c0', hi: '#b5fff4', lo: '#0b5f66' }, { name: 'LILA', c: '#9468ff', hi: '#d9c8ff', lo: '#43239c' }];
+const climbHash = (a, b) => { let v = (a ^ b * 7919 + 101) * 48271 % 2147483647; v = Math.abs(v * 16807 % 2147483647); return v >> 4; };
+// La vía sale entera de la semilla: en cada fila, los colores de las tres presas y cuál toca (columna 0, 1 o 2).
+// El color que se pide cambia cada una o dos filas.
+const climbWay = { seed: -1, rows: [] };
+function climbRow(S, r) {
+  if (climbWay.seed !== S.s0) {
+    climbWay.seed = S.s0; climbWay.rows = [];
+    let ask = climbHash(S.s0, 777) % 4, run = 0;
+    for (let k = 0; k <= CLIMB_TOP + 1; k++) {
+      if (k > 1 && (run > 1 || climbHash(S.s0, 500 + k) % 10 < 6)) { ask = (ask + 1 + climbHash(S.s0, 900 + k) % 3) % 4; run = 0; }
+      run++;
+      const col = climbHash(S.s0, k) % 3, rest = [0, 1, 2, 3].filter(v => v !== ask), one = climbHash(S.s0, 200 + k) % 3, others = [rest[one], rest[(one + 1 + climbHash(S.s0, 300 + k) % 2) % 3]];
+      climbWay.rows.push({ ask, col, row: [0, 1, 2].map(v => v === col ? ask : others.shift()) });
+    }
+  }
+  return climbWay.rows[clamp(r, 0, CLIMB_TOP + 1)];
+}
+const climbBeat = p => Math.max(30, Math.round(52 - p.sc * 0.9));                          // frames que tarda en cerrarse el aro
+const climbLane = (S, i) => { const n = S.p.filter(p => p.on).length, w = Math.min(176, 616 / n), k = S.p.slice(0, i).filter(p => p.on).length; return { w, x: 320 + (k - (n - 1) / 2) * w }; };
+const CLIMB = {
+  id: 'climb', name: 'MURO DE COLORES', stage: 7, moves: true, button: 'AGARRAR', hint: 'ELEGIR Y AGARRAR', color: '#1fc9c0',
+  about: 'SIGUE EL COLOR Y CLAVA EL MOMENTO',
+  how: ['ARRIBA VES EL COLOR QUE TOCA: ELIGE ESA PRESA CON ← →.', 'AGÁRRATE CUANDO EL ARO SE CIERRE. SI TE EQUIVOCAS DE COLOR, CAES.', 'CUATRO PERFECTOS SEGUIDOS LANZAN MAGNESIO A QUIEN VA PRIMERO.'],
+  init(S) {
+    S.s0 = S.seed % 1000000;
+    S.p.forEach(p => { p.x = 0; p.y = 0; p.bx = 0; p.cd = climbBeat(p); });              // x = columna, y = altura en filas
+  },
+  step(S, o) {
+    S.p.forEach((p, i) => {
+      if (!p.on) return;
+      p.y += (p.sc - p.y) * 0.24; p.x += (p.vx - p.x) * 0.24;
+      if (p.st > 0) p.st--;
+      if (p.gr > 1) p.gr--;
+      if (S.ph || p.sc >= CLIMB_TOP) return;
+      const lane = climbLane(S, i), dir = (o[i].r ? 1 : 0) - (o[i].l ? 1 : 0);
+      if (dir !== p.jb) { p.jb = dir; if (dir) { p.bx = clamp(p.bx + dir, -1, 1); miniTell(S, 'pick', i, lane.x, 210); } }
+      if (p.st > 0) return;
+      if (p.ds > 0) { p.ds--; return; }                     // subiendo
+      if (--p.cd < -CLIMB_GOOD) p.cd = climbBeat(p);
+      if (!o[i].a) return;
+      const row = climbRow(S, p.sc + 1), off = Math.abs(p.cd);
+      p.an = 0;
+      if (off > CLIMB_GOOD) { p.st = 24; p.lv = 0; p.cd = climbBeat(p); miniTell(S, 'slip', i, lane.x, 236); return; }
+      if (row.col !== p.bx + 1) {
+        p.st = 38; p.lv = 0; p.sc = Math.max(0, p.sc - 1); p.cd = climbBeat(p);
+        p.vx = p.sc ? climbRow(S, p.sc).col - 1 : 0;
+        miniTell(S, 'wrong', i, lane.x + p.bx * 40, 214, row.row[p.bx + 1]);
+        return;
+      }
+      const fine = off <= CLIMB_FINE;
+      p.sc++; p.vx = p.bx; p.lv = fine ? p.lv + 1 : 0; p.ds = fine ? 8 : 17; p.ak = fine ? 2 : 1;
+      p.cd = climbBeat(p);
+      miniTell(S, 'grab', i, lane.x + p.bx * 40, 214, fine ? 1 : 0);
+      if (p.sc >= CLIMB_TOP) { p.ko = S.t; p.gr = 1; miniTell(S, 'top', i, lane.x, 150); return; }
+      if (p.lv < 4) return;
+      p.lv = 0;
+      const foes = S.p.map((q, j) => j).filter(j => j !== i && S.p[j].on && S.p[j].sc < CLIMB_TOP), top = Math.max(...foes.map(j => S.p[j].sc)), first = foes.filter(j => S.p[j].sc === top), prey = first[Math.floor(miniRnd(S) * first.length)];
+      if (prey !== undefined) { S.p[prey].gr = 100; miniTell(S, 'dust', prey, climbLane(S, prey).x, 200, i); }
+    });
+    if (S.ph) return;
+    const on = S.p.filter(p => p.on), done = on.filter(p => p.sc >= CLIMB_TOP).length;
+    if (done >= Math.max(1, on.length - 1) || S.t > 60 * 80) endMini(S, p => p.sc >= CLIMB_TOP ? 1e6 - p.ko : p.sc);
+  },
+  bot(S, i, mem, lv) {
+    const p = S.p[i];
+    if (S.ph || p.sc >= CLIMB_TOP || p.st) return 0;
+    const row = climbRow(S, p.sc + 1);
+    if (mem.row !== p.sc || mem.fell) {
+      Object.assign(mem, { row: p.sc, fell: 0, see: S.t + [40, 27, 16, 8][lv] + (p.gr > 1 ? 30 : 0) + miniBotRnd(0, 8), col: Math.random() < [0.14, 0.08, 0.045, 0.02][lv] ? miniBotRnd(0, 2) : row.col });
+      mem.aim = Math.random() < [0.2, 0.13, 0.07, 0.03][lv] ? 12 : (Math.random() + Math.random() - 1) * [9, 7, 5, 3.4][lv];
+    }
+    if (S.t < mem.see) return 0;
+    if (p.bx + 1 !== mem.col) return S.t % 5 ? 0 : p.bx + 1 < mem.col ? 2 : 1;
+    if (p.ds > 0 || p.cd > mem.aim || p.cd < mem.aim - 3) return 0;
+    mem.fell = 1;
+    return 4;
+  },
+  ok: S => S.p.every(p => validIndex(p.sc, CLIMB_TOP + 1) && [-1, 0, 1].includes(p.bx)),
+  act: (S, p) => [p.sc >= CLIMB_TOP ? 'win' : p.st > 10 ? 'hurt' : p.ds > 0 ? 'jump' : p.sc ? 'climb' : 'idle', 1]
+};
+const MINIS = [CAKE_BOMB, BLUE_CAR, CASH_RAIN, CRAZY_WALL, PADEL, CLIMB];
+// Listas de tamaño variable de cada estado: así se revisa lo que llega por la red.
+const MINI_LISTS = { ev: MINI_EVENT, ob: { x: 0, k: 0, m: 0 }, it: { x: 0, y: 0, k: 0, w: 0 }, it2: { x: 0, y: 0, vx: 0, vy: 0, a: 0 }, bl: WALL_BALL };
+const miniBotRnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));       // azar de la CPU: solo en quien dirige la partida
+
+/* ---------- Estado de la sala ----------
+   mg.view: 'lobby' (plazas) | 'pick' (qué jugar) | 'intro' (reglas) | 'play' | 'result' | 'final'
+   Una plaza es { kind: 'human' | 'bot' | 'empty', nick, char, skin, remote, held }. remote = móvil
+   de otra persona; held = se le ha cortado y la CPU le guarda el sitio. */
+const PARTY_VIEWS = ['lobby', 'pick', 'intro', 'play', 'result', 'final'], PARTY_KINDS = ['human', 'bot', 'empty'];
+const mg = {
+  view: 'lobby', t: 0, focus: {}, level: 1,
+  seats: Array.from({ length: SEATS }, (_, i) => ({ kind: i ? 'bot' : 'human', nick: '', char: [1, 0, 7, 9][i], skin: 0, remote: '', held: '' })),
+  game: 0, queue: [], step: 0, fiesta: false, points: [0, 0, 0, 0], gid: 0,
+  S: null, dolls: [], bots: [], at: [], fx: [], seen: new Map(), shake: 0, flash: 0, rank: [0, 0, 0, 0],
+  touch: new Map(), taps: [0, 0, 0, 0], was: {}, keep: 0
+};
+const seatOn = i => mg.seats[i].kind !== 'empty';
+const seatCount = () => mg.seats.filter(s => s.kind !== 'empty').length;
+const saveParty = () => { if (pn.role !== 'guest') writeStore('friends-combat-party', { level: mg.level, seats: mg.seats.map(s => ({ kind: s.remote ? 'bot' : s.kind, nick: s.remote ? '' : s.nick, char: s.char, skin: s.skin })) }); };
+const isGuest = () => pn.role === 'guest';
+
+function seatNames() {
+  const seen = {};
+  return mg.seats.map(s => {
+    if (s.kind === 'empty') return '';
+    const base = s.nick || ROSTER[s.char].name, n = seen[base] = (seen[base] || 0) + 1;
+    return n > 1 ? base.slice(0, CUP.nick - 2) + ' ' + n : base;
+  });
+}
+function showParty(view) {
+  game.screen = 'party'; game.paused = false; game.pausePage = '';
+  mg.view = view; mg.t = 0;
+  mg.touch.clear(); mg.taps.fill(0);
+  pn.dirty = 3;
+}
+function openMinis() {
+  leaveFight();
+  cup.live = null;
+  mg.S = null; mg.fiesta = false;
+  dressDolls();
+  showParty('lobby');
+  mg.focus.lobby = 'go';
+}
+function leaveParty() {
+  closeRoom();
+  mg.S = null;
+  goToMenu();
+  game.menu.row = Math.max(0, HOME_ROWS.indexOf('party'));
+}
+
+/* Muñecos: el mismo dibujo articulado del combate, en pequeño. */
+function dressDolls() {
+  mg.seats.forEach((s, i) => {
+    const d = mg.dolls[i];
+    if (d && d.def === ROSTER[s.char] && d.skin === s.skin) return;
+    const doll = mg.dolls[i] = new Fighter(ROSTER[s.char], 0, s.skin);
+    doll.side = 0; doll.x = 320; doll.act = '';
+  });
+}
+function poseDoll(i, act, face = 1, vy = 0) {
+  const d = mg.dolls[i], air = act === 'jump' || act === 'climb';
+  if (d.act !== act) {
+    d.act = act; d.stateFrame = 0;
+    d.state = { walk: 'walk', jump: 'jump', climb: 'jump', hurt: 'hitstun', swing: 'heavy', drive: 'heavy', jab: 'light', out: 'ko' }[act] || 'idle';
+    d.attack = act === 'swing' || act === 'drive' ? d.moves.heavy : act === 'jab' ? d.moves.light : null;
+    d.won = act === 'win';
+    if (act === 'drive') d.stateFrame = Math.max(0, d.attack.startupFrames - 2);      // golpe sin preparación: la pala llega a la vez que el botón
+  } else d.stateFrame++;
+  if (d.attack && d.stateFrame > d.attack.startupFrames + d.attack.activeFrames + d.attack.recoveryFrames) { d.state = 'idle'; d.attack = null; }
+  d.lock = 8; d.facing = face; d.vx = face; d.vy = vy; d.hp = d.def.maxHp;
+  d.y = CONFIG.groundY - (air || act === 'out' ? 20 : 0);
+  d.animate();
+}
+function drawDoll(c, i, x, y, k, { alpha = 1, turn = 0, squash = 1 } = {}) {
+  const d = mg.dolls[i];
+  if (!d) return;
+  c.save();
+  c.globalAlpha = alpha;
+  c.translate(half(x), half(y));
+  if (turn) { c.translate(0, -48 * k); c.rotate(turn); c.translate(0, 48 * k); }
+  c.scale(k, k * squash);
+  c.imageSmoothingEnabled = true;
+  if (!drawSpriteFighter(c, d)) drawNpc(c, d);
+  c.restore();
+}
+
+/* ---------- Mandos, teclas y dedos ----------
+   Las personas de este dispositivo se reparten solas: primero los mandos y después
+   teclado o pantalla. Si solo hay una, le vale cualquiera. */
+const KEYSETS = [
+  { l: ['KeyA'], r: ['KeyD'], a: ['KeyF', 'KeyG', 'KeyW', 'Space'], name: ['A', 'D', 'F'] },
+  { l: ['ArrowLeft'], r: ['ArrowRight'], a: ['ArrowUp', 'KeyK', 'KeyL', 'Enter'], name: ['←', '→', '↑'] },
+  { l: ['KeyC'], r: ['KeyB'], a: ['KeyV'], name: ['C', 'B', 'V'] },
+  { l: ['Numpad4'], r: ['Numpad6'], a: ['Numpad5', 'Numpad8'], name: ['NUM 4', '6', '5'] }
+];
+const PAD_ACT = ['cross', 'circle', 'square', 'triangle', 'R1', 'R2', 'up'];
+const localSeats = () => isGuest() ? (pn.seat < 0 ? [] : [pn.seat]) : mg.seats.map((s, i) => i).filter(i => mg.seats[i].kind === 'human' && !mg.seats[i].remote);
+const touchSeats = () => { const l = localSeats(); return l.length === 1 ? l : l.slice(pads.list.length); };
+const touchPlay = () => touchUi.capable && touchUi.mode !== 'off' && touchSeats().length > 0 && !(localSeats().length === 1 && padTakesOver());
+
+function deviceName(i) {
+  const list = localSeats(), n = list.indexOf(i);
+  if (n < 0) return '';
+  if (n < pads.list.length) return T('MANDO {0}', n + 1);
+  const k = n - pads.list.length;
+  if (touchUi.capable && touchUi.mode !== 'off') return T('TÁCTIL');
+  return KEYSETS[k].name[0] + ' ' + KEYSETS[k].name[1] + ' + ' + KEYSETS[k].name[2];
+}
+// Botones de una plaza: 1 izquierda, 2 derecha, 4 botón, 8 botón recién pulsado.
+function localBits(i) {
+  const list = localSeats(), n = list.indexOf(i), solo = list.length === 1, k = n - pads.list.length;
+  let bits = 0, edge = false;
+  (solo ? pads.list : pads.list.slice(n, n + 1)).forEach(pad => {
+    const st = pads.state.get(pad.index);
+    if (!st) return;
+    const act = PAD_ACT.some(b => st.down.has(b)), id = 'p' + pad.index;
+    if (st.down.has('left')) bits |= 1;
+    if (st.down.has('right')) bits |= 2;
+    if (act) { bits |= 4; if (!mg.was[id]) edge = true; }
+    mg.was[id] = act;
+  });
+  for (const set of solo ? KEYSETS : k >= 0 ? [KEYSETS[k]] : []) {
+    if (set.l.some(c => keys.held.has(c) || keys.pressed.has(c))) bits |= 1;
+    if (set.r.some(c => keys.held.has(c) || keys.pressed.has(c))) bits |= 2;
+    if (set.a.some(c => keys.held.has(c))) bits |= 4;
+    if (set.a.some(c => keys.pressed.has(c))) edge = true;
+  }
+  const zone = touchSeats().indexOf(i);
+  if (zone >= 0) {
+    for (const p of mg.touch.values()) if (p.zone === zone) bits |= p.bit;
+    bits |= mg.taps[zone] & 3;                              // un toque más corto que un frame también cuenta
+    if (mg.taps[zone] & 4) edge = true;
+    mg.taps[zone] = 0;
+  }
+  return bits | (edge ? 12 : 0);
+}
+
+// Botones en pantalla: un grupo por persona, con su color. Se rehacen solo si cambia quién juega.
+const partyPad = { el: null, shown: '' };
+function syncPartyTouch() {
+  const on = game.screen === 'party' && mg.view === 'play' && mg.S && !mg.S.ph && !game.paused && !net.panel && !(touchUi.portrait && !touchUi.keepPortrait && Math.min(innerWidth, innerHeight) < 900) && touchPlay();
+  const list = on ? touchSeats() : [], moves = on && MINIS[mg.game].moves, state = list.join() + moves + touchUi.portrait;
+  if (state === partyPad.shown) return;
+  partyPad.shown = state;
+  const root = partyPad.el;
+  mg.touch.clear();
+  root.hidden = !list.length;
+  root.className = list.length > 1 ? 'many' : 'solo';
+  root.replaceChildren(...list.map((seat, zone) => {
+    const g = document.createElement('div');
+    g.className = 'pt-g';
+    g.style.setProperty('--c', SEAT_COLOR[seat]);
+    const add = (bit, label, cls) => { const b = document.createElement('div'); b.className = 'pt-b ' + cls; b.dataset.zone = zone; b.dataset.bit = bit; pixelLabel(b, [label], bit === 4 ? list.length > 1 ? 2.6 : 1.9 : list.length > 1 ? 2.4 : 4, PAL.ink); g.append(b); };
+    if (moves) { add(1, '←', 'dir'); add(2, '→', 'dir'); }
+    add(4, list.length > 1 ? 'P' + (seat + 1) : T(MINIS[mg.game].button), 'act');
+    return g;
+  }));
+}
+function initPartyTouch() {
+  const root = partyPad.el = document.createElement('div');
+  root.id = 'pt'; root.hidden = true;
+  document.body.append(root);
+  const find = e => { const el = document.elementFromPoint(e.clientX, e.clientY); return el && el.closest ? el.closest('.pt-b') : null; };
+  const paint = () => { const on = new Set([...mg.touch.values()].map(p => p.el)); root.querySelectorAll('.pt-b').forEach(b => b.classList.toggle('down', on.has(b))); };
+  const put = (id, el) => { const zone = +el.dataset.zone, bit = +el.dataset.bit; mg.touch.set(id, { zone, bit, el }); mg.taps[zone] |= bit; paint(); };
+  root.addEventListener('pointerdown', e => {
+    const el = e.target.closest('.pt-b');
+    if (!el) return;
+    e.preventDefault();
+    try { root.setPointerCapture(e.pointerId); } catch (err) { /* puntero ya terminado */ }
+    unlockAudio();
+    put(e.pointerId, el);
+  });
+  root.addEventListener('pointermove', e => {               // el pulgar puede pasar de ← a → sin levantarse
+    const was = mg.touch.get(e.pointerId), el = was && find(e);
+    if (el && el !== was.el && +el.dataset.zone === was.zone && +el.dataset.bit !== 4 && was.bit !== 4) put(e.pointerId, el);
+  });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) root.addEventListener(type, e => { if (mg.touch.delete(e.pointerId)) paint(); });
+}
+
+/* ---------- Marcha de la partida ---------- */
+function startMini(id) {                                    // enseña las reglas
+  mg.game = id;
+  mg.S = null;
+  showParty('intro');
+  mg.focus.intro = 'go';
+}
+function startFiesta() {
+  mg.fiesta = true; mg.step = 0; mg.points = [0, 0, 0, 0];
+  const list = MINIS.map((m, i) => i);
+  for (let i = list.length - 1; i > 0; i--) { const j = randInt(0, i); [list[i], list[j]] = [list[j], list[i]]; }
+  mg.queue = list;
+  startMini(list[0]);
+}
+function startSingle(id) { mg.fiesta = false; mg.queue = [id]; mg.step = 0; mg.points = [0, 0, 0, 0]; startMini(id); }
+function freshPlay(S) {
+  mg.S = S;
+  mg.bots = mg.seats.map(() => ({}));
+  mg.at = S.p.map(p => ({ x: p.x, y: p.y, ox: 0, oy: 0 }));
+  mg.fx = []; mg.seen.clear(); mg.shake = mg.flash = 0; mg.was = {};
+  dressDolls();
+  showParty('play');
+}
+function playMini() {
+  mg.gid = mg.gid % 60000 + 1;
+  freshPlay(newMini(mg.game, randInt(1, 2147483000), mg.seats.map(s => s.kind !== 'empty')));
+}
+function finishMini() {
+  mg.rank = mg.S.rk.slice();
+  mg.rank.forEach((r, i) => { if (r) mg.points[i] += MINI_POINTS[r - 1]; });
+  showParty('result');
+  mg.focus.result = 'next';
+}
+function nextMini() {
+  if (!mg.fiesta) { showParty('pick'); mg.focus.pick = 'mini' + mg.game; return; }
+  if (++mg.step < mg.queue.length) startMini(mg.queue[mg.step]);
+  else { showParty('final'); mg.focus.final = 'again'; }
+}
+function partyBack() {                                      // ESC, ○ o < VOLVER
+  if (isGuest()) { openPartyPanel(); return; }
+  if (mg.view === 'lobby') leaveParty();
+  else if (mg.view === 'pick') { showParty('lobby'); mg.focus.lobby = 'go'; }
+  else { mg.S = null; showParty('pick'); mg.focus.pick = 'mini' + mg.game; }
+}
+
+/* ---------- Botones de cada vista ---------- */
+const seatBox = i => ({ x: 12 + i * 155, y: 52, w: 151, h: 206 });
+function cycleSeat(i) {
+  const s = mg.seats[i];
+  if (s.remote) return;
+  s.held = '';
+  s.kind = PARTY_KINDS[(PARTY_KINDS.indexOf(s.kind) + 1) % 3];
+  if (s.kind === 'bot') s.nick = '';
+  saveParty();
+}
+function changeSeat(i, dChar, dSkin) {
+  const s = mg.seats[i];
+  if (s.kind === 'empty') { s.kind = 'human'; }
+  if (dChar) { s.char = (s.char + dChar + ROSTER.length) % ROSTER.length; s.skin = 0; }
+  if (dSkin) { const n = skinsOf(ROSTER[s.char]).length; s.skin = (s.skin + dSkin + n) % n; }
+  dressDolls();
+  saveParty();
+}
+const miniBox = i => ({ x: 12 + i % 3 * 208, y: 50 + Math.floor(i / 3) * 109, w: 200, h: 103 });
+function partyItems() {
+  const item = (id, x, y, w, h, click, extra = {}) => ({ id, x, y, w, h, click, ...extra }), guest = isGuest(), list = [];
+  if (mg.view === 'lobby') {
+    mg.seats.forEach((s, i) => {
+      const b = seatBox(i), mine = guest ? i === pn.seat : !s.remote;
+      if (!mine) return;
+      if (!guest) list.push(item('kind' + i, b.x + 34, b.y + 3, b.w - 37, 20, () => cycleSeat(i), { seat: i }));
+      if (s.kind === 'empty') { list.push(item('add' + i, b.x + 26, b.y + 84, b.w - 52, 40, () => { s.kind = 'human'; saveParty(); }, { seat: i, label: '+' })); return; }
+      for (const d of [-1, 1]) {
+        list.push(item('char' + i + d, d < 0 ? b.x + 4 : b.x + b.w - 28, b.y + 66, 24, 38, () => changeSeat(i, d, 0), { seat: i, d }));
+        list.push(item('skin' + i + d, d < 0 ? b.x + 4 : b.x + b.w - 28, b.y + 156, 24, 22, () => changeSeat(i, 0, d), { seat: i, d }));
+      }
+      if (s.kind === 'human') list.push(item('nick' + i, b.x + 32, b.y + 134, b.w - 64, 18, () => openNick({ title: 'P' + (i + 1), value: s.nick, normal: ROSTER[s.char].name, save: v => { s.nick = v; saveParty(); } }), { seat: i }));
+    });
+    if (!guest) {
+      list.push(item('level', 12, 268, 200, 26, () => { mg.level = (mg.level + 1) % CPU_LEVELS.length; saveParty(); }, { label: T('CPU'), value: T(CPU_LEVELS[mg.level]) }));
+      list.push(item('net', 12, 300, 200, 36, openPartyPanel, { label: pn.role ? T('SALA') + ' ' + pn.code : T('JUGAR ONLINE'), icon: 'link', selectedNet: !!pn.role }));
+      list.push(item('go', 330, 272, 298, 58, () => { if (seatCount()) { showParty('pick'); mg.focus.pick = 'fiesta'; } }, { label: T('ELEGIR MINIJUEGO'), icon: 'play', primary: true }));
+    } else list.push(item('net', 12, 300, 200, 36, openPartyPanel, { label: T('SALA') + ' ' + pn.code, icon: 'link' }));
+    return list;
+  }
+  if (guest) return [];
+  if (mg.view === 'pick') return [
+    ...MINIS.map((m, i) => { const b = miniBox(i); return item('mini' + i, b.x, b.y, b.w, b.h, () => startSingle(i), { mini: i }); }),
+    item('fiesta', 12, 274, 616, 42, startFiesta, { label: T('FIESTA: LOS {0} SEGUIDOS, A PUNTOS', MINIS.length), icon: 'cup', primary: true })
+  ];
+  if (mg.view === 'intro') return [item('go', 400, 284, 228, 48, playMini, { label: T('¡A JUGAR!'), icon: 'play', primary: true })];
+  if (mg.view === 'result') return [
+    item('next', 400, 296, 228, 42, nextMini, { label: T(mg.fiesta ? mg.step + 1 < mg.queue.length ? 'SIGUIENTE' : 'VER CAMPEÓN' : 'OTRO MINIJUEGO'), icon: 'play', primary: true }),
+    ...(mg.fiesta ? [] : [item('again', 214, 300, 178, 34, () => startSingle(mg.game), { label: T('REPETIR'), icon: 'retry' })])
+  ];
+  if (mg.view === 'final') return [
+    item('again', 400, 296, 228, 42, startFiesta, { label: T('OTRA FIESTA'), icon: 'retry', primary: true }),
+    item('back', 200, 300, 192, 34, () => { showParty('lobby'); mg.focus.lobby = 'go'; }, { label: T('CAMBIAR PLAZAS'), icon: 'home' })
+  ];
+  return [];
+}
+
+function updateParty() {
+  mg.t++;
+  if (mg.view === 'play') { updatePlay(); return; }
+  dressDolls();
+  mg.seats.forEach((s, i) => {
+    const r = mg.rank[i], best = mg.view === 'final' ? bestSeats().includes(i) : r === 1;
+    if (seatOn(i)) poseDoll(i, ['result', 'final'].includes(mg.view) ? best ? 'win' : 'idle' : 'idle', 1);
+  });
+  updatePartyFx();
+  const items = partyItems(), { view } = mg, wait = ['result', 'final'].includes(view) ? 40 : 6;
+  let at = items.find(b => b.id === mg.focus[view]);
+  if (!at && items.length) { at = items.find(b => b.primary) || items[0]; mg.focus[view] = at.id; }
+  if (pointer.clicked && inside(selectBackButton)) { partyBack(); return; }
+  if (mg.t < wait) return;                               // quien venía aporreando botones no se salta nada
+  const near = items.filter(b => inside({ x: b.x - 4, y: b.y - 4, w: b.w + 8, h: b.h + 8 }));
+  const hit = near.find(inside) || near[0];
+  if (hit) {
+    if (pointer.moved) mg.focus[view] = hit.id;
+    if (pointer.clicked) { mg.focus[view] = hit.id; hit.click(); return; }
+  }
+  if (anyPressed('Escape', 'Backspace')) { partyBack(); return; }
+  const dx = horizontalDir(), dy = verticalDir(), to = at && (dx || dy) && nearestItem(items, at, Math.sign(dx), dx ? 0 : Math.sign(dy));
+  if (to) mg.focus[view] = to.id;
+  else if (confirmPressed() && at) at.click();
+}
+const bestSeats = () => { const top = Math.max(...mg.points.map((v, i) => seatOn(i) ? v : -1)); return mg.points.map((v, i) => i).filter(i => seatOn(i) && mg.points[i] === top); };
+
+/* ---------- Un paso del minijuego ---------- */
+function updatePlay() {
+  const guest = isGuest(), def = MINIS[mg.game];
+  if (anyPressed('Escape') || !guest && anyPressed('KeyP')) {
+    if (game.paused && game.pausePage) { game.pausePage = ''; game.focus = 0; } else setPaused(!game.paused);
+  } else if (game.paused) updateDialog();
+  if (game.screen !== 'party' || mg.view !== 'play') return;
+  if (guest ? pn.hostPaused || !guestReady() : game.paused) return;
+  const S0 = mg.S;
+  if (guest) guestStep(def);
+  else {
+    const bits = mg.seats.map((s, i) => {
+      if (!S0.p[i].on) return 0;
+      if (s.kind === 'human' && !s.remote) return localBits(i);
+      const peer = s.kind === 'human' && pn.peers.get(s.remote);
+      if (peer && performance.now() - peer.heard < 1500) { const next = peer.queue.shift(); if (next) peer.mask = next.m; return peer.mask & 7 | (next && next.hit ? 12 : 0); }
+      return botBits(def, S0, i);
+    });
+    stepMini(S0, def, bits);
+    shareState();
+  }
+  const S = mg.S;
+  S.p.forEach((p, i) => {                                   // lo que se ve persigue a lo que es: en línea, sin saltos
+    const a = mg.at[i];
+    a.ox *= 0.84; a.oy *= 0.84;
+    if (Math.abs(a.ox) < 0.3) a.ox = 0;
+    if (Math.abs(a.oy) < 0.3) a.oy = 0;
+    a.x = p.x + a.ox; a.y = p.y + a.oy;
+    if (p.on) dollFor(S, p, i);
+  });
+  hearEvents(S);
+  updatePartyFx();
+  if (!guest && S.ph > 130) finishMini();
+}
+function botBits(def, S, i) {
+  if (S.t < 0 || !S.p[i].al) return 0;
+  const mem = mg.bots[i], b = def.bot(S, i, mem, mg.level), edge = b & 4 && !mem.held;
+  mem.held = !!(b & 4);
+  return b | (edge ? 8 : 0);
+}
+function dollFor(S, p, i) {
+  const wall = mg.game === 3, car = mg.game === 1, own = MINIS[mg.game].act;
+  if (own) { const [act, face] = own(S, p, i); poseDoll(i, S.ph && S.rk[i] === 1 ? 'win' : act, face, p.vy); return; }
+  const act = !p.al ? 'out' : S.ph && S.rk[i] === 1 ? 'win' : wall ? p.an < 26 && S.t > 0 ? 'swing' : p.st > 12 ? 'hurt' : 'idle'
+    : p.st > 8 ? 'hurt' : p.ds > 0 && !car ? 'jab' : !p.gr ? 'jump' : car ? (S.t < 0 ? 'idle' : 'walk') : Math.abs(p.vx) > 0.5 ? 'walk' : 'idle';
+  poseDoll(i, act, car || wall ? 1 : p.f, p.vy);
+}
+// Cada suceso suena y salta una sola vez, aunque la partida se corrija y vuelva a pasar por él.
+function hearEvents(S) {
+  const slack = isGuest() ? 9 : 0;
+  for (const e of S.ev) {
+    const key = e.k + e.i, was = mg.seen.get(key);
+    if (was !== undefined && e.t <= was + slack) continue;
+    mg.seen.set(key, e.t);
+    if (S.t - e.t > 45) continue;
+    partyEvent(e, MINIS[mg.game]);
+  }
+}
+
+/* ---------- Minijuegos en línea: hasta 4 móviles ----------
+   Quien crea la sala dirige: en su móvil corre la partida y cada invitado le manda sus
+   botones. A cambio recibe el estado completo 20 veces por segundo. El invitado no espera:
+   juega un poco por delante con sus propios botones y, al llegar el estado bueno, lo copia
+   y repite los frames que faltan. Todo lo que se envía es "lo último que hay", así que
+   perder un paquete no rompe nada y vale un solo canal sin reenvíos.
+   La sala usa el mismo buzón de 4 letras del combate (openMail) y, si dos redes no se dejan
+   conectar, la partida viaja por él. Si a alguien se le corta, la CPU juega por él hasta
+   que vuelve. */
+const PARTY_NET = { channel: 7, mailByte: 9, every: 3, mailEvery: 6, directMs: 7000, awayMs: 9000, goneMs: 60000, maxLead: 40 };
+const pn = {
+  role: null,                // null | 'host' | 'guest'
+  code: '', box: null, error: '', late: false,
+  me: '', seat: -1, host: null, mine: null,       // invitado: su clave, su plaza y el enlace con quien dirige
+  peers: new Map(),          // quien dirige: clave -> enlace
+  dirty: 0, sent: 0, text: '', seq: 0, at: 0,
+  snap: null, snapAt: 0, hist: [], hostPaused: false, gid: 0, press: 0, lastBits: -1, joinAt: 0, heard: 0, viaMail: false      // viaMail: ya se sabe que la directa no va
+};
+const roundNum = (k, v) => typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 100) / 100 : v;
+
+function newLink(id) {
+  return { id, sid: bridgeId(id), pc: null, ch: null, mail: false, best: -1, rtts: [], offer: '', done: false, born: performance.now(), heard: performance.now(), hello: false,
+           inSeq: -1, outSeq: 0, tag: Math.floor(Math.random() * 1e6), from: -1, mask: 0, queue: [], press: null, echo: 0, echoAt: 0, rtt: 0, seat: -1 };
+}
+const linkOpen = l => !!(l && l.ch && l.ch.readyState === 'open');
+function closeLink(l) { if (!l) return; if (l.pc) { l.pc.onconnectionstatechange = null; l.pc.close(); } l.pc = l.ch = null; l.mail = false; }
+function linkSend(l, msg) {
+  if (!l) return;
+  msg.n = ++l.outSeq; msg.z = l.tag;
+  const text = JSON.stringify(msg, roundNum);
+  if (linkOpen(l)) { if (l.ch.bufferedAmount < 60000) try { l.ch.send(text); } catch (err) { /* el siguiente lo repite */ } return; }
+  if (l.mail) mailSend(l, text, l.best);
+}
+function mailSend(l, text, broker) {
+  if (!pn.box || mail !== pn.box) return;
+  const body = new TextEncoder().encode(text), bytes = new Uint8Array(5 + body.length);
+  bytes[0] = PARTY_NET.mailByte; bytes.set(l.sid, 1); bytes.set(body, 5);
+  pn.box.raw(bytes, broker);
+}
+function readMsg(text) {
+  if (typeof text !== 'string' || text.length > 16000) return null;
+  try { const m = JSON.parse(text); return m && typeof m === 'object' && typeof m.k === 'string' ? m : null; } catch (err) { return null; }
+}
+// Descarta lo atrasado. Si el otro ha vuelto a entrar (otra etiqueta), se empieza a contar de cero.
+function isNews(l, m) {
+  if (m.z !== l.from) { l.from = m.z; l.inSeq = -1; }
+  if (!Number.isInteger(m.n) || m.n <= l.inSeq) return false;
+  l.inSeq = m.n;
+  return true;
+}
+async function linkPeer(l) {                                // conexión directa con un canal para todo
+  const extra = await relayServers();
+  let pc;
+  try { pc = new RTCPeerConnection({ iceServers: [...NET.iceServers, ...extra] }); pc.relay = extra.length > 0; }
+  catch (err) { pc = new RTCPeerConnection({ iceServers: NET.iceServers }); }
+  l.pc = pc;
+  const ch = l.ch = pc.createDataChannel('party', { negotiated: true, id: PARTY_NET.channel, ordered: false, maxRetransmits: 0 });
+  ch.onmessage = e => { const m = l.ch === ch && readMsg(e.data); if (m) hearLink(l, m); };
+  ch.onopen = () => { if (l.ch === ch) { l.mail = false; pn.dirty = 3; } };
+  return pc;
+}
+
+/* ---------- Quien dirige ---------- */
+function hostParty() {
+  if (!roomsWork()) { pn.error = T('Este navegador no puede usar salas de 4 letras. Usad el código largo.'); return drawPanel(); }
+  if (net.status !== 'idle') { closeNet(); game.screen = 'party'; }
+  closeRoom();
+  pn.role = 'host'; pn.code = newRoomCode(); pn.error = ''; pn.late = false; pn.dirty = 3;
+  const box = pn.box = openMail(pn.code, 'h', hostLetter);
+  box.onRaw = (bytes, i) => {
+    const l = [...pn.peers.values()].find(p => p.sid.every((v, k) => bytes[1 + k] === v)), m = l && bytes[0] === PARTY_NET.mailByte && readMsg(new TextDecoder().decode(bytes.slice(5)));
+    if (!m) return;
+    if (m.k === 'q') { mailSend(l, JSON.stringify({ k: 'r', c: +m.c || 0, i }), i); return; }
+    if (!linkOpen(l)) l.mail = true;
+    hearLink(l, m);
+  };
+  box.tick = () => { if (!box.up && !pn.late && performance.now() - box.started > ROOM.upMs) { pn.late = true; drawPanel(); } };
+  openPanel('party');
+}
+const freeSeat = id => {
+  const s = mg.seats, find = f => s.findIndex(f);
+  for (const f of [v => v.remote === id || v.held === id, v => v.kind === 'empty', v => v.kind === 'bot' && !v.held, v => v.kind === 'bot']) { const i = find(f); if (i >= 0) return i; }
+  return -1;
+};
+function hostLetter(letter) {
+  const id = String(letter.id || '').slice(0, 20), box = pn.box, now = performance.now();
+  if (pn.role !== 'host' || !id) return;
+  let l = pn.peers.get(id);
+  if (letter.t === 'phi') {
+    if (letter.v !== NET.version) { box.send({ t: 'pno', id, w: 'version' }); return; }
+    if (l && l.done && now - l.heard > 3500 && now - l.born > 6000) { closeLink(l); pn.peers.delete(id); l = null; }      // vuelve a entrar
+    if (l) { box.send(l.offer && !l.done ? { t: 'pof', id, v: l.offer } : { t: 'pok', id }); return; }
+    if (freeSeat(id) < 0 || pn.peers.size >= SEATS * 2) { box.send({ t: 'pno', id, w: 'full' }); return; }
+    l = newLink(id);
+    pn.peers.set(id, l);
+    box.send({ t: 'pok', id });
+    (async () => {
+      const pc = await linkPeer(l);
+      await pc.setLocalDescription(await pc.createOffer());
+      await gathered(pc);
+      if (pn.peers.get(id) !== l || !pn.box) return;
+      l.offer = encodeCode('offer', pc.localDescription.sdp);
+      pn.box.send({ t: 'pof', id, v: l.offer });
+    })().catch(err => console.warn('Minijuegos:', err));      // sin conexión directa: irá por el buzón
+  } else if (letter.t === 'pan' && l && !l.done && l.pc && l.pc.signalingState === 'have-local-offer') {
+    const answer = decodeCode(letter.v);
+    if (answer && answer.type === 'answer') { l.done = true; l.pc.setRemoteDescription(answer).catch(err => console.warn('Minijuegos:', err)); }
+  }
+}
+function seatPeer(l) {
+  const i = freeSeat(l.id);
+  if (i < 0) { linkSend(l, { k: 'x', w: 'full' }); return; }
+  const s = mg.seats[i], back = s.held === l.id;
+  l.seat = i; l.hello = true; l.done = true;
+  Object.assign(s, { kind: 'human', remote: l.id, held: '' });
+  if (!back) s.nick = '';
+  if (mg.view === 'play' && mg.S && !mg.S.p[i].on) l.wait = true;       // la partida ya estaba en marcha: entra en la siguiente
+  pn.dirty = 3;
+  playSound('uiPick');
+  drawPanel();
+}
+function dropSeat(l, gone) {                                // gone: se ha ido a propósito o lleva demasiado fuera
+  const s = mg.seats[l.seat];
+  if (s && s.remote === l.id) Object.assign(s, { kind: gone && mg.view !== 'play' ? 'empty' : 'bot', remote: '', held: gone ? '' : l.id });
+  l.hello = false;
+  if (gone) { closeLink(l); pn.peers.delete(l.id); }
+  pn.dirty = 3;
+  drawPanel();
+}
+// Mensajes de un invitado: i = botones y aspecto, b = adiós.
+function hearLink(l, m) {
+  if (pn.role === 'guest') { hearHost(l, m); return; }
+  if (pn.peers.get(l.id) !== l) return;
+  if (!isNews(l, m)) return;
+  l.heard = performance.now();
+  if (m.k === 'b') { dropSeat(l, true); return; }
+  if (m.k !== 'i') return;
+  if (validIndex(m.b, ROOM.brokers.length)) l.best = m.b;
+  if (typeof m.c === 'number') { l.echo = m.c; l.echoAt = l.heard; }
+  if (!l.hello) seatPeer(l);
+  const s = mg.seats[l.seat];
+  if (!s || s.remote !== l.id) return;
+  if (['lobby', 'result', 'final'].includes(mg.view) && validIndex(m.ch, ROSTER.length) && validIndex(m.sk, skinsOf(ROSTER[m.ch]).length)) {
+    const nick = cleanNick(m.ni).trim();
+    if (s.char !== m.ch || s.skin !== m.sk || s.nick !== nick) { Object.assign(s, { char: m.ch, skin: m.sk, nick }); pn.dirty = 3; }
+  }
+  // Los cambios se gastan en orden, uno por frame: si llegan juntos, no se pierde ningún toque corto.
+  const last = l.queue.length ? l.queue[l.queue.length - 1].m : l.mask, now = validIndex(m.m, 8) ? m.m : 0;
+  let hit = false;
+  if (validIndex(m.p, 256)) { hit = l.press !== null && m.p !== l.press; l.press = m.p; }
+  if (mg.view !== 'play') { l.queue.length = 0; l.mask = now; } else if (hit || now !== last) { l.queue.push({ m: now, hit }); if (l.queue.length > 10) l.queue.shift(); }
+}
+function roomState() {
+  return { k: 'l', v: mg.view, g: mg.gid, m: mg.game, f: mg.fiesta ? 1 : 0, st: mg.step, q: mg.queue.length, pt: mg.points, rk: mg.rank, lv: mg.level, pa: game.paused ? 1 : 0,
+           s: mg.seats.map(s => ({ k: PARTY_KINDS.indexOf(s.kind), c: s.char, sk: s.skin, ni: s.nick, r: s.remote ? 1 : 0, h: s.held ? 1 : 0 })) };
+}
+// Tiempo de ida y vuelta: cada uno devuelve la última hora que ha recibido y lo que ha tardado en contestar.
+const withEcho = (l, msg) => l.echo ? { ...msg, e: l.echo, d: Math.round(performance.now() - l.echoAt) } : msg;
+function shareState() {
+  const S = mg.S;
+  if (pn.role !== 'host' || !S) return;
+  for (const l of pn.peers.values()) if (l.hello && S.t % (linkOpen(l) ? PARTY_NET.every : PARTY_NET.mailEvery) === 0) linkSend(l, withEcho(l, { k: 's', g: mg.gid, m: mg.game, S }));
+}
+
+/* ---------- Invitado ---------- */
+function joinParty(room) {
+  if (!roomsWork()) { pn.error = T('Este navegador no puede usar salas de 4 letras. Usad el código largo.'); return drawPanel(); }
+  if (net.status !== 'idle') { closeNet(); game.screen = 'party'; }
+  const again = pn.role === 'guest' && pn.code === room, me = again && pn.me || Math.random().toString(36).slice(2, 12), look = again && pn.mine || { ...mg.seats[0] };
+  closeRoom(true);
+  Object.assign(pn, { role: 'guest', code: room, me, seat: -1, mine: { char: look.char, skin: look.skin, nick: look.nick }, error: '', late: false, viaMail: again && pn.viaMail, joinAt: performance.now(), heard: 0, snap: null, gid: 0, hist: [], lastBits: -1, press: 0 });
+  if (!again) { mg.S = null; showParty('lobby'); }
+  openGuestMail();
+  openPanel('party');
+}
+function openGuestMail() {
+  const l = pn.host = newLink(pn.me);
+  let got = 0, answered = '';
+  l.mail = pn.viaMail;
+  const box = pn.box = openMail(pn.code, 'g', letter => {
+    if (letter.id !== pn.me || pn.host !== l) return;
+    if (letter.t === 'pno') {
+      const why = letter.w === 'version' ? T('Tenéis versiones distintas del juego. Recargad la página los dos y cread una sala nueva.') : T('La sala {0} está llena.', pn.code);
+      closeRoom(); pn.error = why; showParty('lobby'); openPanel('party');
+      return;
+    }
+    if (letter.t === 'pok') got = got || performance.now();
+    if (letter.t !== 'pof' || answered) return;
+    const offer = decodeCode(letter.v);
+    if (!offer || offer.type !== 'offer') return;
+    got = performance.now(); answered = ' ';
+    (async () => {
+      const pc = await linkPeer(l);
+      await pc.setRemoteDescription(offer);
+      await pc.setLocalDescription(await pc.createAnswer());
+      await gathered(pc);
+      if (pn.host !== l || !pn.box) return;
+      answered = encodeCode('answer', pc.localDescription.sdp);
+      pn.box.send({ t: 'pan', id: pn.me, v: answered });
+    })().catch(err => console.warn('Minijuegos:', err));
+  });
+  box.onRaw = (bytes, i) => {
+    if (pn.host !== l || bytes[0] !== PARTY_NET.mailByte || !l.sid.every((v, k) => bytes[1 + k] === v)) return;
+    const m = readMsg(new TextDecoder().decode(bytes.slice(5)));
+    if (!m) return;
+    if (m.k === 'r') {
+      const ms = performance.now() - m.c;
+      if (ms >= 0 && ms < 20000 && validIndex(m.i, ROOM.brokers.length)) { l.rtts[m.i] = l.rtts[m.i] ? lerp(l.rtts[m.i], ms, 0.3) : ms; l.best = l.rtts.reduce((b, v, k) => v && box.live[k] && (b < 0 || v < l.rtts[b] * 0.85) ? k : b, box.live[l.best] ? l.best : -1); }
+      return;
+    }
+    if (!linkOpen(l)) hearLink(l, m);
+  };
+  box.tick = () => {
+    if (pn.host !== l) return;
+    const now = performance.now(), wait = now - box.started;
+    if (linkOpen(l)) return;
+    if (got && now - got > PARTY_NET.directMs) l.mail = pn.viaMail = true;                      // sin conexión directa: por el buzón
+    if (l.mail) { box.live.forEach((on, i) => { if (on) mailSend(l, JSON.stringify({ k: 'q', c: now }), i); }); if (now - l.heard > 3000 && box.up) box.send({ t: 'phi', id: pn.me, v: NET.version }); }
+    else if (answered.length > 1) box.send({ t: 'pan', id: pn.me, v: answered });
+    else if (box.up) box.send({ t: 'phi', id: pn.me, v: NET.version });
+    if (!got && !pn.late && wait > ROOM.hintMs) { pn.late = true; drawPanel(); }
+    if (!got && wait > (box.up ? ROOM.findMs : ROOM.downMs)) { closeRoom(); pn.error = T('No encuentro la sala {0}. Comprueba el código y que tu amigo siga en la pantalla de la sala.', pn.code); showParty('lobby'); openPanel('party'); }
+  };
+}
+// Mensajes de quien dirige: l = sala, s = estado del minijuego, x = no cabe, b = cierra.
+function hearHost(l, m) {
+  if (pn.host !== l) return;
+  if (!isNews(l, m)) return;
+  const now = pn.heard = l.heard = performance.now();
+  if (typeof m.e === 'number' && typeof m.d === 'number') { const ms = now - m.e - m.d; if (ms >= 0 && ms < 5000) l.rtt = l.rtt ? lerp(l.rtt, ms, 0.15) : ms; }
+  if (m.k === 'b' || m.k === 'x') {
+    closeRoom(); mg.S = null; showParty('lobby');
+    pn.error = m.k === 'x' ? T('La sala {0} está llena.', pn.code) : T('Quien creó la sala la ha cerrado.');
+    openPanel('party');
+    return;
+  }
+  if (m.k === 'l') readRoom(m);
+  else if (m.k === 's' && validIndex(m.m, MINIS.length) && Number.isInteger(m.g)) {
+    const shape = newMini(m.m, 1, [1, 1, 1, 1]), S = sameShape(shape, m.S);
+    if (S && (!MINIS[m.m].ok || MINIS[m.m].ok(S)) && Math.abs(S.t) < 1e6 && S.p.every(p => !p.on || p.lv >= 0) && (S.hold === undefined || S.hold < SEATS) && (!S.bl || S.bl.length > 0 && S.bl.every(b => validIndex(b.to, SEATS) && validIndex(b.nx, SEATS) && b.T > 0))) { pn.snap = { S, g: m.g, m: m.m }; pn.snapAt = now; }
+  }
+}
+// Copia solo campos conocidos y del tipo esperado. Devuelve null si algo no cuadra.
+function sameShape(shape, v, key = '') {
+  if (typeof shape === 'number') return typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 1e10 ? v : null;
+  if (typeof shape === 'string') return typeof v === 'string' ? v.slice(0, 12) : null;
+  if (Array.isArray(shape)) {
+    const row = MINI_LISTS[key];
+    if (!Array.isArray(v) || (row ? v.length > 140 : v.length !== shape.length)) return null;
+    const out = v.map((x, i) => sameShape(row || shape[i], x));
+    return out.includes(null) ? null : out;
+  }
+  if (!v || typeof v !== 'object') return null;
+  const out = {};
+  for (const k in shape) { out[k] = sameShape(shape[k], v[k], k); if (out[k] === null) return null; }
+  return out;
+}
+function readRoom(m) {
+  const four = (v, n) => Array.isArray(v) && v.length === SEATS && v.every(x => validIndex(x, n));
+  if (!PARTY_VIEWS.includes(m.v) || !validIndex(m.m, MINIS.length) || !four(m.pt, 10000) || !four(m.rk, SEATS + 1) || !Array.isArray(m.s) || m.s.length !== SEATS ||
+      !m.s.every(s => s && validIndex(s.k, 3) && validIndex(s.c, ROSTER.length) && validIndex(s.sk, skinsOf(ROSTER[s.c]).length)) || !validIndex(m.y, SEATS)) return;
+  const fresh = pn.seat < 0;
+  pn.seat = m.y;
+  mg.seats = m.s.map((s, i) => ({ kind: PARTY_KINDS[s.k], nick: cleanNick(s.ni), char: s.c, skin: s.sk, remote: s.r ? 'x' : '', held: s.h ? 'x' : '' }));
+  Object.assign(mg.seats[pn.seat], pn.mine);
+  Object.assign(mg, { game: m.m, fiesta: !!m.f, step: m.st | 0, points: m.pt, rank: m.rk, level: validIndex(m.lv, CPU_LEVELS.length) ? m.lv : 1 });
+  mg.queue = Array(clamp(m.q | 0, 1, 9)).fill(0);
+  pn.hostPaused = !!m.pa;
+  const view = m.v === 'play' && (m.g !== pn.gid || !mg.S) ? 'intro' : m.v;           // a jugar se pasa al llegar el primer estado
+  if (view !== mg.view) showParty(view);
+  dressDolls();
+  if (fresh) { if (net.panel === 'party') closePanel(); playSound('uiPick'); }
+}
+const guestReady = () => !!mg.S && performance.now() - pn.snapAt < 900;
+
+function takeSnapshot() {                                   // llega una partida nueva o el estado de la que hay
+  const n = pn.snap;
+  if (!n || pn.role !== 'guest') return;
+  if (n.g !== pn.gid || mg.view !== 'play' || !mg.S) {
+    if (mg.view === 'result' && n.g === pn.gid || n.S.ph > 120) { pn.snap = null; return; }
+    pn.gid = n.g; mg.game = n.m; pn.hist = []; pn.snap = null;
+    freshPlay(n.S);
+    return;
+  }
+}
+function guestStep(def) {
+  const l = pn.host, bits = pn.seat >= 0 && mg.S.p[pn.seat].on ? localBits(pn.seat) : 0, n = pn.snap;
+  if (bits & 8) pn.press = (pn.press + 1) % 256;
+  const lead = clamp(Math.round(l.rtt / STEP) + 2, 2, PARTY_NET.maxLead);
+  let goal = mg.S.t + 1;
+  if (n && n.g === pn.gid) {                                // estado bueno: se copia y se repite lo que falta con mis botones
+    pn.snap = null;
+    const old = mg.S, want = n.S.t + lead, gap = want - goal, S = n.S;
+    goal = Math.abs(gap) > 25 ? want : goal + Math.sign(gap) * (Math.abs(gap) > 3 ? 1 : 0);
+    pn.hist = pn.hist.filter(h => h.t > S.t);
+    pn.hist.push({ t: goal, bits });
+    let guard = 0;
+    while (S.t < goal && guard++ < 90) {
+      const mine = pn.hist.filter(h => h.t === S.t + 1).reduce((v, h) => v | h.bits, 0);
+      stepMini(S, def, S.in.map((b, i) => i === pn.seat ? mine || heldBits(S.t + 1) : b));
+    }
+    S.p.forEach((p, i) => { const a = mg.at[i], q = old.p[i], dx = q.x + a.ox - p.x, dy = q.y + a.oy - p.y; if (Math.abs(dx) + Math.abs(dy) < 90) { a.ox = dx; a.oy = dy; } else a.ox = a.oy = 0; });
+    mg.S = S;
+  } else {
+    pn.hist.push({ t: goal, bits });
+    stepMini(mg.S, def, mg.S.in.map((b, i) => i === pn.seat ? bits : b));
+  }
+  if (bits !== pn.lastBits) for (let i = linkOpen(l) ? 2 : 1; i > 0; i--) { pn.lastBits = bits; pn.at = 0; tellHost(); }      // por duplicado: el canal directo no reenvía
+}
+const heldBits = t => { let b = 0; for (const h of pn.hist) if (h.t <= t) b = h.bits; return b & 7; };
+function tellHost() {
+  const l = pn.host, now = performance.now();
+  if (!l || !(linkOpen(l) || l.mail) || now - pn.at < (mg.view === 'play' ? l.mail && !linkOpen(l) ? 110 : 60 : 350)) return;
+  pn.at = now;
+  const m = pn.mine;
+  linkSend(l, { k: 'i', c: Math.round(now), m: Math.max(0, pn.lastBits) & 7, p: pn.press, ch: m.char, sk: m.skin, ni: m.nick, b: l.best });
+}
+
+/* ---------- Latido de la sala ---------- */
+function pumpParty() {
+  const now = performance.now();
+  if (pn.role === 'host') {
+    for (const l of [...pn.peers.values()]) {
+      const quiet = now - l.heard;
+      if (l.hello && quiet > PARTY_NET.awayMs) dropSeat(l, mg.view === 'lobby');
+      else if (!l.hello && quiet > PARTY_NET.goneMs) dropSeat(l, true);
+    }
+    const text = JSON.stringify(roomState());
+    if (text !== pn.text) { pn.text = text; pn.dirty = 3; }
+    if (now - pn.sent > (pn.dirty ? 90 : 450)) {
+      pn.sent = now; if (pn.dirty) pn.dirty--;
+      for (const l of pn.peers.values()) if (l.hello) linkSend(l, withEcho(l, { ...roomState(), y: l.seat }));
+    }
+  } else if (pn.role === 'guest') {
+    if (game.screen === 'party') takeSnapshot();
+    const s = mg.seats[pn.seat];
+    if (s && mg.view === 'lobby') pn.mine = { char: s.char, skin: s.skin, nick: s.nick };
+    if (mg.view !== 'play') pn.lastBits = 0;
+    tellHost();
+    const quiet = pn.heard ? now - pn.heard : 0;
+    if (quiet > 5000 && now - pn.joinAt > 20000) {          // se ha cortado: se vuelve a entrar con la misma clave
+      if (quiet > PARTY_NET.goneMs) { closeRoom(); mg.S = null; showParty('lobby'); pn.error = T('Se ha perdido la conexión con la sala.'); openPanel('party'); return; }
+      pn.joinAt = now;
+      closeLink(pn.host); closeMail();
+      openGuestMail();
+    }
+  }
+}
+function closeRoom(silent = false) {                        // sale de la sala avisando a los demás
+  const links = pn.role === 'host' ? [...pn.peers.values()] : pn.host ? [pn.host] : [];
+  if (!silent) for (const l of links) for (let i = 0; i < 3; i++) linkSend(l, { k: 'b' });
+  if (pn.box && mail === pn.box) closeMail(700);
+  setTimeout(() => links.forEach(closeLink), 250);
+  if (pn.role === 'host') mg.seats.forEach(s => { if (s.remote || s.held) Object.assign(s, { kind: 'bot', remote: '', held: '', nick: '' }); });
+  if (pn.role === 'guest' && !silent) mg.seats.forEach((s, i) => { Object.assign(s, { remote: '', held: '' }); if (i === pn.seat) s.kind = 'human'; else if (s.kind === 'human') { s.kind = 'bot'; s.nick = ''; } });
+  Object.assign(pn, { role: silent ? pn.role : null, box: null, host: null, seat: -1, snap: null, hostPaused: false, hist: [] });
+  pn.peers.clear();
+}
+const roomPing = i => { if (isGuest()) return i === pn.seat && pn.host ? pn.host.rtt : 0; const l = pn.peers.get(mg.seats[i].remote); return l ? l.rtt : 0; };
+
+/* ---------- Panel: crear sala, código y unirse ---------- */
+function openPartyPanel() { openPanel('party'); }
+function closePartyPanel() { closePanel(); applyLanguage(); }
+function partyPanel() {
+  const parts = [], small = innerWidth < 420, back = (label = T('VOLVER')) => panelButton(label, closePartyPanel, 'dark');
+  pixelLabel($('net-title'), [T('MINIJUEGOS ONLINE')], small ? 1.5 : 2.5, PAL.cream);
+  $('net-error').textContent = pn.error;
+  if (pn.role === 'host') {
+    if (pn.box && !pn.box.up) parts.push(paragraph(pn.late ? T('El servicio de salas no responde. Comprueba tu conexión.') : T('Preparando la sala…')));
+    else {
+      const web = /^https?:$/.test(location.protocol) && window === window.parent, link = web ? location.href.split('#')[0] + '#fiesta=' + pn.code : pn.code;
+      const box = document.createElement('div'), side = document.createElement('div'), qr = web && qrCanvas(link), n = [...pn.peers.values()].filter(l => l.hello).length;
+      box.className = 'n-code'; side.className = 'n-side';
+      side.append(pixelNode([...pn.code].join(' '), small ? 6 : 7, UI.gold), paragraph(T('Hasta 3 amigos, cada uno en su móvil: que entren en MINIJUEGOS, JUGAR ONLINE, o que abran el enlace.')), shareButtons(link),
+        paragraph(n ? T('Conectados: {0}', n) : T('Esperando a tus amigos. Pueden entrar aunque ya hayáis empezado.'), 'small'));
+      if (qr) box.append(qr);
+      box.append(side);
+      parts.push(box);
+    }
+    parts.push(buttonRow(panelButton(T('SEGUIR'), closePartyPanel), panelButton(T('CERRAR SALA'), () => { closeRoom(); drawPanel(); }, 'dark')));
+  } else if (pn.role === 'guest') {
+    if (pn.seat < 0) parts.push(pixelNode([...pn.code].join(' '), 5, UI.gold), paragraph(pn.late ? T('Aún no encuentro la sala. Comprueba las letras y que tu amigo tenga el juego abierto en la sala.') : T('Entrando en la sala…')));
+    else parts.push(paragraph(T('Estás en la sala {0}.', pn.code) + ' ' + T(pn.host && !linkOpen(pn.host) ? 'Vuestras redes bloquean la conexión directa, así que vais por el servicio de salas. Puede ir con algo más de retardo.' : 'Conexión directa.')));
+    parts.push(buttonRow(pn.seat >= 0 && panelButton(T('SEGUIR'), closePartyPanel), panelButton(T('SALIR DE LA SALA'), () => { closeRoom(); mg.S = null; showParty('lobby'); drawPanel(); }, 'dark')));
+  } else {
+    const input = document.createElement('input');
+    input.type = 'text'; input.placeholder = 'ABCD'; input.setAttribute('aria-label', T('Código de la sala'));
+    input.autocomplete = 'off'; input.autocapitalize = 'characters'; input.spellcheck = false;
+    const go = final => { const room = cleanRoom((input.value.match(/(?:fiesta|sala)=(\w{4})$/) || [])[1] || input.value); if (room) joinParty(room); else if (final) { pn.error = T('Ese código no vale. Son 4 letras, sin I ni O.'); drawPanel(); } };
+    input.addEventListener('input', () => go(false));
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(true); } });
+    parts.push(paragraph(T('Jugad hasta 4, cada uno en su móvil. Uno crea la sala y los demás escriben sus 4 letras.')), buttonRow(panelButton(T('CREAR SALA'), hostParty)),
+      pixelNode(T('O ENTRA EN UNA'), 2, UI.gold), input, ...(pads.list.length ? [letterKeys([...ROOM.letters], input, ch => { input.value = (input.value + ch).slice(-4); go(false); })] : []),
+      buttonRow(panelButton(T('ENTRAR'), () => go(true)), back()), paragraph(T('Quien tenga el código puede entrar en la sala y ver la dirección de red de tu dispositivo: dáselo solo a quien vaya a jugar contigo.'), 'small'));
+  }
+  return parts;
+}
+
+/* ---------- Chispas, humo y rótulos sueltos ---------- */
+const puff = (x, y, n, color, v = 2, g = 0.1, size = 3) => { for (let i = 0; i < n; i++) { const a = rand(0, Math.PI * 2), s = rand(0.3, v), life = randInt(16, 36); mg.fx.push({ k: 'dot', x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - v * 0.35, g, size: rand(1, size), life, max: life, color: Array.isArray(color) ? color[i % color.length] : color }); } };
+const mgRing = (x, y, size, color, life = 14) => mg.fx.push({ k: 'ring', x, y, size, color, life, max: life });
+const sayFx = (x, y, text, color, size = 'm', life = 48) => mg.fx.push({ k: 'say', x: clamp(x, 40, 600), y, text, color, size, life, max: life });
+function updatePartyFx() {
+  for (const p of mg.fx) { p.life--; if (p.k === 'dot') { p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= 0.96; } else if (p.k === 'say') p.y -= 0.55; }
+  if (mg.fx.length) mg.fx = mg.fx.filter(p => p.life > 0).slice(-260);
+  mg.shake *= 0.86; if (mg.flash > 0) mg.flash--;
+}
+function drawPartyFx(c) {
+  for (const p of mg.fx) {
+    const u = p.life / p.max;
+    if (p.k === 'dot') { c.globalAlpha = Math.min(1, u * 2); c.fillStyle = p.color; c.fillRect(half(p.x), half(p.y), half(p.size), half(p.size)); }
+    else if (p.k === 'ring') { c.globalAlpha = u; c.strokeStyle = p.color; c.lineWidth = 1 + 5 * u; c.beginPath(); c.arc(p.x, p.y, p.size * (1 - u * u), 0, Math.PI * 2); c.stroke(); }
+    else { c.globalAlpha = Math.min(1, u * 2.4); type(c, p.text, p.x, p.y, { size: p.size, align: 'center', color: p.color, outline: UI.ink }); }
+  }
+  c.globalAlpha = 1;
+}
+const CREAM = ['#fffaf0', '#fbe9d2', '#ef4a44', '#efbf72'], MONEY = ['#3f9a57', '#8fd49a', '#d9f5d6'];
+function partyEvent(e, def) {
+  const at = { x: e.x }, col = SEAT_COLOR[e.i];
+  switch (e.k) {
+    case 'count': playSound('timeTick', { rate: 1 + (3 - e.v) * 0.1 }); break;
+    case 'go': playSound('fight'); playSound('bell'); break;
+    case 'jump': playSound('jump', at); break;
+    case 'land': playSound('land', at); puff(e.x, e.y, 5, '#d8cbb4', 1.2, 0.02, 2.5); break;
+    case 'end': playSound('koSting'); playSound('crowd'); mg.flash = 8; break;
+    case 'out': playSound('ko', at); sayFx(e.x, e.y - 90, T('¡FUERA!'), '#ff8a80', 'l', 70); break;
+    case 'cake': playSound('fuse', at); mgRing(e.x, e.y, 40, '#ff7ab0'); break;
+    case 'pass': playSound('uiPick'); playSound('light', at); mgRing(e.x, e.y, 34, col); sayFx(e.x, e.y - 34, T('¡PARA TI!'), '#ff9ac4'); break;
+    case 'stomp': playSound('heavy', { ...at, vol: 0.6 }); puff(e.x, e.y, 9, ['#fff3c4', '#ffd34a'], 2.6); break;
+    case 'fuse': playSound('timeTick', { vol: 0.8, rate: 1.4 }); puff(e.x, e.y, 3, ['#ffd34a', '#ff8f1f'], 1.8, 0.05, 2); break;
+    case 'boom': playSound('boom', at); playSound('splat', at); mg.shake = 9; mg.flash = 5; mgRing(e.x, e.y, 90, '#fffaf0', 18); mgRing(e.x, e.y, 60, '#ff7ab0', 14); puff(e.x, e.y, 60, CREAM, 6, 0.16, 5); break;
+    case 'juice': playSound('ultReady', at); sayFx(e.x, e.y - 18, T('¡IMPULSO!'), '#ffb52e'); puff(e.x, e.y, 10, ['#ff9a3c', '#ffd34a'], 2.4); break;
+    case 'trip': playSound(e.v === 2 ? 'splat' : e.v === 3 ? 'meow' : 'heavy', at); mg.shake = Math.max(mg.shake, 2.5); puff(e.x, e.y, 14, e.v === 2 ? ['#ffffff', '#d7e2f5'] : ['#ff8f1f', '#fff3c4', '#8f8a80'], 3, 0.16, 4); break;
+    case 'crash': playSound('ko', at); playSound('boom', at); mg.shake = 8; mgRing(e.x, e.y, 60, '#8ec2ff'); puff(e.x, e.y, 26, ['#fff3c4', '#8ec2ff', '#ffffff'], 5); sayFx(e.x + 40, e.y - 60, T('¡ATROPELLO!'), '#8ec2ff', 'l', 70); break;
+    case 'dash': playSound('swingHeavy', at); puff(e.x, MINI_G - 2, 6, '#c9b8ff', 1.6, 0.02); break;
+    case 'shove': playSound('heavy', at); mg.shake = Math.max(mg.shake, 3); mgRing(e.x, e.y, 30, '#ffffff'); puff(e.x, e.y, 10, MONEY, 3.4); break;
+    case 'coin': playSound('candleUp', { ...at, rate: e.v > 1 ? 0.9 : 1.35 }); sayFx(e.x, e.y - 14, '+' + e.v, e.v > 1 ? '#ffd34a' : '#a8f0b4', e.v > 1 ? 'l' : 'm', 34); puff(e.x, e.y, e.v > 1 ? 9 : 4, MONEY, 2); break;
+    case 'splat': playSound('splat', at); playSound('cake', at); mg.shake = Math.max(mg.shake, 3); puff(e.x, e.y, 26, CREAM, 3.6, 0.16, 4); break;
+    case 'flop': playSound('splat', { ...at, vol: 0.4 }); puff(e.x, e.y - 4, 10, CREAM, 2.2, 0.14, 3); break;
+    case 'mad': playSound('ultReady'); sayFx(320, 130, T('¡LLUEVE EL DOBLE!'), '#ffd34a', 'l', 80); break;
+    case 'tick': playSound('timeTick', { rate: 1.3 }); break;
+    case 'hit': playSound(e.v ? 'special' : 'heavy', { ...at, vol: 0.7 }); playSound('ball', at); mgRing(e.x, e.y, e.v ? 40 : 26, col); puff(e.x, e.y, e.v ? 16 : 8, [col, '#ffffff'], 3.4); if (e.v) sayFx(e.x, e.y - 60, T('¡PERFECTO!'), '#ffd34a'); break;
+    case 'wall': playSound('ball', { ...at, rate: 0.85 }); mgRing(e.x, e.y, 24, col); break;
+    case 'swap': playSound('energyCharge', { ...at, rate: 1.7 }); mgRing(e.x, e.y, 34, col, 18); sayFx(e.x, e.y - 20, T('¡EFECTO!'), col); break;
+    case 'two': playSound('ultReady'); sayFx(320, 120, T('¡DOS PELOTAS!'), '#ffd34a', 'l', 80); break;
+    case 'miss': playSound('gore', at); playSound('deny', at); sayFx(e.x, e.y - 40, T('¡FALLO!'), '#ff8a80', 'l'); mg.shake = Math.max(mg.shake, 4); break;
+    case 'swish': playSound('swingLight', { ...at, vol: 0.6 }); break;
+    case 'pok': playSound('ball', { ...at, rate: 0.95 + e.v * 0.12 }); if (e.v > 1) playSound('light', { ...at, vol: 0.4 }); mgRing(e.x, e.y, 16 + e.v * 7, e.v > 1 ? '#ffd34a' : '#ffffff', 10); puff(e.x, e.y, 3 + e.v * 3, ['#eaff7a', '#ffffff'], 2.2, 0.08, 2); break;
+    case 'smash': playSound('swingHeavy', at); playSound('ball', { ...at, rate: 0.75 }); playSound('heavy', { ...at, vol: 0.7 }); mg.shake = Math.max(mg.shake, 3 + e.v * 1.5); mgRing(e.x, e.y, 30 + e.v * 12, '#ff8f1f'); puff(e.x, e.y, 14, ['#ff8f1f', '#ffd34a', '#ffffff'], 3.6); sayFx(e.x, e.y - 22, T('¡REMATE!'), '#ffb52e', e.v > 1 ? 'l' : 'm'); break;
+    case 'bounce': playSound('ball', { ...at, vol: 0.45, rate: 0.7 }); puff(e.x, e.y - 1, 5, ['#8ec2ff', '#d5e8ff'], 1.5, 0.08, 2); break;
+    case 'glass': playSound('ball', { ...at, vol: 0.7, rate: 1.35 }); playSound('clank', { ...at, vol: 0.18, rate: 1.5 }); mgRing(e.x, e.y, 22, '#d5ecff', 12); puff(e.x, e.y, 5, '#ffffff', 1.6, 0.05, 2); break;
+    case 'net': playSound('guard', { ...at, vol: 0.5 }); break;
+    case 'point': playSound('crowd', { vol: 0.6 }); playSound('uiPick'); sayFx(e.x, e.y, T(e.v === 2 ? '¡SE VA POR 3!' : '¡PUNTO!'), '#ffd34a', 'l', 62); break;
+    case 'plus': sayFx(e.x, e.y, '+' + e.v, e.v > 1 ? '#ffd34a' : '#eaff7a', e.v > 1 ? 'l' : 'm', 56); break;
+    case 'pairs': playSound('ultReady'); sayFx(320, 94, T(mg.S && mg.S.n > 2 ? '¡CAMBIO DE PAREJAS!' : '¡SEGUIMOS!'), '#8ec2ff', 'l', 80); break;
+    case 'pick': playSound('uiMove', { ...at, vol: 0.5 }); break;
+    case 'grab': { const h = climbSpot(e.i); playSound(e.v ? 'uiPick' : 'light', { ...at, vol: 0.6 }); puff(h.x, h.y, e.v ? 12 : 6, ['#ffffff', '#efe8da'], 2, 0.05, 3); if (e.v) { mgRing(h.x, h.y, 28, '#ffd34a'); sayFx(climbLane(mg.S, e.i).x, 300, T('¡PERFECTO!'), '#ffd34a', 's', 26); } break; }
+    case 'slip': playSound('swingLight', at); playSound('deny', { ...at, vol: 0.6 }); sayFx(e.x, e.y, T('¡RESBALÓN!'), '#ffc9bd', 's', 34); break;
+    case 'wrong': playSound('fall', { ...at, vol: 0.6 }); playSound('deny', at); mg.shake = Math.max(mg.shake, 2); puff(e.x, 170, 12, [HOLDS[e.v] ? HOLDS[e.v].c : '#ffffff', '#ffffff'], 2.8); sayFx(climbLane(mg.S, e.i).x, 300, T('¡ESE NO ES!'), '#ff8a80', 'm', 44); break;
+    case 'dust': playSound('sand', at); puff(e.x, 150, 30, ['#ffffff', '#efe8da', '#d8cfbf'], 3.4, 0.03, 5); sayFx(e.x, 296, T('¡MAGNESIO!'), '#ffffff', 'm', 60); break;
+    case 'top': playSound('bell', at); playSound('crowd'); mgRing(e.x, e.y, 60, '#ffd34a', 20); puff(e.x, e.y, 34, SEAT_COLOR, 4.4, 0.08, 4); sayFx(e.x, 110, T('¡CIMA!'), '#ffd34a', 'l', 90); break;
+    case 'early': playSound('swingLight', at); playSound('deny', at); sayFx(e.x, e.y - 20, T('¡AÚN NO!'), '#ffc9bd'); break;
+  }
+}
+
+/* ---------- Dibujo común ---------- */
+const bx = (c, x, y, w, h, color) => { c.fillStyle = color; c.fillRect(x, y, w, h); };
+function groundShadow(c, x, y, w, alpha = 0.34) { c.fillStyle = 'rgba(10,8,16,' + alpha + ')'; [[0.6, -1.5], [0.9, -1], [1, -0.5], [1, 0], [0.9, 0.5], [0.6, 1]].forEach(([k, dy]) => c.fillRect(half(x - w * k), half(y + dy * 1.6), half(w * k * 2), 1)); }
+// Aro del color de cada jugador bajo los pies y flecha sobre la cabeza.
+function seatRing(c, i, x, y, w = 17) { c.globalAlpha = 0.9; c.strokeStyle = SEAT_COLOR[i]; c.lineWidth = 1.5; c.beginPath(); c.ellipse(half(x), half(y), w, w * 0.26, 0, 0, Math.PI * 2); c.stroke(); c.globalAlpha = 1; }
+function seatMark(c, i, x, y, bob = true) {
+  const dy = bob && !REDUCED_MOTION ? Math.sin(game.tick / 12 + i) * 1.2 : 0, X = half(x), Y = half(y + dy), text = 'P' + (i + 1), w = typeWidth(text, 's') + 7;
+  bx(c, X - w / 2 - 1, Y - 11, w + 2, 12, UI.ink); bx(c, X - w / 2, Y - 10, w, 10, SEAT_COLOR[i]);
+  bx(c, X - 3, Y + 1, 6, 1.5, UI.ink); bx(c, X - 2, Y, 4, 1.5, SEAT_COLOR[i]); bx(c, X - 1, Y + 1.5, 2, 1.5, SEAT_COLOR[i]);
+  type(c, text, X, Y - 8.75, { align: 'center', color: i === 3 ? UI.ink : '#ffffff' });
+}
+function drawHeartIcon(c, x, y, on) {
+  const col = on ? '#ff3b46' : '#3a3450', rows = [[1, 2, 4, 2], [0, 7], [0, 7], [1, 5], [2, 3], [3, 1]];
+  rows.forEach((r, j) => { for (let k = 0; k < r.length; k += 2) bx(c, x + r[k] - 0.5, y + j - 0.5, r[k + 1] + 1, 2, UI.ink); });
+  rows.forEach((r, j) => { for (let k = 0; k < r.length; k += 2) bx(c, x + r[k], y + j, r[k + 1], 1, col); });
+  if (on) bx(c, x + 1, y + 1, 1.5, 1.5, '#ffb3a6');
+}
+// Marcador de arriba: cara, nombre y vidas, dinero o distancia.
+function drawPartyHud(c, S) {
+  const names = seatNames(), def = MINIS[mg.game], n = S.p.filter(p => p.on).length, w = 146, gap = 8, x0 = 320 - (n * (w + gap) - gap) / 2;
+  let k = 0;
+  S.p.forEach((p, i) => {
+    if (!p.on) return;
+    const x = x0 + k++ * (w + gap), y = 6, s = mg.seats[i], out = !p.al;
+    c.globalAlpha = out ? 0.62 : 1;
+    bx(c, x - 2, y - 2, w + 4, 30, UI.ink); bx(c, x - 1, y - 1, w + 2, 28, SEAT_COLOR[i]); bx(c, x, y, w, 26, '#10172a'); bx(c, x, y, 26, 26, SEAT_DARK[i]);
+    cupFace(c, s.char, s.skin, x, y, 26);
+    type(c, names[i], x + 31, y + 4, { max: w - 36, color: UI.cream });
+    if (def.id === 'cash') { drawBill(c, { x: x + 38, y: y + 19, bundle: false, rest: false, phase: 0, tilt: 0, life: 99 }); type(c, p.sc, x + 48, y + 14, { size: 'm', color: '#a8f0b4' }); }
+    else if (def.id === 'car') {
+      const track = w - 38, at = clamp((p.x - S.cx) / 330, 0, 1);
+      bx(c, x + 31, y + 17, track, 4, '#2a3758'); bx(c, x + 31, y + 17, half(track * (out ? 0 : at)), 4, at < 0.25 ? '#ff5a55' : at < 0.5 ? '#ffc93c' : '#6fdc8c');
+      if (out) type(c, T('ATROPELLADO'), x + 31, y + 15, { color: '#8ec2ff' });
+    } else if (def.id === 'padel') {
+      drawPadelBall(c, x + 36, y + 18.5, 3.6, false); type(c, p.sc, x + 45, y + 14, { size: 'm', color: '#eaff7a' });
+      const mate = padelTeam(S, S.tm[i]).find(j => j !== i);
+      if (mate !== undefined && !S.ph) { type(c, '+', x + w - 25, y + 15, { color: UI.mute }); seatChip(c, mate, x + w - 18, y + 14); }
+    } else if (def.id === 'climb') {
+      const track = w - 72, k2 = p.sc / CLIMB_TOP;
+      bx(c, x + 31, y + 17, track, 4, '#2a3758'); bx(c, x + 31, y + 17, half(track * k2), 4, SEAT_COLOR[i]); bx(c, x + 31, y + 17, half(track * k2), 1, 'rgba(255,255,255,0.6)');
+      if (!S.ph) type(c, p.sc >= CLIMB_TOP ? T('¡CIMA!') : p.sc + ' m', x + w - 5, y + 15, { align: 'right', color: p.sc >= CLIMB_TOP ? UI.gold : UI.cream });
+    } else for (let h = 0; h < (def.id === 'wall' ? 3 : S.n < 3 ? 3 : 2); h++) drawHeartIcon(c, x + 31 + h * 11, y + 15, h < p.lv);
+    if (S.ph && S.rk[i]) type(c, S.rk[i], x + w - 6, y + 12, { size: 'm', align: 'right', color: S.rk[i] === 1 ? UI.gold : UI.mute });
+    c.globalAlpha = 1;
+  });
+}
+function drawCount(c, S) {                                  // 3, 2, 1, ¡YA!
+  if (S.ph) {
+    const k = clamp((S.ph - 6) / 12, 0, 1);
+    if (k > 0) { c.globalAlpha = k; const s = sign(T('¡FIN!'), WIN_STYLE); drawSign(c, s, 320 - s.w / 2, 118, 1 + (1 - k)); c.globalAlpha = 1; }
+    return;
+  }
+  if (S.t >= 45) return;
+  const n = S.t < 0 ? Math.ceil(-S.t / 60) : 0, u = S.t < 0 ? (60 - (-S.t % 60 || 60)) / 60 : S.t / 45;
+  if (n > 3) return;
+  const s = sign(n ? String(n) : T('¡YA!'), WIN_STYLE), z = REDUCED_MOTION ? 1 : 1 + Math.max(0, 0.25 - u) * 3;
+  c.globalAlpha = u > 0.75 ? (1 - u) * 4 : 1;
+  drawSign(c, s, 320 - s.w / 2, 126, z);
+  c.globalAlpha = 1;
+}
+// Con botones en pantalla el juego se dibuja algo más pequeño y arriba, para que los dedos no tapen nada.
+const DECK = 0.88;
+const mgStage = (c, S, dark) => {
+  c.save();
+  if (touchPlay()) { c.translate(320, MINI_G); c.scale(1.14, 1.14); c.translate(-320, -MINI_G); }      // el fondo sí llega a los bordes
+  drawStage(c, MINIS[mg.game].stage, S.hr);
+  c.restore(); if (dark) bx(c, -60, -20, 760, 400, 'rgba(10,10,26,' + dark + ')');
+};
+
+/* ---------- Tarta bomba ---------- */
+function drawPlatform(c, x, y, w) {
+  const cv = uiArt('plat' + w, w * 2 + 8, 44, t => {
+    t.scale(2, 2); t.translate(2, 0);
+    bx(t, -1, 0, w + 2, 14, UI.ink); bx(t, 0, 1, w, 5, '#e2b271'); bx(t, 0, 1, w, 1.5, '#ffdfa6'); bx(t, 0, 6, w, 7, '#a86a3a'); bx(t, 0, 11, w, 2, '#7a4523');
+    for (let i = 0; i < w; i += 23) { bx(t, i + 22, 1, 1, 12, '#7a4523'); bx(t, i + 3, 3.5, 7, 0.5, '#c08f52'); bx(t, i + 12, 8.5, 6, 0.5, '#8a5429'); bx(t, i + 2, 8, 1.5, 1.5, '#f0cf98'); }
+    for (const px of [8, w - 14]) { bx(t, px - 1, 14, 8, 6, UI.ink); bx(t, px, 14, 6, 5, '#7a4523'); bx(t, px, 14, 2, 5, '#a86a3a'); }
+  });
+  c.drawImage(cv, x - 2, y - 1, cv.width / 2, cv.height / 2);
+}
+function drawBombCake(c, x, y, hot, k = 1) {
+  const e = spriteCache.cake, beat = REDUCED_MOTION ? 1 : 1 + Math.sin(game.tick * (0.15 + hot * 0.7)) * (0.03 + hot * 0.07), w = 52 * k * beat, h = 34.5 * k * beat;
+  if (e && e.ready) c.drawImage(hot > 0.55 && game.tick % 10 < 5 && !REDUCED_MOTION ? e.red || e.canvas : e.canvas, x - w / 2, y - h, w, h);
+  capsule(c, x + 1, y - h - 2, x + 3, y - h - 10 * k, 0.9, '#6b4a2a');
+  const r = 2 + (game.tick % 4) * 0.5 + hot * 1.6;
+  capsule(c, x + 3, y - h - 11 * k, x + 3, y - h - 11 * k, r + 1.4, '#ff8f1f'); capsule(c, x + 3, y - h - 11 * k, x + 3, y - h - 11 * k, r * 0.6, '#fff3c4');
+}
+CAKE_BOMB.draw = (c, S, at) => {
+  mgStage(c, S, 0.34);
+  for (const [x, y, w] of CAKE_PLATS.slice(1)) drawPlatform(c, x, y, w);
+  const order = S.p.map((p, i) => i).filter(i => S.p[i].on).sort((a, b) => (a === S.hold) - (b === S.hold));
+  for (const i of order) {
+    const p = S.p[i], { x, y } = at[i];
+    if (y > 420) continue;
+    if (p.al) { groundShadow(c, x, y + 1, 14, p.gr ? 0.4 : 0.15); if (p.gr) seatRing(c, i, x, y); }
+    drawDoll(c, i, x, y, 0.5, { turn: p.al ? 0 : S.t * 0.2, alpha: p.st > 20 && S.t % 6 < 3 ? 0.55 : 1 });
+    if (!p.al) continue;
+    if (S.hold === i) {
+      const hot = 1 - S.fuse / S.fm;
+      if (!REDUCED_MOTION) { c.globalAlpha = 0.16 + hot * 0.2; capsule(c, x, y - 24, x, y - 24, 30 + Math.sin(S.t * 0.3) * 3, '#ff7ab0'); c.globalAlpha = 1; }
+      drawBombCake(c, x, y - 47, hot, 0.8);
+      seatMark(c, i, x, y - 96);
+    } else { seatMark(c, i, x, y - 54); if (p.st > 6) dizzyStars(c, x, y - 48, S.t); }
+  }
+  if (S.hold >= 0) {                                        // la mecha de arriba no engaña: se ve cuánto queda, a ojo
+    const k = S.fuse / S.fm, col = k < 0.3 ? '#ff5a55' : k < 0.6 ? '#ffc93c' : '#ff9ac4';
+    bx(c, 239, 42, 162, 8, UI.ink); bx(c, 240, 43, 160, 6, '#2a2038'); bx(c, 240, 43, half(160 * k), 6, col); bx(c, 240, 43, half(160 * k), 1.5, '#ffffff');
+    capsule(c, 240 + 160 * k, 46, 240 + 160 * k, 46, 3 + S.t % 4 * 0.5, '#fff3c4');
+  }
+};
+function dizzyStars(c, x, y, t) { for (let i = 0; i < 3; i++) { const a = t * 0.16 + i * 2.1; capsule(c, x + Math.cos(a) * 13, y + Math.sin(a) * 4, x + Math.cos(a) * 13, y + Math.sin(a) * 4, 1.6, i % 2 ? '#fff3c4' : '#ffd34a'); } }
+
+/* ---------- El coche azul ---------- */
+const CAR_SKY = [['#7cc3ea', '#bfe3ee', '#f3ead2'], ['#5b3a86', '#e2618a', '#ffb56b'], ['#0b1030', '#1d2350', '#3a2f6b']];
+const CAR_TONE = [{ wall: '#f4efe4', dim: '#d3cbbb', glass: '#5d8aa6', awn: ['#2f8f6b', '#d9583f', '#3a6fb4'], road: '#5a5d68', edge: '#d9d3c4', far: '#8fb39a', tree: '#2f7a45' },
+  { wall: '#e8b99a', dim: '#b98177', glass: '#7a4f74', awn: ['#7d4a6b', '#c94a44', '#5a4a94'], road: '#4c4557', edge: '#c99a86', far: '#7a4f74', tree: '#3c4a44' },
+  { wall: '#3d4470', dim: '#2a2f55', glass: '#ffd98a', awn: ['#2a4a6b', '#7a2f4a', '#34407a'], road: '#23263a', edge: '#54597f', far: '#161a3a', tree: '#14303a' }];
+// Calle sin fin: cielo, sierra y bloques blancos con toldos que se repiten cada 640 px.
+function carStrip(kind, hr) {
+  const tone = CAR_TONE[hr];
+  return uiArt('street' + kind + hr, 1280, 320, t => {
+    const rnd = cupRand(77 + kind * 31);
+    t.scale(2, 2);
+    if (kind === 0) {
+      const sky = CAR_SKY[hr].map(rgb);
+      for (let y = 0; y < 160; y += 2) { const k = y / 159 * 2, i = Math.min(1, Math.floor(k)); bx(t, 0, y, 640, 2, 'rgb(' + mixRgb(sky[i], sky[i + 1], k - i).map(Math.round).join() + ')'); }
+      if (hr === 2) for (let i = 0; i < 70; i++) bx(t, Math.floor(rnd() * 640), Math.floor(rnd() * 80), 1, 1, i % 4 ? '#8f9ad6' : '#ffffff');
+      const sx = 470, sy = [40, 74, 34][hr];
+      capsule(t, sx, sy, sx, sy, 13, ['#fff6cf', '#ffd98a', '#e8ecff'][hr]); if (hr === 2) capsule(t, sx + 5, sy - 3, sx + 5, sy - 3, 11, CAR_SKY[2][1]);
+      for (let x = 0; x < 640; x += 2) { const h = 26 + Math.sin(x / 640 * Math.PI * 4) * 12 + Math.sin(x / 640 * Math.PI * 14) * 5; bx(t, x, 160 - h - 34, 2, h + 40, tone.far); }
+      return;
+    }
+    let x = 0;
+    while (x < 640) {
+      const w = Math.min(640 - x, 70 + Math.floor(rnd() * 5) * 10), h = 74 + Math.floor(rnd() * 4) * 12, top = 160 - h, last = 640 - x - w < 60 ? 640 - x : w;
+      bx(t, x, top - 1, last, h + 1, UI.ink); bx(t, x + 1, top, last - 2, h, tone.wall); bx(t, x + last - 9, top, 8, h, tone.dim); bx(t, x + 1, top, last - 2, 3, tone.dim);
+      for (let fy = top + 10; fy < 134; fy += 20) for (let fx = x + 9; fx < x + last - 20; fx += 21) {
+        const lit = hr === 2 ? rnd() < 0.55 : true;
+        bx(t, fx - 1, fy - 1, 13, 13, UI.ink); bx(t, fx, fy, 11, 11, lit ? tone.glass : '#1a1e3c'); bx(t, fx, fy, 11, 2, hr === 2 ? tone.dim : '#a9cfe0');
+        if (rnd() < 0.36) { const a = tone.awn[Math.floor(rnd() * 3)]; bx(t, fx - 2, fy - 2, 15, 5, a); for (let k = 0; k < 15; k += 4) bx(t, fx - 2 + k, fy - 2, 2, 5, tone.wall); }
+        bx(t, fx - 3, fy + 11, 17, 1, tone.dim); for (let k = 0; k < 17; k += 3) bx(t, fx - 3 + k, fy + 9, 1, 3, tone.dim);
+      }
+      bx(t, x + 1, 138, last - 2, 22, tone.dim); for (let k = x + 6; k < x + last - 16; k += 24) { bx(t, k, 142, 17, 18, UI.ink); bx(t, k + 1, 143, 15, 17, hr === 2 ? '#ffcf74' : '#456a80'); bx(t, k - 1, 139, 19, 4, tone.awn[k % 3]); }
+      x += last;
+    }
+  });
+}
+const loopStrip = (c, cv, off, y, h) => { const x = -half((off % 640 + 640) % 640); if (x > -60) c.drawImage(cv, x - 640, y, 640, h); c.drawImage(cv, x, y, 640, h); c.drawImage(cv, x + 640, y, 640, h); };
+function drawPalm(c, x, y, hr) {
+  const cv = uiArt('palm' + hr, 120, 240, t => {
+    t.scale(2, 2); const g = CAR_TONE[hr].tree, d = hr === 2 ? '#0e222b' : '#1f5a34';
+    for (let i = 0; i < 74; i += 3) { bx(t, 27 + Math.sin(i / 30) * 3, 40 + i, 6, 3, UI.ink); bx(t, 28 + Math.sin(i / 30) * 3, 40 + i, 4, 2.5, i % 2 ? '#8a6238' : '#a67a48'); }
+    for (const [a, l] of [[-2.9, 25], [-2.4, 24], [-1.9, 20], [-1.2, 20], [-0.7, 24], [-0.2, 25], [0.25, 20], [2.9, 20]]) for (let k = 0; k < l; k++) { const px = 30 + Math.cos(a) * k, py = 38 + Math.sin(a) * k + k * k * 0.028; bx(t, px - 1, py - 1, 3, 4 - k / l * 2, k % 3 ? g : d); }
+  });
+  c.drawImage(cv, half(x - 30), half(y - 116), 60, 120);
+}
+function drawThing(c, k, x, y, t) {
+  if (k === 0) { bx(c, x - 8, y - 3, 16, 3.5, UI.ink); bx(c, x - 7, y - 3, 14, 2.5, '#e2622a'); for (let i = 0; i < 14; i++) { const w = 1.5 + i * 0.62; bx(c, x - w - 1, y - 17 + i, w * 2 + 2, 1, UI.ink); bx(c, x - w, y - 17 + i, w * 2, 1, i > 4 && i < 9 ? '#ffffff' : i < 5 ? '#ff8f4a' : '#f2702e'); } }
+  else if (k === 1) { for (const dx of [-7, 5]) { bx(c, x + dx - 0.5, y - 32, 4, 32.5, UI.ink); bx(c, x + dx + 0.5, y - 31, 2, 31, '#c9ced8'); } for (const dy of [-31, -18]) { bx(c, x - 13, y + dy, 26, 9, UI.ink); bx(c, x - 12, y + dy + 1, 24, 7, '#ffffff'); for (let i = 0; i < 24; i += 8) bx(c, x - 12 + i, y + dy + 1, 4, 7, '#e5273c'); } }
+  else if (k === 2) { for (const [w, dy, col] of [[30, 1, '#26315f'], [29, 0, '#d7e2f5'], [24, -1, '#ffffff'], [11, -2, '#ffffff']]) for (let i = -2; i <= 2; i++) bx(c, x - w + Math.abs(i) * 5, y + dy + i, (w - Math.abs(i) * 5) * 2, 1, col); bx(c, x + 14, y + 1, 5, 1, '#b7c6e4'); bx(c, x - 16, y - 1, 6, 1, '#b7c6e4'); }
+  else if (k === 3) drawKitten(c, 1, x, y + 1, -1, Math.floor(t / 4) % 4, 0.95);
+  else {                                                    // zumo: vaso con pajita que flota
+    const Y = y - 62 + (REDUCED_MOTION ? 0 : Math.sin(t / 10) * 3);
+    c.globalAlpha = 0.28; capsule(c, x, Y + 2, x, Y + 2, 15, '#ffd34a'); c.globalAlpha = 1;
+    bx(c, x + 2, Y - 17, 3.5, 10, UI.ink); bx(c, x + 3, Y - 16, 1.5, 9, '#ff5a55');
+    for (let i = 0; i < 18; i++) { const w = 7 - i * 0.14; bx(c, x - w - 1, Y - 9 + i, w * 2 + 2, 1, UI.ink); bx(c, x - w, Y - 9 + i, w * 2, 1, i < 3 ? '#fff3c4' : i < 5 ? '#ffd34a' : '#ff9a24'); }
+    bx(c, x - 7.5, Y - 10, 15, 1, UI.ink); bx(c, x - 4, Y - 5, 1.5, 9, '#ffe7a6'); bx(c, x - 6, Y + 8, 12, 1.5, UI.ink);
+  }
+}
+BLUE_CAR.draw = (c, S, at) => {
+  const tone = CAR_TONE[S.hr], d = S.d, roadY = 178;
+  c.drawImage(carStrip(0, S.hr), -40, 0, 720, 180);
+  loopStrip(c, carStrip(1, S.hr), d * 0.45, roadY - 172, 160);
+  bx(c, -60, roadY - 13, 760, 14, tone.edge); bx(c, -60, roadY - 1, 760, 2, UI.ink);
+  for (let x = -52 - (d * 0.8 % 26); x < 690; x += 26) bx(c, half(x), roadY - 13, 1, 12, tone.dim);
+  for (let i = 0; i < 4; i++) drawPalm(c, 740 - (d * 0.8 + i * 205) % 820, roadY - 2, S.hr);
+  bx(c, -60, roadY, 760, 200, tone.road);
+  const rows = CAR_LANES.map(y => y - 24);
+  for (const y of rows.slice(1)) for (let x = -64 - (d % 64); x < 690; x += 64) bx(c, half(x), y + 7, 30, 1.5, 'rgba(255,255,255,0.32)');
+  for (let i = 0; i < 26; i++) bx(c, half(660 - (d + i * 137) % 700), roadY + 8 + i * 29 % 150, 9, 1, 'rgba(0,0,0,0.16)');
+  bx(c, -60, 326, 760, 3, tone.edge); bx(c, -60, 329, 760, 40, tone.dim);
+  for (let x = -44 - (d % 44); x < 690; x += 44) bx(c, half(x), 329, 1.5, 40, 'rgba(0,0,0,0.18)');
+  if (S.hr) {                                               // luz de los faros
+    const beam = c.createLinearGradient(S.cx, 0, S.cx + 330, 0); beam.addColorStop(0, 'rgba(232,244,255,' + (S.hr === 2 ? 0.34 : 0.2) + ')'); beam.addColorStop(1, 'rgba(232,244,255,0)');
+    c.fillStyle = beam; c.beginPath(); c.moveTo(S.cx - 8, 262); c.lineTo(S.cx + 330, 196); c.lineTo(S.cx + 330, 330); c.lineTo(S.cx - 8, 282); c.fill();
+  }
+  CAR_LANES.forEach((y, i) => {
+    const p = S.p[i], a = at[i];
+    for (const b of S.ob) { if (b.k === 4 && b.m >> i & 1 || !p.on || !p.al && !S.ph && b.k === 4) continue; if (b.k !== 2) groundShadow(c, b.x, y + 1, b.k === 1 ? 14 : 9); drawThing(c, b.k, half(b.x), y, S.t); }
+    if (!p.on || a.y > 430) return;
+    if (p.al) { groundShadow(c, a.x, y + 1, 14 - Math.min(6, (y - a.y) / 12), 0.42); seatRing(c, i, a.x, y); }
+    const run = p.gr && S.t > 0 && !REDUCED_MOTION ? Math.abs(Math.sin(S.d / 22)) * 3 : 0;
+    drawDoll(c, i, a.x, a.y - run, 0.47, { turn: p.al ? p.st > 8 ? 0.25 : 0.06 : S.t * 0.3, alpha: p.cd > 0 && S.t % 6 < 3 ? 0.5 : 1 });
+    if (p.gr && S.t > 0 && S.t % 7 === i && p.al && !game.paused) puff(a.x - 8, y - 1, 1, 'rgba(230,222,205,0.8)', 0.8, -0.01, 3);
+    if (p.al) seatMark(c, i, a.x, a.y - 50);
+  });
+  const jolt = REDUCED_MOTION ? 0 : (S.t % 4 < 2 ? 0.5 : -0.5), e = spriteCache[S.t % 6 < 3 ? 'auto_coche2' : 'auto_coche'];
+  if (e && e.ready) {
+    const w = 270, h = w * e.canvas.height / e.canvas.width, x = S.cx - w + 6, y = 322 - h + jolt;
+    groundShadow(c, x + w / 2, 320, w * 0.46, 0.5);
+    c.save(); c.imageSmoothingEnabled = true; c.drawImage(e.canvas, x, y, w, h); c.restore();
+    c.globalAlpha = 0.5; capsule(c, S.cx - 6, 262, S.cx - 6, 262, 7, '#e8f4ff'); c.globalAlpha = 1;
+  }
+  if (!REDUCED_MOTION && S.sp > 5) { c.globalAlpha = Math.min(0.4, (S.sp - 5) * 0.12); for (let i = 0; i < 9; i++) { const y = 60 + i * 31, x = 640 - (d * 2.2 + i * 211) % 900; bx(c, x, y, 70, 1, '#ffffff'); } c.globalAlpha = 1; }
+};
+
+/* ---------- Lluvia de billetes ---------- */
+CASH_RAIN.draw = (c, S, at) => {
+  mgStage(c, S, 0.2);
+  const left = Math.max(0, CASH_TIME - Math.max(0, S.t)), mad = left < 600 && !S.ph;
+  if (mad && !REDUCED_MOTION) { c.globalAlpha = 0.1 + Math.abs(Math.sin(S.t / 14)) * 0.1; bx(c, -60, -20, 760, 400, '#ffc93c'); c.globalAlpha = 1; }
+  const bill = o => { c.save(); c.translate(half(o.x), half(o.y)); c.scale(1.5, 1.5); drawBill(c, { ...o, x: 0, y: 0 }); c.restore(); };
+  for (const b of S.it2) if (b.a % 1000 < 150 || S.t % 6 < 3) bill({ x: b.x, y: b.y - 3, bundle: b.a > 900, rest: b.vy === 0, phase: S.t / 6, tilt: 0, life: 99 });
+  S.p.forEach((p, i) => {
+    if (!p.on) return;
+    const a = at[i];
+    groundShadow(c, a.x, MINI_G + 1, 15, 0.45); seatRing(c, i, a.x, MINI_G);
+    if (p.ds > 0) for (let k = 1; k < 4; k++) drawDoll(c, i, a.x - p.f * k * 13, a.y, 0.56, { alpha: 0.24 - k * 0.05 });
+    drawDoll(c, i, a.x, a.y, 0.56, { alpha: p.st > 24 && S.t % 6 < 3 ? 0.6 : 1, squash: p.st > 34 ? 0.8 : 1 });
+    if (p.st > 6) dizzyStars(c, a.x, a.y - 58, S.t);
+    seatMark(c, i, a.x, a.y - 62);
+    const ready = p.cd <= 0;
+    bx(c, half(a.x) - 11, MINI_G + 6, 22, 3, UI.ink); bx(c, half(a.x) - 10, MINI_G + 7, half(20 * (1 - Math.min(1, p.cd / 56))), 1, ready ? '#fff3c4' : '#8d7bd0');
+  });
+  for (const b of S.it) {
+    if (b.k === 2) {
+      const e = spriteCache[Math.floor(b.w) % 2 ? 'choco' : 'cake'];
+      if (b.y < 200) { c.globalAlpha = 0.5; groundShadow(c, b.x, MINI_G + 1, 6 + b.y / 20, 0.5); c.globalAlpha = 1; }
+      if (e && e.ready) c.drawImage(e.canvas, half(b.x - 23), half(b.y - 24), 46, 30.5);
+    } else bill({ x: b.x, y: b.y, bundle: b.k === 1, rest: false, phase: b.k ? Math.sin((S.t + b.w) / 20) * 0.4 : (S.t + b.w) / 8, tilt: 0, life: 99 });
+  }
+  const text = String(Math.ceil(left / 60)), hot = left < 600;
+  bx(c, 300, 40, 40, 22, UI.ink); bx(c, 301, 41, 38, 20, hot ? '#7c1029' : '#182238');
+  type(c, text, 320, 44, { size: 'l', align: 'center', color: hot ? '#ffd34a' : UI.cream });
+};
+
+/* ---------- Frontón loco ---------- */
+function ballAt(b) {
+  const u = clamp(b.t / b.T, 0, 1.2), deep = b.s === 0 ? 1 - u : u;                    // 0 = en la pared, 1 = delante
+  return { x: lerp(b.x0, b.x1, u), y: lerp(b.y0, b.y1, u) - Math.sin(Math.min(1, u) * Math.PI) * (b.s ? 34 : 18), k: 0.42 + deep * 0.75 };
+}
+CRAZY_WALL.draw = (c, S, at) => {
+  mgStage(c, S, 0.16);
+  const turn = S.ph ? [] : S.bl.filter(b => b.s === 1);
+  for (const b of turn) {                                   // marca en la pared: a quién le toca
+    const a = clamp(1 - b.t / 22, 0, 1);
+    if (a > 0) { c.globalAlpha = a * 0.8; capsule(c, b.x0, b.y0, b.x0, b.y0, 9 + b.t * 0.6, SEAT_COLOR[b.to]); c.globalAlpha = 1; }
+  }
+  S.p.forEach((p, i) => {
+    if (!p.on || p.y > 430) return;
+    const a = at[i], b = turn.filter(v => v.to === i).sort((x, y) => (x.T - x.t) - (y.T - y.t))[0];
+    if (p.al) {
+      if (b) { c.globalAlpha = 0.3; c.fillStyle = SEAT_COLOR[i]; c.beginPath(); c.moveTo(a.x - 26, 60); c.lineTo(a.x + 26, 60); c.lineTo(a.x + 40, MINI_G + 4); c.lineTo(a.x - 40, MINI_G + 4); c.fill(); c.globalAlpha = 1; }
+      groundShadow(c, a.x, MINI_G + 1, 20, 0.45); seatRing(c, i, a.x, MINI_G, 23);
+    }
+    drawDoll(c, i, a.x, a.y, 0.78, { turn: p.al ? 0 : S.t * 0.2, alpha: p.st > 24 && S.t % 6 < 3 ? 0.55 : 1 });
+    if (!p.al) return;
+    if (p.st > 6) dizzyStars(c, a.x, a.y - 80, S.t);
+    seatMark(c, i, a.x, a.y - 88);
+    if (b) {                                                // aro que se cierra: el momento de pegar
+      const rest = b.T - b.t, x = b.x1, y = b.y1, r = 12 + Math.max(0, rest) * 1.15, now = rest <= WALL_GOOD;
+      c.lineWidth = 4; c.strokeStyle = UI.ink; c.beginPath(); c.arc(x, y, 13, 0, 7); c.stroke();
+      c.lineWidth = 2; c.strokeStyle = now ? '#ffffff' : SEAT_COLOR[i]; c.beginPath(); c.arc(x, y, 13, 0, 7); c.stroke();
+      c.lineWidth = now ? 3 : 2; c.strokeStyle = now ? '#ffd34a' : '#ffffff'; c.beginPath(); c.arc(x, y, Math.max(6, r), 0, 7); c.stroke();
+    }
+  });
+  for (const b of S.bl) {
+    if (b.s === 2) continue;
+    const q = ballAt(b), col = b.s === 1 ? SEAT_COLOR[b.to] : '#ffffff', r = 8.5 * q.k;
+    if (!REDUCED_MOTION) for (let i = 1; i < 5; i++) { const z = ballAt({ ...b, t: Math.max(0, b.t - i * 1.6) }); c.globalAlpha = 0.34 - i * 0.07; capsule(c, z.x, z.y, z.x, z.y, 8.5 * z.k * (1 - i * 0.12), col); }
+    c.globalAlpha = 1;
+    groundShadow(c, q.x, lerp(292, MINI_G, clamp((q.k - 0.42) / 0.75, 0, 1)), r * 0.9, 0.35);
+    capsule(c, q.x, q.y, q.x, q.y, r + 1.5, UI.ink); capsule(c, q.x, q.y, q.x, q.y, r, col);
+    capsule(c, q.x - r * 0.3, q.y - r * 0.35, q.x - r * 0.3, q.y - r * 0.35, r * 0.34, '#ffffff');
+  }
+};
+
+/* ---------- Pádel ----------
+   Pista azul vista desde el lateral, con algo de perspectiva: u es la distancia a la red y
+   cada fila del suelo se ensancha hacia la cámara. El juego va en la línea y = MINI_G. */
+const PADEL_TONE = [{ sky: ['#5fb4ec', '#a9ddf2', '#eef3dc'], hill: '#8fb7a2', tree: ['#2f7d4b', '#1f5c3a', '#4fa35c'], turf: ['#2f86f0', '#1b5fcc'], line: '#ffffff', glass: 'rgba(196,232,255,0.2)', shine: 'rgba(255,255,255,0.26)', steel: '#26304c', out: ['#8b93a0', '#747c8a'] },
+  { sky: ['#523a8e', '#e0607f', '#ffb765'], hill: '#7b4b74', tree: ['#3f4f4a', '#2b3a3a', '#6a5a4c'], turf: ['#3570dc', '#2549a8'], line: '#ffeedd', glass: 'rgba(255,190,160,0.17)', shine: 'rgba(255,226,196,0.24)', steel: '#231f3e', out: ['#77697c', '#5f5368'] },
+  { sky: ['#080c28', '#171d48', '#33306a'], hill: '#141a3a', tree: ['#16342f', '#0e2325', '#1f4a3c'], turf: ['#2f74ea', '#1746a4'], line: '#eaf4ff', glass: 'rgba(150,190,255,0.14)', shine: 'rgba(210,228,255,0.2)', steel: '#10162e', out: ['#3c4460', '#2d344e'] }];
+const COURT_BACK = 266, COURT_FRONT = 350, courtK = y => 1 + (y - MINI_G) * 0.0028, courtX = (u, y) => 320 + u * courtK(y);
+const wideArt = (key, paint) => uiArt(key, 1520, 780, t => { t.scale(2, 2); t.translate(60, 20); paint(t); });      // de x -60 a 700 y de y -20 a 370
+const putWide = (c, cv) => c.drawImage(cv, -60, -20, 760, 390);
+function paintSky(t, stops, to) {
+  const sky = stops.map(rgb);
+  for (let y = -20; y < to; y += 2) for (let x = -60; x < 700; x += 2) {
+    const q = clamp((y + 20) / (to + 20) + (BAYER[((y >> 1) & 3) * 4 + ((x >> 1) & 3)] - 0.5) * 0.05, 0, 0.999) * (stops.length - 1), i = Math.floor(q);
+    t.fillStyle = 'rgb(' + mixRgb(sky[i], sky[i + 1], Math.round((q - i) * 10) / 10).map(Math.round).join() + ')'; t.fillRect(x, y, 2, 2);
+  }
+}
+const padelBack = hr => wideArt('padelBack' + hr, t => {
+  const o = PADEL_TONE[hr], rnd = cupRand(311);
+  paintSky(t, o.sky, 236);
+  if (hr === 2) for (let i = 0; i < 80; i++) bx(t, Math.floor(rnd() * 760) - 60, Math.floor(rnd() * 130), 1, 1, i % 4 ? '#8f9ad6' : '#ffffff');
+  for (const [x, y, w] of [[90, 74, 60], [420, 54, 84], [560, 92, 46]]) if (hr < 2) for (let k = 0; k < 5; k++) { t.globalAlpha = hr ? 0.35 : 0.7; bx(t, x + k * 4 - (k & 1) * 7, y + k * 3, w - k * 5, 3, hr ? '#ffc9a0' : '#ffffff'); } t.globalAlpha = 1;
+  for (let x = -60; x < 700; x += 2) { const h = 30 + Math.sin(x / 90) * 10 + Math.sin(x / 37 + 1) * 5; bx(t, x, 196 - h, 2, h + 60, o.hill); }
+  for (let i = 0; i < 24; i++) {                            // pinos y cipreses detrás de la valla
+    const x = -50 + i * 32 + Math.floor(rnd() * 12), slim = rnd() < 0.4, h = slim ? 74 + rnd() * 24 : 46 + rnd() * 20, w = slim ? 9 : 24;
+    bx(t, x - 2, 232 - 20, 4, 40, '#3b2a26');
+    for (let y = 0; y < h; y += 2) { const q = y / h, r = slim ? w * Math.sin(Math.min(1, q * 1.5 + 0.08) * 1.5) : w * Math.sqrt(Math.max(0, 1 - (q * 2 - 1) ** 2)), j = Math.floor(rnd() * 3); bx(t, x - r - 1 - j * 0.5, 236 - h + y, r * 2 + 2 + j, 2, o.tree[1]); bx(t, x - r + 1, 236 - h + y, Math.max(0, r * 1.3), 2, o.tree[0]); if (rnd() < 0.6) bx(t, x - r * 0.5 + rnd() * r * 0.7, 236 - h + y, 3, 1.5, o.tree[2]); }
+  }
+  bx(t, -60, 236, 760, 40, o.out[1]); bx(t, -60, 236, 760, 2, o.out[0]);
+});
+const padelFront = hr => wideArt('padelFront' + hr, t => {
+  const o = PADEL_TONE[hr], rnd = cupRand(97), L = y => courtX(-292, y), W = y => 584 * courtK(y), a = rgb(o.turf[0]), b = rgb(o.turf[1]);
+  bx(t, -60, COURT_BACK, 760, 130, o.out[1]);
+  for (let i = 0; i < 160; i++) bx(t, rnd() * 760 - 60, COURT_BACK + rnd() * 110, 3, 1, o.out[0]);
+  for (let y = COURT_BACK; y < COURT_FRONT; y++) {          // césped azul
+    for (let x = Math.floor(L(y)); x < L(y) + W(y); x += 2) {
+      const u = (x - 320) / courtK(y), q = clamp((y - COURT_BACK) / 84 * 0.7 + Math.abs(u) / 292 * 0.3 + (BAYER[(y & 3) * 4 + (x >> 1 & 3)] - 0.5) * 0.4, 0, 1);
+      t.fillStyle = 'rgb(' + mixRgb(a, b, Math.round(q * 5) / 5).map(Math.round).join() + ')'; t.fillRect(x, y, 2, 1);
+    }
+  }
+  for (let i = 0; i < 420; i++) { const y = COURT_BACK + rnd() * 84; t.globalAlpha = 0.2; bx(t, L(y) + rnd() * W(y), y, 2, 0.5, rnd() < 0.6 ? '#ffffff' : '#0c2b6b'); } t.globalAlpha = 1;
+  for (let y = COURT_BACK; y < COURT_FRONT; y += 0.5) for (const u of [-203, 203]) bx(t, courtX(u, y) - 1.5 * courtK(y), y, 3 * courtK(y), 0.5, o.line);
+  bx(t, courtX(-203, 303), 302, 406 * courtK(303), 2, o.line);
+  // fondo: cristal con escalón en las esquinas y malla en el centro
+  const mesh = (x, y, w, h) => { t.save(); t.beginPath(); t.rect(x, y, w, h); t.clip(); t.globalAlpha = 0.55; for (let k = -h; k < w + h; k += 5) for (let j = 0; j < h; j += 1) { bx(t, x + k + j, y + j, 0.75, 1, o.steel); bx(t, x + k + h - j, y + j, 0.75, 1, o.steel); } t.restore(); };
+  const bar = (x, y, w, h) => { bx(t, x - 0.5, y - 0.5, w + 1, h + 1, UI.ink); bx(t, x, y, w, h, o.steel); bx(t, x, y, w > h ? w : 1, w > h ? 1 : h, 'rgba(255,255,255,0.35)'); };
+  const pane = (x, y, w, h) => { bx(t, x, y, w, h, o.glass); t.save(); t.beginPath(); t.rect(x, y, w, h); t.clip(); t.fillStyle = o.shine; for (const d of [w * 0.15, w * 0.6]) { t.beginPath(); t.moveTo(x + d + 26, y); t.lineTo(x + d + 40, y); t.lineTo(x + d - h * 0.6 + 40, y + h); t.lineTo(x + d - h * 0.6 + 26, y + h); t.fill(); } t.restore(); };
+  const x0 = L(COURT_BACK), x1 = x0 + W(COURT_BACK), B = COURT_BACK;
+  for (const s of [0, 1]) {
+    const at = (d, w) => s ? x1 - d - w : x0 + d;
+    pane(at(0, 84), B - 98, 84, 98); mesh(at(0, 84), B - 126, 84, 28); pane(at(84, 60), B - 66, 60, 66); mesh(at(84, 60), B - 98, 60, 32);
+    bar(at(83, 2.5), B - 126, 2.5, 126); bar(at(143, 2.5), B - 98, 2.5, 98); bar(at(0, 84), B - 128, 84, 2); bar(at(84, 60), B - 100, 60, 2); bar(at(0, 84), B - 99, 84, 1.5); bar(at(84, 60), B - 67, 60, 1.5);
+  }
+  mesh(x0 + 145, B - 98, x1 - x0 - 290, 98); bar(x0 + 145, B - 100, x1 - x0 - 290, 2); bar(x0 + 145, B - 50, x1 - x0 - 290, 1.5);
+  for (const k of [0.33, 0.67]) bar(lerp(x0 + 145, x1 - 145, k), B - 100, 2.5, 100);
+  bar(x0, B - 1.5, x1 - x0, 1.5);
+  for (const s of [-1, 1]) {                                // cristales del fondo de la pista, los que devuelven la bola
+    const X = y => courtX(s * 292, y), H = y => 112 * courtK(y), quad = (y0, y1, h0, h1, col) => { t.fillStyle = col; t.beginPath(); t.moveTo(X(y0), y0 - H(y0) * h0); t.lineTo(X(y1), y1 - H(y1) * h0); t.lineTo(X(y1), y1 - H(y1) * h1); t.lineTo(X(y0), y0 - H(y0) * h1); t.fill(); };
+    quad(B, COURT_FRONT, 0, 1, o.glass); quad(B, COURT_FRONT, 0, 1, o.glass); quad(278, 288, 0, 1, o.shine); quad(312, 334, 0, 1, o.shine);
+    for (let k = 0; k < 9; k++) quad(B, COURT_FRONT, 1.02 + k * 0.03, 1.026 + k * 0.03, o.steel);
+    for (const y of [B, 294, 322, COURT_FRONT]) { const h = H(y) * 1.28; bx(t, X(y) - 2, y - h, 4, h, UI.ink); bx(t, X(y) - 1.25, y - h, 2.5, h, o.steel); bx(t, X(y) - 1.25, y - h, 0.75, h, 'rgba(255,255,255,0.4)'); }
+    quad(B, COURT_FRONT, 0.99, 1.02, UI.ink); quad(B, COURT_FRONT, 1.27, 1.3, UI.ink); quad(B, COURT_FRONT, 0, 0.03, UI.ink);
+  }
+  for (const x of [118, 522]) {                             // focos
+    bx(t, x - 2.5, 44, 5, B - 44, UI.ink); bx(t, x - 1.5, 44, 3, B - 44, '#5a6480'); bx(t, x - 1.5, 44, 1, B - 44, '#9aa6c4');
+    bx(t, x - 19, 36, 38, 11, UI.ink); for (const d of [-17, -4.5, 8]) { bx(t, x + d, 38, 9, 7, hr ? '#fff6cf' : '#dfe8f4'); bx(t, x + d, 38, 9, 2, '#ffffff'); }
+    if (hr) { const g = t.createRadialGradient(x, 42, 2, x, 42, 74); g.addColorStop(0, 'rgba(255,246,207,0.55)'); g.addColorStop(1, 'rgba(255,246,207,0)'); t.fillStyle = g; t.fillRect(x - 80, -20, 160, 140); }
+  }
+  // red: poste del fondo, malla y poste de delante
+  const N = y => 320 + (y - MINI_G) * 0.3, high = y => COURT.high * courtK(y);
+  t.fillStyle = 'rgba(8,12,30,0.62)'; t.beginPath(); t.moveTo(N(B), B); t.lineTo(N(B), B - high(B)); t.lineTo(N(COURT_FRONT), COURT_FRONT - high(COURT_FRONT)); t.lineTo(N(COURT_FRONT), COURT_FRONT); t.fill();
+  for (let y = B; y < COURT_FRONT; y += 3) for (let h = 3; h < high(y) - 3; h += 3) bx(t, N(y), y - h, 0.75, 0.75, 'rgba(255,255,255,0.4)');
+  for (let y = B; y < COURT_FRONT; y += 0.5) { bx(t, N(y) - 1.5, y - high(y) - 1.5, 3, 4.5, UI.ink); } for (let y = B; y < COURT_FRONT; y += 0.5) bx(t, N(y) - 1, y - high(y) - 1, 2, 3, '#ffffff');
+  for (const y of [B, COURT_FRONT]) { bx(t, N(y) - 3, y - high(y) - 4, 6, high(y) + 5, UI.ink); bx(t, N(y) - 2, y - high(y) - 3, 4, high(y) + 3, '#e5273c'); bx(t, N(y) - 2, y - high(y) - 3, 1.5, high(y) + 3, '#ff8a80'); }
+});
+// Pala: mango, cara redonda con agujeros y el color de quien la lleva.
+function drawPala(c, x, y, ang, i, k = 1) {
+  const cv = uiArt('pala' + i, 48, 96, t => {
+    t.scale(2, 2); t.translate(12, 0);
+    capsule(t, 0, 27, 0, 42, 2.6, UI.ink); capsule(t, 0, 27, 0, 42, 1.6, '#e9edf5'); for (let y = 31; y < 43; y += 3) bx(t, -1.6, y, 3.2, 1, '#8d97ad');
+    capsule(t, 0, 11, 0, 16, 10.4, UI.ink); capsule(t, 0, 11, 0, 16, 9.2, SEAT_COLOR[i]); capsule(t, 0, 11, 0, 16, 7, SEAT_DARK[i]); capsule(t, -1, 10, -1, 14, 5.6, SEAT_COLOR[i]);
+    for (let a = -1; a < 2; a++) for (let b = 0; b < 4; b++) bx(t, a * 4 - 0.75, 7 + b * 4, 1.5, 1.5, UI.ink);
+    bx(t, -2.5, 23, 5, 3, UI.ink); bx(t, -1.5, 23, 3, 5, '#e9edf5');
+  });
+  c.save(); c.translate(half(x), half(y)); c.rotate(ang); c.scale(k, k); c.drawImage(cv, -12, -38, 24, 48); c.restore();
+}
+function drawPadelBall(c, x, y, r, hot) {
+  if (hot) { capsule(c, x, y, x, y, r + 3.5, 'rgba(255,120,30,0.5)'); }
+  capsule(c, x, y, x, y, r + 1.4, UI.ink); capsule(c, x, y, x, y, r, hot ? '#ffd34a' : '#d9f23c');
+  bx(c, x - r * 0.55, y - r * 0.6, r * 0.55, r * 0.55, '#ffffff'); bx(c, x + r * 0.1, y + r * 0.15, r * 0.7, 0.75, '#8fa81a');
+}
+// Tres amigos que no juegan miran desde fuera.
+function dressFans() {
+  const busy = new Set(mg.seats.filter(s => s.kind !== 'empty').map(s => s.char)), free = ROSTER.map((r, i) => i).filter(i => !busy.has(i));
+  for (let k = 0; k < 3; k++) {
+    const def = ROSTER[free[(mg.gid * 3 + k * 2) % free.length]], old = mg.dolls[SEATS + k];
+    if (old && old.def === def) continue;
+    const doll = mg.dolls[SEATS + k] = new Fighter(def, 0, 0); doll.side = 0; doll.x = 320; doll.act = '';
+  }
+}
+function drawCourt(c, S, fans = true) {
+  putWide(c, padelBack(S.hr));
+  if (fans) {
+    dressFans();
+    const party = S.wt > 40 && S.pl > 0;
+    [[196, -1], [262, 1], [452, -1]].forEach(([x, f], k) => { const hop = party && !REDUCED_MOTION ? Math.abs(Math.sin((S.t + k * 9) / 8)) * 7 : 0; if (!game.paused) poseDoll(SEATS + k, 'idle', f); drawDoll(c, SEATS + k, x, 258 - hop, 0.46); });
+    bx(c, -60, 90, 760, COURT_BACK - 90, ['rgba(120,170,200,0.05)', 'rgba(70,30,80,0.24)', 'rgba(8,12,40,0.42)'][S.hr]);
+  }
+  putWide(c, padelFront(S.hr));
+}
+const seatChip = (c, i, x, y) => { bx(c, x - 1, y - 1, 17, 12, UI.ink); bx(c, x, y, 15, 10, SEAT_COLOR[i]); type(c, 'P' + (i + 1), x + 7.75, y + 1.5, { align: 'center', color: i === 3 ? UI.ink : '#ffffff' }); };
+PADEL.draw = (c, S, at) => {
+  const b = S.b;
+  drawCourt(c, S);
+  if (b.on && !S.ph) {                                      // dónde va a botar: ahí hay que ir
+    const g = { ...b }; let spot = 0;
+    for (let t = 0; t < 200 && !spot; t++) { const what = padelFly(g); if (what === 'bote' || what === 'doble') spot = g.x; else if (what && what !== 'cristal') break; }
+    if (spot) { const r = 9 + (REDUCED_MOTION ? 0 : Math.sin(S.t / 4) * 2), hot = b.sm === 2; c.globalAlpha = b.bo ? 0.5 : 0.95; c.strokeStyle = UI.ink; c.lineWidth = 3.5; c.beginPath(); c.ellipse(spot, MINI_G + 1, r, r * 0.34, 0, 0, 7); c.stroke(); c.strokeStyle = hot ? '#ff8f1f' : '#d9f23c'; c.lineWidth = 1.75; c.stroke(); c.globalAlpha = 1; }
+  }
+  const order = S.p.map((p, i) => i).filter(i => S.p[i].on);
+  order.forEach((i, n) => {
+    const p = S.p[i], x = at[i].x, y = MINI_G + [-4, 4, -1, 6][n], f = p.f, k = 0.58, late = p.an;
+    groundShadow(c, x, y + 1, 16, 0.42); seatRing(c, i, x, y, 18);
+    drawDoll(c, i, x, y, k);
+    // la pala va en el puño de delante y acompaña el golpe
+    const out = late < 3 ? late / 3 : late < 13 ? 1 : late < 21 ? (21 - late) / 8 : 0, live = !S.ph && late < 21, hx = x + f * lerp(16.5, 41, live ? out : 0) * k / 0.62, hy = y - lerp(50, 44, live ? out : 0) * k / 0.62;
+    const ang = f * (live ? lerp(-1.5, 2.3, clamp(late / 9, 0, 1)) * out + 0.35 * (1 - out) : 0.35);
+    if (live && late < 11 && !REDUCED_MOTION) for (let q = 3; q > 0; q--) { c.globalAlpha = 0.12 * (4 - q); drawPala(c, hx - f * q * 3, hy, ang - f * q * 0.34, i, 0.62); }
+    c.globalAlpha = 1;
+    drawPala(c, hx, hy, ang, i, 0.62);
+    seatMark(c, i, x, y - 62);
+  });
+  if (S.n < 2) {                                            // máquina lanzabolas para quien juega solo
+    const x = 560, y = MINI_G; groundShadow(c, x, y + 1, 18, 0.45);
+    bx(c, x - 17, y - 34, 34, 30, UI.ink); bx(c, x - 16, y - 33, 32, 28, '#e5273c'); bx(c, x - 16, y - 33, 32, 4, '#ff8a80'); bx(c, x - 21, y - 27, 7, 10, UI.ink); bx(c, x - 20, y - 26, 6, 8, '#39415e');
+    for (const d of [-10, 10]) { capsule(c, x + d, y - 3, x + d, y - 3, 4.5, UI.ink); capsule(c, x + d, y - 3, x + d, y - 3, 2, '#aab4cc'); }
+    for (const [dx, dy] of [[-8, -37], [0, -39], [8, -37]]) drawPadelBall(c, x + dx, y + dy, 3.6, false);
+  }
+  if (b.on || S.wt > 82) {
+    const h = MINI_G - b.y;
+    groundShadow(c, b.x, MINI_G + 1, 5 + h / 40, Math.max(0.14, 0.5 - h / 400));
+    if (!REDUCED_MOTION && b.on) for (let q = 1; q < 6; q++) { const d = q * 0.9 * b.dt, tx = b.x - b.vx * d, ty = b.y - b.vy * d; if (ty > MINI_G) break; c.globalAlpha = 0.34 - q * 0.055; capsule(c, tx, ty, tx, ty, 4.6 * (1 - q * 0.12), b.sm ? '#ff8f1f' : '#eaff7a'); }
+    c.globalAlpha = 1;
+    if (h > 268) { const x = b.x; for (let q = 0; q < 5; q++) bx(c, x - q, 40 + q, q * 2 + 1, 1, '#d9f23c'); } else drawPadelBall(c, b.x, b.y, 4.8, b.sm > 0);
+  } else if (S.wt > 0 && S.wt < 60 && !S.nr) { const p = S.p[S.sv], a = at[S.sv]; drawPadelBall(c, a.x - p.f * 11, MINI_G - 34 - (REDUCED_MOTION ? 0 : Math.abs(Math.sin(S.wt / 6)) * 10), 4.8, false); }
+  // marcador del turno: pareja contra pareja
+  const A = padelTeam(S, 0), Z = padelTeam(S, 1), w = 118;
+  bx(c, 320 - w / 2 - 1, 39, w + 2, 18, UI.ink); bx(c, 320 - w / 2, 40, w, 16, '#182238');
+  A.forEach((i, k) => seatChip(c, i, 320 - w / 2 + 3 + k * 17, 43)); Z.forEach((i, k) => seatChip(c, i, 320 + w / 2 - 18 - (Z.length - 1 - k) * 17, 43));
+  type(c, S.r0 + ' - ' + S.r1, 320, 44, { size: 'm', align: 'center', color: UI.gold });
+  if (S.n > 2) type(c, T('PAREJAS {0}/{1}', S.rd + 1, PADEL_PAIRS[S.n].length), 320, 61, { align: 'center', color: UI.cream, outline: UI.ink });
+};
+
+/* ---------- Escalada ----------
+   La fila r está a (r - altura) * CLIMB_ROW por encima de las manos de quien sube. */
+const CLIMB_ROW = 44, CLIMB_HAND = 212, CLIMB_COL = 41;
+const climbArt = (i, w) => uiArt('rock' + i + '_' + Math.round(w), w * 2, CLIMB_ROW * 16, t => {       // panel de madera que se repite cada 8 filas
+  const H = CLIMB_ROW * 8, rnd = cupRand(41 + i * 977), tint = ['#cfe0f2', '#f3d9cf', '#d3ead3', '#f5e7bf'];
+  t.scale(2, 2);
+  bx(t, 0, 0, w, H, '#ded5c4');
+  const pts = [[0, 0.1, 0.5, 0.02, 0.3, 0.3], [1, 0.16, 0.55, 0.3, 1, 0.42], [0, 0.42, 0.42, 0.5, 0, 0.66], [0.6, 0.5, 1, 0.62, 0.5, 0.74], [0.1, 0.72, 0.46, 0.84, 0, 0.94], [1, 0.8, 0.62, 0.9, 1, 0.98]];
+  pts.forEach((p, k) => { const [a, b, e, f, g, h] = p.map((v, j) => v * (j % 2 ? H : w)); t.fillStyle = k % 2 ? '#c9bfac' : tint[(i + (k >> 1)) % 4]; t.beginPath(); t.moveTo(a, b); t.lineTo(e, f); t.lineTo(g, h); t.fill(); t.strokeStyle = 'rgba(90,76,60,0.35)'; t.lineWidth = 1; t.stroke(); t.strokeStyle = 'rgba(255,255,255,0.6)'; t.beginPath(); t.moveTo(a + 1, b + 1); t.lineTo(e + 1, f + 1); t.stroke(); });
+  for (let y = 11; y < H; y += 22) for (let x = 9 + (y / 22 & 1) * 9; x < w; x += 18) { bx(t, x, y, 1.5, 1.5, '#8f836f'); bx(t, x, y + 1.5, 1.5, 0.5, '#f6efe0'); }
+  for (let y = 0; y < H; y += CLIMB_ROW * 2) { bx(t, 0, y, w, 1, '#a3967f'); bx(t, 0, y + 1, w, 0.5, '#f6efe0'); }
+  for (let k = 0; k < 60; k++) { t.globalAlpha = 0.35; bx(t, rnd() * w, rnd() * H, 4 + rnd() * 9, 0.5, '#ffffff'); }        // restos de magnesio
+  t.globalAlpha = 1;
+});
+const climbHall = () => wideArt('climbHall', t => {         // la nave del rocódromo, detrás de las calles
+  const rnd = cupRand(19);
+  bx(t, -60, -20, 760, 400, '#1b2440');
+  for (let i = 0; i < 26; i++) { const x = rnd() * 760 - 60, y = rnd() * 340 - 10, s = 50 + rnd() * 70; t.fillStyle = ['#22305a', '#2a2350', '#1a3450', '#2f2a5c'][i % 4]; t.beginPath(); t.moveTo(x, y); t.lineTo(x + s, y + s * 0.3); t.lineTo(x + s * 0.2, y + s); t.fill(); }
+  for (let i = 0; i < 90; i++) { const h = HOLDS[i % 4]; t.globalAlpha = 0.5; const x = rnd() * 760 - 60, y = rnd() * 330; capsule(t, x, y, x + rnd() * 6, y, 3 + rnd() * 3, h.lo); }
+  t.globalAlpha = 1;
+  bx(t, -60, 330, 760, 60, '#131a30');
+});
+// Presas: cada color tiene además su forma, por si cuesta distinguirlos.
+function drawHold(c, k, x, y, { size = 1, alpha = 1 } = {}) {
+  const cv = uiArt('hold' + k, 72, 72, t => {
+    const h = HOLDS[k], shapes = [
+      () => [[-10, 2], [-8, -6], [0, -10], [8, -6], [10, 2], [6, 8], [-6, 8]],                                   // redonda
+      () => [[-12, 8], [-1.5, -11], [1.5, -11], [12, 8]],                                                        // triángulo
+      () => [[-10, -9], [10, -9], [10, 9], [-10, 9]],                                                            // cuadrada
+      () => [[0, -12], [3.5, -4], [12, -3], [5.5, 3], [7.5, 11], [0, 6.5], [-7.5, 11], [-5.5, 3], [-12, -3], [-3.5, -4]]      // estrella
+    ][k](), path = (s, dx, dy) => { t.beginPath(); shapes.forEach(([a, b], n) => t[n ? 'lineTo' : 'moveTo'](a * s + dx, b * s + dy)); t.closePath(); };
+    t.scale(2, 2); t.translate(18, 18); t.lineJoin = 'round';
+    path(1, 0, 2.5); t.fillStyle = t.strokeStyle = 'rgba(30,20,30,0.35)'; t.lineWidth = 4; t.fill(); t.stroke();
+    path(1, 0, 0); t.strokeStyle = UI.ink; t.lineWidth = 4.5; t.stroke(); t.fillStyle = h.lo; t.fill(); t.strokeStyle = h.lo; t.lineWidth = 2; t.stroke();
+    path(0.92, -0.4, -1.2); t.fillStyle = h.c; t.fill(); t.strokeStyle = h.c; t.lineWidth = 1.5; t.stroke();
+    path(0.5, -1.6, -3); t.fillStyle = h.hi; t.globalAlpha = 0.75; t.fill(); t.globalAlpha = 1;
+    capsule(t, 0, 1, 0, 1, 2.4, UI.ink); capsule(t, 0, 1, 0, 1, 1.3, '#c9ced8');
+  });
+  c.globalAlpha = alpha; c.drawImage(cv, half(x) - 18 * size, half(y) - 18 * size, 36 * size, 36 * size); c.globalAlpha = 1;
+}
+const climbTurn = (S, r) => { if (r < 1) return 1; const col = climbRow(S, r).col - 1; return col || (r & 1 ? 1 : -1); };      // hacia dónde mira colgado de la fila r
+function drawClimbLane(c, S, i, a) {
+  const p = S.p[i], { w, x } = climbLane(S, i), L = x - w / 2 + 3, W = w - 6, top = 38, low = 336, yOf = r => CLIMB_HAND - (r - a.y) * CLIMB_ROW, done = p.sc >= CLIMB_TOP;
+  c.save(); c.beginPath(); c.rect(L, top, W, low - top); c.clip();
+  const H = CLIMB_ROW * 8, tex = climbArt(i, W), off = ((a.y * CLIMB_ROW) % H + H) % H;
+  for (let y = top - H + off % H; y < low; y += H) c.drawImage(tex, L, half(y), W, H);
+  const crest = yOf(CLIMB_TOP) - 24, floor = CLIMB_HAND + 61 + a.y * CLIMB_ROW;
+  for (let r = 5; r < CLIMB_TOP; r += 5) { const y = yOf(r) + 22; if (y > top - 10 && y < low + 10) { bx(c, L, y, W, 1, 'rgba(60,44,40,0.4)'); type(c, r + ' m', L + 5, y - 10, { color: '#6b5a4c' }); } }
+  if (crest > top - 4) {                                    // cima: borde, luces y campana
+    bx(c, L, top - 2, W, crest - top + 2, '#2a3a78'); for (let k = 0; k < 9; k++) bx(c, L + (k * 47 + 13) % W, top + 6 + k * 31 % 90, 1.5, 1.5, '#ffe9a6');
+    for (let k = 0; k * 14 < W; k++) { bx(c, L + k * 14, crest - 5, 14, 9, UI.ink); bx(c, L + k * 14, crest - 4, 14, 7, k % 2 ? '#ffffff' : '#e5273c'); }
+    bx(c, L, crest + 4, W, 2, 'rgba(0,0,0,0.3)');
+    const bell = L + W - 20, ring = done && S.t - p.ko < 80 && !REDUCED_MOTION ? Math.sin(S.t * 0.7) * 0.35 : 0;
+    c.save(); c.translate(bell, crest - 48); c.rotate(ring); capsule(c, 0, 4, 0, 9, 8, UI.ink); bx(c, -11, 10, 22, 6, UI.ink); capsule(c, 0, 4, 0, 9, 6.5, '#ffc93c'); bx(c, -9.5, 11, 19, 3.5, '#ff9f1f'); capsule(c, -2, 4, -2, 8, 1.4, '#fff3b4'); capsule(c, 0, 18, 0, 18, 2.5, UI.ink); c.restore();
+    bx(c, bell - 1.5, crest - 62, 3, 10, UI.ink); bx(c, bell - 12, crest - 63, 14, 3, UI.ink);
+  }
+  if (floor < low) { bx(c, L, floor, W, low - floor, UI.ink); bx(c, L, floor + 1, W, 16, SEAT_COLOR[i]); bx(c, L, floor + 1, W, 3, 'rgba(255,255,255,0.45)'); bx(c, L, floor + 17, W, 60, SEAT_DARK[i]); for (let k = 0; k < W; k += 38) bx(c, L + k, floor + 1, 1, 70, 'rgba(0,0,0,0.25)'); }
+  // quien sube: cuelga por el puño de delante
+  const f = p.sc ? climbTurn(S, p.sc) : 1, col = p.sc ? climbRow(S, p.sc).col - 1 : 0, k = 0.76, wantX = done ? x - 12 : p.sc ? x + col * CLIMB_COL - f * 18 : x, wantY = done ? crest - 5 - CLIMB_HAND : p.sc ? 60 : 61;
+  if (a.cx === undefined || Math.abs(a.cx - wantX) > 120) { a.cx = wantX; a.cy = wantY; }
+  if (!game.paused) { a.cx = lerp(a.cx, wantX, 0.28); a.cy = done ? wantY : lerp(a.cy, wantY, 0.28); }
+  const swing = REDUCED_MOTION ? 0 : Math.sin(S.t / 17 + i) * 0.03, shake = p.st > 0 && !REDUCED_MOTION ? Math.sin(S.t * 1.4) * 2 : 0, X = a.cx + shake, Y = CLIMB_HAND + a.cy + (p.st > 12 ? 6 : 0);
+  if (!done) { const hx = X, hy = Y - 36; c.strokeStyle = UI.ink; c.lineWidth = 3; c.beginPath(); c.moveTo(x, top); c.quadraticCurveTo(x + (hx - x) * 0.3, (top + hy) / 2, hx, hy); c.stroke(); c.strokeStyle = SEAT_COLOR[i]; c.lineWidth = 1.5; c.stroke(); }
+  const next = p.sc + 1;
+  for (let r = Math.max(1, Math.floor(a.y) - 3); r <= Math.min(CLIMB_TOP, Math.floor(a.y) + 5); r++) {
+    const y = yOf(r), row = climbRow(S, r);
+    if (y < top - 16 || y > low + 16) continue;
+    row.row.forEach((k, col) => drawHold(c, k, x + (col - 1) * CLIMB_COL, y, { size: r === next && !done ? 1.12 : 0.92, alpha: r < next ? 0.34 : r === next ? 1 : 0.8 }));
+  }
+  if (!p.sc && !done) groundShadow(c, X, Y + 1, 15, 0.4);
+  drawDoll(c, i, X, Y, k, { turn: done || !p.sc ? 0 : p.st > 0 ? f * 0.3 : -f * (p.ds > 0 ? 0.3 : 0.14) + swing, alpha: p.st > 0 && S.t % 6 < 3 ? 0.65 : 1 });
+  if (p.gr > 1) {                                           // nube de magnesio: tapa las presas que vienen
+    const u = Math.min(1, (p.gr - 1) / 30);
+    for (let q = 0; q < 16; q++) { const px = x + ((q * 53) % 110 - 55) * (W / 148) + Math.sin(S.t / 19 + q) * 5, py = CLIMB_HAND - 40 - (q * 37) % 104 + Math.cos(S.t / 23 + q * 2) * 4; c.globalAlpha = 0.8 * u; capsule(c, px, py, px, py, 15 + q % 4 * 3, q % 3 ? '#fffaf2' : '#e6dfd2'); }
+    c.globalAlpha = 1;
+  }
+  if (!done && !S.ph) {
+    const ask = climbRow(S, next).ask, h = HOLDS[ask], hx = x + p.bx * CLIMB_COL, hy = yOf(next), hot = Math.abs(p.cd) <= CLIMB_GOOD, still = p.st > 0 || p.ds > 0, r = 16 + Math.max(0, p.cd) * 0.62;
+    for (const d of [-1, 1]) if (p.bx !== d) { const ax = x + (p.bx + d) * CLIMB_COL; if (Math.abs(p.bx + d) <= 1) { c.globalAlpha = 0.5; type(c, d < 0 ? '←' : '→', half((hx + ax) / 2), hy - 4, { size: 's', align: 'center', color: UI.ink }); c.globalAlpha = 1; } }
+    c.lineWidth = 5; c.strokeStyle = UI.ink; c.beginPath(); c.arc(hx, hy, 16, 0, 7); c.stroke(); c.lineWidth = 2.5; c.strokeStyle = '#ffffff'; c.stroke();
+    if (S.t >= 0 && !still) { c.lineWidth = hot ? 6 : 5; c.strokeStyle = UI.ink; c.beginPath(); c.arc(hx, hy, r, 0, 7); c.stroke(); c.lineWidth = hot ? 3.5 : 2.5; c.strokeStyle = hot ? '#ffd34a' : h.c; c.stroke(); }
+    // cartel con el color que toca y los tres siguientes
+    const cw = Math.min(W - 6, 122), cx = x - cw / 2;
+    bx(c, cx - 1.5, top + 2.5, cw + 3, 25, UI.ink); bx(c, cx, top + 4, cw, 22, h.c); bx(c, cx, top + 4, cw, 2, h.hi); bx(c, cx, top + 22, cw, 4, h.lo);
+    drawHold(c, ask, cx + 14, top + 14.5, { size: 0.8 });
+    type(c, T(h.name), cx + 27, top + 9.5, { size: 'm', color: '#ffffff', outline: UI.ink, max: cw - 68 });
+    for (let q = 1; q < 4; q++) if (next + q <= CLIMB_TOP) drawHold(c, climbRow(S, next + q).ask, cx + cw - 38 + q * 11 - 3, top + 14.5, { size: 0.42 });
+  }
+  if (p.lv > 0 && !done) for (let q = 0; q < 4; q++) { const qx = x - 13.5 + q * 9; capsule(c, qx, 326, qx, 326, 3.6, UI.ink); capsule(c, qx, 326, qx, 326, 2.4, q < p.lv ? '#ffd34a' : '#4a4460'); }      // racha de perfectos
+  c.restore();
+  seatMark(c, i, done ? X : X, Math.max(top + 44, Y - 81));
+  for (const s of [-1, 1]) { const ex = x + s * (w / 2 - 2) - 1.5; bx(c, ex - 1, top - 1, 5, low - top + 2, UI.ink); bx(c, ex, top, 3, low - top, SEAT_COLOR[i]); bx(c, ex, top, 1, low - top, 'rgba(255,255,255,0.4)'); }
+}
+CLIMB.draw = (c, S, at) => {
+  putWide(c, climbHall());
+  S.p.forEach((p, i) => { if (p.on) drawClimbLane(c, S, i, at[i]); });
+  bx(c, -60, 336, 760, 40, UI.ink); bx(c, -60, 337, 760, 2, '#3a4a7a');
+};
+
+/* ---------- Pantalla de juego ---------- */
+function renderPlay(c) {
+  const S = mg.S, def = MINIS[mg.game], deck = touchPlay();
+  bx(c, 0, 0, 640, 360, UI.night);
+  if (!S) return;
+  c.save();
+  if (deck) { c.beginPath(); c.rect(0, 0, 640, 336 * DECK + 1); c.clip(); c.translate(320, 4); c.scale(DECK, DECK); c.translate(-320, 0); }
+  if (mg.shake > 0.4 && !REDUCED_MOTION) c.translate(Math.sin(S.t * 2.3) * mg.shake * 0.6, Math.cos(S.t * 3.1) * mg.shake * 0.5);
+  def.draw(c, S, mg.at);
+  drawPartyFx(c);
+  c.restore();
+  if (deck) { const y = 336 * DECK + 1; bx(c, 0, y, 640, 360 - y, '#10172a'); bx(c, 0, y, 640, 2, UI.ink); bx(c, 0, y + 2, 640, 1.5, def.color); }
+  if (mg.flash > 0 && !REDUCED_MOTION) { c.globalAlpha = mg.flash * 0.05; bx(c, 0, 0, 640, 360, '#ffffff'); c.globalAlpha = 1; }
+  drawPartyHud(c, S);
+  drawCount(c, S);
+  if (isGuest() && !game.paused) {
+    const text = pn.hostPaused ? T('PAUSA') : performance.now() - pn.snapAt > 900 ? T('RECONECTANDO') : '';
+    if (text) { bx(c, 0, 150, 640, 44, 'rgba(8,12,26,0.8)'); type(c, text, 320, 163, { size: 'l', align: 'center', color: UI.gold }); }
+  }
+  if (game.paused) renderPause(c);
+}
+
+/* ---------- Sala, elección, reglas y resultados ---------- */
+const partyVeil = y => { const body = mixRgb([26, 14, 54], [70, 14, 58], clamp((y - 40) / 330, 0, 1)); return x => { veilAlpha = 1; const s = (x * 0.9 + y * 0.5 | 0) % 74 < 37; return s ? body : mixRgb(body, [120, 40, 130], 0.16); }; };
+function partyBack2(c, title) {
+  veil(c, 'party', partyVeil);
+  if (!REDUCED_MOTION) for (let i = 0; i < 26; i++) {       // confeti lento
+    const x = (i * 97.3 + Math.sin(game.tick / 50 + i) * 12) % 640, y = (game.tick * (0.25 + i % 5 * 0.07) + i * 53) % 380 - 10;
+    c.globalAlpha = 0.5; bx(c, half(x), half(y), 2.5, (game.tick + i * 9) % 40 < 20 ? 3.5 : 1.5, SEAT_COLOR[i % 4]);
+  }
+  c.globalAlpha = 1;
+  drawHeader(c, title);
+}
+function drawArrow(c, b, focus, col) { bx(c, b.x - 1, b.y - 1, b.w + 2, b.h + 2, UI.ink); bx(c, b.x, b.y, b.w, b.h, focus ? UI.gold : col); bx(c, b.x, b.y + b.h - 3, b.w, 3, 'rgba(0,0,0,0.25)'); type(c, b.d < 0 ? '←' : '→', b.x + b.w / 2, b.y + b.h / 2 - 5, { size: 'm', align: 'center', color: focus ? UI.ink : '#ffffff' }); }
+function renderLobby(c) {
+  const items = partyItems(), at = mg.focus.lobby, names = seatNames(), guest = isGuest(), by = id => items.find(b => b.id === id);
+  partyBack2(c, T('MINIJUEGOS'));
+  mg.seats.forEach((s, i) => {
+    const b = seatBox(i), k = uiEnter(i, 12), empty = s.kind === 'empty', col = SEAT_COLOR[i], own = !guest || i === pn.seat;
+    c.save(); c.globalAlpha = k; c.translate(0, half((1 - k) * 40));
+    frame2(c, b.x, b.y, b.w, b.h, guest && own ? UI.gold : empty ? '#4a3a72' : col, 1.5);
+    bx(c, b.x, b.y, b.w, b.h, empty ? '#1a1236' : '#141c33');
+    if (!empty) {
+      const cv = uiArt('seat' + i, b.w * 2, 220, t => { const top = rgb(SEAT_DARK[i]), low = rgb('#141c33'); for (let y = 0; y < 220; y++) for (let x = 0; x < b.w * 2; x += 2) { const q = clamp(y / 219 + (BAYER[(y & 3) * 4 + (x >> 1 & 3)] - 0.5) * 0.1, 0, 1); t.fillStyle = 'rgb(' + mixRgb(top, low, Math.round(q * 9) / 9).map(Math.round).join() + ')'; t.fillRect(x, y, 2, 1); } });
+      c.drawImage(cv, b.x, b.y + 24, b.w, 110);
+      groundShadow(c, b.x + b.w / 2, b.y + 129, 26, 0.5);
+      drawDoll(c, i, b.x + b.w / 2 - 3, b.y + 129, 1);
+    }
+    bx(c, b.x, b.y, b.w, 26, empty ? '#2a1f4e' : col);
+    type(c, 'P' + (i + 1), b.x + 8, b.y + 8, { size: 'm', color: i === 3 && !empty ? UI.ink : '#ffffff' });
+    const kb = by('kind' + i), label = T(s.held ? 'SE FUE' : s.remote ? 'ONLINE' : { human: 'JUGADOR', bot: 'CPU', empty: 'VACÍA' }[s.kind]);
+    if (kb) { bx(c, kb.x, kb.y, kb.w, kb.h, at === kb.id ? UI.gold : 'rgba(8,12,26,0.62)'); type(c, label, kb.x + kb.w / 2, kb.y + 5, { size: 'm', align: 'center', color: at === kb.id ? UI.ink : '#ffffff', max: kb.w - 8 }); }
+    else type(c, label, b.x + b.w - 8, b.y + 8, { size: 'm', align: 'right', color: i === 3 ? UI.ink : '#ffffff', max: 100 });
+    if (empty) { const ab = by('add' + i); if (ab) { slab(c, ab.x, ab.y, ab.w, ab.h, at === ab.id ? 'gold' : 'dark', 0.1); type(c, '+', ab.x + ab.w / 2, ab.y + ab.h / 2 - 7, { size: 'l', align: 'center', color: at === ab.id ? '#33101a' : UI.cream }); } type(c, T('PLAZA VACÍA'), b.x + b.w / 2, b.y + 146, { align: 'center', color: '#8a78c0' }); c.restore(); return; }
+    for (const d of [-1, 1]) for (const what of ['char', 'skin']) { const a = by(what + i + d); if (a) drawArrow(c, a, at === a.id, SEAT_DARK[i]); }
+    const nb = by('nick' + i);
+    if (nb && at === nb.id) bx(c, nb.x, nb.y, nb.w, nb.h, 'rgba(255,201,60,0.9)');
+    type(c, names[i], b.x + b.w / 2, b.y + 138, { size: 'm', align: 'center', color: nb && at === nb.id ? UI.ink : UI.cream, outline: nb && at === nb.id ? null : UI.ink, max: b.w - 16 });
+    bx(c, b.x + 4, b.y + 156, b.w - 8, 22, 'rgba(8,12,26,0.55)');
+    type(c, T(skinsOf(ROSTER[s.char])[s.skin].name), b.x + b.w / 2, b.y + 163, { align: 'center', color: UI.cream, max: b.w - 62 });
+    const ping = Math.round(roomPing(i)), how = s.kind === 'bot' ? s.held ? T('LE GUARDA EL SITIO LA CPU') : T('CPU') + ' ' + T(CPU_LEVELS[mg.level]) : s.remote && !(guest && own) ? T('EN SU MÓVIL') + (ping ? '  ' + ping + ' MS' : '') : deviceName(i);
+    type(c, how, b.x + b.w / 2, b.y + 189, { align: 'center', color: s.remote ? '#8df0a4' : UI.mute, max: b.w - 10 });
+    c.restore();
+  });
+  items.filter(b => ['level', 'net', 'go'].includes(b.id)).forEach(b => b.value !== undefined ? drawCupOption(c, b, at === b.id) : drawButton(c, b, at === b.id));
+  if (guest) { type(c, T('ESPERANDO A QUE EMPIECE LA PARTIDA'), 424, 292, { size: 'm', align: 'center', color: UI.gold, outline: UI.ink, max: 380 }); type(c, T('ELIGE LUCHADOR Y ROPA EN TU TARJETA'), 424, 314, { align: 'center', color: UI.mute, outline: UI.ink }); }
+  else if (!touchUi.active) drawHints(c, T('{0} ELEGIR     {1} CONFIRMAR     {2} ATRÁS', '↑/↓/←/→', hint(0, 'cross', 'ENTER'), hint(0, 'circle', 'ESC')), footX(), 349);
+  else type(c, T('TOCA JUGADOR, CPU O VACÍA PARA CAMBIAR CADA PLAZA'), 320, 343, { align: 'center', color: UI.mute });
+}
+// Dibujo de muestra de cada minijuego: el mismo fondo y los mismos objetos.
+function drawMiniCard(c, id, x, y, w, h) {
+  const m = MINIS[id], t = REDUCED_MOTION ? 20 : game.tick;
+  c.save();
+  c.beginPath(); c.rect(x, y, w, h); c.clip();
+  c.translate(x, y);
+  if (id === 1) { c.drawImage(carStrip(0, 0), 0, 0, w, h * 0.7); c.save(); c.translate(0, h * 0.62 - 80); c.scale(0.5, 0.5); loopStrip(c, carStrip(1, 0), t * 0.8, 0, 160); c.restore(); bx(c, 0, h * 0.62, w, h, CAR_TONE[0].road); for (let q = -(t * 2 % 40); q < w; q += 40) bx(c, half(q), h * 0.8, 18, 1.5, 'rgba(255,255,255,0.5)'); }
+  else if (id === 4) { const k = h / 215; c.save(); c.translate(w / 2 - 320 * k, h - 352 * k); c.scale(k, k); drawCourt(c, MINI_STILL, false); c.restore(); }
+  else if (id === 5) { const cv = climbArt(1, 154), hgt = CLIMB_ROW * 8; for (let q = -1; q < Math.ceil(w / 154); q++) for (let y = -hgt + t * 0.35 % hgt; y < h; y += hgt) c.drawImage(cv, q * 154 + 40, half(y), 154, hgt); }
+  else { const s = m.stage, k = h / 200; c.save(); c.translate(w / 2 - 320 * k, h - 350 * k); c.scale(k, k); drawStage(c, s, 0); c.restore(); bx(c, 0, 0, w, h, 'rgba(10,10,26,0.25)'); }
+  const seats = mg.seats.map((s, i) => i).filter(seatOn), hero = seats[Math.floor(t / 90) % seats.length] || 0, z1 = Math.min(1, h / 98);
+  if (id === 0) { drawDoll(c, hero, w / 2, h + 22 * z1, z1); drawBombCake(c, w / 2, h - 69 * z1, 0.4, 0.8 * z1); }
+  if (id === 1) { drawDoll(c, hero, w * 0.66, h - 5 - Math.abs(Math.sin(t / 9)) * 5 * z1, 0.7 * z1, { turn: 0.08 }); drawThing(c, 0, w - 14 - t * 1.2 % 20, h - 6, t); const e = spriteCache.auto_coche; if (e && e.ready) c.drawImage(e.canvas, -44, h - 48, 118, 42); }
+  if (id === 2) { drawDoll(c, hero, w / 2, h + 10 * z1, 0.85 * z1); for (let i = 0; i < 7; i++) drawBill(c, { x: 10 + i * 53 % (w - 14), y: (t * 0.8 + i * 29) % (h + 16) - 8, bundle: i === 3, rest: false, phase: i === 3 ? 0.2 : t / 8 + i, tilt: 0, life: 99 }); }
+  if (id === 3) { drawDoll(c, hero, w * 0.34, h + 10 * z1, 0.85 * z1); const u = t % 70 / 70, q = Math.abs(u * 2 - 1), X = lerp(w * 0.62, w * 0.86, q), Y = lerp(h * 0.62, h * 0.24, q), r = lerp(10, 5, q) * z1; capsule(c, X, Y, X, Y, r + 1.5, UI.ink); capsule(c, X, Y, X, Y, r, SEAT_COLOR[Math.floor(t / 70) % 4]); capsule(c, X - r * 0.3, Y - r * 0.3, X - r * 0.3, Y - r * 0.3, r * 0.3, '#ffffff'); }
+  if (id === 4) { const z = h / 98, u = t % 80 / 80, q = Math.abs(u * 2 - 1), X = lerp(w * 0.44, w * 0.94, q), Y = h * 0.52 - Math.sin(q * Math.PI) * h * 0.3; drawDoll(c, hero, w * 0.27, h - 4, 0.72 * z); drawPala(c, w * 0.27 + 19 * z, h - 4 - 57 * z, 0.35 + (u < 0.14 || u > 0.94 ? 0.9 : 0), hero, 0.78 * z); drawPadelBall(c, X, Y, 4.6 * z, false); }
+  if (id === 5) { const z = h / 98, k = Math.floor(t / 48) % 4, r = 13 + (48 - t % 48) * 0.5; [0, 1, 2].forEach(q => drawHold(c, (k + q) % 4, w * 0.5 + (q - 1) * 34 * z + 14 * z, h * 0.34, { size: 1.1 * z })); drawDoll(c, hero, w * 0.5 - 1 * z, h * 0.34 + 57 * z, 0.72 * z, { turn: -0.14 }); c.lineWidth = 4 * z; c.strokeStyle = UI.ink; c.beginPath(); c.arc(w * 0.5 + 14 * z, h * 0.34, r * z, 0, 7); c.stroke(); c.lineWidth = 2 * z; c.strokeStyle = HOLDS[(k + 1) % 4].c; c.stroke(); }
+  c.restore();
+}
+const MINI_STILL = { hr: 0, t: 0, wt: 0, pl: 0 };
+const climbSpot = i => { const S = mg.S, p = S.p[i], lane = climbLane(S, i); return { x: lane.x + p.vx * CLIMB_COL, y: CLIMB_HAND - (p.sc - p.y) * CLIMB_ROW }; };
+function renderPick(c) {
+  const items = partyItems(), at = mg.focus.pick, guest = isGuest(), cards = MINIS.map((m, i) => ({ id: 'mini' + i, mini: i, ...miniBox(i) }));
+  partyBack2(c, T('ELIGE MINIJUEGO'));
+  cards.forEach((b, i) => {
+    const m = MINIS[b.mini], on = at === b.id && !guest, k = uiEnter(i, 11), y = b.y - (on ? 2 : 0), art = b.h - 41;
+    c.save(); c.globalAlpha = k; c.translate(0, half((1 - k) * 50));
+    frame2(c, b.x, y, b.w, b.h, on ? UI.gold : m.color, on ? 2.5 : 1.5);
+    bx(c, b.x, y, b.w, b.h, '#141c33');
+    drawMiniCard(c, b.mini, b.x, y, b.w, art);
+    bx(c, b.x, y + art, b.w, 2, on ? UI.gold : m.color);
+    type(c, T(m.name), b.x + 9, y + art + 7, { size: 'l', color: on ? UI.gold : UI.cream, max: b.w - 18 });
+    let x = b.x + 9;
+    for (const t of m.moves ? ['←', '→', '●'] : ['●']) { if (t === '●') { capsule(c, x + 6, y + b.h - 9, x + 6, y + b.h - 9, 6.5, UI.ink); capsule(c, x + 6, y + b.h - 9, x + 6, y + b.h - 9, 5, m.color); x += 15; } else { bx(c, x, y + b.h - 15, 13, 12, UI.ink); bx(c, x + 1, y + b.h - 14, 11, 9, '#e8edf8'); type(c, t, x + 6.5, y + b.h - 13, { align: 'center', color: UI.ink }); x += 15; } }
+    type(c, T(m.hint), x + 3, y + b.h - 12.5, { color: UI.mute, max: b.w - (x - b.x) - 8 });
+    c.restore();
+  });
+  items.filter(b => b.id === 'fiesta').forEach(b => drawButton(c, b, at === b.id));
+  if (guest) type(c, T('EL ANFITRIÓN ESTÁ ELIGIENDO'), 320, 284, { size: 'l', align: 'center', color: UI.gold, outline: UI.ink });
+  else type(c, T('PUNTOS POR PUESTO: {0}', MINI_POINTS.slice(0, Math.max(2, seatCount())).join(' · ')), 320, 326, { align: 'center', color: UI.mute });
+}
+function wrapType(c, text, x, y, max, color, size = 's', step = 12) {
+  let line = '';
+  for (const word of text.split(' ')) { const next = line ? line + ' ' + word : word; if (typeWidth(next, size) > max && line) { type(c, line, x, y, { size, color }); y += step; line = word; } else line = next; }
+  if (line) type(c, line, x, y, { size, color });
+  return y + step;
+}
+function renderIntro(c) {
+  const m = MINIS[mg.game], items = partyItems(), k = uiEnter(0, 14), hr = Math.floor(mg.gid % 3);
+  if (m.id === 'car') { c.drawImage(carStrip(0, hr), 0, 0, 640, 200); loopStrip(c, carStrip(1, hr), game.tick, 40, 160); bx(c, 0, 200, 640, 160, CAR_TONE[hr].road); } else if (m.id === 'padel') drawCourt(c, { ...MINI_STILL, hr }, false); else if (m.id === 'climb') putWide(c, climbHall()); else drawStage(c, m.stage, hr);
+  veil(c, 'page', pageVeil);
+  drawHeader(c, mg.fiesta ? T('FIESTA') + '  ' + (mg.step + 1) + '/' + mg.queue.length : T('MINIJUEGOS'));
+  frame2(c, 24, 66, 214, 160, m.color, 2);
+  drawMiniCard(c, mg.game, 24, 66, 214, 160);
+  const s = sign(T(m.name), { size: 'l', k: 2, pal: 'gold', bevel: 4, drop: 5 }), fit = Math.min(1, 366 / s.w);
+  c.save(); c.translate(258, 70); c.scale(fit, fit); drawSign(c, s, -(1 - k) * 40, 0); c.restore();
+  type(c, T(m.about), 258, 106, { size: 'm', color: UI.gold, max: 366 });
+  let y = 132;
+  m.how.forEach((line, i) => { capsule(c, 262, y + 4, 262, y + 4, 3, m.color); y = wrapType(c, T(line), 272, y, 352, UI.cream) + 5; });
+  type(c, T('CONTROLES'), 24, 240, { color: UI.gold });
+  const names = seatNames(), local = localSeats();
+  mg.seats.forEach((p, i) => {
+    if (p.kind === 'empty') return;
+    const x = 24 + i * 92, mine = local.includes(i);
+    bx(c, x, 254, 87, 40, UI.ink); bx(c, x + 1, 255, 85, 38, SEAT_DARK[i]); bx(c, x + 1, 255, 85, 2, SEAT_COLOR[i]);
+    type(c, names[i], x + 43, 261, { align: 'center', max: 80 });
+    const dev = p.kind === 'bot' ? T('CPU') : !mine ? T('EN SU MÓVIL') : deviceName(i);
+    type(c, m.moves || !mine || p.kind === 'bot' || !dev.includes('+') ? dev : dev.split('+')[1].trim(), x + 43, 277, { align: 'center', color: '#cfd8f0', max: 80 });
+  });
+  type(c, T(m.hint) + (m.moves ? '' : ': ' + T('UN SOLO BOTÓN')), 24, 304, { color: UI.mute });
+  items.forEach(b => drawButton(c, b, mg.focus.intro === b.id));
+  if (isGuest()) type(c, T('EL ANFITRIÓN ESTÁ A PUNTO DE EMPEZAR'), 616, 304, { size: 'm', align: 'right', color: UI.gold, max: 250 });
+}
+function renderResult(c) {
+  const last = mg.view === 'final', names = seatNames(), items = partyItems(), t = mg.t, seats = mg.seats.map((s, i) => i).filter(i => seatOn(i) && (last || mg.rank[i]));
+  partyBack2(c, T(last ? '¡CAMPEÓN DE LA FIESTA!' : MINIS[mg.game].name));
+  const place = i => last ? 1 + seats.filter(j => mg.points[j] > mg.points[i]).length : mg.rank[i];
+  const order = seats.slice().sort((a, b) => place(a) - place(b)), n = order.length, w = 136, gap = 14, x0 = 320 - (n * (w + gap) - gap) / 2;
+  order.forEach((i, k) => {
+    const r = place(i), x = x0 + k * (w + gap), tall = [96, 74, 56, 42][r - 1], e = REDUCED_MOTION ? 1 : easeOut(clamp((t - 8 - (n - k) * 9) / 18, 0, 1)), y = 258 - tall * e;
+    if (e <= 0) return;
+    if (r === 1 && !REDUCED_MOTION) { c.save(); c.globalAlpha = 0.16 * e; c.fillStyle = UI.gold; for (let a = 0; a < 10; a++) { const q = a * 0.628 + t * 0.006; c.beginPath(); c.moveTo(x + w / 2, y - 50); c.lineTo(x + w / 2 + Math.cos(q - 0.12) * 150, y - 50 + Math.sin(q - 0.12) * 150); c.lineTo(x + w / 2 + Math.cos(q + 0.12) * 150, y - 50 + Math.sin(q + 0.12) * 150); c.fill(); } c.restore(); }
+    bx(c, x - 1, y - 1, w + 2, 262 - y, UI.ink); bx(c, x, y, w, 260 - y, SEAT_DARK[i]); bx(c, x, y, w, 5, SEAT_COLOR[i]); bx(c, x, y, w, 1.5, '#ffffff'); bx(c, x + w - 8, y + 5, 8, 255 - y, 'rgba(0,0,0,0.2)');
+    const num = sign(String(r), { size: 'm', k: 2, pal: r === 1 ? 'gold' : 'steel', bevel: 3, drop: 4 });
+    if (tall * e > 38) drawSign(c, num, x + w / 2 - num.w / 2, y + 11);
+    groundShadow(c, x + w / 2, y - 1, 26, 0.5);
+    const hop = r === 1 && !REDUCED_MOTION ? Math.abs(Math.sin(t / 11)) * 9 : 0;
+    drawDoll(c, i, x + w / 2 - 3, y - 1 - hop, 0.98);
+    if (r === 1) drawTrophy(c, x + w / 2 + 34, y - 38 - hop, 1.6);
+  });
+  order.forEach((i, k) => {
+    const x = x0 + k * (w + gap) + w / 2;
+    type(c, names[i], x, 267, { size: 'm', align: 'center', color: SEAT_COLOR[i] === '#2f7bff' ? '#8fbcff' : SEAT_COLOR[i], outline: UI.ink, max: w });
+    const p = mg.points[i], extra = !last && mg.rank[i] ? '  (+' + MINI_POINTS[mg.rank[i] - 1] + ')' : '';
+    if (last || mg.fiesta) type(c, T(p === 1 ? '1 PUNTO' : '{0} PUNTOS', p) + extra, x, 281, { align: 'center', color: UI.gold, outline: UI.ink });
+    else if (MINIS[mg.game].id === 'padel' && mg.S) type(c, T(mg.S.p[i].sc === 1 ? '1 PUNTO' : '{0} PUNTOS', mg.S.p[i].sc), x, 281, { align: 'center', color: '#eaff7a', outline: UI.ink });
+    else if (MINIS[mg.game].id === 'climb' && mg.S) type(c, mg.S.p[i].sc >= CLIMB_TOP ? (mg.S.p[i].ko / 60).toFixed(1) + ' s' : mg.S.p[i].sc + ' m', x, 281, { align: 'center', color: '#b5fff4', outline: UI.ink });
+    else if (MINIS[mg.game].id === 'cash' && mg.S) type(c, T('{0} BILLETES', mg.S.p[i].sc), x, 281, { align: 'center', color: '#a8f0b4', outline: UI.ink });
+  });
+  drawPartyFx(c);
+  if (t > 30) items.forEach(b => drawButton(c, b, mg.focus[mg.view] === b.id));
+  if (isGuest() && t > 30) type(c, T('ESPERANDO AL ANFITRIÓN'), 320, 312, { size: 'm', align: 'center', color: UI.gold, outline: UI.ink });
+}
+function renderParty(c) {
+  ({ lobby: renderLobby, pick: renderPick, intro: renderIntro, play: renderPlay, result: renderResult, final: renderResult }[mg.view])(c);
+  if (pn.role && mg.view !== 'play') {                   // sala abierta: código a la vista
+    const n = pn.role === 'host' ? [...pn.peers.values()].filter(l => l.hello).length : 0, text = T('SALA') + ' ' + pn.code + (pn.role === 'host' ? '  ·  ' + (n + 1) + '/4' : ''), w = typeWidth(text, 's') + 26;
+    slab(c, 628 - w, 18, w, 14, 'glass'); bx(c, 636 - w, 22.5, 5, 5, pn.role === 'host' ? pn.box && pn.box.up ? '#6fdc8c' : PAL.yellow : performance.now() - pn.heard < 2500 ? '#6fdc8c' : PAL.hpLow); type(c, text, 645 - w, 21.25);
+  }
+}
+// Icono del menú: cuatro fichas de colores.
+function drawPartyIcon(c, x, y, zoom = 1) { [[0, 0], [8, 0], [0, 8], [8, 8]].forEach(([dx, dy], i) => { bx(c, x + dx * zoom, y + dy * zoom, 7.5 * zoom, 7.5 * zoom, UI.ink); bx(c, x + (dx + 0.75) * zoom, y + (dy + 0.75) * zoom, 6 * zoom, 6 * zoom, SEAT_COLOR[i]); bx(c, x + (dx + 1.5) * zoom, y + (dy + 1.5) * zoom, 2 * zoom, 1.5 * zoom, 'rgba(255,255,255,0.75)'); }); }
+
+// Lo que sigue sonando en los minijuegos: música del mapa y motor del coche.
+function listenParty() {
+  const S = mg.S, play = mg.view === 'play' && S;
+  if (play && mg.game === 1 && !game.paused && !S.ph && SOUND_BANK.loops.auto) startLoop('minicar', 'auto', 60); else stopLoop('minicar', 0.4);
+  setMusic(['result', 'final'].includes(mg.view) ? 'victory' : play || mg.view === 'intro' ? STAGES[MINIS[mg.game].stage].id : 'select', mg.view === 'intro' ? 0.6 : 0.8);
+}
+
+(function loadParty() {
+  const saved = readStore('friends-combat-party');
+  if (!saved || !Array.isArray(saved.seats) || saved.seats.length !== SEATS || !saved.seats.every(s => s && PARTY_KINDS.includes(s.kind) && ROSTER[s.char] && skinsOf(ROSTER[s.char])[s.skin])) return;
+  mg.seats = saved.seats.map(s => ({ kind: s.kind, nick: cleanNick(s.nick), char: s.char, skin: s.skin, remote: '', held: '' }));
+  if (CPU_LEVELS[saved.level]) mg.level = saved.level;
+})();
+window.addEventListener('pagehide', () => { if (pn.role) closeRoom(); });
+setInterval(pumpParty, 500);
+
+
+/* =====================================================================
    11. BUCLE PRINCIPAL
    ===================================================================== */
 
@@ -13710,9 +16182,11 @@ function frame(now) {
     accumulator -= STEP;
   }
   netFrame();
+  pumpParty();
   listenGame();
   render();
   syncTouch();
+  syncPartyTouch();
   requestAnimationFrame(frame);
 }
 
@@ -13721,6 +16195,7 @@ function boot() {
   loadSpritesheets();
   loadStages();
   loadUi();
+  initPartyTouch();
   initTouch();            // detecta el dispositivo y ajusta el tamaño (llama a resize)
   initNet();
   preloadAudio();
