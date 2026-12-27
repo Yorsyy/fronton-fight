@@ -173,7 +173,7 @@
   10. RENDER ............ todo el dibujo (nunca cambia la lógica)
   10B. INTERFAZ ......... letra, rótulos, paneles y pantallas de menú
   10C. TORNEO ........... plazas, apodos, cuadro animado y sus combates
-  10D. MINIJUEGOS ....... salas de hasta 4 (también en línea) y sus 6 juegos
+  10D. MINIJUEGOS ....... salas de hasta 4 (también en línea) y sus 9 juegos
   11. BUCLE ............. requestAnimationFrame + timestep fijo
   12. SPRITE_DATA ....... imágenes incrustadas (segundo <script>, al final)
                           y STAGE_DATA, los fondos de los escenarios
@@ -311,6 +311,37 @@ const TEXTS = {
     'Jugad hasta 4, cada uno en su móvil. Uno crea la sala y los demás escriben sus 4 letras.': 'Up to 4 players, each on their own phone. One creates the room and the others type its 4 letters.',
     'CREAR SALA': 'CREATE ROOM',
     'O ENTRA EN UNA': 'OR JOIN ONE',
+    'LA BALSA': 'THE RAFT',
+    'TIRA A LOS DEMÁS AL AGUA': 'KNOCK THE OTHERS INTO THE WATER',
+    'EMPUJA A LOS DEMÁS POR LOS BORDES. SI CAES AL AGUA, PIERDES UNA VIDA.': 'SHOVE THE OTHERS OFF THE EDGES. FALL IN THE WATER AND YOU LOSE A LIFE.',
+    'LA BALSA SE INCLINA HACIA DONDE HAY MÁS GENTE: NO TE DUERMAS.': 'THE RAFT TILTS TO WHERE MOST PEOPLE ARE: STAY SHARP.',
+    'LAS TABLAS QUE PARPADEAN SE VAN A CAER. GANA EL ÚLTIMO EN PIE.': 'FLASHING PLANKS ARE ABOUT TO FALL. LAST ONE STANDING WINS.',
+    'ESCONDITE INGLÉS': 'RED LIGHT, GREEN LIGHT',
+    'CORRER': 'RUN',
+    'MANTENER PARA CORRER': 'HOLD TO RUN',
+    'CORRE SI NO MIRA, QUIETO SI MIRA': 'RUN WHEN UNSEEN, FREEZE WHEN WATCHED',
+    'MANTÉN EL BOTÓN PARA CORRER. CUANTO MÁS SEGUIDO, MÁS RÁPIDO VAS.': 'HOLD THE BUTTON TO RUN. THE LONGER YOU HOLD, THE FASTER YOU GO.',
+    'SUELTA ANTES DE QUE SE DÉ LA VUELTA: A MÁS VELOCIDAD, MÁS TARDAS EN FRENAR.': 'LET GO BEFORE THEY TURN ROUND: THE FASTER YOU GO, THE LONGER YOU TAKE TO STOP.',
+    'SI TE VE MOVERTE, VUELVES ATRÁS. GANA QUIEN LLEGUE ANTES.': 'IF YOU ARE SEEN MOVING, YOU GO BACK. FIRST TO ARRIVE WINS.',
+    'UN': 'ONE',
+    'DOS': 'TWO',
+    'TRES': 'THREE',
+    '¡ESCONDITE INGLÉS!': 'RED LIGHT!',
+    '¡QUIETOS!': 'FREEZE!',
+    '¡TE HE VISTO!': 'I SAW YOU!',
+    '¡LLEGÓ!': 'HOME!',
+    '¡AL AGUA!': 'SPLASH!',
+    'TORRE DE CAJAS': 'BOX TOWER',
+    'SOLTAR': 'DROP',
+    'SOLTAR LA CAJA': 'DROP THE BOX',
+    'LA TORRE MÁS ALTA GANA': 'THE TALLEST TOWER WINS',
+    'SUELTA LA CAJA CUANDO ESTÉ JUSTO ENCIMA DE LA TORRE.': 'DROP THE BOX WHEN IT IS RIGHT ABOVE THE TOWER.',
+    'LO QUE SOBRESALE SE CORTA. SI FALLAS DEL TODO, PIERDES TIEMPO.': 'WHATEVER STICKS OUT IS CUT OFF. MISS COMPLETELY AND YOU LOSE TIME.',
+    'DESDE LA TERCERA PERFECTA SEGUIDA, LA TORRE SE ENSANCHA. TENÉIS 40 SEGUNDOS.': 'FROM THE THIRD PERFECT IN A ROW, THE TOWER GETS WIDER. YOU HAVE 40 SECONDS.',
+    '{0} CAJAS': '{0} BOXES',
+    'FIESTA: {0} AL AZAR': 'PARTY: {0} AT RANDOM',
+    'FIESTA: LOS {0}': 'PARTY: ALL {0}',
+    'TODOS': 'EVERYONE',
     "MAÑANA": "MORNING",
     "TARDE": "SUNSET",
     "NOCHE": "NIGHT",
@@ -768,6 +799,37 @@ const TEXTS = {
     'Jugad hasta 4, cada uno en su móvil. Uno crea la sala y los demás escriben sus 4 letras.': 'Legfeljebb 4 játékos, mindenki a saját telefonján. Egyikőtök szobát nyit, a többiek beírják a 4 betűt.',
     'CREAR SALA': 'SZOBA LÉTREHOZÁSA',
     'O ENTRA EN UNA': 'VAGY LÉPJ BE EGYBE',
+    'LA BALSA': 'A TUTAJ',
+    'TIRA A LOS DEMÁS AL AGUA': 'LÖKD A TÖBBIEKET A VÍZBE',
+    'EMPUJA A LOS DEMÁS POR LOS BORDES. SI CAES AL AGUA, PIERDES UNA VIDA.': 'LÖKD LE A TÖBBIEKET A SZÉLÉN. HA VÍZBE ESEL, ELVESZTESZ EGY ÉLETET.',
+    'LA BALSA SE INCLINA HACIA DONDE HAY MÁS GENTE: NO TE DUERMAS.': 'A TUTAJ ARRA DŐL, AHOL TÖBBEN ÁLLNAK: FIGYELJ.',
+    'LAS TABLAS QUE PARPADEAN SE VAN A CAER. GANA EL ÚLTIMO EN PIE.': 'A VILLOGÓ DESZKÁK LEESNEK. AZ UTOLSÓ TALPON MARADÓ NYER.',
+    'ESCONDITE INGLÉS': 'PIROS LÁMPA, ZÖLD LÁMPA',
+    'CORRER': 'FUTÁS',
+    'MANTENER PARA CORRER': 'TARTSD NYOMVA A FUTÁSHOZ',
+    'CORRE SI NO MIRA, QUIETO SI MIRA': 'FUSS, HA NEM NÉZ, ÁLLJ, HA NÉZ',
+    'MANTÉN EL BOTÓN PARA CORRER. CUANTO MÁS SEGUIDO, MÁS RÁPIDO VAS.': 'TARTSD NYOMVA A GOMBOT A FUTÁSHOZ. MINÉL TOVÁBB, ANNÁL GYORSABB VAGY.',
+    'SUELTA ANTES DE QUE SE DÉ LA VUELTA: A MÁS VELOCIDAD, MÁS TARDAS EN FRENAR.': 'ENGEDD EL, MIELŐTT MEGFORDUL: MINÉL GYORSABB VAGY, ANNÁL LASSABBAN ÁLLSZ MEG.',
+    'SI TE VE MOVERTE, VUELVES ATRÁS. GANA QUIEN LLEGUE ANTES.': 'HA MOZOGNI LÁT, VISSZAKERÜLSZ. AKI ELŐBB ÉR ODA, NYER.',
+    'UN': 'EGY',
+    'DOS': 'KETTŐ',
+    'TRES': 'HÁROM',
+    '¡ESCONDITE INGLÉS!': 'PIROS LÁMPA!',
+    '¡QUIETOS!': 'ÁLLJ!',
+    '¡TE HE VISTO!': 'LÁTTALAK!',
+    '¡LLEGÓ!': 'BEÉRT!',
+    '¡AL AGUA!': 'CSOBBANÁS!',
+    'TORRE DE CAJAS': 'DOBOZTORONY',
+    'SOLTAR': 'ELENGEDÉS',
+    'SOLTAR LA CAJA': 'A DOBOZ ELENGEDÉSE',
+    'LA TORRE MÁS ALTA GANA': 'A LEGMAGASABB TORONY NYER',
+    'SUELTA LA CAJA CUANDO ESTÉ JUSTO ENCIMA DE LA TORRE.': 'ENGEDD EL A DOBOZT, AMIKOR PONT A TORONY FÖLÖTT VAN.',
+    'LO QUE SOBRESALE SE CORTA. SI FALLAS DEL TODO, PIERDES TIEMPO.': 'A KILÓGÓ RÉSZ LEVÁGÓDIK. HA TELJESEN MELLÉMEGY, IDŐT VESZTESZ.',
+    'DESDE LA TERCERA PERFECTA SEGUIDA, LA TORRE SE ENSANCHA. TENÉIS 40 SEGUNDOS.': 'A HARMADIK TÖKÉLETESTŐL A TORONY SZÉLESEDIK. 40 MÁSODPERCETEK VAN.',
+    '{0} CAJAS': '{0} DOBOZ',
+    'FIESTA: {0} AL AZAR': 'BULI: {0} VÉLETLENSZERŰ',
+    'FIESTA: LOS {0}': 'BULI: MIND A(Z) {0}',
+    'TODOS': 'MINDENKI',
     "MAÑANA": "REGGEL",
     "TARDE": "ALKONY",
     "NOCHE": "ÉJSZAKA",
@@ -5362,7 +5424,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 38,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 39,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -14582,7 +14644,174 @@ const CLIMB = {
   ok: S => S.p.every(p => validIndex(p.sc, CLIMB_TOP + 1) && [-1, 0, 1].includes(p.bx)),
   act: (S, p) => [p.sc >= CLIMB_TOP ? 'win' : p.st > 10 ? 'hurt' : p.ds > 0 ? 'jump' : p.sc ? 'climb' : 'idle', 1]
 };
-const MINIS = [CAKE_BOMB, BLUE_CAR, CASH_RAIN, CRAZY_WALL, PADEL, CLIMB];
+/* ---------- 7. La balsa ----------
+   Balsa en el mar que se inclina con el peso y va perdiendo tablas. Quien cae, pierde una vida. */
+const RAFT = { y: 262, wide: 236, thin: 54, step: 26, every: 390, warn: 80 };
+const RAFT_FIGHT = {
+  id: 'raft', name: 'LA BALSA', stage: 4, moves: true, button: 'EMPUJAR', hint: 'MOVERTE Y EMPUJAR', color: '#35c4e8',
+  about: 'TIRA A LOS DEMÁS AL AGUA',
+  how: ['EMPUJA A LOS DEMÁS POR LOS BORDES. SI CAES AL AGUA, PIERDES UNA VIDA.', 'LA BALSA SE INCLINA HACIA DONDE HAY MÁS GENTE: NO TE DUERMAS.', 'LAS TABLAS QUE PARPADEAN SE VAN A CAER. GANA EL ÚLTIMO EN PIE.'],
+  init(S) {
+    Object.assign(S, { hw: RAFT.wide, nx: RAFT.every, ti: 0, tv: 0 });
+    S.p.forEach((p, i) => { p.x = [170, 470, 270, 370][i]; p.y = RAFT.y; p.f = i % 2 ? -1 : 1; p.lv = 3; });
+  },
+  step(S, o) {
+    const live = inGame(S), dry = live.filter(i => S.p[i].gr > 0 && !S.p[i].bx);
+    if (!S.ph) {
+      const load = dry.reduce((v, i) => v + clamp((S.p[i].x - 320) / Math.max(60, S.hw), -1, 1), 0) + Math.sin(S.t / 70) * 0.5;
+      S.tv = (S.tv + load * 0.0009 - S.ti * 0.0011) * 0.97;
+      S.ti = clamp(S.ti + S.tv, -1, 1);
+      if (--S.nx <= 0) {
+        for (const d of [-1, 1]) miniTell(S, 'plank', d > 0 ? 1 : 0, 320 + d * (S.hw - 13), RAFT.y);
+        S.hw = S.hw > RAFT.thin ? Math.max(RAFT.thin, S.hw - RAFT.step) : 0;      // la última vez se hunde entera
+        S.nx = S.hw > RAFT.thin ? RAFT.every : 900;
+      }
+    }
+    S.p.forEach((p, i) => {
+      if (!p.on || !p.al) return;
+      if (p.cd > 0) p.cd--;
+      if (p.jb > 0) p.jb--;
+      if (p.bx > 0) {                                       // en el agua: vuelve a caer desde arriba
+        if (--p.bx === 0) { p.x = 320 + (miniRnd(S) - 0.5) * S.hw; p.y = 60; p.vx = p.vy = 0; p.st = 0; p.jb = 110; }
+        return;
+      }
+      if (o[i].a && !p.cd && !p.st) { p.ds = 12; p.cd = 52; p.vx = p.f * 7; p.an = 0; miniTell(S, 'dash', i, p.x, p.y - 24); }
+      if (p.ds > 0) { p.ds--; p.vx *= 0.96; }
+      const slide = p.vx;
+      walkRunner(S, p, i, o[i], { max: 2.8, lo: -40, hi: 680, plats: S.hw ? [[320 - S.hw, RAFT.y, S.hw * 2]] : [] });
+      if (p.st > 8 && p.gr) p.vx = slide * 0.93;            // empujado: patina
+      if (p.gr) p.x += S.ti * 1.5;
+      if (p.y < 352 || S.ph) return;
+      miniTell(S, 'splash', i, clamp(p.x, 20, 620), 306);
+      p.lv--; p.ds = p.st = 0; p.y = 480; p.vx = p.vy = 0; p.gr = 0;
+      if (p.lv > 0) p.bx = 75; else { p.al = 0; p.ko = S.t; miniTell(S, 'out', i, clamp(p.x, 40, 600), 290); }
+    });
+    if (S.ph) return;
+    for (const i of live) for (const j of live) {
+      const p = S.p[i], q = S.p[j];
+      if (i === j || p.ds <= 0 || p.bx || q.bx || q.jb || q.st > 10 || Math.abs(p.x - q.x) > 27 || Math.abs(p.y - q.y) > 40) continue;
+      q.st = 30; q.vx = p.f * 5.6; q.ds = 0; p.ds = 0; p.vx = p.f * 0.5;
+      miniTell(S, 'bump', j, (p.x + q.x) / 2, p.y - 30);
+      break;
+    }
+    if (inGame(S).length < (S.n > 1 ? 2 : 1)) endMini(S, p => p.al ? 1e6 : p.ko);
+  },
+  bot(S, i, mem, lv) {
+    const p = S.p[i];
+    if (S.ph || p.bx || p.st) return 0;
+    if (S.t >= (mem.next || 0)) {
+      mem.next = S.t + [17, 11, 7, 4][lv] + miniBotRnd(0, 4);
+      const edge = S.hw - (S.nx < RAFT.warn ? RAFT.step : 0) - [14, 24, 32, 38][lv], u = p.x - 320 + S.ti * 25;
+      const foes = inGame(S).filter(j => j !== i && !S.p[j].bx && !S.p[j].jb), near = foes.sort((a, b) => Math.abs(S.p[a].x - p.x) - Math.abs(S.p[b].x - p.x))[0], d = near === undefined ? 0 : S.p[near].x - p.x;
+      mem.hit = 0;
+      if (Math.abs(u) > Math.max(8, edge)) mem.dir = -Math.sign(u);
+      else if (near !== undefined && !p.cd && Math.random() < 0.55 + lv * 0.12) {      // busca ponerse por dentro y empujar hacia fuera
+        const out = Math.sign(S.p[near].x - 320) || 1;
+        mem.dir = Math.sign(d) || 1;
+        if (Math.abs(d) < 62 && p.f === Math.sign(d) && (Math.sign(d) === out || Math.random() < 0.3) && Math.abs(u) < edge) mem.hit = S.t + 3;
+      } else mem.dir = Math.abs(d) < 60 && d ? -Math.sign(d) * (Math.abs(u) < edge - 30 ? 1 : -1) : Math.abs(u) > 26 ? -Math.sign(u) : 0;
+    }
+    return (mem.dir < 0 ? 1 : mem.dir > 0 ? 2 : 0) | (S.t < mem.hit ? 4 : 0);
+  },
+  act: (S, p) => [!p.al || p.bx ? 'out' : p.st > 6 ? 'hurt' : p.ds > 0 ? 'jab' : !p.gr ? 'jump' : Math.abs(p.vx) > 0.5 ? 'walk' : 'idle', p.f]
+};
+
+/* ---------- 8. Escondite inglés ----------
+   Un botón: mantenerlo es correr. Si quien la liga te ve en movimiento, retrocedes. */
+const STATUE = { from: 46, goal: 548, lanes: [262, 284, 306, 328], see: 0.3 };
+const statueCount = S => { S.g = 0; S.gm = S.gt = miniInt(S, 62, 175); };
+const STATUES = {
+  id: 'statue', name: 'ESCONDITE INGLÉS', stage: 2, moves: false, button: 'CORRER', hint: 'MANTENER PARA CORRER', color: '#ff9d5c',
+  about: 'CORRE SI NO MIRA, QUIETO SI MIRA',
+  how: ['MANTÉN EL BOTÓN PARA CORRER. CUANTO MÁS SEGUIDO, MÁS RÁPIDO VAS.', 'SUELTA ANTES DE QUE SE DÉ LA VUELTA: A MÁS VELOCIDAD, MÁS TARDAS EN FRENAR.', 'SI TE VE MOVERTE, VUELVES ATRÁS. GANA QUIEN LLEGUE ANTES.'],
+  init(S) {
+    Object.assign(S, { g: 0, gt: 0, gm: 1 });               // g: 0 cuenta, 1 se gira, 2 mira
+    S.p.forEach((p, i) => { p.x = STATUE.from; p.y = STATUE.lanes[i]; });
+    statueCount(S);
+  },
+  step(S, o) {
+    if (!S.ph && --S.gt <= 0) {
+      if (S.g === 0) { S.g = 1; S.gm = S.gt = 12; miniTell(S, 'turn', 0, 596, 220); }
+      else if (S.g === 1) { S.g = 2; S.gm = S.gt = miniInt(S, 55, 110); }
+      else { statueCount(S); miniTell(S, 'back', 0, 596, 220); }
+    }
+    S.p.forEach((p, i) => {
+      if (!p.on || p.ko) return;
+      if (p.st > 0) { p.st--; p.x = Math.max(STATUE.from, p.x + p.vx); p.vx *= 0.93; return; }
+      if (o[i].h) p.vx = Math.min(1.4, p.vx + (p.vx < 0.6 ? 0.08 : 0.007)); else p.vx = p.vx < 0.05 ? 0 : p.vx * 0.86;
+      p.x += p.vx;
+      if (S.ph) return;
+      if (p.x >= STATUE.goal) { p.x = STATUE.goal; p.vx = 0; p.ko = S.t; miniTell(S, 'home', i, p.x, p.y - 50); return; }
+      if (S.g === 2 && S.gm - S.gt > 5 && p.vx > STATUE.see) { p.st = 44; p.vx = -7; p.sc++; miniTell(S, 'seen', i, p.x, p.y - 56); }
+    });
+    if (S.ph) return;
+    const on = S.p.filter(p => p.on);
+    if (on.filter(p => p.ko).length >= Math.max(1, on.length - 1) || S.t > 60 * 80) endMini(S, p => p.ko ? 1e6 - p.ko : p.x);
+  },
+  bot(S, i, mem, lv) {
+    const p = S.p[i];
+    if (S.ph || p.ko) return 0;
+    if (mem.gm !== S.gm || mem.g !== S.g) {
+      if (S.g === 0) { mem.go = S.t + [30, 20, 12, 7][lv] + miniBotRnd(0, 8); mem.stop = Math.random() < [0.4, 0.24, 0.14, 0.07][lv] ? -8 : miniBotRnd(4, [46, 32, 22, 13][lv]); }
+      mem.gm = S.gm; mem.g = S.g;
+    }
+    return S.g === 0 && S.t >= mem.go && S.gt > mem.stop || S.g === 1 && mem.stop < 0 ? 4 : 0;
+  },
+  ok: S => validIndex(S.g, 3) && S.gm > 0,
+  act: (S, p) => [p.ko ? 'win' : p.st > 0 ? 'hurt' : p.vx > 0.12 ? 'walk' : 'idle', 1]
+};
+
+/* ---------- 9. Torre de cajas ----------
+   La grúa pasea una caja: un botón la suelta. Lo que sobresale se pierde. */
+const TOWER = { time: 2400, wide: 78, reach: 60, h: 20, keep: 9, fine: 3 };
+const towerSpeed = p => Math.min(3.1, 1.25 + p.sc * 0.05);
+const BOX_TOWER = {
+  id: 'tower', name: 'TORRE DE CAJAS', stage: 8, moves: false, button: 'SOLTAR', hint: 'SOLTAR LA CAJA', color: '#c79bff',
+  about: 'LA TORRE MÁS ALTA GANA',
+  how: ['SUELTA LA CAJA CUANDO ESTÉ JUSTO ENCIMA DE LA TORRE.', 'LO QUE SOBRESALE SE CORTA. SI FALLAS DEL TODO, PIERDES TIEMPO.', 'DESDE LA TERCERA PERFECTA SEGUIDA, LA TORRE SE ENSANCHA. TENÉIS 40 SEGUNDOS.'],
+  init(S) {
+    S.tw = S.p.map(() => Array.from({ length: TOWER.keep * 2 }, (_, k) => k % 2 ? k === TOWER.keep * 2 - 1 ? TOWER.wide : 0 : 0));      // centro y ancho de las últimas cajas
+    S.p.forEach(p => { p.x = -TOWER.reach; p.y = 0; p.lv = TOWER.wide; p.f = 1; });
+  },
+  step(S, o) {
+    S.p.forEach((p, i) => {
+      if (!p.on) return;
+      p.y += (p.sc - p.y) * 0.2;
+      if (S.ph) return;
+      if (p.st > 0) { p.st--; return; }
+      if (p.cd > 0) { p.cd--; return; }
+      p.x += p.f * towerSpeed(p);
+      if (Math.abs(p.x) >= TOWER.reach) { p.x = p.f * TOWER.reach; p.f = -p.f; }
+      if (!o[i].a) return;
+      const lane = climbLane(S, i), off = p.x - p.bx, left = p.lv - Math.abs(off);
+      p.an = 0;
+      if (left < 3) { p.ds = 0; p.st = 46; p.lv = Math.min(TOWER.wide, p.lv + 10); S.tw[i][TOWER.keep * 2 - 1] = p.lv; miniTell(S, 'missbox', i, lane.x + p.x, 210); }
+      else {
+        const fine = Math.abs(off) <= TOWER.fine;
+        if (fine) { p.ds++; if (p.ds > 2) p.lv = Math.min(TOWER.wide, p.lv + 7); } else { p.ds = 0; p.lv = left; p.bx += off / 2; }
+        p.sc++; p.cd = 12;
+        S.tw[i].splice(0, 2); S.tw[i].push(p.bx, p.lv);
+        miniTell(S, 'box', i, lane.x + p.bx, 232, fine ? 2 : off > 0 ? 1 : 0);
+      }
+      p.f = p.sc % 2 ? -1 : 1; p.x = -p.f * TOWER.reach;
+    });
+    if (S.ph) return;
+    const rest = TOWER.time - S.t;
+    if (rest <= 300 && rest % 60 === 0 && rest > 0) miniTell(S, 'tick');
+    if (rest <= 0) endMini(S, p => p.sc * 100 + p.lv);
+  },
+  bot(S, i, mem, lv) {
+    const p = S.p[i];
+    if (S.ph || p.st || p.cd) return 0;
+    const key = p.sc + '/' + Math.round(p.lv) + p.f;
+    if (mem.key !== key) { mem.key = key; mem.off = (Math.random() + Math.random() - 1) * [30, 16, 10, 6][lv]; mem.wait = Math.random() < [0.5, 0.3, 0.15, 0.05][lv]; }
+    const u = (p.x - p.bx) * p.f - mem.off;
+    return !mem.wait && u >= -towerSpeed(p) / 2 && u < towerSpeed(p) * 2 ? 4 : 0;
+  },
+  ok: S => S.p.every(p => p.sc >= 0 && p.lv >= 0 && p.lv <= TOWER.wide),
+  act: () => ['idle', 1]
+};
+const MINIS = [CAKE_BOMB, BLUE_CAR, CASH_RAIN, CRAZY_WALL, PADEL, CLIMB, RAFT_FIGHT, STATUES, BOX_TOWER];
 // Listas de tamaño variable de cada estado: así se revisa lo que llega por la red.
 const MINI_LISTS = { ev: MINI_EVENT, ob: { x: 0, k: 0, m: 0 }, it: { x: 0, y: 0, k: 0, w: 0 }, it2: { x: 0, y: 0, vx: 0, vy: 0, a: 0 }, bl: WALL_BALL };
 const miniBotRnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));       // azar de la CPU: solo en quien dirige la partida
@@ -14596,7 +14825,7 @@ const mg = {
   view: 'lobby', t: 0, focus: {}, level: 1,
   seats: Array.from({ length: SEATS }, (_, i) => ({ kind: i ? 'bot' : 'human', nick: '', char: [1, 0, 7, 9][i], skin: 0, remote: '', held: '' })),
   game: 0, queue: [], step: 0, fiesta: false, points: [0, 0, 0, 0], gid: 0,
-  S: null, dolls: [], bots: [], at: [], fx: [], seen: new Map(), shake: 0, flash: 0, rank: [0, 0, 0, 0],
+  S: null, dolls: [], roll: [null, null, null, null], bots: [], at: [], fx: [], seen: new Map(), shake: 0, flash: 0, rank: [0, 0, 0, 0],
   touch: new Map(), taps: [0, 0, 0, 0], was: {}, keep: 0
 };
 const seatOn = i => mg.seats[i].kind !== 'empty';
@@ -14621,7 +14850,7 @@ function showParty(view) {
 function openMinis() {
   leaveFight();
   cup.live = null;
-  mg.S = null; mg.fiesta = false;
+  mg.S = null; mg.fiesta = false; mg.roll = [null, null, null, null];
   dressDolls();
   showParty('lobby');
   mg.focus.lobby = 'go';
@@ -14724,7 +14953,7 @@ function localBits(i) {
 const partyPad = { el: null, shown: '' };
 function syncPartyTouch() {
   const on = game.screen === 'party' && mg.view === 'play' && mg.S && !mg.S.ph && !game.paused && !net.panel && !(touchUi.portrait && !touchUi.keepPortrait && Math.min(innerWidth, innerHeight) < 900) && touchPlay();
-  const list = on ? touchSeats() : [], moves = on && MINIS[mg.game].moves, state = list.join() + moves + touchUi.portrait;
+  const list = on ? touchSeats() : [], moves = on && MINIS[mg.game].moves, state = list.join() + moves + touchUi.portrait + (on ? mg.game : '');
   if (state === partyPad.shown) return;
   partyPad.shown = state;
   const root = partyPad.el;
@@ -14770,11 +14999,11 @@ function startMini(id) {                                    // enseña las regla
   showParty('intro');
   mg.focus.intro = 'go';
 }
-function startFiesta() {
+function startFiesta(n = MINIS.length) {                     // n minijuegos distintos, al azar
   mg.fiesta = true; mg.step = 0; mg.points = [0, 0, 0, 0];
   const list = MINIS.map((m, i) => i);
   for (let i = list.length - 1; i > 0; i--) { const j = randInt(0, i); [list[i], list[j]] = [list[j], list[i]]; }
-  mg.queue = list;
+  mg.queue = list.slice(0, n);
   startMini(list[0]);
 }
 function startSingle(id) { mg.fiesta = false; mg.queue = [id]; mg.step = 0; mg.points = [0, 0, 0, 0]; startMini(id); }
@@ -14820,13 +15049,40 @@ function cycleSeat(i) {
 }
 function changeSeat(i, dChar, dSkin) {
   const s = mg.seats[i];
+  mg.roll[i] = null;                                       // elegir a mano manda sobre el sorteo
   if (s.kind === 'empty') { s.kind = 'human'; }
   if (dChar) { s.char = (s.char + dChar + ROSTER.length) % ROSTER.length; s.skin = 0; }
   if (dSkin) { const n = skinsOf(ROSTER[s.char]).length; s.skin = (s.skin + dSkin + n) % n; }
   dressDolls();
   saveParty();
 }
-const miniBox = i => ({ x: 12 + i % 3 * 208, y: 50 + Math.floor(i / 3) * 109, w: 200, h: 103 });
+// Personaje y ropa al azar: las caras pasan deprisa y al parar se queda con uno. mg.roll[i] = sorteo de la plaza i.
+const canRoll = i => seatOn(i) && (isGuest() ? i === pn.seat : !mg.seats[i].remote);
+function rollSeat(i, taken = []) {
+  if (!canRoll(i) || mg.roll[i]) return;
+  let d, n = 0;
+  do d = throwDice(mg.seats[i].char); while (taken.includes(d.to) && ++n < 60);
+  mg.roll[i] = { seq: d.seq, t: 0, to: d.to, skin: randInt(0, skinsOf(ROSTER[d.to]).length - 1), face: d.seq[0] };
+  taken.push(d.to);
+}
+function rollAll() {                                        // todos distintos entre sí
+  const list = mg.seats.map((s, i) => i), taken = list.filter(i => seatOn(i) && !canRoll(i)).map(i => mg.seats[i].char);
+  list.forEach(i => rollSeat(i, taken));
+}
+function stepRolls(now = false) {                           // now: se resuelven ya, sin esperar
+  mg.roll.forEach((d, i) => {
+    if (!d) return;
+    if (!canRoll(i) || mg.view !== 'lobby') { mg.roll[i] = null; return; }
+    let t = d.t++, face = -1;
+    for (let n = 0; n < DICE_HOPS.length && face < 0; n++) { if (t < DICE_HOPS[n]) face = d.seq[n]; t -= DICE_HOPS[n]; }
+    if (face >= 0 && !now) { if (face !== d.face) playSound('uiMove', { vol: 0.5 }); d.face = face; return; }
+    mg.roll[i] = null;
+    Object.assign(mg.seats[i], { char: d.to, skin: d.skin });
+    playSound('uiPick');
+    dressDolls(); saveParty();
+  });
+}
+const miniBox = i => ({ x: 12 + i % 3 * 208, y: 50 + Math.floor(i / 3) * 75, w: 200, h: 70 });
 function partyItems() {
   const item = (id, x, y, w, h, click, extra = {}) => ({ id, x, y, w, h, click, ...extra }), guest = isGuest(), list = [];
   if (mg.view === 'lobby') {
@@ -14839,19 +15095,22 @@ function partyItems() {
         list.push(item('char' + i + d, d < 0 ? b.x + 4 : b.x + b.w - 28, b.y + 66, 24, 38, () => changeSeat(i, d, 0), { seat: i, d }));
         list.push(item('skin' + i + d, d < 0 ? b.x + 4 : b.x + b.w - 28, b.y + 156, 24, 22, () => changeSeat(i, 0, d), { seat: i, d }));
       }
+      list.push(item('dice' + i, b.x + b.w - 28, b.y + 31, 24, 24, () => rollSeat(i), { seat: i }));
       if (s.kind === 'human') list.push(item('nick' + i, b.x + 32, b.y + 134, b.w - 64, 18, () => openNick({ title: 'P' + (i + 1), value: s.nick, normal: ROSTER[s.char].name, save: v => { s.nick = v; saveParty(); } }), { seat: i }));
     });
     if (!guest) {
       list.push(item('level', 12, 268, 200, 26, () => { mg.level = (mg.level + 1) % CPU_LEVELS.length; saveParty(); }, { label: T('CPU'), value: T(CPU_LEVELS[mg.level]) }));
       list.push(item('net', 12, 300, 200, 36, openPartyPanel, { label: pn.role ? T('SALA') + ' ' + pn.code : T('JUGAR ONLINE'), icon: 'link', selectedNet: !!pn.role }));
-      list.push(item('go', 330, 272, 298, 58, () => { if (seatCount()) { showParty('pick'); mg.focus.pick = 'fiesta'; } }, { label: T('ELEGIR MINIJUEGO'), icon: 'play', primary: true }));
+      list.push(item('all', 222, 268, 96, 68, rollAll));
+      list.push(item('go', 330, 272, 298, 58, () => { if (seatCount()) { stepRolls(true); showParty('pick'); mg.focus.pick = 'fiesta'; } }, { label: T('ELEGIR MINIJUEGO'), icon: 'play', primary: true }));
     } else list.push(item('net', 12, 300, 200, 36, openPartyPanel, { label: T('SALA') + ' ' + pn.code, icon: 'link' }));
     return list;
   }
   if (guest) return [];
   if (mg.view === 'pick') return [
     ...MINIS.map((m, i) => { const b = miniBox(i); return item('mini' + i, b.x, b.y, b.w, b.h, () => startSingle(i), { mini: i }); }),
-    item('fiesta', 12, 274, 616, 42, startFiesta, { label: T('FIESTA: LOS {0} SEGUIDOS, A PUNTOS', MINIS.length), icon: 'cup', primary: true })
+    item('fiesta', 12, 280, 304, 38, () => startFiesta(4), { label: T('FIESTA: {0} AL AZAR', 4), icon: 'cup', primary: true }),
+    item('all', 324, 280, 304, 38, () => startFiesta(), { label: T('FIESTA: LOS {0}', MINIS.length), icon: 'cup' })
   ];
   if (mg.view === 'intro') return [item('go', 400, 284, 228, 48, playMini, { label: T('¡A JUGAR!'), icon: 'play', primary: true })];
   if (mg.view === 'result') return [
@@ -14859,7 +15118,7 @@ function partyItems() {
     ...(mg.fiesta ? [] : [item('again', 214, 300, 178, 34, () => startSingle(mg.game), { label: T('REPETIR'), icon: 'retry' })])
   ];
   if (mg.view === 'final') return [
-    item('again', 400, 296, 228, 42, startFiesta, { label: T('OTRA FIESTA'), icon: 'retry', primary: true }),
+    item('again', 400, 296, 228, 42, () => startFiesta(mg.queue.length), { label: T('OTRA FIESTA'), icon: 'retry', primary: true }),
     item('back', 200, 300, 192, 34, () => { showParty('lobby'); mg.focus.lobby = 'go'; }, { label: T('CAMBIAR PLAZAS'), icon: 'home' })
   ];
   return [];
@@ -14867,6 +15126,7 @@ function partyItems() {
 
 function updateParty() {
   mg.t++;
+  stepRolls();
   if (mg.view === 'play') { updatePlay(); return; }
   dressDolls();
   mg.seats.forEach((s, i) => {
@@ -15412,6 +15672,15 @@ function partyEvent(e, def) {
     case 'wrong': playSound('fall', { ...at, vol: 0.6 }); playSound('deny', at); mg.shake = Math.max(mg.shake, 2); puff(e.x, 170, 12, [HOLDS[e.v] ? HOLDS[e.v].c : '#ffffff', '#ffffff'], 2.8); sayFx(climbLane(mg.S, e.i).x, 300, T('¡ESE NO ES!'), '#ff8a80', 'm', 44); break;
     case 'dust': playSound('sand', at); puff(e.x, 150, 30, ['#ffffff', '#efe8da', '#d8cfbf'], 3.4, 0.03, 5); sayFx(e.x, 296, T('¡MAGNESIO!'), '#ffffff', 'm', 60); break;
     case 'top': playSound('bell', at); playSound('crowd'); mgRing(e.x, e.y, 60, '#ffd34a', 20); puff(e.x, e.y, 34, SEAT_COLOR, 4.4, 0.08, 4); sayFx(e.x, 110, T('¡CIMA!'), '#ffd34a', 'l', 90); break;
+    case 'bump': playSound('heavy', at); mg.shake = Math.max(mg.shake, 3); mgRing(e.x, e.y, 30, '#ffffff'); puff(e.x, e.y, 9, ['#ffffff', '#ffd34a'], 3); break;
+    case 'plank': playSound('break', at); mg.shake = Math.max(mg.shake, 3); puff(e.x, e.y, 18, ['#c98a4b', '#f0c184', '#6b4224'], 3.4, 0.18, 5); break;
+    case 'splash': playSound('slosh', at); playSound('splat', { ...at, vol: 0.5 }); puff(e.x, e.y, 34, ['#ffffff', '#bff0ff', '#35c4e8'], 5, 0.17, 4); mgRing(e.x, e.y, 34, '#bff0ff'); sayFx(e.x, 250, T('¡AL AGUA!'), '#bff0ff', 'm', 55); break;
+    case 'turn': playSound('swingHeavy', at); playSound('timeTick', { rate: 0.7 }); break;
+    case 'back': playSound('uiMove', at); break;
+    case 'seen': playSound('deny', at); playSound('fall', { ...at, vol: 0.6 }); mg.shake = Math.max(mg.shake, 2); sayFx(e.x, e.y, T('¡TE HE VISTO!'), '#ff8a80', 'm', 55); break;
+    case 'home': playSound('bell', at); playSound('crowd', { vol: 0.6 }); mgRing(e.x, e.y + 20, 44, '#ffd34a'); puff(e.x, e.y, 24, SEAT_COLOR, 4, 0.08, 4); sayFx(e.x - 10, e.y, T('¡LLEGÓ!'), '#ffd34a', 'l', 70); break;
+    case 'box': playSound(e.v > 1 ? 'uiPick' : 'land', at); playSound('light', { ...at, vol: 0.4 }); puff(e.x, e.y, e.v > 1 ? 12 : 5, e.v > 1 ? ['#ffd34a', '#ffffff'] : ['#d8cbb4'], 2.2, 0.06, 3); if (e.v > 1) { mgRing(e.x, e.y, 34, '#ffd34a'); sayFx(e.x, e.y + 44, T('¡PERFECTO!'), '#ffd34a', 's', 26); } break;
+    case 'missbox': playSound('fall', { ...at, vol: 0.6 }); playSound('deny', at); puff(e.x, e.y, 18, ['#e2a45c', '#a96a30', '#f8d197'], 3.4, 0.18, 5); sayFx(climbLane(mg.S, e.i).x, 290, T('¡FALLO!'), '#ff8a80', 'm'); break;
     case 'early': playSound('swingLight', at); playSound('deny', at); sayFx(e.x, e.y - 20, T('¡AÚN NO!'), '#ffc9bd'); break;
   }
 }
@@ -15449,6 +15718,11 @@ function drawPartyHud(c, S) {
       const track = w - 38, at = clamp((p.x - S.cx) / 330, 0, 1);
       bx(c, x + 31, y + 17, track, 4, '#2a3758'); bx(c, x + 31, y + 17, half(track * (out ? 0 : at)), 4, at < 0.25 ? '#ff5a55' : at < 0.5 ? '#ffc93c' : '#6fdc8c');
       if (out) type(c, T('ATROPELLADO'), x + 31, y + 15, { color: '#8ec2ff' });
+    } else if (def.id === 'statue') {
+      const k2 = clamp((p.x - STATUE.from) / (STATUE.goal - STATUE.from), 0, 1);
+      bx(c, x + 31, y + 17, w - 38, 4, '#2a3758'); bx(c, x + 31, y + 17, half((w - 38) * k2), 4, p.ko ? UI.gold : SEAT_COLOR[i]); bx(c, x + 31, y + 17, half((w - 38) * k2), 1, 'rgba(255,255,255,0.6)');
+    } else if (def.id === 'tower') {
+      bx(c, x + 31, y + 14, 12, 9, UI.ink); bx(c, x + 32, y + 15, 10, 7, '#e2a45c'); bx(c, x + 36, y + 15, 2, 7, '#f8d197'); type(c, p.sc, x + 48, y + 14, { size: 'm', color: '#f8d197' });
     } else if (def.id === 'padel') {
       drawPadelBall(c, x + 36, y + 18.5, 3.6, false); type(c, p.sc, x + 45, y + 14, { size: 'm', color: '#eaff7a' });
       const mate = padelTeam(S, S.tm[i]).find(j => j !== i);
@@ -15457,7 +15731,7 @@ function drawPartyHud(c, S) {
       const track = w - 72, k2 = p.sc / CLIMB_TOP;
       bx(c, x + 31, y + 17, track, 4, '#2a3758'); bx(c, x + 31, y + 17, half(track * k2), 4, SEAT_COLOR[i]); bx(c, x + 31, y + 17, half(track * k2), 1, 'rgba(255,255,255,0.6)');
       if (!S.ph) type(c, p.sc >= CLIMB_TOP ? T('¡CIMA!') : p.sc + ' m', x + w - 5, y + 15, { align: 'right', color: p.sc >= CLIMB_TOP ? UI.gold : UI.cream });
-    } else for (let h = 0; h < (def.id === 'wall' ? 3 : S.n < 3 ? 3 : 2); h++) drawHeartIcon(c, x + 31 + h * 11, y + 15, h < p.lv);
+    } else for (let h = 0; h < (def.id === 'wall' || def.id === 'raft' ? 3 : S.n < 3 ? 3 : 2); h++) drawHeartIcon(c, x + 31 + h * 11, y + 15, h < p.lv);
     if (S.ph && S.rk[i]) type(c, S.rk[i], x + w - 6, y + 12, { size: 'm', align: 'right', color: S.rk[i] === 1 ? UI.gold : UI.mute });
     c.globalAlpha = 1;
   });
@@ -15943,6 +16217,128 @@ CLIMB.draw = (c, S, at) => {
   bx(c, -60, 336, 760, 40, UI.ink); bx(c, -60, 337, 760, 2, '#3a4a7a');
 };
 
+/* ---------- La balsa ---------- */
+const raftY = (S, x) => RAFT.y + (x - 320) * S.ti * 0.11 + (REDUCED_MOTION ? 0 : Math.sin(S.t / 32) * 1.5);
+const SEA_TONE = [['#1d8fc4', '#0d5f9c', '#bff0ff'], ['#7a4a8c', '#3d2a68', '#ffc9a0'], ['#12295c', '#0a1538', '#8fb0f0']];
+const seaBack = hr => wideArt('sea' + hr, t => {
+  const o = PADEL_TONE[hr], rnd = cupRand(63), sx = [500, 180, 480][hr], sy = [70, 168, 76][hr];
+  paintSky(t, o.sky, 200);
+  if (hr === 2) for (let i = 0; i < 90; i++) bx(t, Math.floor(rnd() * 760) - 60, Math.floor(rnd() * 160), 1, 1, i % 4 ? '#8f9ad6' : '#ffffff');
+  t.globalAlpha = 0.25; capsule(t, sx, sy, sx, sy, 30, '#fff3c4'); t.globalAlpha = 1; capsule(t, sx, sy, sx, sy, 19, ['#fff6cf', '#ffe08a', '#e8ecff'][hr]);
+  for (let x = -60; x < 700; x += 2) { const h = 15 + Math.sin(x / 120 + 1) * 12 + Math.sin(x / 33) * 3; if (h > 0) bx(t, x, 200 - h, 2, h, o.hill); }
+  for (let y = 200; y < 380; y++) bx(t, -60, y, 760, 1, 'rgb(' + mixRgb(rgb(SEA_TONE[hr][0]), rgb(SEA_TONE[hr][1]), Math.round((y - 200) / 180 * 9) / 9).map(Math.round).join() + ')');
+  for (let i = 0; i < 260; i++) { const y = 201 + rnd() * rnd() * 170, w = 4 + (y - 200) / 7; t.globalAlpha = 0.3; bx(t, rnd() * 760 - 60, y, w, y > 260 ? 1.5 : 1, SEA_TONE[hr][2]); }
+  t.globalAlpha = 0.45; for (let y = 202; y < 300; y += 4) bx(t, sx - 6 - rnd() * 16, y, 12 + rnd() * 26, 1.5, '#fff3c4'); t.globalAlpha = 1;
+});
+function drawWaves(c, S, y, col, k, h) {
+  c.fillStyle = col; c.beginPath(); c.moveTo(-60, 400);
+  for (let x = -60; x <= 700; x += 6) c.lineTo(x, half(y + Math.sin(x / 34 + S.t / k) * h + Math.sin(x / 13 - S.t / 21) * h * 0.4));
+  c.lineTo(700, 400); c.fill();
+}
+RAFT_FIGHT.draw = (c, S, at) => {
+  const tone = SEA_TONE[S.hr], blink = S.nx < RAFT.warn && S.t % 12 < 6;
+  putWide(c, seaBack(S.hr));
+  drawWaves(c, S, 272, tone[0], 26, 3);
+  if (S.hw) {
+    const n = Math.round(S.hw * 2 / 13), w = S.hw * 2 / n;
+    for (const d of [-0.62, 0.62]) { const x = 320 + d * S.hw, y = raftY(S, x) + 16; capsule(c, x - 16, y, x + 16, y, 9.5, UI.ink); capsule(c, x - 16, y, x + 16, y, 8, '#e5273c'); bx(c, x - 6, y - 8, 12, 16, '#ffffff'); }
+    for (let k = 0; k < n; k++) {
+      const x = 320 - S.hw + k * w, y = half(raftY(S, x + w / 2)), end = x + w / 2 < 320 - S.hw + RAFT.step || x + w / 2 > 320 + S.hw - RAFT.step || S.hw <= RAFT.thin;
+      bx(c, x - 0.5, y - 1, w + 1, 15, UI.ink); bx(c, x, y, w - 0.5, 12, end && blink ? '#ff5a55' : k % 2 ? '#c98a4b' : '#b87a3f'); bx(c, x, y, w - 0.5, 3, end && blink ? '#ffc9bd' : '#f0c184'); bx(c, x + w / 2 - 1, y + 5, 1.5, 1.5, '#6b4224');
+    }
+  }
+  S.p.forEach((p, i) => {
+    if (!p.on || !p.al || p.bx) return;
+    const a = at[i], on = p.y <= RAFT.y + 1 && Math.abs(a.x - 320) < S.hw, y = on ? a.y + raftY(S, a.x) - RAFT.y : a.y;
+    if (y > 400) return;
+    if (on) { groundShadow(c, a.x, raftY(S, a.x) + 1, 14, p.gr ? 0.42 : 0.2); if (p.gr) seatRing(c, i, a.x, y); }
+    if (p.ds > 0) for (let k = 1; k < 4; k++) drawDoll(c, i, a.x - p.f * k * 12, y, 0.56, { alpha: 0.24 - k * 0.05 });
+    drawDoll(c, i, a.x, y, 0.56, { alpha: p.jb && S.t % 8 < 4 ? 0.5 : 1, turn: on ? S.ti * 0.11 : p.vy > 2 && p.y > RAFT.y ? p.f * p.vy * 0.12 : 0 });
+    if (p.st > 6) dizzyStars(c, a.x, y - 58, S.t);
+    seatMark(c, i, a.x, y - 62);
+    if (on) { bx(c, half(a.x) - 11, y + 5, 22, 3, UI.ink); bx(c, half(a.x) - 10, y + 6, half(20 * (1 - Math.min(1, p.cd / 52))), 1, p.cd ? '#7fa8c0' : '#fff3c4'); }
+  });
+  c.globalAlpha = 0.9; drawWaves(c, S, 300, tone[1], -31, 4); c.globalAlpha = 0.35; drawWaves(c, S, 326, tone[2], 40, 4); c.globalAlpha = 1;
+};
+
+/* ---------- Escondite inglés ---------- */
+function drawStreet(c, stage, hr) { c.save(); c.translate(320, 240); c.scale(1.14, 1.14); c.translate(-320, -302); drawStage(c, stage, hr); c.restore(); }
+function drawPlayground(c, hr) {
+  drawStreet(c, 2, hr);
+  const cv = wideArt('statue' + hr, t => {
+    const base = ['#8b8f9c', '#7d6a7c', '#363c58'][hr], dim = ['#7a7e8c', '#6b5a6c', '#2c3150'][hr], rnd = cupRand(8);
+    bx(t, -60, 238, 760, 150, base); bx(t, -60, 236, 760, 3, UI.ink); bx(t, -60, 239, 760, 2, 'rgba(255,255,255,0.35)');
+    for (let i = 0; i < 300; i++) bx(t, rnd() * 760 - 60, 242 + rnd() * 130, 3 + rnd() * 4, 1, dim);
+    STATUE.lanes.forEach((y, i) => { t.globalAlpha = 0.3; bx(t, STATUE.from - 22, y - 8, STATUE.goal - STATUE.from + 22, 18, SEAT_COLOR[i]); t.globalAlpha = 0.75; for (let x = STATUE.from - 22; x < STATUE.goal; x += 11) bx(t, x, y + 10 + (x & 1) * 0.5, 8, 1, '#ffffff'); t.globalAlpha = 1; });
+    for (let y = 252; y < 340; y += 6) for (const [x, s] of [[STATUE.from + 14, 0], [STATUE.goal - 12, 1]]) { bx(t, x, y, 5, 6, (y / 6 + s) & 1 ? '#ffffff' : s ? '#e5273c' : '#c3c8d6'); if (s) bx(t, x + 5, y, 5, 6, (y / 6) & 1 ? '#e5273c' : '#ffffff'); }
+  });
+  putWide(c, cv);
+}
+function drawGuard(c, S, x, y) {                            // quien la liga, contra su pared
+  const look = S.g === 2, turn = S.g === 1;
+  bx(c, x + 13, y - 104, 34, 108, UI.ink); bx(c, x + 14, y - 103, 32, 106, '#c4623f'); for (let k = 0; k < 13; k++) { bx(c, x + 14, y - 96 + k * 8, 32, 1, '#8a3d26'); bx(c, x + 22 + k % 2 * 12, y - 103 + k * 8, 1, 8, '#8a3d26'); } bx(c, x + 10, y - 108, 40, 6, UI.ink); bx(c, x + 11, y - 107, 38, 4, '#ffd9b0');
+  if (look && !REDUCED_MOTION) { c.globalAlpha = 0.17; c.fillStyle = '#ff4a3c'; c.beginPath(); c.moveTo(x - 6, y - 66); c.lineTo(-60, y - 60); c.lineTo(-60, y + 80); c.fill(); c.globalAlpha = 1; }
+  if (!game.paused) poseDoll(SEATS, S.g ? 'idle' : 'idle', S.g ? -1 : 1);
+  groundShadow(c, x, y + 1, 18, 0.45);
+  drawDoll(c, SEATS, x, y, 0.84, { turn: turn ? -0.1 : S.g ? 0 : 0.09 });
+  if (look) type(c, '!', x, y - 100, { size: 'l', align: 'center', color: '#ff5a55', outline: UI.ink });
+}
+STATUES.draw = (c, S, at) => {
+  dressFans();
+  drawPlayground(c, S.hr);
+  drawGuard(c, S, 594, 292);
+  S.p.forEach((p, i) => {
+    if (!p.on) return;
+    const a = at[i];
+    groundShadow(c, a.x, a.y + 1, 14, 0.42); seatRing(c, i, a.x, a.y);
+    drawDoll(c, i, a.x, a.y, 0.56, { turn: p.st > 0 ? -0.3 : p.vx * 0.09, alpha: p.st > 0 && S.t % 6 < 3 ? 0.6 : 1 });
+    if (p.vx > 1 && S.t % 8 === i && !game.paused) puff(a.x - 8, a.y - 1, 1, 'rgba(235,228,214,0.8)', 0.8, -0.01, 3);
+    seatMark(c, i, a.x, a.y - 60);
+  });
+  // la cantinela: avisa de cuánto falta, pero cada vez va a un ritmo
+  const words = ['UN', 'DOS', 'TRES'], k = 1 - S.gt / S.gm, n = S.t < 0 ? 0 : Math.min(3, Math.floor(k * 3.6)), text = S.t < 0 ? '' : S.g ? T(S.g === 2 ? '¡QUIETOS!' : '¡ESCONDITE INGLÉS!') : words.slice(0, n).map(w => T(w)).join('  ') || '...';
+  if (text) { const w = Math.max(70, typeWidth(text, 'l') + 24), x = 616 - w, col = S.g ? '#ff5a55' : '#ffffff'; bx(c, x - 1.5, 57.5, w + 3, 29, UI.ink); bx(c, x, 59, w, 26, col); bx(c, 590, 85, 10, 5, UI.ink); bx(c, 591.5, 84, 7, 5, col); type(c, text, x + w / 2, 66, { size: 'l', align: 'center', color: S.g ? '#ffffff' : UI.ink }); }
+};
+
+/* ---------- Torre de cajas ---------- */
+const BOX_COLS = [['#e2a45c', '#f8d197', '#a96a30'], ['#d9805a', '#f7b594', '#96472c'], ['#c9b06a', '#efe0a4', '#8c7335']];
+function drawBox(c, x, y, w, n, i) {
+  const [col, hi, lo] = BOX_COLS[n % 3], h = TOWER.h;
+  bx(c, x - w / 2 - 1, y - h - 0.5, w + 2, h + 1, UI.ink); bx(c, x - w / 2, y - h + 0.5, w, h - 1, col); bx(c, x - w / 2, y - h + 0.5, w, 2, hi); bx(c, x - w / 2, y - 3, w, 2.5, lo);
+  if (w > 12) { bx(c, x - 4, y - h + 0.5, 8, h - 1, hi); bx(c, x - 4, y - h + 0.5, 1, h - 1, lo); }
+  if (w > 40) { bx(c, x - w / 2 + 5, y - 11, 9, 5, SEAT_COLOR[i]); bx(c, x + w / 2 - 12, y - 12, 1.5, 6, lo); bx(c, x + w / 2 - 8, y - 12, 1.5, 6, lo); }
+}
+BOX_TOWER.draw = (c, S, at) => {
+  const top = 38, low = 336, line = 236;                    // la caja de arriba apoya siempre en la misma línea
+  drawStreet(c, 8, S.hr); bx(c, -60, -20, 760, 400, 'rgba(14,14,36,0.42)');
+  S.p.forEach((p, i) => {
+    if (!p.on) return;
+    const { w, x } = climbLane(S, i), L = x - w / 2 + 3, W = w - 6, y0 = line + (p.y - p.sc) * TOWER.h + TOWER.h;
+    c.save(); c.beginPath(); c.rect(L, top, W, low - top); c.clip();
+    c.globalAlpha = 0.22; bx(c, L, top, W, low - top, SEAT_DARK[i]); c.globalAlpha = 1;
+    for (let k = Math.ceil((p.y - 6) / 5) * 5; k < p.y + 11; k += 5) if (k > 0) { const y = line - (k - p.y) * TOWER.h; bx(c, L, y, W, 1, 'rgba(255,255,255,0.22)'); type(c, k, L + 4, y - 9, { color: '#cfd8f0' }); }
+    const floor = line + (p.y + 1) * TOWER.h;
+    if (floor < low) { bx(c, L, floor, W, 120, UI.ink); bx(c, L, floor + 1, W, 5, SEAT_COLOR[i]); bx(c, L, floor + 6, W, 120, SEAT_DARK[i]); }
+    for (let k = 0; k < TOWER.keep; k++) { const cx = S.tw[i][k * 2], cw = S.tw[i][k * 2 + 1], n = p.sc - (TOWER.keep - 1 - k); if (n >= 0 && cw > 0) { const drop = k === TOWER.keep - 1 && p.cd > 6 && p.sc ? (p.cd - 6) * 5 : 0; drawBox(c, half(x + cx), half(y0 + (TOWER.keep - 1 - k) * TOWER.h - drop), half(cw), n, i); } }
+    const topY = y0 - TOWER.h, fresh = p.cd > 0 || p.st > 0 || S.ph;
+    // grúa: carril, cable y gancho
+    bx(c, L, 72, W, 5, UI.ink); bx(c, L, 73, W, 3, '#ffc93c'); for (let k = 0; k < W; k += 12) bx(c, L + k, 73, 5, 3, UI.ink);
+    const hx = half(x + p.x), by = 176;
+    bx(c, hx - 9, 69, 18, 10, UI.ink); bx(c, hx - 8, 70, 16, 8, SEAT_COLOR[i]);
+    bx(c, hx - 1.5, 79, 3, by - 79 - TOWER.h - 6, UI.ink); bx(c, hx - 0.5, 79, 1, by - 79 - TOWER.h - 6, '#c9ced8');
+    if (!fresh) { bx(c, hx - 6, by - TOWER.h - 7, 12, 6, UI.ink); bx(c, hx - 5, by - TOWER.h - 6, 10, 4, '#aab4cc'); drawBox(c, hx, by, half(p.lv), p.sc + 1, i); }
+    if (!fresh && p.sc < 5) { c.globalAlpha = 0.3; bx(c, hx - p.lv / 2, by, 1, topY - by, '#ffffff'); bx(c, hx + p.lv / 2 - 1, by, 1, topY - by, '#ffffff'); c.globalAlpha = 1; }      // guía en las primeras
+    drawDoll(c, i, L + 20, 338, 0.5);
+    if (p.ds > 0) for (let k = 0; k < 3; k++) { const qx = x + 6 + k * 9; capsule(c, qx, 326, qx, 326, 3.6, UI.ink); capsule(c, qx, 326, qx, 326, 2.4, k < p.ds ? '#ffd34a' : '#4a4460'); }
+    c.restore();
+    seatMark(c, i, x, 60, false);
+    for (const s of [-1, 1]) { const ex = x + s * (w / 2 - 2) - 1.5; bx(c, ex - 1, top - 1, 5, low - top + 2, UI.ink); bx(c, ex, top, 3, low - top, SEAT_COLOR[i]); bx(c, ex, top, 1, low - top, 'rgba(255,255,255,0.4)'); }
+  });
+  bx(c, -60, 336, 760, 40, UI.ink);
+  const left = Math.max(0, TOWER.time - Math.max(0, S.t)), hot = left < 600, tx = S.n % 2 ? 320 + climbLane(S, S.p.findIndex(p => p.on)).w / 2 : 320;
+  bx(c, tx - 20, 40, 40, 22, UI.ink); bx(c, tx - 19, 41, 38, 20, hot ? '#7c1029' : '#182238'); type(c, Math.ceil(left / 60), tx, 44, { size: 'l', align: 'center', color: hot ? '#ffd34a' : UI.cream });
+};
+
 /* ---------- Pantalla de juego ---------- */
 function renderPlay(c) {
   const S = mg.S, def = MINIS[mg.game], deck = touchPlay();
@@ -15977,6 +16373,11 @@ function partyBack2(c, title) {
   drawHeader(c, title);
 }
 function drawArrow(c, b, focus, col) { bx(c, b.x - 1, b.y - 1, b.w + 2, b.h + 2, UI.ink); bx(c, b.x, b.y, b.w, b.h, focus ? UI.gold : col); bx(c, b.x, b.y + b.h - 3, b.w, 3, 'rgba(0,0,0,0.25)'); type(c, b.d < 0 ? '←' : '→', b.x + b.w / 2, b.y + b.h / 2 - 5, { size: 'm', align: 'center', color: focus ? UI.ink : '#ffffff' }); }
+function drawDie(c, x, y, s, n) {
+  bx(c, x - 1, y, s + 2, s, UI.ink); bx(c, x, y - 1, s, s + 2, UI.ink); bx(c, x, y, s, s, '#ffffff'); bx(c, x, y + s - 2, s, 2, '#b9c4dc');
+  const u = s / 4, dots = [[2, 2, n & 1], [1, 1, n > 1], [3, 3, n > 1], [3, 1, n > 3], [1, 3, n > 3], [1, 2, n > 5], [3, 2, n > 5]];
+  for (const [a, b, on] of dots) if (on) bx(c, half(x + a * u - s / 14), half(y + b * u - s / 14 - 0.5), half(s / 6), half(s / 6), '#c3202f');
+}
 function renderLobby(c) {
   const items = partyItems(), at = mg.focus.lobby, names = seatNames(), guest = isGuest(), by = id => items.find(b => b.id === id);
   partyBack2(c, T('MINIJUEGOS'));
@@ -15989,7 +16390,8 @@ function renderLobby(c) {
       const cv = uiArt('seat' + i, b.w * 2, 220, t => { const top = rgb(SEAT_DARK[i]), low = rgb('#141c33'); for (let y = 0; y < 220; y++) for (let x = 0; x < b.w * 2; x += 2) { const q = clamp(y / 219 + (BAYER[(y & 3) * 4 + (x >> 1 & 3)] - 0.5) * 0.1, 0, 1); t.fillStyle = 'rgb(' + mixRgb(top, low, Math.round(q * 9) / 9).map(Math.round).join() + ')'; t.fillRect(x, y, 2, 1); } });
       c.drawImage(cv, b.x, b.y + 24, b.w, 110);
       groundShadow(c, b.x + b.w / 2, b.y + 129, 26, 0.5);
-      drawDoll(c, i, b.x + b.w / 2 - 3, b.y + 129, 1);
+      if (mg.roll[i]) { bx(c, b.x + b.w / 2 - 33, b.y + 57, 66, 66, UI.ink); bx(c, b.x + b.w / 2 - 32, b.y + 58, 64, 64, UI.gold); bx(c, b.x + b.w / 2 - 30, b.y + 60, 60, 60, SEAT_DARK[i]); cupFace(c, mg.roll[i].face, 0, b.x + b.w / 2 - 30, b.y + 60, 60); }
+      else drawDoll(c, i, b.x + b.w / 2 - 3, b.y + 129, 1);
     }
     bx(c, b.x, b.y, b.w, 26, empty ? '#2a1f4e' : col);
     type(c, 'P' + (i + 1), b.x + 8, b.y + 8, { size: 'm', color: i === 3 && !empty ? UI.ink : '#ffffff' });
@@ -15998,15 +16400,19 @@ function renderLobby(c) {
     else type(c, label, b.x + b.w - 8, b.y + 8, { size: 'm', align: 'right', color: i === 3 ? UI.ink : '#ffffff', max: 100 });
     if (empty) { const ab = by('add' + i); if (ab) { slab(c, ab.x, ab.y, ab.w, ab.h, at === ab.id ? 'gold' : 'dark', 0.1); type(c, '+', ab.x + ab.w / 2, ab.y + ab.h / 2 - 7, { size: 'l', align: 'center', color: at === ab.id ? '#33101a' : UI.cream }); } type(c, T('PLAZA VACÍA'), b.x + b.w / 2, b.y + 146, { align: 'center', color: '#8a78c0' }); c.restore(); return; }
     for (const d of [-1, 1]) for (const what of ['char', 'skin']) { const a = by(what + i + d); if (a) drawArrow(c, a, at === a.id, SEAT_DARK[i]); }
+    const db = by('dice' + i);
+    if (db) { const hot = at === db.id; bx(c, db.x - 1, db.y - 1, 26, 26, UI.ink); bx(c, db.x, db.y, 24, 24, hot ? UI.gold : SEAT_DARK[i]); bx(c, db.x, db.y + 21, 24, 3, 'rgba(0,0,0,0.25)'); drawDie(c, db.x + 5, db.y + 4, 14, mg.roll[i] ? 1 + (mg.t >> 2) % 6 : 5); }
     const nb = by('nick' + i);
     if (nb && at === nb.id) bx(c, nb.x, nb.y, nb.w, nb.h, 'rgba(255,201,60,0.9)');
-    type(c, names[i], b.x + b.w / 2, b.y + 138, { size: 'm', align: 'center', color: nb && at === nb.id ? UI.ink : UI.cream, outline: nb && at === nb.id ? null : UI.ink, max: b.w - 16 });
+    type(c, mg.roll[i] ? ROSTER[mg.roll[i].face].name : names[i], b.x + b.w / 2, b.y + 138, { size: 'm', align: 'center', color: nb && at === nb.id ? UI.ink : UI.cream, outline: nb && at === nb.id ? null : UI.ink, max: b.w - 16 });
     bx(c, b.x + 4, b.y + 156, b.w - 8, 22, 'rgba(8,12,26,0.55)');
-    type(c, T(skinsOf(ROSTER[s.char])[s.skin].name), b.x + b.w / 2, b.y + 163, { align: 'center', color: UI.cream, max: b.w - 62 });
+    type(c, mg.roll[i] ? '?' : T(skinsOf(ROSTER[s.char])[s.skin].name), b.x + b.w / 2, b.y + 163, { align: 'center', color: UI.cream, max: b.w - 62 });
     const ping = Math.round(roomPing(i)), how = s.kind === 'bot' ? s.held ? T('LE GUARDA EL SITIO LA CPU') : T('CPU') + ' ' + T(CPU_LEVELS[mg.level]) : s.remote && !(guest && own) ? T('EN SU MÓVIL') + (ping ? '  ' + ping + ' MS' : '') : deviceName(i);
     type(c, how, b.x + b.w / 2, b.y + 189, { align: 'center', color: s.remote ? '#8df0a4' : UI.mute, max: b.w - 10 });
     c.restore();
   });
+  const ab = by('all');
+  if (ab) { const hot = at === ab.id; slab(c, ab.x + 4, ab.y, ab.w - 8, ab.h, hot ? 'gold' : 'dark', 0.1); drawDie(c, 252, ab.y + 9, 18, mg.roll.some(Boolean) ? 1 + (mg.t >> 2) % 6 : 5); drawDie(c, 274, ab.y + 13, 18, mg.roll.some(Boolean) ? 1 + (mg.t + 9 >> 2) % 6 : 3); type(c, T('TODOS'), 270, ab.y + 38, { align: 'center', color: hot ? '#33101a' : UI.cream }); type(c, T('AL AZAR'), 270, ab.y + 50, { align: 'center', color: hot ? '#33101a' : UI.mute, max: 82 }); }
   items.filter(b => ['level', 'net', 'go'].includes(b.id)).forEach(b => b.value !== undefined ? drawCupOption(c, b, at === b.id) : drawButton(c, b, at === b.id));
   if (guest) { type(c, T('ESPERANDO A QUE EMPIECE LA PARTIDA'), 424, 292, { size: 'm', align: 'center', color: UI.gold, outline: UI.ink, max: 380 }); type(c, T('ELIGE LUCHADOR Y ROPA EN TU TARJETA'), 424, 314, { align: 'center', color: UI.mute, outline: UI.ink }); }
   else if (!touchUi.active) drawHints(c, T('{0} ELEGIR     {1} CONFIRMAR     {2} ATRÁS', '↑/↓/←/→', hint(0, 'cross', 'ENTER'), hint(0, 'circle', 'ESC')), footX(), 349);
@@ -16021,15 +16427,23 @@ function drawMiniCard(c, id, x, y, w, h) {
   if (id === 1) { c.drawImage(carStrip(0, 0), 0, 0, w, h * 0.7); c.save(); c.translate(0, h * 0.62 - 80); c.scale(0.5, 0.5); loopStrip(c, carStrip(1, 0), t * 0.8, 0, 160); c.restore(); bx(c, 0, h * 0.62, w, h, CAR_TONE[0].road); for (let q = -(t * 2 % 40); q < w; q += 40) bx(c, half(q), h * 0.8, 18, 1.5, 'rgba(255,255,255,0.5)'); }
   else if (id === 4) { const k = h / 215; c.save(); c.translate(w / 2 - 320 * k, h - 352 * k); c.scale(k, k); drawCourt(c, MINI_STILL, false); c.restore(); }
   else if (id === 5) { const cv = climbArt(1, 154), hgt = CLIMB_ROW * 8; for (let q = -1; q < Math.ceil(w / 154); q++) for (let y = -hgt + t * 0.35 % hgt; y < h; y += hgt) c.drawImage(cv, q * 154 + 40, half(y), 154, hgt); }
-  else { const s = m.stage, k = h / 200; c.save(); c.translate(w / 2 - 320 * k, h - 350 * k); c.scale(k, k); drawStage(c, s, 0); c.restore(); bx(c, 0, 0, w, h, 'rgba(10,10,26,0.25)'); }
+  else if (id === 6) { const k = h / 180; c.save(); c.translate(w / 2 - 320 * k, h - 320 * k); c.scale(k, k); putWide(c, seaBack(0)); c.restore(); }
+  else { const s = m.stage, k = Math.max(h / 200, w / 620); c.save(); c.translate(w / 2 - 320 * k, h - 350 * k); c.scale(k, k); drawStage(c, s, 0); c.restore(); bx(c, 0, 0, w, h, 'rgba(10,10,26,0.25)'); }
   const seats = mg.seats.map((s, i) => i).filter(seatOn), hero = seats[Math.floor(t / 90) % seats.length] || 0, z1 = Math.min(1, h / 98);
   if (id === 0) { drawDoll(c, hero, w / 2, h + 22 * z1, z1); drawBombCake(c, w / 2, h - 69 * z1, 0.4, 0.8 * z1); }
   if (id === 1) { drawDoll(c, hero, w * 0.66, h - 5 - Math.abs(Math.sin(t / 9)) * 5 * z1, 0.7 * z1, { turn: 0.08 }); drawThing(c, 0, w - 14 - t * 1.2 % 20, h - 6, t); const e = spriteCache.auto_coche; if (e && e.ready) c.drawImage(e.canvas, -44, h - 48, 118, 42); }
   if (id === 2) { drawDoll(c, hero, w / 2, h + 10 * z1, 0.85 * z1); for (let i = 0; i < 7; i++) drawBill(c, { x: 10 + i * 53 % (w - 14), y: (t * 0.8 + i * 29) % (h + 16) - 8, bundle: i === 3, rest: false, phase: i === 3 ? 0.2 : t / 8 + i, tilt: 0, life: 99 }); }
   if (id === 3) { drawDoll(c, hero, w * 0.34, h + 10 * z1, 0.85 * z1); const u = t % 70 / 70, q = Math.abs(u * 2 - 1), X = lerp(w * 0.62, w * 0.86, q), Y = lerp(h * 0.62, h * 0.24, q), r = lerp(10, 5, q) * z1; capsule(c, X, Y, X, Y, r + 1.5, UI.ink); capsule(c, X, Y, X, Y, r, SEAT_COLOR[Math.floor(t / 70) % 4]); capsule(c, X - r * 0.3, Y - r * 0.3, X - r * 0.3, Y - r * 0.3, r * 0.3, '#ffffff'); }
   if (id === 4) { const z = h / 98, u = t % 80 / 80, q = Math.abs(u * 2 - 1), X = lerp(w * 0.44, w * 0.94, q), Y = h * 0.52 - Math.sin(q * Math.PI) * h * 0.3; drawDoll(c, hero, w * 0.27, h - 4, 0.72 * z); drawPala(c, w * 0.27 + 19 * z, h - 4 - 57 * z, 0.35 + (u < 0.14 || u > 0.94 ? 0.9 : 0), hero, 0.78 * z); drawPadelBall(c, X, Y, 4.6 * z, false); }
+  if (id > 5) drawNewCard(c, id, w, h, t, hero);
   if (id === 5) { const z = h / 98, k = Math.floor(t / 48) % 4, r = 13 + (48 - t % 48) * 0.5; [0, 1, 2].forEach(q => drawHold(c, (k + q) % 4, w * 0.5 + (q - 1) * 34 * z + 14 * z, h * 0.34, { size: 1.1 * z })); drawDoll(c, hero, w * 0.5 - 1 * z, h * 0.34 + 57 * z, 0.72 * z, { turn: -0.14 }); c.lineWidth = 4 * z; c.strokeStyle = UI.ink; c.beginPath(); c.arc(w * 0.5 + 14 * z, h * 0.34, r * z, 0, 7); c.stroke(); c.lineWidth = 2 * z; c.strokeStyle = HOLDS[(k + 1) % 4].c; c.stroke(); }
   c.restore();
+}
+function drawNewCard(c, id, w, h, t, hero) {
+  const z = h / 98, move = REDUCED_MOTION ? 0 : 1;
+  if (id === 6) { const tip = Math.sin(t / 30) * 0.06 * move; c.save(); c.translate(w / 2, h * 0.8); c.rotate(tip); drawDoll(c, hero, -26 * z, 0, 0.66 * z); const o = mg.seats.map((s, i) => i).filter(i => seatOn(i) && i !== hero)[0]; if (o !== undefined) drawDoll(c, o, 52 * z, 0, 0.66 * z); for (let k = -6; k < 7; k++) { bx(c, k * 13 * z - 0.5, -1, 13 * z + 1, 12 * z, UI.ink); bx(c, k * 13 * z, 0, 12.5 * z, 9 * z, k % 2 ? '#c98a4b' : '#b87a3f'); bx(c, k * 13 * z, 0, 12.5 * z, 2.5 * z, '#f0c184'); } c.restore(); bx(c, 0, h * 0.93, w, h * 0.1, '#0d5f9c'); }
+  if (id === 7) { const look = t % 150 > 95; bx(c, w - 20 * z, 0, 24 * z, h, UI.ink); bx(c, w - 19 * z, 0, 24 * z, h, '#c4623f'); for (let k = 0; k < h; k += 8) bx(c, w - 19 * z, k, 24 * z, 1, '#8a3d26'); drawDoll(c, hero, w * 0.28, h - 5, 0.74 * z, { turn: look ? 0 : 0.12 }); if (!look) for (let k = 0; k < 3; k++) bx(c, w * 0.28 - (38 + k * 9) * z, h - (24 + k * 16) * z, 16 * z, 1.5, '#ffffff'); capsule(c, w * 0.72, h * 0.32, w * 0.72, h * 0.32, 15 * z, UI.ink); capsule(c, w * 0.72, h * 0.32, w * 0.72, h * 0.32, 13 * z, look ? '#ff5a55' : '#6fdc8c'); type(c, look ? '!' : '→', w * 0.72, h * 0.32 - 5, { size: 'l', align: 'center', color: look ? '#ffffff' : UI.ink }); }
+  if (id === 8) { const x = w * 0.6; drawDoll(c, hero, w * 0.22, h - 4, 0.74 * z); c.save(); c.translate(x, h); c.scale(z, z); for (let k = 0; k < 3; k++) drawBox(c, [0, 4, 1][k], -k * 20, [70, 62, 56][k], k, hero); const X = Math.sin(t / 26) * 34 * move; bx(c, X - 1, -110, 2, 24, UI.ink); drawBox(c, X, -68, 56, 3, hero); c.restore(); }
 }
 const MINI_STILL = { hr: 0, t: 0, wt: 0, pl: 0 };
 const climbSpot = i => { const S = mg.S, p = S.p[i], lane = climbLane(S, i); return { x: lane.x + p.vx * CLIMB_COL, y: CLIMB_HAND - (p.sc - p.y) * CLIMB_ROW }; };
@@ -16037,19 +16451,19 @@ function renderPick(c) {
   const items = partyItems(), at = mg.focus.pick, guest = isGuest(), cards = MINIS.map((m, i) => ({ id: 'mini' + i, mini: i, ...miniBox(i) }));
   partyBack2(c, T('ELIGE MINIJUEGO'));
   cards.forEach((b, i) => {
-    const m = MINIS[b.mini], on = at === b.id && !guest, k = uiEnter(i, 11), y = b.y - (on ? 2 : 0), art = b.h - 41;
+    const m = MINIS[b.mini], on = at === b.id && !guest, k = uiEnter(i, 11), y = b.y - (on ? 2 : 0), art = b.h - 23;
     c.save(); c.globalAlpha = k; c.translate(0, half((1 - k) * 50));
     frame2(c, b.x, y, b.w, b.h, on ? UI.gold : m.color, on ? 2.5 : 1.5);
     bx(c, b.x, y, b.w, b.h, '#141c33');
     drawMiniCard(c, b.mini, b.x, y, b.w, art);
     bx(c, b.x, y + art, b.w, 2, on ? UI.gold : m.color);
-    type(c, T(m.name), b.x + 9, y + art + 7, { size: 'l', color: on ? UI.gold : UI.cream, max: b.w - 18 });
-    let x = b.x + 9;
-    for (const t of m.moves ? ['←', '→', '●'] : ['●']) { if (t === '●') { capsule(c, x + 6, y + b.h - 9, x + 6, y + b.h - 9, 6.5, UI.ink); capsule(c, x + 6, y + b.h - 9, x + 6, y + b.h - 9, 5, m.color); x += 15; } else { bx(c, x, y + b.h - 15, 13, 12, UI.ink); bx(c, x + 1, y + b.h - 14, 11, 9, '#e8edf8'); type(c, t, x + 6.5, y + b.h - 13, { align: 'center', color: UI.ink }); x += 15; } }
-    type(c, T(m.hint), x + 3, y + b.h - 12.5, { color: UI.mute, max: b.w - (x - b.x) - 8 });
+    const keysW = m.moves ? 45 : 15;
+    type(c, T(m.name), b.x + 8, y + art + 6.5, { size: 'l', color: on ? UI.gold : UI.cream, max: b.w - 18 - keysW });
+    let x = b.x + b.w - 4 - keysW;
+    for (const t of m.moves ? ['←', '→', '●'] : ['●']) { if (t === '●') { capsule(c, x + 6, y + b.h - 10.5, x + 6, y + b.h - 10.5, 6.5, UI.ink); capsule(c, x + 6, y + b.h - 10.5, x + 6, y + b.h - 10.5, 5, m.color); x += 15; } else { bx(c, x, y + b.h - 16.5, 13, 12, UI.ink); bx(c, x + 1, y + b.h - 15.5, 11, 9, '#e8edf8'); type(c, t, x + 6.5, y + b.h - 14.5, { align: 'center', color: UI.ink }); x += 15; } }
     c.restore();
   });
-  items.filter(b => b.id === 'fiesta').forEach(b => drawButton(c, b, at === b.id));
+  items.filter(b => b.mini === undefined).forEach(b => drawButton(c, b, at === b.id));
   if (guest) type(c, T('EL ANFITRIÓN ESTÁ ELIGIENDO'), 320, 284, { size: 'l', align: 'center', color: UI.gold, outline: UI.ink });
   else type(c, T('PUNTOS POR PUESTO: {0}', MINI_POINTS.slice(0, Math.max(2, seatCount())).join(' · ')), 320, 326, { align: 'center', color: UI.mute });
 }
@@ -16061,7 +16475,7 @@ function wrapType(c, text, x, y, max, color, size = 's', step = 12) {
 }
 function renderIntro(c) {
   const m = MINIS[mg.game], items = partyItems(), k = uiEnter(0, 14), hr = Math.floor(mg.gid % 3);
-  if (m.id === 'car') { c.drawImage(carStrip(0, hr), 0, 0, 640, 200); loopStrip(c, carStrip(1, hr), game.tick, 40, 160); bx(c, 0, 200, 640, 160, CAR_TONE[hr].road); } else if (m.id === 'padel') drawCourt(c, { ...MINI_STILL, hr }, false); else if (m.id === 'climb') putWide(c, climbHall()); else drawStage(c, m.stage, hr);
+  if (m.id === 'car') { c.drawImage(carStrip(0, hr), 0, 0, 640, 200); loopStrip(c, carStrip(1, hr), game.tick, 40, 160); bx(c, 0, 200, 640, 160, CAR_TONE[hr].road); } else if (m.id === 'padel') drawCourt(c, { ...MINI_STILL, hr }, false); else if (m.id === 'climb') putWide(c, climbHall()); else if (m.id === 'raft') putWide(c, seaBack(hr)); else drawStage(c, m.stage, hr);
   veil(c, 'page', pageVeil);
   drawHeader(c, mg.fiesta ? T('FIESTA') + '  ' + (mg.step + 1) + '/' + mg.queue.length : T('MINIJUEGOS'));
   frame2(c, 24, 66, 214, 160, m.color, 2);
@@ -16108,6 +16522,8 @@ function renderResult(c) {
     const p = mg.points[i], extra = !last && mg.rank[i] ? '  (+' + MINI_POINTS[mg.rank[i] - 1] + ')' : '';
     if (last || mg.fiesta) type(c, T(p === 1 ? '1 PUNTO' : '{0} PUNTOS', p) + extra, x, 281, { align: 'center', color: UI.gold, outline: UI.ink });
     else if (MINIS[mg.game].id === 'padel' && mg.S) type(c, T(mg.S.p[i].sc === 1 ? '1 PUNTO' : '{0} PUNTOS', mg.S.p[i].sc), x, 281, { align: 'center', color: '#eaff7a', outline: UI.ink });
+    else if (MINIS[mg.game].id === 'tower' && mg.S) type(c, T('{0} CAJAS', mg.S.p[i].sc), x, 281, { align: 'center', color: '#f8d197', outline: UI.ink });
+    else if (MINIS[mg.game].id === 'statue' && mg.S) type(c, mg.S.p[i].ko ? (mg.S.p[i].ko / 60).toFixed(1) + ' s' : Math.round(clamp((mg.S.p[i].x - STATUE.from) / (STATUE.goal - STATUE.from), 0, 1) * 100) + ' %', x, 281, { align: 'center', color: '#ffd0a8', outline: UI.ink });
     else if (MINIS[mg.game].id === 'climb' && mg.S) type(c, mg.S.p[i].sc >= CLIMB_TOP ? (mg.S.p[i].ko / 60).toFixed(1) + ' s' : mg.S.p[i].sc + ' m', x, 281, { align: 'center', color: '#b5fff4', outline: UI.ink });
     else if (MINIS[mg.game].id === 'cash' && mg.S) type(c, T('{0} BILLETES', mg.S.p[i].sc), x, 281, { align: 'center', color: '#a8f0b4', outline: UI.ink });
   });
