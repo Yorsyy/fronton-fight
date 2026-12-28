@@ -209,6 +209,7 @@
   10G. AMIGOS ........... lista de amigos, invitaciones y entrar en su sala
   10H. TARJETAS ......... fondos de la ficha de cada jugador
   10I. LA PLAZA ......... donde se juntan los de la sala antes de jugar
+  10J. EL REFUGIO ....... búnker propio: luz, gráficas, gimnasio, ducha y estilos
   11. BUCLE ............. requestAnimationFrame + timestep fijo
   12. SPRITE_DATA ....... imágenes incrustadas (segundo <script>, al final)
                           y STAGE_DATA, los fondos de los escenarios
@@ -234,6 +235,95 @@ let BLOOD_FX = true;
 const LANGUAGES = [{ id: 'es', name: 'ESPAÑOL' }, { id: 'en', name: 'ENGLISH' }, { id: 'hu', name: 'MAGYAR' }];
 const TEXTS = {
   en: {
+    'REFUGIO': 'HIDEOUT',
+    'SALA DE MÁQUINAS': 'MACHINE ROOM',
+    'SALÓN': 'LIVING ROOM',
+    'BAÑO': 'BATHROOM',
+    'BOMBILLAS': 'LIGHT BULBS',
+    'FLUORESCENTES': 'TUBE LIGHTS',
+    'FOCOS LED': 'LED SPOTLIGHTS',
+    'NEONES RGB': 'RGB NEONS',
+    'ORDENADOR MINERO': 'MINING PC',
+    'RIG DE 3 GRÁFICAS': '3-GPU RIG',
+    'RIG DE 6 GRÁFICAS': '6-GPU RIG',
+    'RIG DE 9 GRÁFICAS': '9-GPU RIG',
+    'GRANJA DE 12 GRÁFICAS': '12-GPU FARM',
+    'BANCO DE PESAS': 'WEIGHT BENCH',
+    'CINTA DE CORRER': 'TREADMILL',
+    'BARRA DE DOMINADAS': 'PULL-UP BAR',
+    'SACO DE BOXEO': 'PUNCHING BAG',
+    'BAÑO CON DUCHA': 'BATHROOM WITH SHOWER',
+    'PLANTAS': 'PLANTS',
+    'SOFÁ': 'SOFA',
+    'RECREATIVA': 'ARCADE',
+    'ACUARIO': 'AQUARIUM',
+    'HORMIGÓN': 'CONCRETE',
+    'BALDOSA': 'TILE',
+    'MADERA': 'WOOD',
+    'AJEDREZ': 'CHECKERBOARD',
+    'MÁRMOL': 'MARBLE',
+    'ÓNICE Y ORO': 'ONYX AND GOLD',
+    'PINTADA': 'PAINTED',
+    'LADRILLO': 'BRICK',
+    'NOGAL': 'WALNUT',
+    'MÁRMOL Y LATÓN': 'MARBLE AND BRASS',
+    'CÁLIDA': 'WARM',
+    'BLANCA': 'WHITE',
+    'AZUL': 'BLUE',
+    'VERDE': 'GREEN',
+    'MORADA': 'PURPLE',
+    'ARCOÍRIS': 'RAINBOW',
+    'PESAS': 'WEIGHTS',
+    'CINTA': 'TREADMILL',
+    'DOMINADAS': 'PULL-UPS',
+    'SACO': 'PUNCHING BAG',
+    'PULSA CUANDO LA MARCA ESTÉ EN LO VERDE. 8 REPETICIONES': 'PRESS WHEN THE MARK IS IN THE GREEN. 8 REPS',
+    'PULSA SIN PARAR PARA MANTENER EL RITMO EN LO VERDE': 'KEEP TAPPING TO HOLD YOUR PACE IN THE GREEN',
+    'MANTÉN PARA SUBIR Y SUELTA EN LO VERDE. 6 REPETICIONES': 'HOLD TO GO UP AND RELEASE IN THE GREEN. 6 REPS',
+    'PULSA CUANDO EL ARO TOQUE EL CÍRCULO. 12 GOLPES': 'PRESS WHEN THE RING TOUCHES THE CIRCLE. 12 HITS',
+    'ANTES: {0}': 'FIRST: {0}',
+    'PRIMERO, LA LUZ': 'LIGHT COMES FIRST',
+    'TE FALTAN {0} MONEDAS': 'YOU NEED {0} MORE COINS',
+    '¡{0}!': '{0}!',
+    'AÚN NO HAY NADA. VUELVE EN {0} MIN': 'NOTHING YET. COME BACK IN {0} MIN',
+    'MAÑANA MÁS. ESTE YA LO HAS HECHO HOY': 'MORE TOMORROW. YOU\'VE DONE THIS ONE TODAY',
+    'NO TE HACE FALTA: ESTÁS LIMPIO': 'NO NEED: YOU\'RE CLEAN',
+    '¡COMO NUEVO!': 'GOOD AS NEW!',
+    '¡COMO NUEVO! LA PAGA DE LA DUCHA ES UNA AL DÍA': 'GOOD AS NEW! THE SHOWER PAYS ONCE A DAY',
+    'RECOGER': 'COLLECT',
+    'DUCHARSE': 'TAKE A SHOWER',
+    'LUZ': 'LIGHT',
+    'LUCES': 'LIGHTS',
+    'GRÁFICAS': 'GPUS',
+    'SUELO': 'FLOOR',
+    'PARED': 'WALL',
+    'COLOR': 'COLOUR',
+    'PERSONAJE': 'CHARACTER',
+    'MEJORAS': 'UPGRADES',
+    'CERRAR': 'CLOSE',
+    'ABRIR {0}': 'OPEN {0}',
+    'MONTAR {0}': 'BUILD {0}',
+    '¡BESTIAL!': 'BEAST MODE!',
+    '¡BUEN TRABAJO!': 'GOOD JOB!',
+    'ALGO ES ALGO': 'BETTER THAN NOTHING',
+    'MAÑANA PUEDES REPETIR': 'YOU CAN GO AGAIN TOMORROW',
+    'ESTÁS CHORREANDO: ¡A LA DUCHA!': 'YOU\'RE DRIPPING: HIT THE SHOWER!',
+    '¡PREPÁRATE!': 'GET READY!',
+    'SIN MONTAR': 'NOT BUILT',
+    '{0}/HORA': '{0}/HOUR',
+    'AL DÍA': 'A DAY',
+    'AL MÁXIMO': 'MAXED OUT',
+    'DECORACIÓN': 'DECORATION',
+    'LA CAJA DE LAS GRÁFICAS SE LLENA EN {0} HORAS: PASA A RECOGER': 'THE GPU BOX FILLS UP IN {0} HOURS: COME AND COLLECT',
+    'EL COLOR DE TUS LUCES': 'THE COLOUR OF YOUR LIGHTS',
+    'NECESITAS FOCOS LED O NEONES': 'YOU NEED LED SPOTLIGHTS OR NEONS',
+    'TOCA UNO PARA VERLO PUESTO ANTES DE COMPRARLO': 'TAP ONE TO SEE IT IN PLACE BEFORE BUYING',
+    'ENTRENAR': 'TRAIN',
+    'HECHO POR HOY': 'DONE FOR TODAY',
+    '¡CAJA LLENA!': 'BOX FULL!',
+    'ESTÁ TODO A OSCURAS. ACÉRCATE AL GENERADOR': 'IT\'S PITCH DARK. GO TO THE GENERATOR',
+    'ESTÁS SUDANDO. DÚCHATE Y GANA {0}': 'YOU\'RE SWEATING. SHOWER AND EARN {0}',
+    'WASD O FLECHAS PARA ANDAR  ·  F PARA USAR': 'WASD OR ARROWS TO WALK  ·  F TO USE',
     'IR A LA PLAZA': 'GO TO THE PLAZA',
     'VOLVER A LA PLAZA': 'BACK TO THE PLAZA',
     'MINIJUEGO': 'MINIGAME',
@@ -1256,6 +1346,95 @@ const TEXTS = {
     'SALIR AL MENÚ': 'EXIT TO MENU'
   },
   hu: {
+    'REFUGIO': 'BÚVÓHELY',
+    'SALA DE MÁQUINAS': 'GÉPTEREM',
+    'SALÓN': 'NAPPALI',
+    'BAÑO': 'FÜRDŐ',
+    'BOMBILLAS': 'IZZÓK',
+    'FLUORESCENTES': 'FÉNYCSÖVEK',
+    'FOCOS LED': 'LED SPOTOK',
+    'NEONES RGB': 'RGB NEONOK',
+    'ORDENADOR MINERO': 'BÁNYÁSZGÉP',
+    'RIG DE 3 GRÁFICAS': '3 KÁRTYÁS RIG',
+    'RIG DE 6 GRÁFICAS': '6 KÁRTYÁS RIG',
+    'RIG DE 9 GRÁFICAS': '9 KÁRTYÁS RIG',
+    'GRANJA DE 12 GRÁFICAS': '12 KÁRTYÁS FARM',
+    'BANCO DE PESAS': 'FEKVENYOMÓ PAD',
+    'CINTA DE CORRER': 'FUTÓPAD',
+    'BARRA DE DOMINADAS': 'HÚZÓDZKODÓ RÚD',
+    'SACO DE BOXEO': 'BOKSZZSÁK',
+    'BAÑO CON DUCHA': 'ZUHANYZÓS FÜRDŐ',
+    'PLANTAS': 'NÖVÉNYEK',
+    'SOFÁ': 'KANAPÉ',
+    'RECREATIVA': 'JÁTÉKGÉP',
+    'ACUARIO': 'AKVÁRIUM',
+    'HORMIGÓN': 'BETON',
+    'BALDOSA': 'CSEMPE',
+    'MADERA': 'FA',
+    'AJEDREZ': 'SAKKTÁBLA',
+    'MÁRMOL': 'MÁRVÁNY',
+    'ÓNICE Y ORO': 'ÓNIX ÉS ARANY',
+    'PINTADA': 'FESTETT',
+    'LADRILLO': 'TÉGLA',
+    'NOGAL': 'DIÓFA',
+    'MÁRMOL Y LATÓN': 'MÁRVÁNY ÉS RÉZ',
+    'CÁLIDA': 'MELEG',
+    'BLANCA': 'FEHÉR',
+    'AZUL': 'KÉK',
+    'VERDE': 'ZÖLD',
+    'MORADA': 'LILA',
+    'ARCOÍRIS': 'SZIVÁRVÁNY',
+    'PESAS': 'SÚLYZÓ',
+    'CINTA': 'FUTÓPAD',
+    'DOMINADAS': 'HÚZÓDZKODÁS',
+    'SACO': 'BOKSZZSÁK',
+    'PULSA CUANDO LA MARCA ESTÉ EN LO VERDE. 8 REPETICIONES': 'NYOMD, AMIKOR A JEL A ZÖLDBEN VAN. 8 ISMÉTLÉS',
+    'PULSA SIN PARAR PARA MANTENER EL RITMO EN LO VERDE': 'NYOMKODD, HOGY A TEMPÓ A ZÖLDBEN MARADJON',
+    'MANTÉN PARA SUBIR Y SUELTA EN LO VERDE. 6 REPETICIONES': 'TARTSD NYOMVA, ÉS A ZÖLDBEN ENGEDD EL. 6 ISMÉTLÉS',
+    'PULSA CUANDO EL ARO TOQUE EL CÍRCULO. 12 GOLPES': 'NYOMD, AMIKOR A GYŰRŰ ELÉRI A KÖRT. 12 ÜTÉS',
+    'ANTES: {0}': 'ELŐBB: {0}',
+    'PRIMERO, LA LUZ': 'ELŐBB A VILÁGÍTÁS',
+    'TE FALTAN {0} MONEDAS': 'MÉG {0} ÉRME KELL',
+    '¡{0}!': '{0}!',
+    'AÚN NO HAY NADA. VUELVE EN {0} MIN': 'MÉG NINCS SEMMI. GYERE VISSZA {0} PERC MÚLVA',
+    'MAÑANA MÁS. ESTE YA LO HAS HECHO HOY': 'HOLNAP FOLYTATJUK. EZ MÁRA MEGVOLT',
+    'NO TE HACE FALTA: ESTÁS LIMPIO': 'NEM KELL: TISZTA VAGY',
+    '¡COMO NUEVO!': 'MINT ÚJKORODBAN!',
+    '¡COMO NUEVO! LA PAGA DE LA DUCHA ES UNA AL DÍA': 'MINT ÚJKORODBAN! A ZUHANY NAPONTA EGYSZER FIZET',
+    'RECOGER': 'BEGYŰJTÉS',
+    'DUCHARSE': 'ZUHANYZÁS',
+    'LUZ': 'FÉNY',
+    'LUCES': 'FÉNYEK',
+    'GRÁFICAS': 'KÁRTYÁK',
+    'SUELO': 'PADLÓ',
+    'PARED': 'FAL',
+    'COLOR': 'SZÍN',
+    'PERSONAJE': 'KARAKTER',
+    'MEJORAS': 'FEJLESZTÉS',
+    'CERRAR': 'BEZÁRÁS',
+    'ABRIR {0}': 'NYITÁS: {0}',
+    'MONTAR {0}': 'ÉPÍTÉS: {0}',
+    '¡BESTIAL!': 'BRUTÁLIS!',
+    '¡BUEN TRABAJO!': 'SZÉP MUNKA!',
+    'ALGO ES ALGO': 'TÖBB, MINT A SEMMI',
+    'MAÑANA PUEDES REPETIR': 'HOLNAP ÚJRA MEHET',
+    'ESTÁS CHORREANDO: ¡A LA DUCHA!': 'CSUROM VÍZ VAGY: IRÁNY A ZUHANY!',
+    '¡PREPÁRATE!': 'KÉSZÜLJ!',
+    'SIN MONTAR': 'NINCS KÉSZ',
+    '{0}/HORA': '{0}/ÓRA',
+    'AL DÍA': 'NAPONTA',
+    'AL MÁXIMO': 'MAXIMUMON',
+    'DECORACIÓN': 'DEKORÁCIÓ',
+    'LA CAJA DE LAS GRÁFICAS SE LLENA EN {0} HORAS: PASA A RECOGER': 'A KÁRTYÁK KASSZÁJA {0} ÓRA ALATT TELIK MEG: ÜRÍTSD KI',
+    'EL COLOR DE TUS LUCES': 'A FÉNYEID SZÍNE',
+    'NECESITAS FOCOS LED O NEONES': 'LED SPOT VAGY NEON KELL HOZZÁ',
+    'TOCA UNO PARA VERLO PUESTO ANTES DE COMPRARLO': 'ÉRINTS MEG EGYET, ÉS NÉZD MEG VÁSÁRLÁS ELŐTT',
+    'ENTRENAR': 'EDZÉS',
+    'HECHO POR HOY': 'MÁRA KÉSZ',
+    '¡CAJA LLENA!': 'TELE A KASSZA!',
+    'ESTÁ TODO A OSCURAS. ACÉRCATE AL GENERADOR': 'KOROMSÖTÉT VAN. MENJ A GENERÁTORHOZ',
+    'ESTÁS SUDANDO. DÚCHATE Y GANA {0}': 'IZZADSZ. ZUHANYOZZ LE {0} ÉRMÉÉRT',
+    'WASD O FLECHAS PARA ANDAR  ·  F PARA USAR': 'WASD VAGY NYILAK: SÉTA  ·  F: HASZNÁLAT',
     'IR A LA PLAZA': 'IRÁNY A TÉR',
     'VOLVER A LA PLAZA': 'VISSZA A TÉRRE',
     'MINIJUEGO': 'MINIJÁTÉK',
@@ -6776,7 +6955,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 54,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 55,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -11747,6 +11926,7 @@ function listenGame() {
   if (game.screen === 'party') { /* su música la lleva listenParty */ }
   else if (game.screen === 'pad') setMusic(null);
   else if (['menu', 'shop', 'wheel'].includes(game.screen)) setMusic('menu');
+  else if (game.screen === 'den') setMusic('select', 0.7);
   else if (game.screen === 'victory') setMusic(game.victoryFrame > 215 ? 'victory' : null, game.victoryFrame > 215 ? 0.4 : 0.3);      // primero, la fanfarria
   else if (cupCrowned()) setMusic(cup.anim.t >= cup.anim.total ? 'victory' : null, 0.4);
   else if (playing) setMusic(last && m.phaseFrame > 40 ? null : STAGES[m.stage].id, last ? 1.6 : 0.9);
@@ -11786,7 +11966,7 @@ function goToSelect() {
 }
 
 // page: 'home' (principal) | 'play' (modo y rondas) | 'controls' | 'sound' | 'language'
-const HOME_ROWS = ['play', 'practice', 'cup', 'party', 'controls', 'sound', 'language', 'shop', 'account', 'daily', 'pals', 'spin'];
+const HOME_ROWS = ['play', 'practice', 'cup', 'party', 'controls', 'sound', 'language', 'shop', 'account', 'daily', 'pals', 'den', 'spin'];
 function setMenuPage(page) {
   const from = game.menu.page;                       // al volver, el foco queda donde estaba
   game.menu.page = page;
@@ -11821,9 +12001,9 @@ function menuRows() {
   if (menu.page === 'home') return [
     ['play', 'JUGAR', () => setMenuPage('play'), 'fist'], ['practice', 'PRÁCTICA', openPractice, 'retry'], ['cup', 'TORNEO', openCup, 'cup'], ['party', 'MINIJUEGOS', openMinis, 'party'],
     ['controls', 'CONTROLES', () => setMenuPage('controls'), 'pad'], ['sound', 'SONIDO', () => setMenuPage('sound'), 'sound'], ['language', 'IDIOMA', () => setMenuPage('language'), 'globe'],
-    ['shop', 'TIENDA', openShop, 'coin'], ['account', 'CUENTA', openAccount, 'user'], ['daily', 'DIARIO', claimDaily, 'gift'], ['pals', 'AMIGOS', openPals, 'pals'], ['spin', 'RULETA', openWheel, 'wheel']
+    ['shop', 'TIENDA', openShop, 'coin'], ['account', 'CUENTA', openAccount, 'user'], ['daily', 'DIARIO', claimDaily, 'gift'], ['pals', 'AMIGOS', openPals, 'pals'], ['den', 'REFUGIO', openDen, 'den'], ['spin', 'RULETA', openWheel, 'wheel']
   ].map(([key, label, click, icon], i) => key === 'spin' ? single(key, T(label) + '  ' + (spinLeft() ? spinClock() : T('¡GIRA!')), 316, click, { x: 456, w: 172, h: 32, icon, size: 'm', primary: !spinLeft() })
-    : i > 6 ? single(key, key === 'pals' ? palsLabel() : key === 'daily' ? T(!clock.at ? 'SIN CONEXIÓN' : dailyReady() ? 'DIARIO: +{0}' : 'HASTA MAÑANA', DAILY) : key === 'account' && prog.data.look.nm ? prog.data.look.nm : T(label) + (key === 'shop' ? '  ' + coins() : ''), 42 + (i - 7) * 34, click, { x: 484, w: 144, h: 29, icon, size: 'm', primary: key === 'daily' && dailyReady() || key === 'pals' && palAsks().length > 0 })
+    : i > 6 ? single(key, key === 'pals' ? palsLabel() : key === 'daily' ? T(!clock.at ? 'SIN CONEXIÓN' : dailyReady() ? 'DIARIO: +{0}' : 'HASTA MAÑANA', DAILY) : key === 'account' && prog.data.look.nm ? prog.data.look.nm : T(label) + (key === 'shop' ? '  ' + coins() : ''), 42 + (i - 7) * 34, click, { x: 484, w: 144, h: 29, icon, size: 'm', primary: key === 'daily' && dailyReady() || key === 'den' && mineMinutes() >= DEN.box * 60 || key === 'pals' && palAsks().length > 0 })
     : single(key, T(label), 134 + i * 28.75, click, { primary: !i, icon, h: 26, size: 'l' }));
   if (menu.page === 'sound') {
     const levels = (bus, label, y) => { const cell = { x: x0, y, w: 592, h: 56, slider: bus, label, click() {} }; return { key: bus, y, cells: [cell], move() {}, cell }; };
@@ -12298,7 +12478,7 @@ function update() {
   game.tick++;
   watchParty();
   stepToasts();
-  if (['menu', 'wheel'].includes(game.screen)) watchClock();
+  if (['menu', 'wheel', 'den'].includes(game.screen)) watchClock();
   if (net.panel) {                                   // panel abierto: el juego espera detrás
     keys.pressed.clear();
     pointer.moved = pointer.clicked = false;
@@ -12314,6 +12494,7 @@ function update() {
   else if (game.screen === 'party') updateParty();
   else if (game.screen === 'shop') updateShop();
   else if (game.screen === 'wheel') updateWheel();
+  else if (game.screen === 'den') updateDen();
   else if (game.paused && game.pausePage && anyPressed('Escape')) { game.pausePage = ''; game.focus = 0; }      // de una página de la pausa se vuelve a la pausa
   else if (anyPressed('Escape', 'KeyP')) setPaused(!game.paused);
   else if (game.paused) updateDialog();
@@ -14072,6 +14253,7 @@ function icon(c, name, x, y, color = UI.cream, zoom = 1) {
   if (name === 'party') { drawPartyIcon(c, x, y, zoom); return; }
   if (name === 'coin') { coin(c, x, y, 16 * zoom); return; }
   if (name === 'wheel') { ['#2f7bff', '#e5273c', '#ff9a1f', '#8a4be0', '#2f7bff', '#e5273c', '#ff9a1f', '#8a4be0'].forEach((col, i) => { c.fillStyle = col; c.beginPath(); c.moveTo(x + 8, y + 8); c.arc(x + 8, y + 8, 8, i * Math.PI / 4, (i + 1) * Math.PI / 4); c.fill(); }); c.fillStyle = '#fff4dc'; c.fillRect(x + 6.5, y + 6.5, 3, 3); return; }
+  if (name === 'den') { c.fillStyle = color; for (let k = 0; k < 7; k++) c.fillRect(x + 7 - k, y + 1 + k, 2 + k * 2, 1); c.fillRect(x + 2, y + 8, 12, 7); c.fillStyle = 'rgba(0,0,0,0.45)'; c.fillRect(x + 6, y + 10, 4, 5); return; }
   if (name === 'gift') { c.fillStyle = color; c.fillRect(x + 1, y + 5, 14, 4); c.fillRect(x + 2, y + 10, 12, 6); c.fillRect(x + 3, y + 1, 4, 3); c.fillRect(x + 9, y + 1, 4, 3); c.fillStyle = 'rgba(0,0,0,0.35)'; c.fillRect(x + 7, y + 4, 2, 12); return; }
   if (name === 'pals') { [[11.5, 5, 0.75], [5.5, 5.5, 1]].forEach(([px, py, k], n) => { c.fillStyle = n ? color : shade(color, -0.35); capsule(c, x + px, y + py, x + px, y + py, 3.2 * k, c.fillStyle); c.fillStyle = n ? color : shade(color, -0.35); c.fillRect(x + px - 4.5 * k, y + 10, 9 * k, 5); }); return; }
   if (name === 'user' && drawFace(c, myFace(), x, y, 16 * zoom)) return;
@@ -14759,6 +14941,7 @@ function render() {
   else if (game.screen === 'party') renderParty(ctx);
   else if (game.screen === 'shop') renderShop(ctx);
   else if (game.screen === 'wheel') renderWheel(ctx);
+  else if (game.screen === 'den') renderDen(ctx);
   else {
     renderWorld(ctx, m);
     drawHud(ctx, m);
@@ -21726,6 +21909,7 @@ function nightEvent(e, at, col) {
      sets ..... listas sin repetidos: personajes con los que se ha ganado y minijuegos jugados
      own ...... compras: { artículo: lo que costó }
      look ..... lo que se lleva puesto: { au: aura, da: baile, ti: título, ca: tarjeta, nm: nombre de usuario, av: foto, at: cuándo }
+     room ..... aspecto del refugio (sección 10J)
      spin ..... última tirada de la ruleta en la versión 48 (ahora va en dev: sp, y day para la diaria)
    Las monedas no se guardan como un número: salen de restar las compras a lo ganado. Así, si
    se juega en dos móviles, juntar las dos partidas nunca duplica ni pierde nada.
@@ -21820,7 +22004,7 @@ const GOALS = [
 const PAY = { cpu: [6, 10, 16, 25], net: 15, lose: 5, local: 6, mini: [12, 8, 5, 4], cupPlayer: 20, party: [10, 3] };      // combates: por asalto necesario
 const PROFILE_KEY = 'friends-combat-profile', USER_KEY = 'friends-combat-user';
 const newId = () => Math.random().toString(36).slice(2, 10);
-const blankProfile = () => ({ v: 1, dev: {}, sets: { chars: [], minis: [] }, own: {}, look: { au: '', da: '', ti: '', ca: '', nm: '', av: '', at: 0 }, spin: 0 });
+const blankProfile = () => ({ v: 1, dev: {}, sets: { chars: [], minis: [] }, own: {}, look: { au: '', da: '', ti: '', ca: '', nm: '', av: '', at: 0 }, room: blankRoom(), spin: 0 });
 
 /* Lo que llega de fuera (la nube o el almacén del navegador) no se da por bueno. Lo que no se
    conoce, si tiene buena forma, se conserva: puede ser de una versión más nueva. */
@@ -21837,6 +22021,7 @@ function cleanProfile(raw) {
   p.look.nm = cleanNick(typeof look.nm === 'string' ? look.nm : '').trim();
   p.look.av = typeof look.av === 'string' && goodKey(look.av) ? look.av : '';
   p.look.at = typeof look.at === 'number' && look.at > 0 && look.at < 1e14 ? look.at : 0;
+  p.room = cleanRoom2(r.room);
   p.spin = typeof r.spin === 'number' && r.spin > 0 && r.spin < 1e14 ? Math.floor(r.spin) : 0;
   return p;
 }
@@ -21847,6 +22032,7 @@ function joinProfiles(a, b) {
   for (const k of ['chars', 'minis']) p.sets[k] = [...new Set([...p.sets[k], ...q.sets[k]])].sort();
   top(p.own, q.own);
   if (q.look.at > p.look.at) p.look = q.look;
+  if (q.room.at > p.room.at) p.room = q.room;
   p.spin = Math.max(p.spin, q.spin);
   return p;
 }
@@ -23513,9 +23699,10 @@ function initPlazaTouch() {
   const paint = () => { const q = [...plaza.sticks.values()].find(q => q.moved); knob.hidden = !q; if (q) { knob.style.left = q.x0 + 'px'; knob.style.top = q.y0 + 'px'; knob.firstChild.style.transform = 'translate(' + q.vx * 30 + 'px,' + -q.vd * 30 + 'px)'; } };
   window.addEventListener('pointerdown', e => {
     plaza.finger = e.pointerType === 'touch';
-    if (!plazaLive() || !plaza.finger || e.target.closest && e.target.closest('#pt, #net, #invite, #rotate, button')) return;
-    const p = at(e), over = b => p.x >= b.x && p.x < b.x + b.w && p.y >= b.y && p.y < b.y + b.h, seats = localSeats();
-    if (over(selectBackButton) || plazaItems().some(over) || !seats.length) return;
+    if (!plazaLive() && !denLive() || !plaza.finger || e.target.closest && e.target.closest('#pt, #net, #invite, #rotate, button')) return;
+    const p = at(e), over = b => p.x >= b.x && p.x < b.x + b.w && p.y >= b.y && p.y < b.y + b.h, seats = denLive() ? [0] : localSeats();
+    if (denLive()) { if (den.ex) { if (!over(selectBackButton)) { den.tapped = den.hold = true; plaza.sticks.clear(); } return; } if (den.panel || den.wash) return; }
+    if (over(selectBackButton) || (denLive() ? denItems() : plazaItems()).some(over) || !seats.length) return;
     const seat = seats.length < 2 ? seats[0] : seats[Math.min(seats.length - 1, Math.floor(e.clientX / innerWidth * seats.length))];
     plaza.sticks.set(e.pointerId, { seat, x0: e.clientX, y0: e.clientY, vx: 0, vd: 0, moved: false, t: performance.now() });
   });
@@ -23533,16 +23720,18 @@ function initPlazaTouch() {
     const q = plaza.sticks.get(e.pointerId);
     if (!q) return;
     plaza.sticks.delete(e.pointerId); paint();
+    if (up && !q.moved && performance.now() - q.t < 350 && denLive()) { const p = at(e); denGo(p.x, p.y); return; }
     if (!up || q.moved || performance.now() - q.t > 350 || !plazaLive()) return;
     const p = at(e), w = plaza.walk[q.seat];
     if (localSeats().length < 2) plazaGo(q.seat, p.x, p.y); else if (!w.h) hopWalker(w, q.seat);
   };
+  for (const type of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(type, () => { den.hold = false; });
   window.addEventListener('pointerup', drop(true)); window.addEventListener('pointercancel', drop(false));
   const row = plaza.pad.el = document.createElement('div'); row.id = 'pzb'; row.hidden = true; document.body.append(row);
 }
 function syncPlazaTouch() {                                 // SALTAR y BAILAR, solo con una persona en el móvil
   const pad = plaza.pad, list = plazaLive() && touchUi.capable && touchUi.mode !== 'off' ? touchSeats() : [], on = list.length === 1 && touchPlay(), state = on ? list[0] + '/' + language : '';
-  if (!plazaLive() && plaza.sticks.size) { plaza.sticks.clear(); $('pz').hidden = true; }
+  if (!plazaLive() && !(denLive() && !den.panel && !den.ex && !den.wash) && plaza.sticks.size) { plaza.sticks.clear(); $('pz').hidden = true; }
   if (state === pad.shown) return;
   pad.shown = state; pad.el.hidden = !on;
   if (!on) return;
@@ -23718,6 +23907,754 @@ function renderPlaza(c) {
   else type(c, T('TÚ DECIDES A QUÉ SE JUEGA'), 334, 48, { align: 'center', color: UI.cream, outline: UI.ink, max: 300 });
   if (!touchUi.active && plaza.t < 900) type(c, T('MUÉVETE CON WASD O LAS FLECHAS  ·  F SALTAR  ·  G BAILAR'), 320, 345, { align: 'center', color: UI.cream, outline: UI.ink, max: 600 });
   else if (touchUi.active && plaza.t < 500) type(c, T(localSeats().length > 1 ? 'ARRASTRA EN TU LADO PARA ANDAR. TOCA PARA SALTAR' : 'ARRASTRA PARA ANDAR O TOCA UN SITIO'), 320, 345, { align: 'center', color: UI.cream, outline: UI.ink, max: 330 });
+}
+
+
+/* =====================================================================
+   10J. EL REFUGIO
+   ---------------------------------------------------------------------
+   Un búnker propio que se va arreglando con monedas. Se anda como en la plaza:
+     x ... a lo ancho       d ... profundidad (0 delante, DEN.deep en la pared)       h ... altura
+   Qué se compra ...... DEN_SHOP. Cada compra es una entrada de prog.data.own (hL1, hM2...), igual que
+                        las de la tienda, así que se junta entre móviles sin perder ni repetir nada.
+   Lo del día ......... g1 a g4 (cada ejercicio) y sh (ducha): el día en que se cobró, en los contadores
+                        del dispositivo, como la recompensa diaria.
+   Las gráficas ....... mn = minuto en que se vació la caja. Lo minado sale de restar la hora del servidor.
+   Aspecto elegido .... prog.data.room = { fl suelo, wa pared, li luces, co color, who, skin, at }.
+
+   ECONOMÍA. Jugar es lo que da monedas; esto acompaña. Las gráficas dan 1 moneda/hora por nivel y la
+   caja se llena en DEN.box horas, así que hay que volver. Cada nivel tarda más en amortizarse que el
+   anterior (13, 15, 25, 42 y 63 días sin perder una hora). El gimnasio da de 3 a 6 por ejercicio y día.
+   ===================================================================== */
+const DEN = { wide: 1440, deep: 230, lens: 520, high: 400, sky: -62, tall: 250, box: 12, wash: 5, size: 0.8, run: 3.1, side: 2.3, doll: 20 };
+const DEN_ZONES = [{ id: 'mine', name: 'SALA DE MÁQUINAS', x0: 0, x1: 340, buy: 'hM1' }, { id: 'hall', name: 'SALÓN', x0: 340, x1: 740 }, { id: 'gym', name: 'GIMNASIO', x0: 740, x1: 1160, buy: 'hG1' }, { id: 'bath', name: 'BAÑO', x0: 1160, x1: 1440, buy: 'hB1' }];
+// luz = nivel de luz que hace falta. Los niveles de una serie van en orden.
+const DEN_SHOP = [
+  { id: 'hL1', set: 'L', name: 'BOMBILLAS', price: 60, luz: 0 },
+  { id: 'hL2', set: 'L', name: 'FLUORESCENTES', price: 150 },
+  { id: 'hL3', set: 'L', name: 'FOCOS LED', price: 320 },
+  { id: 'hL4', set: 'L', name: 'NEONES RGB', price: 600 },
+  { id: 'hM1', set: 'M', name: 'ORDENADOR MINERO', price: 300, luz: 1 },
+  { id: 'hM2', set: 'M', name: 'RIG DE 3 GRÁFICAS', price: 350, luz: 1 },
+  { id: 'hM3', set: 'M', name: 'RIG DE 6 GRÁFICAS', price: 600, luz: 2 },
+  { id: 'hM4', set: 'M', name: 'RIG DE 9 GRÁFICAS', price: 1000, luz: 3 },
+  { id: 'hM5', set: 'M', name: 'GRANJA DE 12 GRÁFICAS', price: 1500, luz: 4 },
+  { id: 'hG1', set: 'G', name: 'BANCO DE PESAS', price: 120, luz: 1 },
+  { id: 'hG2', set: 'G', name: 'CINTA DE CORRER', price: 180, luz: 1 },
+  { id: 'hG3', set: 'G', name: 'BARRA DE DOMINADAS', price: 260, luz: 2 },
+  { id: 'hG4', set: 'G', name: 'SACO DE BOXEO', price: 360, luz: 2 },
+  { id: 'hB1', set: 'B', name: 'BAÑO CON DUCHA', price: 100, luz: 1, gym: true },
+  { id: 'hD1', set: 'D', name: 'PLANTAS', price: 60, luz: 1 }, { id: 'hD2', set: 'D', name: 'SOFÁ', price: 150, luz: 1 }, { id: 'hD3', set: 'D', name: 'RECREATIVA', price: 220, luz: 1 }, { id: 'hD4', set: 'D', name: 'ACUARIO', price: 350, luz: 1 }
+];
+// shine = cuánto refleja el suelo; soft = reflejo borroso.
+const DEN_FLOORS = [{ name: 'HORMIGÓN', shine: 0.05, soft: 1 }, { id: 'hF1', name: 'BALDOSA', price: 80, shine: 0.15, soft: 1 }, { id: 'hF2', name: 'MADERA', price: 160, shine: 0.17, soft: 1 }, { id: 'hF3', name: 'AJEDREZ', price: 280, shine: 0.28 }, { id: 'hF4', name: 'MÁRMOL', price: 500, shine: 0.42 }, { id: 'hF5', name: 'ÓNICE Y ORO', price: 900, shine: 0.62 }];
+const DEN_WALLS = [{ name: 'HORMIGÓN' }, { id: 'hW1', name: 'PINTADA', price: 70 }, { id: 'hW2', name: 'LADRILLO', price: 150 }, { id: 'hW3', name: 'NOGAL', price: 300 }, { id: 'hW4', name: 'MÁRMOL Y LATÓN', price: 650 }];
+const DEN_COLORS = [{ name: 'CÁLIDA', c: [255, 206, 140] }, { name: 'BLANCA', c: [232, 240, 255] }, { name: 'ROSA', c: [255, 110, 190] }, { name: 'AZUL', c: [96, 160, 255] }, { name: 'VERDE', c: [110, 240, 150] }, { name: 'MORADA', c: [176, 120, 255] }, { name: 'ARCOÍRIS', c: null, luz: 4 }];
+const DEN_GPUS = [0, 1, 3, 6, 9, 12];
+const DEN_EX = [
+  { id: 'press', key: 'g1', buy: 'hG1', name: 'PESAS', x: 812, d: 150, help: 'PULSA CUANDO LA MARCA ESTÉ EN LO VERDE. 8 REPETICIONES' },
+  { id: 'run', key: 'g2', buy: 'hG2', name: 'CINTA', x: 918, d: 172, help: 'PULSA SIN PARAR PARA MANTENER EL RITMO EN LO VERDE' },
+  { id: 'pull', key: 'g3', buy: 'hG3', name: 'DOMINADAS', x: 1012, d: 200, help: 'MANTÉN PARA SUBIR Y SUELTA EN LO VERDE. 6 REPETICIONES' },
+  { id: 'bag', key: 'g4', buy: 'hG4', name: 'SACO', x: 1100, d: 128, help: 'PULSA CUANDO EL ARO TOQUE EL CÍRCULO. 12 GOLPES' }
+];
+const denGood = new Map([...DEN_SHOP, ...DEN_FLOORS, ...DEN_WALLS].filter(o => o.id).map(o => [o.id, o]));
+const denHas = id => !id || id in prog.data.own;
+const denLv = set => { const list = DEN_SHOP.filter(o => o.set === set); let n = 0; while (n < list.length && denHas(list[n].id)) n++; return n; };
+const den = { t: 0, x: 540, d: 90, vx: 0, vd: 0, f: 1, mv: 0, cam: 540, go: null, panel: '', tab: 'fl', focus: '', try: null, ex: null, wash: 0, wet: 0, sweat: 0, glow: null, said: '', saidAt: 0, was: {}, hold: false };
+
+/* ---------- Lo elegido ---------- */
+function blankRoom() { return { fl: 0, wa: 0, li: 0, co: 0, who: -1, skin: 0, at: 0 }; }
+function cleanRoom2(v) {
+  const p = blankRoom();
+  if (v && typeof v === 'object') for (const k in p) if (typeof v[k] === 'number' && Number.isInteger(v[k]) && v[k] >= -1 && v[k] < 1e14) p[k] = v[k];
+  return p;
+}
+function denLook() {                                        // con lo que se está probando por encima
+  const r = { ...prog.data.room, ...(den.try || {}) }, lv = denLv('L'), ok = (list, i) => list[i] && (denHas(list[i].id) || den.try) ? i : 0;
+  const li = den.try && den.try.li ? den.try.li : clamp(r.li || lv, Math.min(1, lv), lv);
+  return { fl: ok(DEN_FLOORS, r.fl), wa: ok(DEN_WALLS, r.wa), li, co: li > 2 && DEN_COLORS[r.co] && (DEN_COLORS[r.co].luz || 0) <= li ? r.co : 0 };
+}
+function denWho() {
+  const r = prog.data.room, f = faceOf(myFace());
+  if (ROSTER[r.who] && skinsOf(ROSTER[r.who])[r.skin] && skinOpen(r.who, r.skin)) return { who: r.who, skin: r.skin };
+  return f || { who: game.menu.chars[0] || 0, skin: openSkin(game.menu.chars[0] || 0, game.menu.skins[0] || 0) };
+}
+function setRoom(change) { prog.data.room = { ...prog.data.room, ...change, at: Math.max(Date.now(), prog.data.room.at + 1) }; saveProfile(); }
+const zoneOpen = z => !z.buy || denHas(z.buy);
+const denEnds = () => { let a = 1, b = 1; while (a > 0 && zoneOpen(DEN_ZONES[a - 1])) a--; while (b < 3 && zoneOpen(DEN_ZONES[b + 1])) b++; return { x0: DEN_ZONES[a].x0, x1: DEN_ZONES[b].x1, a, b }; };
+
+/* ---------- Comprar ---------- */
+function denWhy(o) {                                        // por qué no se puede aún. '' = se puede
+  const list = DEN_SHOP.filter(q => q.set === o.set), n = list.indexOf(o);
+  if (o.set && o.set !== 'D' && n > 0 && !denHas(list[n - 1].id)) return T('ANTES: {0}', T(list[n - 1].name));
+  const luz = o.luz === undefined ? 1 : o.luz;
+  if (denLv('L') < luz) return luz === 1 ? T('PRIMERO, LA LUZ') : T('FALTA: {0}', T(DEN_SHOP[luz - 1].name));
+  if (o.gym && !denHas('hG1')) return T('ANTES: {0}', T('GIMNASIO'));
+  return '';
+}
+function denSay(text, frames = 130) { den.said = text; den.saidAt = frames; }
+function denBuy(o) {
+  if (denHas(o.id)) return true;
+  const why = denWhy(o);
+  if (why) { playSound('deny'); denSay(why); return false; }
+  if (coins() < o.price) { playSound('deny'); denSay(T('TE FALTAN {0} MONEDAS', o.price - coins())); return false; }
+  if (o.set === 'M') { if (!clock.at) { playSound('deny'); syncClock(); denSay(T('SIN CONEXIÓN')); return false; } denCollect(true); myCounts().mn = spinMinute(); }      // lo minado hasta ahora, al precio de antes
+  prog.data.own[o.id] = o.price;
+  if (o.set === 'L') setRoom({ li: denLv('L') });
+  saveProfile();
+  playSound('clank'); playSound('ultReady'); den.glow = { t: 0 }; denSay(T('¡{0}!', T(o.name)));
+  return true;
+}
+
+/* ---------- Las gráficas ---------- */
+const mineRate = () => denLv('M');                          // monedas por hora
+const mineMinutes = () => mineRate() && clock.at && lastOf('mn') ? clamp(spinMinute() - lastOf('mn'), 0, DEN.box * 60) : 0;
+const mined = () => Math.floor(mineMinutes() * mineRate() / 60);
+function denCollect(quiet = false) {
+  const n = mined(), left = mineMinutes(), rate = mineRate();
+  if (!n) { if (!quiet) { playSound('deny'); denSay(clock.at ? T('AÚN NO HAY NADA. VUELVE EN {0} MIN', Math.max(1, Math.ceil((60 - left * rate) / rate))) : T('SIN CONEXIÓN')); } return; }
+  myCounts().mn = spinMinute() - (left >= DEN.box * 60 ? 0 : left - Math.ceil(n * 60 / rate));      // los minutos sueltos siguen contando
+  earn({ c: n });
+  playSound('cash');
+}
+
+/* ---------- Ejercicio y ducha ---------- */
+const exOwned = e => denHas(e.buy) && denLv('G') > DEN_EX.indexOf(e), exReady = e => !!clock.at && lastOf(e.key) < today();
+const worked = () => clock.at ? DEN_EX.some(e => lastOf(e.key) === today()) : false, washed = () => !!clock.at && lastOf('sh') >= today();
+const exPay = q => 3 + Math.round(clamp(q, 0, 1) * 3);
+function startEx(e) {
+  if (!exReady(e)) { playSound('deny'); syncClock(); denSay(clock.at ? T('MAÑANA MÁS. ESTE YA LO HAS HECHO HOY') : T('SIN CONEXIÓN')); return; }
+  Object.assign(den, { panel: '', go: null, mv: 0, vx: 0, vd: 0, x: e.x, d: e.d - 24, f: 1 });
+  den.ex = { e, t: 0, n: 0, hit: 0, p: e.id === 'run' ? 0.45 : 0, v: 0, r: 1, act: 0, up: false, over: 0, pay: 0, note: '', noteAt: 0, lift: 0 };
+  playSound('bell');
+}
+function exNote(x, text, good) { x.note = text; x.noteAt = 34; x.good = good; playSound(good > 0.6 ? 'uiPick' : good ? 'uiMove' : 'deny', { vol: 0.7 }); }
+function stepEx(hit, held) {
+  const x = den.ex, id = x.e.id;
+  x.t++; if (x.act > 0) x.act--; if (x.noteAt > 0) x.noteAt--;
+  if (x.over) { if (++x.over > 150) den.ex = null; return; }
+  if (x.t < 70) return;                                     // un momento para leer
+  const rate = (ok, half2) => { x.hit += ok ? 1 : half2 ? 0.5 : 0; exNote(x, ok ? '¡PERFECTO!' : half2 ? '¡BIEN!' : '¡FALLO!', ok ? 1 : half2 ? 0.5 : 0); x.n++; }, t = x.t - 70;
+  let goal = 0;
+  if (id === 'press') {
+    goal = 8; x.p = 0.5 + 0.5 * Math.sin(x.v += 0.05 + x.n * 0.006);
+    if (hit && !x.act) { const off = Math.abs(x.p - 0.5); x.act = 26; rate(off < 0.09, off < 0.2); playSound('clank', { vol: 0.4 }); }
+    x.lift = x.act ? Math.sin((26 - x.act) / 26 * Math.PI) : 0;
+  } else if (id === 'run') {
+    x.p = clamp(x.p - 0.0085 + (hit ? 0.085 : 0), 0, 1);
+    if (hit) playSound('step', { vol: 0.35 });
+    x.up = x.p > 0.52 && x.p < 0.8;
+    if (t > 60 && x.up) x.hit++;
+    if (t >= 780) { x.hit /= 720; x.n = 1; goal = 1; }
+  } else if (id === 'pull') {
+    goal = 6;
+    if (x.act) { x.p = Math.max(0, x.p - 0.045); }
+    else if (held) { x.up = true; x.p += 0.017 + x.n * 0.0012; if (x.p >= 1) { x.p = 1; x.up = false; x.act = 34; rate(false, false); } }
+    else if (x.up) { x.up = false; x.act = 34; rate(x.p > 0.74 && x.p < 0.93, x.p > 0.56); }
+    x.lift = x.p;
+  } else {
+    goal = 12; x.r -= 1 / (56 - x.n * 1.9);
+    const ring = 0.3;
+    if (hit && !x.act && x.r < 0.85) { const off = Math.abs(x.r - ring); x.act = 14; x.r = 1.12; rate(off < 0.09, off < 0.2); playSound('heavy', { vol: 0.5 }); x.swing = 1; }
+    else if (x.r < 0.04) { x.r = 1.12; rate(false, false); }
+  }
+  den.sweat = Math.max(den.sweat, clamp(goal && id !== 'run' ? x.n / goal : t / 700, 0, 1));
+  if (goal && x.n >= goal && !(id === 'press' && x.act > 1)) {
+    const q = x.hit / goal; x.pay = exPay(q); x.q = q; x.over = 1; den.sweat = 1;
+    myCounts()[x.e.key] = today(); earn({ c: x.pay }); playSound('ultReady'); playSound('crowd', { vol: 0.5 });
+  }
+}
+function startWash() {
+  if (!den.sweat) { playSound('deny'); denSay(T('NO TE HACE FALTA: ESTÁS LIMPIO')); return; }
+  Object.assign(den, { wash: 1, x: 1362, d: 186, f: -1, go: null, mv: 0, vx: 0, vd: 0 }); playSound('slosh');
+}
+function stepWash() {
+  den.wash++; den.wet = 1; den.sweat = Math.max(0, 1 - den.wash / 170);
+  if (den.wash % 40 === 0) playSound('slosh', { vol: 0.25, rate: 1.4 });
+  if (den.wash < 230) return;
+  den.wash = 0; den.sweat = 0; den.x = 1310; den.d = 150;
+  if (clock.at && !washed()) { myCounts().sh = today(); earn({ c: DEN.wash }); playSound('uiPick'); denSay(T('¡COMO NUEVO!')); } else denSay(T('¡COMO NUEVO! LA PAGA DE LA DUCHA ES UNA AL DÍA'));
+}
+
+/* ---------- Entrar y salir ---------- */
+function openDen() {
+  leaveFight();
+  game.screen = 'den'; game.paused = false;
+  Object.assign(den, { t: 0, x: 540, d: 80, vx: 0, vd: 0, f: 1, cam: 540, go: null, panel: '', try: null, ex: null, wash: 0, wet: 0, glow: null, said: '', saidAt: 0, sweat: worked() && !washed() ? 1 : 0, checked: !!clock.at });
+  plaza.sticks.clear(); mg.fx = []; syncClock(); dressDen();
+}
+function leaveDen() { mg.fx = []; goToMenu(); game.menu.row = HOME_ROWS.indexOf('den'); }
+function dressDen() {
+  const w = denWho(), d = mg.dolls[DEN.doll];
+  if (d && d.def === ROSTER[w.who] && d.skin === w.skin) return;
+  const doll = mg.dolls[DEN.doll] = new Fighter(ROSTER[w.who], 0, w.skin); doll.side = 0; doll.x = 320; doll.act = '';
+}
+function changeDenWho(dChar, dSkin) {
+  const w = { ...denWho() };
+  if (dChar) { w.who = (w.who + dChar + ROSTER.length) % ROSTER.length; w.skin = 0; } else w.skin = nextOpenSkin(w.who, w.skin, dSkin);
+  setRoom(w); dressDen(); playSound('uiMove');
+}
+
+/* ---------- Qué hay cerca ---------- */
+function denSpots() {                                       // { x, d, label, click } en orden de importancia
+  const list = [], ends = denEnds(), lv = denLv('L'), put = (x, d, label, click, extra = {}) => list.push({ x, d, label, click, ...extra }), shop = (x, d, o) => put(x, d, T(o.name), () => denBuy(o), { o });
+  const next = set => DEN_SHOP.find(o => o.set === set && !denHas(o.id));
+  if (next('L')) shop(392, 176, next('L'));
+  for (const [i, x] of [[0, 366], [2, 716], [3, 1136]]) { const z = DEN_ZONES[i]; if (!zoneOpen(z) && (i === 0 ? ends.a === 1 : ends.b === i - 1)) shop(x, 90, { ...denGood.get(z.buy), zone: z.name }); }
+  if (lv && zoneOpen(DEN_ZONES[0])) { put(96, 170, mined() ? T('RECOGER') + '  +' + mined() : T('RECOGER'), () => denCollect(), { coin: mined() > 0 }); if (next('M')) shop(240, 170, next('M')); }
+  if (zoneOpen(DEN_ZONES[2])) DEN_EX.forEach((e, i) => { if (exOwned(e)) put(e.x, e.d - 36, T(e.name), () => startEx(e), { ex: e }); else if (denLv('G') === i) shop(e.x, e.d - 20, denGood.get(e.buy)); });
+  if (denHas('hB1')) put(1350, 150, T('DUCHARSE'), startWash, { off: !den.sweat });
+  return list;
+}
+const denNear = () => denSpots().map(s => ({ s, far: Math.hypot(s.x - den.x, (s.d - den.d) * 0.8) })).filter(v => v.far < 78).sort((a, b) => a.far - b.far).map(v => v.s)[0];
+
+/* ---------- Botones ---------- */
+const DEN_ROWS = [['L', 'LUZ'], ['M', 'GRÁFICAS'], ['G', 'GIMNASIO'], ['B', 'BAÑO']];
+const DEN_TABS = [['fl', 'SUELO'], ['wa', 'PARED'], ['li', 'LUCES'], ['co', 'COLOR'], ['who', 'PERSONAJE']];
+function denTiles(tab) {                                    // lo que se puede elegir en cada pestaña: { i, name, o, own, now }
+  const L = denLook(), r = { ...prog.data.room, ...(den.try || {}) };
+  if (tab === 'fl' || tab === 'wa') return (tab === 'fl' ? DEN_FLOORS : DEN_WALLS).map((o, i) => ({ i, name: o.name, o, own: denHas(o.id), now: L[tab] === i }));
+  if (tab === 'li') return DEN_SHOP.filter(o => o.set === 'L').map((o, i) => ({ i: i + 1, name: o.name, o, own: denHas(o.id), now: L.li === i + 1 }));
+  if (tab === 'co') return DEN_COLORS.map((o, i) => ({ i, name: o.name, o: {}, own: L.li >= (o.luz || 3), need: o.luz || 3, now: r.co === i }));
+  return [];
+}
+function denItems() {
+  const item = (id, x, y, w, h, label, click, extra = {}) => ({ id, x, y, w, h, label, click, ...extra }), list = [];
+  if (den.ex || den.wash) return list;
+  if (den.panel === 'up') {
+    list.push(item('shut', 520, 30, 92, 24, T('CERRAR'), () => denPanel('')));
+    DEN_ROWS.forEach(([set], n) => { const o = DEN_SHOP.find(q => q.set === set && !denHas(q.id)); if (o) list.push(item('b' + o.id, 472, 68 + n * 46, 134, 34, '', () => denBuy(o), { o })); });
+    DEN_SHOP.filter(o => o.set === 'D').forEach((o, n) => { if (!denHas(o.id)) list.push(item('b' + o.id, 36 + n * 144, 292, 136, 30, '', () => denBuy(o), { o })); });
+    return list;
+  }
+  if (den.panel === 'style') {
+    DEN_TABS.forEach(([id, label], n) => list.push(item('t' + id, 12 + n * 104, 226, 100, 22, T(label), () => { den.tab = id; den.try = null; playSound('uiMove'); }, { size: 's', selected: den.tab === id })));
+    list.push(item('shut', 536, 226, 92, 22, T('LISTO'), () => denPanel(''), { size: 's', primary: true }));
+    if (den.tab === 'who') list.push(item('c-', 170, 262, 40, 34, '', () => changeDenWho(-1, 0), { arrow: -1 }), item('c+', 430, 262, 40, 34, '', () => changeDenWho(1, 0), { arrow: 1 }), item('s-', 170, 306, 40, 34, '', () => changeDenWho(0, -1), { arrow: -1 }), item('s+', 430, 306, 40, 34, '', () => changeDenWho(0, 1), { arrow: 1 }));
+    const tiles = denTiles(den.tab), w = Math.min(102, 616 / Math.max(1, tiles.length) - 4);
+    tiles.forEach((q, n) => list.push(item('q' + n, 12 + n * (w + 4), 254, w, 62, '', () => denTry(q), { tile: q })));
+    const now = tiles.find(q => q.now && !q.own);
+    if (now && den.tab !== 'co') list.push(item('buy', 220, 322, 200, 30, '', () => { if (denBuy(now.o)) { setRoom({ [den.tab]: now.i }); den.try = null; } }, { o: now.o, primary: true }));
+    return list;
+  }
+  list.push(item('up', 14, 44, 104, 24, T('MEJORAS'), () => denPanel('up'), { size: 's', primary: !denLv('L') }), item('style', 14, 74, 104, 24, T('ESTILO'), () => denPanel('style'), { size: 's' }));
+  const s = denNear();
+  if (s) list.push(item('act', 205, 306, 230, 42, s.o || s.ex ? '' : s.label, s.click, { spot: s, o: s.o, primary: !s.off }));
+  return list;
+}
+function denPanel(p) {
+  if (p === 'style' && !denLv('L')) { playSound('deny'); denSay(T('PRIMERO, LA LUZ')); return; }
+  den.panel = p; den.try = null; den.focus = ''; den.go = null; playSound(p ? 'uiOk' : 'uiBack');
+}
+function denTry(q) {                                        // lo que se tiene, se pone; lo que no, se prueba puesto
+  if (den.tab === 'co') { if (!q.own) { playSound('deny'); denSay(T('FALTA: {0}', T(DEN_SHOP[q.need - 1].name))); return; } setRoom({ co: q.i }); }
+  else if (q.own) { den.try = null; setRoom({ [den.tab]: q.i }); }
+  else den.try = { [den.tab]: q.i };
+  playSound('uiPick');
+}
+
+/* ---------- Un paso ---------- */
+const DEN_SOLID = [
+  { x: 86, d: 206, w: 62, z: 20 }, { x: 246, d: 210, w: 84, z: 18 }, { x: 392, d: 212, w: 44, z: 15 }, { x: 560, d: 206, w: 74, z: 20 }, { x: 560, d: 150, w: 40, z: 12, own: 'hD2' }, { x: 696, d: 208, w: 28, z: 18, own: 'hD3' }, { x: 470, d: 216, w: 18, z: 10, own: 'hD1' }, { x: 646, d: 216, w: 12, z: 10, own: 'hD1' },
+  { x: 446, d: 60, w: 0, z: 0 }, { x: 812, d: 160, w: 50, z: 18, own: 'hG1' }, { x: 918, d: 178, w: 34, z: 16, own: 'hG2' }, { x: 1186, d: 212, w: 20, z: 16, own: 'hB1' }, { x: 1254, d: 214, w: 28, z: 13, own: 'hB1' }, { x: 1366, d: 196, w: 46, z: 26, own: 'hB1' }
+];
+function updateDen() {
+  den.t++;
+  if (den.saidAt > 0) den.saidAt--;
+  if (den.glow && ++den.glow.t > 60) den.glow = null;
+  if (den.wet > 0 && !den.wash) den.wet = Math.max(0, den.wet - 0.0022);
+  if (!den.checked && clock.at) { den.checked = true; if (worked() && !washed()) den.sweat = 1; if (mineRate() && !lastOf('mn')) { myCounts().mn = spinMinute(); saveProfile(); } }
+  dressDen(); updatePartyFx();
+  const ends = denEnds(), lo = ends.x0 + 262, hi = ends.x1 - 262, to = lo > hi ? (ends.x0 + ends.x1) / 2 : clamp(den.x, lo, hi);
+  den.cam = lerp(den.cam, to, 0.1); if (Math.abs(den.cam - to) < 0.25) den.cam = to;
+  const pad = pads.list.map(p => pads.state.get(p.index)).find(Boolean), on = b => !!pad && pad.down.has(b), edge = b => { const now = on(b), was = den.was[b]; den.was[b] = now; return now && !was; };
+  const cross = edge('cross'), square = edge('square'), hit = cross || square || confirmPressed() || anyPressed('KeyF') || pointer.clicked && !plaza.finger || den.tapped, held = on('cross') || on('square') || pointer.down || den.hold || ['Space', 'Enter', 'KeyF'].some(k => keys.held.has(k));
+  den.tapped = false;
+  const out = pointer.clicked && inside(selectBackButton) || anyPressed('Escape', 'Backspace');
+  if (den.ex) { if (out) { if (!den.ex.over) { den.ex = null; playSound('uiBack'); } } else stepEx(hit, held); poseDen(); return; }
+  if (den.wash) { stepWash(); poseDen(); return; }
+  if (out) { if (den.panel) denPanel(''); else { leaveDen(); return; } }
+  const items = denItems();
+  let at = items.find(b => b.id === den.focus);
+  const clickOn = items.find(inside);
+  if (pointer.moved && clickOn && !touchUi.active) den.focus = clickOn.id;
+  if (pointer.clicked && clickOn) { den.focus = clickOn.id; clickOn.click(); return; }
+  if (den.panel) {
+    if (!at) { at = items.find(b => b.selected) || items[0]; den.focus = at ? at.id : ''; }
+    const dx = horizontalDir(), dy = verticalDir(), to = at && (dx || dy) && nearestItem(items, at, Math.sign(dx), dx ? 0 : Math.sign(dy));
+    if (to) { den.focus = to.id; playSound('uiMove'); } else if (at && confirmPressed()) at.click();
+    den.vx = den.vd = den.mv = 0;
+  } else {
+    if (cross || confirmPressed() || anyPressed('KeyF')) { const s = denNear(); if (s) { s.click(); return; } }
+    const o = { x: 0, d: 0 }, K = PLAZA_KEYS, held2 = c => K.some(set => set[c].some(v => keys.held.has(v)));
+    if (pad) { o.x += on('right') - on('left'); o.d += on('up') - on('down'); }
+    if (!o.x && !o.d) { o.x += held2('r') - held2('l'); o.d += held2('u') - held2('b'); }
+    for (const q of plaza.sticks.values()) if (q.moved) { o.x += q.vx; o.d += q.vd; }
+    const long = Math.hypot(o.x, o.d); if (long > 1) { o.x /= long; o.d /= long; }
+    if (pointer.clicked && !plaza.finger) denGo(pointer.x, pointer.y);
+    moveDen(o);
+  }
+  poseDen();
+}
+function denGo(x, y) {
+  if (y < 214 || den.panel) return;
+  const k = clamp((y - DEN.sky) / DEN.high, 0.6, 1.05), spot = { x: den.cam + (x - 320) / k, d: DEN.lens / k - DEN.lens }, e = denEnds();
+  den.go = { x: clamp(spot.x, e.x0 + 24, e.x1 - 24), d: clamp(spot.d, 4, DEN.deep - 14), t: 0 };
+  const q = denAt(den.go.x, den.go.d); mgRing(q.x, q.y, 12, '#ffffff', 14);
+}
+function moveDen(o) {
+  const e = denEnds();
+  if (o.x || o.d) den.go = null;
+  else if (den.go) { const dx = den.go.x - den.x, dd = den.go.d - den.d, long = Math.hypot(dx, dd * 1.3); if (long < 5 || ++den.go.t > 320 || den.go.t > 20 && !den.mv) den.go = null; else { const k = Math.min(1, long / 26) / long; o.x = dx * k; o.d = dd * 1.3 * k; } }
+  den.vx = lerp(den.vx, o.x * DEN.run, 0.24); den.vd = lerp(den.vd, o.d * DEN.side, 0.24);
+  const was = { x: den.x, d: den.d };
+  den.x += den.vx; den.d += den.vd;
+  for (const s of DEN_SOLID) {
+    if (!s.w || s.own && !denHas(s.own)) continue;
+    const a = (den.x - s.x) / s.w, b = (den.d - s.d) / s.z, q = Math.hypot(a, b);
+    if (q < 1 && q > 0.01) { den.x = s.x + a / q * s.w; den.d = s.d + b / q * s.z; if (den.go) den.x += (den.go.x < den.x ? -1 : 1) * 1.1; }
+  }
+  den.x = clamp(den.x, e.x0 + 24, e.x1 - 24); den.d = clamp(den.d, 4, DEN.deep - 14);
+  den.mv = Math.hypot(den.x - was.x, den.d - was.d) > 0.4 ? 1 : 0;
+  if (Math.abs(o.x) > 0.15) den.f = o.x < 0 ? -1 : 1;
+}
+function poseDen() {
+  const x = den.ex, id = x && !x.over && x.e.id;
+  poseDoll(DEN.doll, x && x.over ? 'win' : id === 'run' ? 'walk' : id === 'pull' ? 'climb' : id === 'bag' ? x.act > 0 ? 'jab' : 'idle' : den.mv ? 'walk' : 'idle', den.f, 0);
+}
+const denLive = () => game.screen === 'den' && !net.panel;
+
+/* ---------- Refugio: dibujo ----------
+   El orden de cada imagen:
+     1. drawDenGround ... tierra, pared y suelo en perspectiva, con la pared reflejada (se guarda mientras la cámara no se mueva)
+     2. drawDenMirror ... reflejo exacto de muebles y personaje: el mismo dibujo del revés desde los pies, tanto como brille el suelo
+     3. muebles y personaje, del fondo hacia delante
+     4. denLightMap ..... mapa de luz a baja resolución, multiplicado encima: todo lo de debajo queda iluminado o a oscuras
+     5. denShine ........ lo que emite luz (bombillas, neones, pantallas) y sus destellos en el suelo */
+const denK = d => DEN.lens / (DEN.lens + d);
+const denAt = (x, d, h = 0) => { const k = denK(d); return { x: 320 + (x - den.cam) * k, y: DEN.sky + (DEN.high - h) * k, k }; };
+const rgba = (c, a) => 'rgba(' + c.map(v => Math.round(v)).join() + ',' + a + ')';
+const hue = h => [0, 2, 4].map(n => 128 + 127 * clamp(2 * Math.abs((h * 6 + n) % 6 - 3) - 3, -1, 1) * 1).map(v => clamp(v, 40, 255));
+const denColor = (L, i = 0) => DEN_COLORS[L.co].c || hue(((REDUCED_MOTION ? 0 : den.t / 900) + i * 0.13) % 1);
+const poly = (c, pts, color) => { c.fillStyle = color; c.beginPath(); pts.forEach(p => c.lineTo(p[0], p[1])); c.closePath(); c.fill(); };
+function vein(t, seed, x, y, len, color, w, turn = 0.5) {   // veta de mármol: una línea que duda
+  let a = hash01(seed, 1) * 6.28; t.strokeStyle = color; t.lineWidth = w; t.beginPath(); t.moveTo(x, y);
+  for (let n = 0; n < len; n++) { a += (hash01(seed, n + 2) - 0.5) * turn * 2; x += Math.cos(a) * 9; y += Math.sin(a) * 5; t.lineTo(x, y); }
+  t.stroke();
+}
+function speckle(t, seed, w, h, n, colors, size = 2) { for (let k = 0; k < n; k++) bx(t, hash01(seed + k * 13, 5) * w, hash01(seed + k * 29, 9) * h, 1 + hash01(k, seed) * size, 1 + hash01(seed, k) * size * 0.6, colors[k % colors.length]); }
+
+/* ---------- Paredes. y = 0 arriba, DEN.tall en el suelo ---------- */
+const DEN_WS = 1.45;
+const denWall = (style, open) => uiArt('denWall' + style + open, DEN.wide * DEN_WS, DEN.tall * DEN_WS, t => {
+  t.scale(DEN_WS, DEN_WS);
+  const W = DEN.wide, H = DEN.tall;
+  if (style === 0) {
+    bx(t, 0, 0, W, H, '#8a8c92');
+    for (let k = 0; k < 190; k++) { t.globalAlpha = 0.09; oval(t, hash01(k * 7, 1) * W, hash01(k * 11, 2) * H, 12 + hash01(k, 3) * 46, 8 + hash01(k, 4) * 24, k % 2 ? '#5f6168' : '#b4b6bc'); } t.globalAlpha = 1;
+    for (let x = 0; x < W; x += 120) { bx(t, x, 0, 1.5, H, '#5c5e66'); bx(t, x + 1.5, 0, 1, H, '#a9abb2'); for (const y of [40, 122, 204]) for (const dx of [16, 104]) { oval(t, x + dx, y, 3, 3, '#5c5e66'); oval(t, x + dx, y + 0.6, 2, 2, '#4a4c54'); } } bx(t, 0, 122, W, 1.5, '#64666e');
+    for (let k = 0; k < 13; k++) { const x = 40 + hash01(k * 17, 6) * 1350; vein(t, k + 40, x, 10 + hash01(k, 9) * 60, 9, '#55575e', 1, 0.8); t.globalAlpha = 0.16; for (let y = 0; y < 90; y += 3) bx(t, x + Math.sin(y / 9) * 2, y, 5 - y / 22, 3, '#4a4236'); t.globalAlpha = 1; }
+    speckle(t, 71, W, H, 700, ['#74767d', '#9b9da4', '#6a6c74']);
+  } else if (style === 1) {
+    bx(t, 0, 0, W, H, '#ece2cb'); for (let k = 0; k < 160; k++) { t.globalAlpha = 0.10; oval(t, hash01(k * 7, 1) * W, hash01(k * 11, 2) * H, 14 + hash01(k, 3) * 40, 8 + hash01(k, 4) * 20, k % 2 ? '#c9b998' : '#fffaf0'); } t.globalAlpha = 1;
+    bx(t, 0, 134, W, H, '#3d7f86'); for (let k = 0; k < 120; k++) { t.globalAlpha = 0.12; bx(t, hash01(k * 5, 8) * W, 138 + hash01(k * 3, 7) * 110, 30 + hash01(k, 1) * 60, 1.5, k % 2 ? '#2b6068' : '#63a5ab'); } t.globalAlpha = 1; bx(t, 0, 129, W, 7, '#f6efdf'); bx(t, 0, 135, W, 1.5, '#275258');
+  } else if (style === 2) {
+    bx(t, 0, 0, W, H, '#5f4540');
+    for (let r = 0; r * 11 < H; r++) for (let k = -1; k * 27 < W; k++) { const x = k * 27 + (r % 2) * 13.5, v = hash01(r * 91 + 3, k * 7 + 1); bx(t, x + 0.9, r * 11 + 0.9, 25.4, 9.4, ['#a8543c', '#b8624a', '#974a35', '#c0705a', '#8a4433'][Math.floor(v * 5)]); bx(t, x + 0.9, r * 11 + 0.9, 25.4, 1.3, 'rgba(255,220,190,0.22)'); bx(t, x + 0.9, r * 11 + 9, 25.4, 1.3, 'rgba(40,10,10,0.25)'); if (v > 0.86) bx(t, x + 5, r * 11 + 4, 9, 2, 'rgba(255,235,215,0.25)'); }
+  } else if (style === 3) {
+    bx(t, 0, 0, W, H, '#4a2c1c');
+    for (let k = 0; k * 20 < W; k++) { const x = k * 20, v = hash01(k * 13, 3); bx(t, x + 0.6, 0, 18.8, H, ['#75472a', '#6a3f25', '#7f4f30', '#633a22'][Math.floor(v * 4)]); bx(t, x + 0.6, 0, 1.2, H, '#9a6540'); for (let q = 0; q < 6; q++) { t.globalAlpha = 0.3; const gx = x + 3 + hash01(k, q) * 13; for (let y = 0; y < H; y += 7) bx(t, gx + Math.sin(y / 21 + q + k) * 1.3, y, 0.9, 7, q % 2 ? '#3c2214' : '#a26d45'); } t.globalAlpha = 1; }
+    for (let k = 0; k * 120 < W; k++) { const x = k * 120 + 10; t.strokeStyle = '#3a2013'; t.lineWidth = 2; t.strokeRect(x, 22, 100, 92); t.strokeStyle = '#c69a4a'; t.lineWidth = 1; t.strokeRect(x + 2.5, 24.5, 95, 87); } bx(t, 0, 124, W, 9, '#3a2013'); bx(t, 0, 125, W, 2, '#e0b85e'); bx(t, 0, 130, W, 1, '#a97f36');
+  } else {
+    bx(t, 0, 0, W, H, '#14242a');
+    for (let k = 0; k * 96 < W; k++) { const x = k * 96; t.save(); t.beginPath(); t.rect(x + 1, 0, 94, H); t.clip(); bx(t, x, 0, 96, H, k % 2 ? '#17343a' : '#132c32'); for (let q = 0; q < 9; q++) { t.globalAlpha = 0.2; oval(t, x + hash01(k, q) * 96, hash01(q * 3, k) * H, 26, 34, q % 2 ? '#215058' : '#0c1c21'); } t.globalAlpha = 0.75; for (let q = 0; q < 5; q++) vein(t, k * 31 + q * 7 + 3, x + hash01(k * 3, q) * 96, hash01(q, k * 5) * H, 16, q ? '#4f8a8e' : '#e8f4ee', q ? 0.6 : 1, 0.45); t.globalAlpha = 1; t.restore(); bx(t, x - 1.2, 0, 2.4, H, '#d8ad55'); bx(t, x - 1.2, 0, 0.8, H, '#ffe6a4'); }
+    bx(t, 0, 30, W, 2.4, '#d8ad55'); bx(t, 0, 30, W, 0.8, '#ffe6a4');
+  }
+  // El baño lleva azulejo hasta arriba
+  if (open & 8) { const x0 = 1160, lux = style > 3; bx(t, x0, 0, 280, H, lux ? '#c9c2b4' : '#9fb9bf'); for (let r = 0; r * 15 < H; r++) for (let k = 0; k * 15 < 280; k++) { const v = hash01(r * 17, k * 5), y = r * 15; bx(t, x0 + k * 15 + 0.6, y + 0.6, 13.8, 13.8, r === 8 || r === 9 ? (r + k) % 2 ? '#2f86a8' : '#5fb7d0' : lux ? v > 0.5 ? '#f4efe4' : '#ebe4d6' : v > 0.5 ? '#eef7f8' : '#e2eff1'); bx(t, x0 + k * 15 + 1.2, y + 1.2, 6, 1, 'rgba(255,255,255,0.85)'); } }
+  // Vigas entre salas, rodapié y tubos
+  for (const x of [340, 740, 1160]) { bx(t, x - 11, 0, 22, H, UI.ink); bx(t, x - 9.5, 0, 19, H, style > 3 ? '#e8e0cf' : style === 3 ? '#4a2c1c' : '#6b6e78'); bx(t, x - 9.5, 0, 5, H, style > 3 ? '#fffaf0' : style === 3 ? '#8a5a38' : '#9094a0'); bx(t, x + 5, 0, 4.5, H, 'rgba(0,0,0,0.25)'); for (const y of [0, H - 18]) { bx(t, x - 13, y, 26, 16, UI.ink); bx(t, x - 12, y + 1, 24, 13, style > 3 ? '#d8ad55' : '#7d818c'); } }
+  if (style < 3) { for (const [y, col, hi] of [[13, '#7c5a3a', '#b58a60'], [22, '#54606e', '#8b9aab']]) { bx(t, 0, y - 1, W, 7, UI.ink); bx(t, 0, y, W, 5, col); bx(t, 0, y, W, 1.4, hi); for (let x = 50; x < W; x += 140) { bx(t, x, y - 2, 7, 9, UI.ink); bx(t, x + 1, y - 1, 5, 7, hi); } } }
+  const base = ['#4a4c54', '#f6efdf', '#3a2a26', '#2e1a10', '#0c1418'][style]; bx(t, 0, H - 12, W, 12, UI.ink); bx(t, 0, H - 11, W, 11, base); bx(t, 0, H - 11, W, 1.6, style > 2 ? '#e0b85e' : 'rgba(255,255,255,0.35)');
+  // Cosas colgadas
+  const frame = (x, y, w, h, paint) => { bx(t, x - 3, y - 3, w + 6, h + 6, UI.ink); bx(t, x - 2, y - 2, w + 4, h + 4, style > 2 ? '#d8ad55' : '#6b4a2e'); t.save(); t.beginPath(); t.rect(x, y, w, h); t.clip(); paint(x, y); t.restore(); };
+  frame(486, 52, 58, 40, (x, y) => { bx(t, x, y, 58, 40, '#d9c79a'); for (let k = 0; k < 7; k++) { t.globalAlpha = 0.6; oval(t, x + 6 + k * 8, y + 8 + k * 13 % 26, 8, 5, k % 2 ? '#8fae7a' : '#b9a05f'); } t.globalAlpha = 1; for (const [a, b] of [[14, 12], [33, 24], [46, 10]]) { bx(t, x + a - 2, y + b - 2, 4, 4, '#d8202f'); } capsule(t, x + 14, y + 12, x + 33, y + 24, 0.5, '#d8202f'); capsule(t, x + 33, y + 24, x + 46, y + 10, 0.5, '#d8202f'); });
+  frame(588, 46, 34, 48, (x, y) => { bx(t, x, y, 34, 48, '#1d2a5e'); bx(t, x, y + 30, 34, 18, '#e5273c'); tri(t, [[x + 17, y + 6], [x + 28, y + 30], [x + 6, y + 30]], '#ffc93c'); type(t, 'F.C.', x + 17, y + 35, { align: 'center', color: '#ffffff' }); });
+  if (open & 4) { bx(t, 784, 62, 200, 100, UI.ink); bx(t, 786, 64, 196, 96, style > 2 ? '#d8ad55' : '#aab4c6'); bx(t, 789, 67, 190, 90, '#2a3648'); frame(1058, 58, 42, 56, (x, y) => { bx(t, x, y, 42, 56, '#e5273c'); type(t, 'NO', x + 21, y + 8, { size: 'm', align: 'center', color: '#fff' }); type(t, 'PAIN', x + 21, y + 22, { align: 'center', color: '#ffd34a' }); type(t, 'NO', x + 21, y + 33, { size: 'm', align: 'center', color: '#fff' }); type(t, 'GAIN', x + 21, y + 46, { align: 'center', color: '#ffd34a' }); }); }
+  if (open & 1) { for (let k = 0; k < 5; k++) { const y = 150 + k * 5; capsule(t, 0, y, 330, y + (k % 2 ? 3 : -3), 1.5, UI.ink); capsule(t, 0, y, 330, y + (k % 2 ? 3 : -3), 0.8, ['#d8202f', '#2f7bff', '#ffc93c', '#3f9a57', '#8a94a8'][k]); } bx(t, 26, 46, 64, 38, UI.ink); bx(t, 28, 48, 60, 34, '#3a4256'); for (let k = 0; k < 8; k++) bx(t, 32, 51 + k * 4, 52, 1.6, '#1b2130'); }
+});
+
+/* ---------- Suelos, vistos desde arriba: el fondo es y = 0 ---------- */
+const DEN_FS = 1.6, DEN_FRONT = -34;
+const denFloor = style => uiArt('denFloor' + style, DEN.wide * DEN_FS, (DEN.deep - DEN_FRONT) * DEN_FS, t => {
+  t.scale(DEN_FS, DEN_FS);
+  const W = DEN.wide, H = DEN.deep - DEN_FRONT, tile = (s, h, paint, off = 0) => { for (let r = 0; r * h < H; r++) for (let k = -1; k * s < W; k++) paint(k * s + (r % 2) * off, r * h, r, k, hash01(r * 37 + 5, k * 11 + 3)); };
+  if (style === 0) { bx(t, 0, 0, W, H, '#7f8187'); for (let k = 0; k < 230; k++) { t.globalAlpha = 0.1; oval(t, hash01(k * 7, 11) * W, hash01(k * 11, 12) * H, 14 + hash01(k, 13) * 46, 7 + hash01(k, 14) * 18, k % 2 ? '#54565d' : '#a9abb2'); } t.globalAlpha = 1; for (let x = 0; x < W; x += 160) bx(t, x, 0, 1.6, H, '#575960'); bx(t, 0, 130, W, 1.6, '#575960'); for (let k = 0; k < 15; k++) vein(t, k + 90, hash01(k * 19, 4) * W, hash01(k * 5, 8) * H, 10, '#4c4e55', 1, 0.8); t.globalAlpha = 0.35; for (const [x, y] of [[430, 150], [700, 70], [180, 90]]) { oval(t, x, y, 26, 11, '#35332f'); oval(t, x + 16, y + 6, 12, 6, '#35332f'); } t.globalAlpha = 1; }
+  if (style === 1) { bx(t, 0, 0, W, H, '#8c8171'); tile(30, 30, (x, y, r, k, v) => { bx(t, x + 0.8, y + 0.8, 28.4, 28.4, ['#d9cdb6', '#cfc2a9', '#e2d7c2'][Math.floor(v * 3)]); bx(t, x + 0.8, y + 0.8, 28.4, 1.4, 'rgba(255,255,255,0.4)'); if ((r + k) % 4 === 0) { poly(t, [[x + 15, y + 6], [x + 24, y + 15], [x + 15, y + 24], [x + 6, y + 15]], '#a8694a'); } }); }
+  if (style === 2) { bx(t, 0, 0, W, H, '#4d2c18'); for (let r = 0; r * 15 < H; r++) for (let k = -1; k < 13; k++) { const x = k * 118 + hash01(r, 3) * 118, v = hash01(r * 7 + 1, k * 3 + 2); t.save(); t.beginPath(); t.rect(x + 0.6, r * 15 + 0.6, 116.8, 13.8); t.clip(); bx(t, x, r * 15, 118, 15, ['#a86b3c', '#9a5f33', '#b57747', '#8f562d'][Math.floor(v * 4)]); for (let q = 0; q < 5; q++) { t.globalAlpha = 0.35; const y = r * 15 + 2 + q * 2.7; for (let g = 0; g < 118; g += 8) bx(t, x + g, y + Math.sin(g / 17 + q + k) * 0.8, 8, 0.8, q % 2 ? '#70411f' : '#cf9560'); } t.globalAlpha = 1; bx(t, x, r * 15 + 0.6, 118, 1, 'rgba(255,220,170,0.35)'); t.restore(); } }
+  if (style === 3) tile(40, 36, (x, y, r, k, v) => { const dark = (r + k) & 1; bx(t, x, y, 40, 36, dark ? '#191b24' : '#f0ece2'); t.globalAlpha = 0.25; oval(t, x + 12 + v * 14, y + 14, 13, 8, dark ? '#343846' : '#d2ccc0'); t.globalAlpha = 1; bx(t, x, y, 40, 0.8, dark ? '#3a3e4e' : '#ffffff'); });
+  if (style === 4) tile(72, 62, (x, y, r, k, v) => { t.save(); t.beginPath(); t.rect(x + 0.5, y + 0.5, 71, 61); t.clip(); bx(t, x, y, 72, 62, v > 0.5 ? '#f3f1ee' : '#ebe8e5'); for (let q = 0; q < 5; q++) { t.globalAlpha = 0.16; oval(t, x + hash01(r * 5 + q, k) * 72, y + hash01(k * 5 + q, r) * 62, 22, 9, '#aeb2c0', 0.5); } t.globalAlpha = 0.8; for (let q = 0; q < 4; q++) vein(t, r * 53 + k * 17 + q * 5 + 1, x + hash01(k, r + q) * 72, y + hash01(r, k + q) * 62, 14, q ? '#b9bcc9' : '#7f8496', q ? 0.6 : 1.2, 0.4); t.globalAlpha = 1; t.restore(); bx(t, x, y, 72, 0.9, '#c9a45a'); bx(t, x, y, 0.9, 62, '#c9a45a'); });
+  if (style === 5) { bx(t, 0, 0, W, H, '#0b0b12'); tile(96, 66, (x, y, r, k, v) => { t.save(); t.beginPath(); t.rect(x + 1, y + 1, 94, 64); t.clip(); bx(t, x, y, 96, 66, v > 0.5 ? '#12121c' : '#0d0d15'); for (let q = 0; q < 6; q++) { t.globalAlpha = 0.3; oval(t, x + hash01(r * 5 + q, k + 9) * 96, y + hash01(k * 5 + q, r + 9) * 66, 24, 10, q % 2 ? '#23233a' : '#06060a', 0.4); } t.globalAlpha = 0.95; for (let q = 0; q < 4; q++) vein(t, r * 71 + k * 23 + q * 9 + 5, x + hash01(k + 3, r + q) * 96, y + hash01(r + 3, k + q) * 66, 17, q > 1 ? '#6f6f8c' : q ? '#c89a3e' : '#ffd98a', q > 1 ? 0.5 : q ? 0.8 : 1.3, 0.42); t.globalAlpha = 1; t.restore(); bx(t, x - 0.8, y, 1.6, 66, '#e0b04a'); bx(t, x, y - 0.8, 96, 1.6, '#e0b04a'); }); for (const y of [14, H - 26]) { bx(t, 0, y, W, 5, '#e0b04a'); bx(t, 0, y + 1, W, 1.2, '#fff0bf'); } }
+  for (const x of [340, 740, 1160]) { bx(t, x - 6, 0, 12, H, '#22242c'); bx(t, x - 4.5, 0, 9, H, style > 3 ? '#e0b04a' : '#8b8f9b'); bx(t, x - 4.5, 0, 2, H, style > 3 ? '#fff0bf' : '#c3c7d2'); }
+});
+const denEarth = () => wideArt('denEarth', t => {           // el búnker, cortado: alrededor hay tierra y roca
+  bx(t, -60, -20, 760, 400, '#1d1512'); for (let k = 0; k < 150; k++) { const x = hash01(k * 7, 21) * 760 - 60, y = hash01(k * 13, 22) * 400 - 20, r = 3 + hash01(k, 23) * 13; oval(t, x, y, r * 1.4 + 1, r * 0.8 + 1, '#120c0a'); oval(t, x, y, r * 1.4, r * 0.8, ['#2e211b', '#38291f', '#28201e'][k % 3]); oval(t, x - r * 0.3, y - r * 0.2, r * 0.6, r * 0.3, '#46352a'); } speckle(t, 33, 700, 380, 500, ['#33251d', '#100b09', '#4a382c']);
+});
+
+const denScene = { cv: null, key: '', map: null, back: null, hero: null };
+function denSide(c, xb, dir, z) {                           // muro del final o puerta de una sala cerrada
+  const f = DEN_FRONT, a = denAt(xb, DEN.deep), A = denAt(xb, DEN.deep, DEN.tall), b = denAt(xb, f), B = denAt(xb, f, DEN.tall), far = dir > 0 ? 700 : -60;
+  c.save(); c.beginPath(); for (const p of [[A.x, A.y - 60], [A.x, A.y], [a.x, a.y], [b.x, b.y], [b.x, 400], [far, 400], [far, -40]]) c.lineTo(...p); c.closePath(); c.clip(); putWide(c, denEarth()); bx(c, -60, -20, 760, 420, 'rgba(0,0,0,0.35)'); c.restore();
+  poly(c, [[A.x, A.y], [B.x, B.y], [b.x, b.y], [a.x, a.y]], UI.ink); const Q = (d, h) => { const p = denAt(xb, d, h); return [p.x, p.y]; };
+  poly(c, [Q(DEN.deep - 1, 248), Q(f + 2, 248), Q(f + 2, 0), Q(DEN.deep - 1, 0)], '#6d7078'); poly(c, [Q(DEN.deep - 1, 26), Q(f + 2, 26), Q(f + 2, 0), Q(DEN.deep - 1, 0)], '#50535b');
+  for (let d = 40; d < 220; d += 60) poly(c, [Q(d, 248), Q(d + 2, 248), Q(d + 2, 0), Q(d, 0)], '#555860');
+  if (!z) return;
+  poly(c, [Q(160, 152), Q(40, 152), Q(40, 0), Q(160, 0)], UI.ink); poly(c, [Q(156, 148), Q(44, 148), Q(44, 0), Q(156, 0)], '#8a3b2a');
+  for (let n = 0; n < 6; n++) { const d0 = 156 - n * 18.7; poly(c, [Q(d0, 148), Q(d0 - 9.3, 148), Q(d0 - 18.7, 128), Q(d0 - 9.3, 128)], n % 1 ? '#ffc93c' : '#ffc93c'); }
+  poly(c, [Q(156, 128), Q(44, 128), Q(44, 124), Q(156, 124)], UI.ink); poly(c, [Q(146, 112), Q(54, 112), Q(54, 66), Q(146, 66)], '#6d2c20'); poly(c, [Q(146, 52), Q(54, 52), Q(54, 10), Q(146, 10)], '#6d2c20');
+  poly(c, [Q(66, 74), Q(56, 74), Q(56, 50), Q(66, 50)], '#c3c7d2');
+}
+function drawDenGround(c, L) {
+  const s = denScene, cam = Math.round(den.cam * 2) / 2, ends = denEnds(), open = DEN_ZONES.reduce((n, z, i) => n | (zoneOpen(z) ? 1 << i : 0), 0), key = [cam, L.fl, L.wa, open].join();
+  if (!s.cv) { s.cv = document.createElement('canvas'); s.cv.width = 1280; s.cv.height = 720; }
+  if (s.key !== key) {
+    s.key = key;
+    const t = s.cv.getContext('2d'), floor = denFloor(L.fl), wall = denWall(L.wa, open), F = DEN_FLOORS[L.fl], k0 = denK(DEN.deep), top = DEN.sky + DEN.high * k0, left = 320 - cam * k0, W = DEN.wide * k0, H = DEN.tall * k0;
+    t.setTransform(2, 0, 0, 2, 0, 0); t.imageSmoothingEnabled = true; t.globalAlpha = 1;
+    putWide(t, denEarth());
+    t.drawImage(wall, left, top - H, W, H);
+    for (let y = Math.floor(top); y < 360; y++) { const k = (y + 0.5 - DEN.sky) / DEN.high, d = DEN.lens / k - DEN.lens, tall = DEN.lens / (k * k * DEN.high), sy = clamp((DEN.deep - d - tall / 2) * DEN_FS, 0, floor.height - 1), w = 640 / k; t.drawImage(floor, (cam - w / 2) * DEN_FS, sy, w * DEN_FS, Math.max(1, Math.min(tall * DEN_FS, floor.height - sy)), 0, y, 640, 1.5); }
+    t.save(); t.beginPath(); t.rect(0, top, 640, 360 - top); t.clip();      // la pared se refleja desde el rodapié
+    for (const [dy, a] of F.soft ? [[0, 0.4], [2, 0.3], [5, 0.2], [9, 0.1]] : [[0, 1]]) { t.globalAlpha = F.shine * a; t.save(); t.translate(0, top + dy); t.scale(1, -1); t.drawImage(wall, left, -H, W, H); t.restore(); }
+    t.restore();
+    const g = t.createLinearGradient(0, top, 0, top + 16); g.addColorStop(0, 'rgba(0,0,0,0.45)'); g.addColorStop(1, 'rgba(0,0,0,0)'); t.fillStyle = g; t.fillRect(0, top, 640, 16);      // rincón
+    denSide(t, ends.x0, -1, ends.a > 0 ? DEN_ZONES[ends.a - 1] : null); denSide(t, ends.x1, 1, ends.b < 3 ? DEN_ZONES[ends.b + 1] : null);
+  }
+  c.drawImage(s.cv, 0, 0, 640, 360);
+}
+
+/* ---------- Muebles: origen en los pies, a tamaño de verdad ---------- */
+const boxy = (c, x, y, w, h, col, hi = 'rgba(255,255,255,0.28)', lo = 'rgba(0,0,0,0.25)') => { bx(c, x - 1.5, y - 1.5, w + 3, h + 3, UI.ink); bx(c, x, y, w, h, col); bx(c, x, y, w, 1.6, hi); bx(c, x + w - 3, y, 3, h, lo); };
+function artGenerator(c, lv) {
+  const n = den.t, shake = lv && !REDUCED_MOTION ? Math.sin(n * 0.9) * 0.5 : 0;
+  c.save(); c.translate(0, shake);
+  boxy(c, -34, -44, 68, 36, lv > 2 ? '#2b3a55' : '#c9572e'); bx(c, -34, -20, 68, 4, 'rgba(0,0,0,0.25)'); for (let k = 0; k < 7; k++) bx(c, -28 + k * 4, -39, 2, 15, '#1b2130');
+  boxy(c, 4, -40, 24, 17, '#10172a'); if (lv) { bx(c, 7, -37, 18, 11, '#123a24'); for (let k = 0; k < 6; k++) bx(c, 8 + k * 2.8, -28 - (3 + Math.sin(n / 9 + k) * 2.4), 2, 3 + Math.sin(n / 9 + k) * 2.4, '#6fdc8c'); }
+  capsule(c, -34, -50, 34, -50, 2.4, UI.ink); capsule(c, -34, -50, 34, -50, 1.2, '#8a94a8'); for (const x of [-30, 28]) { oval(c, x, -5, 7.5, 7.5, UI.ink); oval(c, x, -5, 5, 5, '#3a4256'); } bx(c, 34, -36, 9, 5, UI.ink); bx(c, 40, -58, 5, 27, UI.ink); bx(c, 41, -57, 3, 25, '#6b7280'); c.restore();
+  boxy(c, -22, -150, 44, 58, '#8a94a8'); bx(c, -18, -146, 36, 50, '#59637a'); for (let r = 0; r < 4; r++) for (let k = 0; k < 2; k++) { bx(c, -14 + k * 17, -142 + r * 11, 12, 7, UI.ink); bx(c, -13 + k * 17 + (lv > r ? 5 : 0), -141 + r * 11, 5, 5, lv > r ? '#6fdc8c' : '#d8343f'); } capsule(c, 0, -92, 0, -52, 1.8, UI.ink);
+  if (lv && !REDUCED_MOTION) for (let k = 0; k < 4; k++) { const u = (n / 80 + k / 4) % 1; c.globalAlpha = (1 - u) * 0.3; oval(c, 43 + u * 7, -60 - u * 36, 3 + u * 6, 2.5 + u * 5, '#b9bcc9'); } c.globalAlpha = 1;
+}
+function artDesk(c, lv) {
+  const n = den.t, full = mineMinutes() >= DEN.box * 60;
+  for (const x of [-54, 48]) { bx(c, x - 1, -36, 8, 37, UI.ink); bx(c, x, -36, 6, 36, '#3a4256'); } boxy(c, -60, -42, 120, 8, lv > 3 ? '#20232e' : '#8a5a34'); 
+  boxy(c, 34, -33, 18, 32, '#1b2130'); for (let k = 0; k < 3; k++) bx(c, 38, -28 + k * 8, 10, 2, k === n / 20 % 3 | 0 ? '#6fdc8c' : '#3a4256');
+  const screen = (x, w, h, m) => { boxy(c, x, -52 - h, w, h + 5, '#10172a'); bx(c, x + w / 2 - 3, -47, 6, 6, UI.ink); bx(c, x + w / 2 - 10, -43.5, 20, 2, UI.ink); bx(c, x + 3, -49 - h, w - 6, h - 2, m ? '#071d14' : '#0d1836');
+    if (!m) { for (let k = 0; k < 9; k++) { const v = 5 + hash01(k + Math.floor(n / 30), 3) * (h - 16); bx(c, x + 6 + k * (w - 12) / 9, -54 - v, (w - 12) / 9 - 1, v, k % 3 ? '#2fc066' : '#e5573c'); } type(c, '+' + mined(), x + w / 2, -48 - h, { align: 'center', color: full ? '#ff8a80' : '#ffd34a' }); }
+    else for (let k = 0; k < 5; k++) bx(c, x + 6, -46 - h + k * 5.4, 6 + hash01(k + Math.floor(n / 14), 7) * (w - 18), 2, '#46d17c'); };
+  screen(-34, 48, 34, 0); if (lv > 2) screen(-76, 38, 28, 1); if (lv > 3) { screen(20, 38, 28, 1); }
+  boxy(c, -30, -41.5, 32, 3, '#c3c7d2'); boxy(c, 8, -41.5, 6, 3.5, '#c3c7d2');
+}
+function artGpu(c, x, y, k, on = true) {                    // una gráfica con sus dos ventiladores y su luz
+  const n = REDUCED_MOTION ? 0 : den.t * 0.55 + k * 1.3, col = rgba(hue((den.t / 240 + k * 0.09) % 1), 1);
+  bx(c, x - 1, y - 1, 38, 18, UI.ink); bx(c, x, y, 36, 16, '#262b3a'); bx(c, x, y, 36, 1.5, '#5a6480'); bx(c, x, y + 14, 36, 2, on ? col : '#3a4256');
+  for (const cx of [10, 26]) { oval(c, x + cx, y + 7.6, 6.6, 6.2, '#0b0e16'); for (let q = 0; q < 5; q++) { const a = n + q * 1.257; tri(c, [[x + cx, y + 7.6], [x + cx + Math.cos(a) * 5.8, y + 7.6 + Math.sin(a) * 5.4], [x + cx + Math.cos(a + 0.6) * 5.8, y + 7.6 + Math.sin(a + 0.6) * 5.4]], '#6b7793'); } oval(c, x + cx, y + 7.6, 1.8, 1.8, on ? col : '#59637a'); }
+}
+function artRig(c, lv) {
+  const n = DEN_GPUS[lv], rows = 4;
+  for (const x of [-68, 62]) { bx(c, x - 1, -122, 8, 123, UI.ink); bx(c, x, -121, 6, 121, lv > 3 ? '#d5dbe8' : '#8a94a8'); bx(c, x, -121, 2, 121, '#ffffff66'); }
+  for (let r = 0; r < rows; r++) { const y = -8 - r * 29; bx(c, -70, y - 1, 140, 5, UI.ink); bx(c, -69, y, 138, 3, '#59637a'); for (let k = 0; k < 3; k++) if (r * 3 + k < n) artGpu(c, -58 + k * 40, y - 18, r * 3 + k); else if (!n) { bx(c, -56 + k * 40, y - 15, 32, 13, 'rgba(90,99,122,0.25)'); } }
+  bx(c, -69, -124, 138, 4, UI.ink); if (lv) for (let k = 0; k < 4; k++) capsule(c, -50 + k * 34, -120, -44 + k * 34, -101 + (k % 2) * 3, 0.9, ['#d8202f', '#ffc93c', '#2f7bff', '#3f9a57'][k]);
+}
+function artMattress(c) { boxy(c, -58, -13, 116, 14, '#8f8a78'); for (let k = 0; k < 9; k++) bx(c, -54 + k * 13, -13, 2, 14, '#6f6b5c'); boxy(c, -54, -20, 30, 9, '#c9c4b2'); poly(c, [[-14, -14], [58, -14], [58, -3], [4, -3]], '#4c5a3e'); for (let k = 0; k < 2; k++) boxy(c, 70, -20 - k * 19, 24, 18, '#a87844'); }
+function artSofa(c) {
+  boxy(c, -66, -50, 132, 38, '#a3283e'); for (let r = 0; r < 2; r++) for (let k = 0; k < 9; k++) oval(c, -56 + k * 14, -42 + r * 11, 1.3, 1.3, '#6b1226'); boxy(c, -60, -26, 58, 13, '#c23a52'); boxy(c, 2, -26, 58, 13, '#c23a52'); boxy(c, -72, -36, 15, 32, '#b23048'); boxy(c, 57, -36, 15, 32, '#b23048'); bx(c, -66, -13, 132, 9, UI.ink); bx(c, -65, -13, 130, 7, '#7d1a30'); for (const x of [-62, 56]) bx(c, x, -5, 6, 6, '#d8ad55'); boxy(c, 36, -36, 18, 13, '#ffd34a');
+}
+function artTable(c) { oval(c, 0, -3, 17, 4.5, UI.ink); oval(c, 0, -4, 15.5, 3.5, '#d8ad55'); bx(c, -4, -17, 8, 14, UI.ink); bx(c, -2.8, -17, 5.6, 13, '#d8ad55'); oval(c, 0, -19, 37, 10, UI.ink); oval(c, 0, -20.5, 35.5, 8.8, '#c8e2ee'); oval(c, -8, -22, 17, 3.4, 'rgba(255,255,255,0.65)'); bx(c, 10, -31, 7, 10, UI.ink); bx(c, 11, -30, 5, 8, '#e5273c'); }
+function artPlant(c, big) { tri(c, [[-13, -22], [13, -22], [9, 1], [-9, 1]], UI.ink); tri(c, [[-11.5, -21], [11.5, -21], [8, 0], [-8, 0]], '#d9d3c4'); bx(c, -13, -25, 26, 5, UI.ink); bx(c, -12, -24, 24, 3, '#f6f1e6'); for (let k = 0; k < 11; k++) { const a = -1.57 + (k - 5) * 0.26, l = (big ? 64 : 42) - Math.abs(k - 5) * 4, x = Math.cos(a) * l, y = -24 + Math.sin(a) * l, w = 5.5; for (const [g, col] of [[1.3, UI.ink], [0, k % 2 ? '#2f8f4e' : '#46ad62']]) poly(c, [[0, -24], [x * 0.5 - Math.sin(a) * (w + g), -24 + (y + 24) * 0.5 + Math.cos(a) * (w + g)], [x * (1 + g * 0.02), y], [x * 0.5 + Math.sin(a) * (w + g), -24 + (y + 24) * 0.5 - Math.cos(a) * (w + g)]], col); capsule(c, 0, -24, x * 0.9, -24 + (y + 24) * 0.9, 0.5, '#bfe8b0'); } }
+function artArcade(c) {
+  const n = den.t; poly(c, [[-24, 1], [24, 1], [24, -46], [19, -50], [22, -106], [-22, -106], [-19, -50], [-24, -46]], UI.ink); poly(c, [[-22.5, 0], [22.5, 0], [22.5, -45], [17, -50], [20, -104], [-20, -104], [-17, -50], [-22.5, -45]], '#5a2f9c'); bx(c, -20, -103, 40, 13, '#ffd34a'); type(c, 'ARCADE', 0, -100, { align: 'center', color: '#7c1029' });
+  bx(c, -17, -87, 34, 30, UI.ink); bx(c, -15, -85, 30, 26, '#0d1836'); const u = n % 160; bx(c, -15, -64, 30, 5, '#2fa85c'); bx(c, -11 + (u < 80 ? u : 160 - u) * 0.12, -72, 5, 8, '#4ea1ff'); bx(c, 8 - (u < 80 ? u : 160 - u) * 0.07, -72, 5, 8, '#ff5a55'); if (u > 70 && u < 92) oval(c, 2, -69, 4, 4, '#ffd34a');
+  poly(c, [[-22, -44], [22, -44], [18, -53], [-18, -53]], '#2a1a4c'); capsule(c, -11, -48, -11, -54, 0.9, '#c3c7d2'); oval(c, -11, -55, 2.6, 2.6, '#e5273c'); for (let k = 0; k < 3; k++) oval(c, 2 + k * 6, -48, 2, 1.6, ['#ffd34a', '#6fdc8c', '#4ea1ff'][k]); for (const x of [-22.5, 20]) bx(c, x, -45, 2.5, 45, '#ff5fa8'); bx(c, -8, -30, 16, 20, '#3a1c6c'); bx(c, -1, -26, 2, 6, '#ffd34a');
+}
+function artTank(c) {
+  const n = REDUCED_MOTION ? 0 : den.t; boxy(c, -46, -28, 92, 28, '#2a1a12'); for (const x of [-22, 22]) bx(c, x - 1, -20, 2, 10, '#d8ad55'); bx(c, -46, -76, 92, 48, UI.ink); const g = c.createLinearGradient(0, -74, 0, -30); g.addColorStop(0, '#7fe6ff'); g.addColorStop(1, '#1467a8'); c.fillStyle = g; c.fillRect(-44, -72, 88, 42);
+  bx(c, -44, -35, 88, 5, '#e6c88a'); for (let k = 0; k < 6; k++) { const x = -38 + k * 15; for (let y = 0; y < 6; y++) bx(c, x + Math.sin(n / 20 + y * 0.8 + k) * 2, -39 - y * 4, 2.5, 4.4, k % 2 ? '#2fa85c' : '#8bd36b'); }
+  for (let k = 0; k < 4; k++) { const a = n / (70 + k * 17) + k * 2, x = Math.sin(a) * 32, y = -60 + k * 6.5 + Math.sin(a * 2.3) * 2.5, d = Math.cos(a) > 0 ? 1 : -1, col = ['#ff9a2e', '#ff5fa8', '#ffd34a', '#ffffff'][k]; oval(c, x, y, 5.2, 3, col); tri(c, [[x - d * 4, y], [x - d * 9, y - 3], [x - d * 9, y + 3]], col); bx(c, x + d * 2.4 - 0.5, y - 1.2, 1.3, 1.3, UI.ink); }
+  for (let k = 0; k < 6; k++) { const u = (n / 90 + k / 6) % 1; oval(c, 30 + Math.sin(u * 9 + k) * 2, -34 - u * 36, 1.2, 1.2, '#ffffffbb'); } bx(c, -46, -79, 92, 6, UI.ink); bx(c, -45, -78, 90, 4, '#c3c7d2'); poly(c, [[-40, -71], [-32, -71], [-40, -44]], 'rgba(255,255,255,0.35)');
+}
+function artBench(c, lift, busy) {
+  for (const x of [-34, 24]) { bx(c, x - 1, -17, 8, 18, UI.ink); bx(c, x, -17, 6, 17, '#59637a'); } boxy(c, -46, -24, 84, 9, '#c23a3a'); for (const x of [18, 32]) { bx(c, x - 1, -58, 5, 38, UI.ink); bx(c, x, -57, 3, 36, '#c3c7d2'); } if (!busy) artBar(c, 25, -58);
+}
+function artBar(c, x, y) { bx(c, x - 34, y - 2, 68, 4, UI.ink); bx(c, x - 33, y - 1, 66, 2, '#eef2f8'); for (const s of [-1, 1]) for (const [q, h, col] of [[27, 15, '#d8343f'], [22, 11, '#2f7bff']]) { bx(c, x + s * q - 3, y - h - 1, 6, h * 2 + 2, UI.ink); bx(c, x + s * q - 2, y - h, 4, h * 2, col); bx(c, x + s * q - 2, y - h, 1.5, h * 2, 'rgba(255,255,255,0.45)'); } }
+function artTreadBack(c) { bx(c, 24, -84, 6, 80, UI.ink); bx(c, 25, -83, 4, 78, '#c3c7d2'); boxy(c, 12, -96, 28, 17, '#10172a'); const n = den.t; for (let k = 0; k < 7; k++) bx(c, 15 + k * 3.2, -84 - Math.abs(Math.sin(n / 13 + k)) * 6, 2, Math.abs(Math.sin(n / 13 + k)) * 6 + 1, '#6fdc8c'); }
+function artTread(c, run) { boxy(c, -50, -12, 96, 11, '#2b3142'); bx(c, -46, -13.5, 88, 4, '#12151f'); const s = run ? den.t * 3 % 11 : 0; for (let k = 0; k < 8; k++) bx(c, -45 + (k * 11 - s + 88) % 88, -13, 2, 3, '#4a5470'); bx(c, -50, -4, 96, 2, '#d8343f'); }
+function artPull(c) { for (const x of [-34, 28]) { bx(c, x - 1, -150, 8, 151, UI.ink); bx(c, x, -149, 6, 149, '#3f4a5e'); bx(c, x, -149, 2, 149, '#8a94a8'); bx(c, x - 8, -5, 22, 6, UI.ink); } bx(c, -38, -152, 76, 6, UI.ink); bx(c, -37, -151, 74, 3.5, '#eef2f8'); }
+function artBag(c, swing) { c.save(); c.translate(0, -196); c.rotate(swing); capsule(c, -7, 60, 0, 0, 0.8, '#aab4c6'); capsule(c, 7, 60, 0, 0, 0.8, '#aab4c6'); bx(c, -15, 58, 30, 92, UI.ink); bx(c, -13.5, 59.5, 27, 89, '#a3202f'); bx(c, -13.5, 59.5, 7, 89, '#d8505c'); bx(c, 7, 59.5, 6.5, 89, '#6b1220'); bx(c, -13.5, 74, 27, 5, '#fff4dc'); bx(c, -13.5, 128, 27, 5, '#fff4dc'); type(c, 'F.C.', 0, 98, { size: 'm', align: 'center', color: '#fff4dc' }); c.restore(); bx(c, -12, -200, 24, 6, UI.ink); bx(c, -11, -199, 22, 4, '#6b7280'); bx(c, -1, -250, 2, 50, UI.ink); }
+function artToilet(c) { boxy(c, -14, -44, 28, 22, '#f4f8fa'); bx(c, -3, -47, 6, 3, '#aab4c6'); oval(c, 0, -20, 18, 7, UI.ink); oval(c, 0, -21, 16.5, 5.8, '#ffffff'); oval(c, 0, -21, 11, 3.4, '#a9c3cc'); poly(c, [[-17, -18], [17, -18], [10, -6], [11, 1], [-11, 1], [-10, -6]], UI.ink); poly(c, [[-15.5, -17], [15.5, -17], [8.5, -6], [9.5, 0], [-9.5, 0], [-8.5, -6]], '#e8f0f4'); poly(c, [[5, -17], [15.5, -17], [8.5, -6], [9.5, 0], [4, 0]], '#c6d5dc'); }
+function artSink(c) { boxy(c, -24, -40, 48, 10, '#f4f8fa'); bx(c, -6, -30, 12, 31, UI.ink); bx(c, -5, -30, 10, 30, '#dfe9ee'); bx(c, -2, -50, 4, 10, '#aab4c6'); bx(c, -2, -50, 9, 3, '#aab4c6'); bx(c, -24, -122, 48, 58, UI.ink); bx(c, -22, -120, 44, 54, '#bfe0ea'); poly(c, [[-22, -84], [6, -120], [16, -120], [-22, -70]], 'rgba(255,255,255,0.55)'); }
+function artShowerBack(c) { bx(c, -48, -164, 96, 164, UI.ink); bx(c, -46, -162, 92, 160, '#8fc3d4'); for (let r = 0; r < 14; r++) for (let k = 0; k < 8; k++) bx(c, -45.5 + k * 11.5, -161 + r * 11.4, 10.6, 10.6, (r + k) % 5 ? '#b9e0ea' : '#7ab8cc'); bx(c, 18, -150, 4, 100, UI.ink); bx(c, 19, -150, 2, 100, '#eef2f8'); bx(c, -6, -152, 28, 4, UI.ink); bx(c, -5, -151, 26, 2, '#eef2f8'); poly(c, [[-14, -144], [4, -144], [0, -150], [-10, -150]], UI.ink); boxy(c, 14, -92, 12, 8, '#d8ad55'); boxy(c, -50, -8, 100, 9, '#eef4f6'); }
+function artShowerFront(c) {
+  if (den.wash) { const n = den.t; for (let k = 0; k < 46; k++) { const u = (n * 0.05 + hash01(k, 41)) % 1, x = -14 + hash01(k, 42) * 18 + (hash01(k, 43) - 0.5) * 34 * u; bx(c, x, -142 + u * 134, 1.4, 7, k % 3 ? 'rgba(210,240,255,0.85)' : 'rgba(140,205,240,0.85)'); } for (let k = 0; k < 10; k++) { const u = (n / 120 + k / 10) % 1; c.globalAlpha = 0.24 * Math.sin(u * Math.PI); oval(c, -36 + hash01(k, 7) * 72, -10 - u * 150, 15 + u * 13, 10 + u * 9, '#ffffff'); } c.globalAlpha = 1; }
+  bx(c, -48, -164, 3, 160, UI.ink); bx(c, 45, -164, 3, 160, UI.ink); bx(c, -48, -166, 96, 5, UI.ink); bx(c, -47, -165, 94, 3, '#d5dbe8'); c.globalAlpha = 0.2; bx(c, -45, -161, 90, 153, '#c8f2ff'); c.globalAlpha = 0.42; poly(c, [[-40, -60], [8, -161], [24, -161], [-40, -28]], '#ffffff'); poly(c, [[-40, -14], [34, -161], [38, -161], [-36, -8]], '#ffffff'); c.globalAlpha = 1; bx(c, -6, -90, 4, 22, UI.ink); bx(c, -5, -89, 2, 20, '#eef2f8');
+}
+function artPlan(c, w, h, name) {                           // lo que falta por montar: su hueco pintado en el suelo
+  c.globalAlpha = 0.5 + (REDUCED_MOTION ? 0 : Math.sin(den.t / 18) * 0.15); c.strokeStyle = '#7de2ff'; c.lineWidth = 1.6; c.setLineDash([6, 4]); c.strokeRect(-w / 2, -h, w, h); c.beginPath(); c.ellipse(0, 0, w / 2 + 6, 9, 0, 0, 7); c.stroke(); c.setLineDash([]); c.globalAlpha = 0.09; bx(c, -w / 2, -h, w, h, '#7de2ff'); c.globalAlpha = 0.95; bx(c, -8, -h / 2 - 2, 16, 4, '#7de2ff'); bx(c, -2, -h / 2 - 8, 4, 16, '#7de2ff'); c.globalAlpha = 1;
+}
+function denThings() {                                      // { x, d, draw, front } a la vista
+  const list = [], put = (x, d, draw, wide = 90, flat = false) => { const q = denAt(x, d); if (q.x > -wide * q.k - 20 && q.x < 660 + wide * q.k) list.push({ x, d, draw, q, flat }); }, lv = denLv('L'), M = denLv('M'), G = denLv('G'), ex = den.ex && den.ex.e.id, X = den.ex;
+  put(392, 214, c => artGenerator(c, lv));
+  put(560, 206, denHas('hD2') ? artSofa : artMattress); if (denHas('hD2')) put(560, 150, artTable);
+  if (denHas('hD1')) { put(470, 218, c => artPlant(c, true)); put(646, 218, c => artPlant(c, false)); }
+  if (denHas('hD3')) put(696, 212, artArcade); if (denHas('hD4')) put(456, 186, artTank);
+  if (M) { put(86, 208, c => artDesk(c, M)); put(246, 214, c => artRig(c, M)); }
+  if (G) {
+    put(812, 160, c => artBench(c, 0, ex === 'press'));
+    DEN_EX.slice(1).forEach((e, i) => { if (G > i + 1) return; if (G === i + 1) put(e.x, e.d, c => artPlan(c, [70, 66, 34][i], [84, 140, 100][i]), 60, true); });
+    if (G > 1) { put(918, 184, artTreadBack); put(918, 173, c => artTread(c, ex === 'run' && X.p > 0.1)); }
+    if (G > 2) put(1012, 206, artPull);
+    if (G > 3) put(ex === 'bag' ? 1138 : 1112, 129, c => artBag(c, X && X.swing ? Math.sin(X.act * 0.45) * 0.12 * (X.act / 14) : Math.sin(den.t / 60) * 0.012));
+  }
+  if (denHas('hB1')) { put(1186, 214, artToilet); put(1254, 216, artSink); put(1366, 212, artShowerBack); put(1366, 176, artShowerFront); }
+  const h = denPose(); put(h.x, h.d, c => drawDenHero(c, h));
+  return list.sort((a, b) => b.d - a.d);
+}
+
+/* ---------- El personaje: recibe la luz de donde venga, suda y se refleja ---------- */
+function denPose() {                                        // dónde y cómo está: en su sitio o en una máquina
+  const x = den.ex, id = x && !x.over && x.e.id, o = { x: den.x, d: den.d, up: 0, turn: 0, id: id || '' };
+  if (den.wash) return { ...o, x: 1364, d: 192, up: 8 };
+  if (id === 'press') return { ...o, x: 812, d: 126, up: 0 };
+  if (id === 'run') return { ...o, x: 912, d: 172.5, up: 10 + (REDUCED_MOTION ? 0 : Math.abs(Math.sin(den.t * 0.2)) * 2) };
+  if (id === 'pull') return { ...o, x: 1012, d: 205, up: 50 + x.lift * 25 };
+  if (id === 'bag') return { ...o, x: 1098, d: 127 };
+  return o;
+}
+function denHeroArt(L) {                                    // 160 x 160 unidades, pies en (80, 140), al doble de fino
+  const s = denScene;
+  if (!s.hero) { s.hero = document.createElement('canvas'); s.hero.width = s.hero.height = 320; }
+  const t = s.hero.getContext('2d'), h = denPose(), lights = denLights(L).filter(q => q.body !== false);
+  t.setTransform(1, 0, 0, 1, 0, 0); t.globalCompositeOperation = 'source-over'; t.globalAlpha = 1; t.clearRect(0, 0, 320, 320); t.setTransform(2, 0, 0, 2, 0, 0);
+  drawDoll(t, DEN.doll, 80, 140, DEN.size);
+  t.globalCompositeOperation = 'source-atop'; t.globalAlpha = 1;
+  let gx = 0, sum = 0, col = [0, 0, 0];                     // de qué lado viene la luz y de qué color
+  for (const q of lights) { const dx = q.x - h.x, far = Math.hypot(dx, (q.d - h.d) * 0.8), a = q.a * clamp(1 - far / (q.r * 1.35), 0, 1); if (!a) continue; gx += dx / (far + 40) * a; sum += a; col = col.map((v, n) => v + q.c[n] * a); }
+  if (sum > 0.02) {
+    const side = clamp(gx / sum * 1.6, -1, 1), warm = col.map(v => v / sum), pw = Math.min(1, sum), g = t.createLinearGradient(56, 0, 104, 0), near = 0.42 * pw, dark = 0.42;
+    g.addColorStop(side > 0 ? 1 : 0, rgba(warm, near * (0.35 + Math.abs(side) * 0.65))); g.addColorStop(0.5, rgba(warm, 0.05)); g.addColorStop(side > 0 ? 0 : 1, 'rgba(8,6,26,' + dark * Math.abs(side) + ')'); t.fillStyle = g; t.fillRect(0, 0, 160, 160);
+    const top = t.createLinearGradient(0, 52, 0, 140); top.addColorStop(0, rgba(warm.map(v => Math.min(255, v + 40)), 0.26 * pw)); top.addColorStop(0.35, rgba(warm, 0)); top.addColorStop(1, 'rgba(6,4,20,0.28)'); t.fillStyle = top; t.fillRect(0, 0, 160, 160);
+    const F = DEN_FLOORS[L.fl]; if (F.shine > 0.2) { const b = t.createLinearGradient(0, 118, 0, 141); b.addColorStop(0, rgba(warm, 0)); b.addColorStop(1, rgba(warm, F.shine * 0.45)); t.fillStyle = b; t.fillRect(0, 110, 160, 40); }      // la luz que rebota del suelo
+  }
+  const wet = Math.max(den.sweat, den.wet);
+  if (wet > 0.05) {                                         // piel y ropa mojadas: brillos y gotas que resbalan
+    t.globalAlpha = wet * 0.2; bx(t, 0, 0, 160, 160, '#bfe6ff'); t.globalAlpha = wet * 0.55;
+    for (let k = 0; k < 12; k++) oval(t, 64 + hash01(k, 51) * 32, 60 + hash01(k, 52) * 40, 0.8, 1.7, '#ffffff', 0.4);
+    for (let k = 0; k < 20; k++) { const u = (den.t * (0.006 + hash01(k, 53) * 0.008) + hash01(k, 54)) % 1, x = 62 + hash01(k, 55) * 36, y = 58 + u * 80; bx(t, x, y - 4, 1, 4, 'rgba(190,232,255,0.8)'); bx(t, x - 0.5, y, 2, 2.6, '#8fd4ff'); bx(t, x, y, 1, 1, '#ffffff'); }
+  }
+  t.globalCompositeOperation = 'source-over'; t.globalAlpha = 1;
+}
+function drawDenHero(c, h) {
+  const hero = denScene.hero, x = den.ex;
+  c.imageSmoothingEnabled = true;
+  const arm = (x0, y0, x1, y1) => { for (const [w, col] of [[4.2, UI.ink], [2.9, '#d99a72'], [1, '#f2c09a']]) { c.strokeStyle = col; c.lineWidth = w * 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); } };
+  if (h.id === 'press' && x.lift > 0.12) for (const s of [-1, 1]) arm(s * 11, -60, s * 15, -58 - x.lift * 46);
+  if (h.id === 'pull') for (const s of [-1, 1]) arm(s * 11, -h.up - 60, s * 15, -148);
+  c.save(); c.translate(0, -h.up); c.drawImage(hero, -80, -140, 160, 160); c.restore();
+  if (h.id === 'press') { const y = -56 - x.lift * 50; artBar(c, 0, y); for (const s of [-1, 1]) { oval(c, s * 15, y, 4.4, 4, UI.ink); oval(c, s * 15, y, 3.2, 2.8, '#e8ae88'); } }
+  if (den.sweat > 0.4 && !REDUCED_MOTION && !den.wash) for (let k = 0; k < 6; k++) { const u = (den.t / 46 + k / 6) % 1, s = k % 2 ? 1 : -1; c.globalAlpha = (1 - u) * den.sweat; bx(c, s * (11 + u * 13), -h.up - 74 - Math.sin(u * 3.1) * 9 + u * u * 26, 2, 3, '#9fdcff'); c.globalAlpha = 1; }
+  if (den.sweat > 0.6 && !den.ex && !den.wash) for (let k = 0; k < 3; k++) { const u = (den.t / 90 + k / 3) % 1; c.globalAlpha = Math.sin(u * Math.PI) * 0.5; for (let y = 0; y < 5; y++) bx(c, -16 + k * 16 + Math.sin(y + den.t / 9) * 2, -h.up - 88 - u * 14 - y * 3, 2, 3, '#a8d86a'); c.globalAlpha = 1; }      // huele
+}
+
+/* ---------- Luces ----------
+   { x, d, h: dónde; r: hasta dónde llega; c: color; a: fuerza; pool: charco de luz en el suelo; body: false = no tiñe al personaje } */
+function denLights(L) {
+  const list = [], t = den.t, put = (x, d, h, r, c, a, extra = {}) => list.push({ x, d, h, r, c, a, ...extra }), open = DEN_ZONES.filter(zoneOpen);
+  if (!L.li) { const w = denPose(); put(w.x + den.f * 20, w.d, 50, 95, [255, 236, 200], 0.75, { body: false }); put(w.x + den.f * 95, w.d, 34, 120, [255, 236, 200], 0.6, { body: false, pool: 1 }); put(w.x + den.f * 40, w.d - 30, 80, 90, [255, 236, 200], 0.5, { hidden: true }); }
+  for (const z of open) {
+    const mid = (z.x0 + z.x1) / 2, w = z.x1 - z.x0, zi = DEN_ZONES.indexOf(z), dip = REDUCED_MOTION ? 1 : L.li === 1 ? 0.94 + Math.sin(t / 7 + zi * 9) * 0.02 - (hash01(Math.floor(t / 5), zi * 7 + 1) > 0.965 ? 0.35 : 0) : L.li === 2 ? hash01(Math.floor(t / 4), zi * 11 + 5) > 0.988 ? 0.6 : 1 : 1;
+    if (L.li === 1) put(mid, 120, 188, 250, [255, 190, 112], 0.95 * dip, { lamp: 'bulb', pool: 1 });
+    if (L.li === 2) for (const s of [-1, 1]) put(mid + s * w * 0.25, 130, 200, 235, [214, 236, 255], 0.8 * dip, { lamp: 'tube', pool: 0.8 });
+    if (L.li > 2) for (let k = 0; k < 3; k++) { const c = L.li > 3 && L.co !== 0 ? DEN_COLORS[1].c.map((v, n) => lerp(v, denColor(L, zi * 3 + k)[n], 0.55)) : denColor(L, zi * 3 + k); put(z.x0 + w * (k + 0.5) / 3, 130, 206, L.li > 3 ? 215 : 200, c, L.li > 3 ? 0.9 : 0.85, { lamp: 'spot', pool: 1.15 }); }
+    if (L.li > 3) for (const s of [0.2, 0.5, 0.8]) { put(z.x0 + w * s, 226, 226, 130, denColor(L, zi * 2 + s * 4), 0.6, { neon: true }); put(z.x0 + w * s, 226, 10, 95, denColor(L, zi * 2 + s * 4), 0.7, { neon: true, body: false }); }
+  }
+  const M = denLv('M');
+  if (M) { put(80, 190, 70, 85, [90, 220, 150], 0.4); put(246, 190, 60, 80 + M * 16, hue((t / 240) % 1), 0.2 + M * 0.09, { pool: 0.5 }); }
+  if (denHas('hD3')) put(696, 180, 72, 90, [200, 100, 255], 0.5, { pool: 0.5 });
+  if (denHas('hD4')) put(456, 160, 52, 105, [80, 190, 255], 0.6 + Math.sin(t / 25) * 0.04, { pool: 0.6 });
+  if (den.glow) put(den.x, den.d, 60, 220, [255, 214, 120], 1 - den.glow.t / 60, { body: false });
+  return list;
+}
+const DEN_AMBIENT = [[20, 22, 40], [70, 60, 76], [98, 106, 128], [92, 88, 118], [104, 96, 134]];
+function denLightMap(c, L, lights) {
+  const s = denScene, first = !s.map;
+  if (first) { s.map = document.createElement('canvas'); s.map.width = 320; s.map.height = 180; }
+  const key = [den.cam, L.li, L.co].join(), same = !first && s.mapAt === key && den.t % (den.low ? 4 : 2); s.mapAt = key;
+  const t = s.map.getContext('2d'); if (!same) { t.setTransform(0.5, 0, 0, 0.5, 0, 0); t.globalCompositeOperation = 'source-over'; bx(t, 0, 0, 640, 360, rgba(DEN_AMBIENT[L.li], 1)); t.globalCompositeOperation = 'lighter';
+  const glow = (x, y, rx, ry, col, a) => { if (x + rx < 0 || x - rx > 640) return; t.save(); t.translate(x, y); t.scale(1, ry / rx); const g = t.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, rgba(col, a)); g.addColorStop(0.45, rgba(col, a * 0.52)); g.addColorStop(1, rgba(col, 0)); t.fillStyle = g; t.fillRect(-rx, -rx, rx * 2, rx * 2); t.restore(); };
+  for (const q of lights) {
+    if (q.hidden) continue;
+    const p = denAt(q.x, q.d, q.lamp ? q.h * 0.55 : q.h), f = denAt(q.x, q.d);
+    glow(p.x, p.y, q.r * p.k, q.r * p.k * (q.neon ? 0.75 : 0.95), q.c, q.a * 0.62);
+    if (q.pool) glow(f.x, f.y + 4, q.r * 0.72 * f.k, q.r * 0.3 * f.k, q.c, q.a * 0.55 * q.pool);
+  }
+  t.globalCompositeOperation = 'source-over'; }
+  c.save(); c.globalCompositeOperation = 'multiply'; c.imageSmoothingEnabled = true; c.drawImage(s.map, 0, 0, 640, 360); c.restore();
+}
+function drawDenNeon(c, L, low) {                           // tiras de neón: la del rodapié (con su reflejo) va por detrás de los muebles
+  if (L.li < 4) return;
+  const F = DEN_FLOORS[L.fl];
+  const a = denAt(0, DEN.deep, 236), b = denAt(0, DEN.deep, 6), base = denAt(0, DEN.deep), e = denEnds();
+  for (let x = e.x0; x < e.x1; x += 20) {
+    const p = denAt(x, DEN.deep), w = 20 * p.k + 0.6, col = denColor(L, x / 170); if (p.x > 640 || p.x + w < 0) continue;
+    for (const y of [low ? b.y : a.y]) { c.globalCompositeOperation = 'lighter'; bx(c, p.x, y - 6, w, 13, rgba(col, 0.13)); bx(c, p.x, y - 3, w, 7, rgba(col, 0.28)); c.globalCompositeOperation = 'source-over'; bx(c, p.x, y - 0.8, w, 2.4, rgba(col.map(v => Math.min(255, v + 90)), 1)); }
+    if (low) c.globalCompositeOperation = 'lighter', bx(c, p.x, base.y + (base.y - b.y), w, 5, rgba(col, F.shine * 0.9)), bx(c, p.x, base.y + 6, w, 34, rgba(col, F.shine * 0.16)); c.globalCompositeOperation = 'source-over';
+  }
+}
+function denShine(c, L, lights) {
+  const F = DEN_FLOORS[L.fl], calm = REDUCED_MOTION;
+  c.save(); c.globalCompositeOperation = 'lighter';
+  const glow = (x, y, rx, ry, col, a) => { if (x + rx < 0 || x - rx > 640 || a < 0.01) return; c.save(); c.translate(x, y); c.scale(1, ry / rx); const g = c.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, rgba(col, a)); g.addColorStop(0.3, rgba(col, a * 0.38)); g.addColorStop(1, rgba(col, 0)); c.fillStyle = g; c.fillRect(-rx, -rx, rx * 2, rx * 2); c.restore(); };
+  for (const q of lights) {
+    const p = denAt(q.x, q.d, q.h), f = denAt(q.x, q.d);
+    if (q.lamp === 'spot' && !den.low) { c.globalAlpha = 1; const g = c.createLinearGradient(0, p.y, 0, f.y); g.addColorStop(0, rgba(q.c, 0.085 * q.a)); g.addColorStop(1, rgba(q.c, 0)); for (const w of [80, 58, 34]) poly(c, [[p.x - 6 * p.k, p.y], [p.x + 6 * p.k, p.y], [f.x + w * f.k, f.y], [f.x - w * f.k, f.y]], g); }
+    if (q.lamp) glow(p.x, p.y, (q.lamp === 'tube' ? 64 : 42) * p.k, (q.lamp === 'tube' ? 22 : 42) * p.k, q.c, 0.55 * q.a);
+    if (q.lamp && F.shine > 0.1) { glow(f.x, f.y + 26, (F.soft ? 40 : 17) * f.k, 66 * f.k, q.c, F.shine * 0.75 * q.a); if (!F.soft) glow(f.x, f.y + 34, 5 * f.k, 52 * f.k, [255, 255, 255], F.shine * 0.5 * q.a); }
+    if (q.pool && !q.lamp) glow(f.x, f.y + 6, 56 * f.k, 17 * f.k, q.c, 0.14 + F.shine * 0.3 * q.a);
+  }
+  c.restore(); c.globalAlpha = 1;
+  drawDenNeon(c, L, false);
+  for (const q of lights) if (q.lamp) {                     // las lámparas en sí
+    const p = denAt(q.x, q.d, q.h), top = denAt(q.x, q.d, 262); c.save(); c.translate(half(p.x), half(p.y)); c.scale(p.k, p.k); bx(c, -1, (top.y - p.y) / p.k, 2, (p.y - top.y) / p.k, '#0b0d14');
+    const hot = rgba(q.c.map(v => Math.min(255, v + 70)), 1);
+    if (q.lamp === 'bulb') { bx(c, -4, -13, 8, 9, UI.ink); bx(c, -3, -12, 6, 7, '#8a94a8'); oval(c, 0, 1, 7, 8, UI.ink); oval(c, 0, 1, 5.8, 6.8, hot); oval(c, 0, 0, 3, 4, '#ffffff'); }
+    if (q.lamp === 'tube') { bx(c, -44, -9, 88, 7, UI.ink); bx(c, -43, -8, 86, 5, '#d5dbe8'); bx(c, -40, -2, 80, 5, UI.ink); bx(c, -39, -1.5, 78, 4, q.a > 0.6 ? '#ffffff' : '#9fb4c8'); }
+    if (q.lamp === 'spot') { tri(c, [[-6, -16], [6, -16], [12, 2]], UI.ink); poly(c, [[-6, -16], [6, -16], [11, 2], [-11, 2]], UI.ink); poly(c, [[-4.5, -14.5], [4.5, -14.5], [9, 0], [-9, 0]], L.li > 3 ? '#d8ad55' : '#3f4a5e'); oval(c, 0, 1.5, 9.5, 2.8, hot); oval(c, 0, 1.5, 6, 1.6, '#ffffff'); }
+    c.restore();
+  }
+  if (!calm && L.li) for (let k = 0; k < 16; k++) { const x = (hash01(k, 61) * 700 + den.t * (0.05 + hash01(k, 62) * 0.08)) % 700 - 30, y = 60 + hash01(k, 63) * 230 + Math.sin(den.t / 70 + k) * 8; c.globalAlpha = 0.16 + 0.12 * Math.sin(den.t / 40 + k * 2); bx(c, x, y, 1.2, 1.2, '#fff4dc'); } c.globalAlpha = 1;
+}
+function drawDenMirror(c, L, things) {                      // reflejo en el suelo
+  const F = DEN_FLOORS[L.fl], s = denScene;
+  if (F.shine < 0.1) return;
+  const q = F.soft ? 0.5 : 1.25;                             // borroso = se pinta pequeño y se estira
+  if (!s.back) s.back = document.createElement('canvas');
+  const w = Math.round(640 * q), h = Math.round(160 * q); if (s.back.width !== w) { s.back.width = w; s.back.height = h; }
+  const skip = s.backAt === [den.cam, w, L.fl].join() && den.t % (den.low ? 4 : 2); s.backAt = [den.cam, w, L.fl].join();      // quieta la cámara, el reflejo va a 30
+  const t = s.back.getContext('2d'); if (!skip) { t.setTransform(1, 0, 0, 1, 0, 0); t.clearRect(0, 0, w, h); t.setTransform(q, 0, 0, q, 0, -200 * q); t.imageSmoothingEnabled = true; }
+  if (!skip) for (const o of things) { if (o.flat) continue; t.save(); t.translate(o.q.x, o.q.y); t.scale(o.q.k, -o.q.k); o.draw(t); t.restore(); t.globalAlpha = 1; }
+  c.save(); c.beginPath(); const e = denEnds(), A = denAt(e.x0, DEN.deep), B = denAt(e.x1, DEN.deep), C = denAt(e.x1, DEN_FRONT), D = denAt(e.x0, DEN_FRONT); for (const p of [A, B, C, D]) c.lineTo(p.x, p.y); c.closePath(); c.clip();
+  c.globalAlpha = F.shine * (F.soft ? 1.1 : 1); c.imageSmoothingEnabled = true; c.drawImage(s.back, 0, 200, 640, 160); c.restore();
+}
+function drawGymMirror(c) {                                 // el espejo del gimnasio: el personaje, al otro lado de la pared
+  if (!denHas('hG1')) return;
+  const a = denAt(789, DEN.deep, 183), b = denAt(979, DEN.deep, 93), h = denPose(), p = denAt(h.x, DEN.deep * 2 - h.d);
+  if (b.x < 0 || a.x > 640) return;
+  c.save(); c.beginPath(); c.rect(a.x, a.y, b.x - a.x, b.y - a.y); c.clip();
+  const g = c.createLinearGradient(a.x, a.y, b.x, b.y); g.addColorStop(0, '#5a6b84'); g.addColorStop(0.5, '#3a4860'); g.addColorStop(1, '#54657e'); c.fillStyle = g; c.fillRect(a.x, a.y, b.x - a.x, b.y - a.y);
+  c.save(); c.translate(p.x, p.y); c.scale(p.k, p.k); drawDenHero(c, h); c.restore();
+  c.globalAlpha = 0.16; for (const [x, w] of [[0.12, 0.09], [0.26, 0.03], [0.7, 0.06]]) { const W = b.x - a.x, x0 = a.x + W * x; poly(c, [[x0 + 30, a.y], [x0 + 30 + W * w, a.y], [x0 + W * w - 14, b.y], [x0 - 14, b.y]], '#ffffff'); } c.restore();
+}
+
+/* ---------- Pantalla ---------- */
+function drawDenPrice(c, b) {                               // botón de compra: nombre y precio, o lo que falta
+  const o = b.o, why = denWhy(o), ok = coins() >= o.price, wide = b.w > 160, zone = o.zone;
+  if (!touchUi.active && (den.panel && b.id === den.focus || inside(b))) frame2(c, b.x + 1, b.y - 1, b.w, b.h + 2, UI.gold, 2);
+  slab(c, b.x, b.y, b.w, b.h, why ? 'dark' : b.primary || ok ? 'red' : 'dark', 0.1);
+  if (b.id === 'buy') { type(c, T('COMPRAR'), b.x + 22, b.y + 11, { size: 'm', max: 100 }); if (why) type(c, why, b.x + b.w - 12, b.y + 12, { align: 'right', color: '#ffb3a6', max: 90 }); else drawPrice(c, String(o.price), b.x + b.w - 14, b.y + 11, ok, 'right'); return; }
+  if (wide) type(c, T(zone ? 'ABRIR {0}' : 'MONTAR {0}', T(zone || o.name)), b.x + b.w / 2, b.y + (b.h > 34 ? 8 : 4), { align: 'center', max: b.w - 20 }); else if (b.id.startsWith('bhD')) type(c, T(o.name), b.x + 9, b.y + b.h / 2 - 4, { max: b.w - 62 });
+  const y = wide ? b.y + b.h - 18 : b.y + b.h / 2 - 7;
+  if (why) type(c, why, b.x + (b.id.startsWith('bhD') ? b.w - 8 : b.w / 2), y + 3, { align: b.id.startsWith('bhD') ? 'right' : 'center', color: '#ffb3a6', max: b.id.startsWith('bhD') ? 50 : b.w - 16 });
+  else drawPrice(c, String(o.price), b.id.startsWith('bhD') ? b.x + b.w - 8 : b.x + b.w / 2, y + 1, ok, b.id.startsWith('bhD') ? 'right' : 'center');
+}
+function drawDenEx(c) {
+  const x = den.ex, id = x.e.id, X = 150, W = 340, Y = 304, pulse = REDUCED_MOTION ? 0 : Math.sin(den.t / 6);
+  frame2(c, 126, 268, 388, 82, '#6fdc8c', 1.5); bx(c, 126, 268, 388, 82, 'rgba(12,18,34,0.93)');
+  if (x.over) { type(c, T(x.q > 0.85 ? '¡BESTIAL!' : x.q > 0.5 ? '¡BUEN TRABAJO!' : 'ALGO ES ALGO'), 320, 279, { size: 'l', align: 'center', color: UI.gold }); drawPrice(c, '+' + x.pay, 320, 306, true, 'center'); type(c, T(washed() || !denHas('hB1') ? 'MAÑANA PUEDES REPETIR' : 'ESTÁS CHORREANDO: ¡A LA DUCHA!'), 320, 330, { align: 'center', color: '#9fdcff', max: 370 }); return; }
+  type(c, T(x.e.name), 138, 276, { size: 'm', color: UI.gold }); type(c, id === 'run' ? Math.max(0, Math.ceil((850 - x.t) / 60)) + ' s' : x.n + '/' + (id === 'press' ? 8 : id === 'pull' ? 6 : 12), 502, 276, { size: 'm', align: 'right' });
+  if (id === 'bag') {
+    const cx = 320, cy = 312, R = 58; bx(c, 150, 309, 340, 6, '#10172a'); oval(c, cx, cy, R * 0.3 + 3, R * 0.3 + 3, UI.ink); oval(c, cx, cy, R * 0.3, R * 0.3, '#2f8f4e'); oval(c, cx, cy, R * 0.18, R * 0.18, '#6fdc8c');
+    c.save(); c.beginPath(); c.rect(127, 269, 386, 80); c.clip(); c.strokeStyle = Math.abs(x.r - 0.3) < 0.09 ? '#ffffff' : '#ffd34a'; c.lineWidth = 3; c.beginPath(); c.arc(cx, cy, Math.max(1, R * x.r), 0, 7); c.stroke(); c.restore();
+  } else {
+    bx(c, X - 2, Y - 2, W + 4, 18, UI.ink); bx(c, X, Y, W, 14, '#5a1a24'); const band = (a, b, col) => bx(c, X + W * a, Y, W * (b - a), 14, col);
+    if (id === 'press') { band(0.3, 0.7, '#a8791c'); band(0.41, 0.59, '#2fa85c'); } else if (id === 'run') { band(0.38, 0.94, '#a8791c'); band(0.52, 0.8, '#2fa85c'); } else { band(0.56, 0.99, '#a8791c'); band(0.74, 0.93, '#2fa85c'); }
+    bx(c, X, Y, W, 3, 'rgba(255,255,255,0.25)'); const px = X + W * x.p; if (id === 'pull') bx(c, X, Y + 5, W * x.p, 4, 'rgba(255,255,255,0.7)'); bx(c, px - 4, Y - 6, 8, 26, UI.ink); bx(c, px - 2.5, Y - 4.5, 5, 23, '#ffffff');
+  }
+  type(c, T(x.e.help), 320, 335, { align: 'center', color: x.t < 160 || pulse > 0 ? UI.cream : UI.mute, max: 376 });
+  if (x.noteAt) type(c, T(x.note), 320, 250 - (34 - x.noteAt) * 0.4, { size: 'l', align: 'center', color: x.good > 0.6 ? '#8df0a4' : x.good ? '#ffd34a' : '#ff8a80', outline: UI.ink });
+  else if (x.t < 70) type(c, T('¡PREPÁRATE!'), 320, 246, { size: 'l', align: 'center', color: UI.gold, outline: UI.ink });
+}
+function drawDenUp(c, items) {
+  bx(c, 0, 0, 640, 360, 'rgba(6,8,18,0.55)'); frame2(c, 20, 24, 600, 306, UI.gold, 1.5); bx(c, 20, 24, 600, 306, 'rgba(14,20,36,0.97)');
+  type(c, T('MEJORAS'), 36, 33, { size: 'l', color: UI.gold });
+  DEN_ROWS.forEach(([set, name], n) => {
+    const y = 64 + n * 46, all = DEN_SHOP.filter(o => o.set === set), lv = denLv(set), next = all[lv], now = all[lv - 1], per = set === 'M';
+    bx(c, 32, y, 576, 42, n % 2 ? '#182238' : '#1c2842'); type(c, T(name), 42, y + 7, { size: 'm', color: UI.cream, max: 120 });
+    all.forEach((o, k) => { bx(c, 42 + k * 17, y + 26, 15, 8, UI.ink); bx(c, 43 + k * 17, y + 27, 13, 6, k < lv ? set === 'L' ? '#ffd34a' : '#6fdc8c' : '#33405e'); });
+    type(c, now ? T(now.name) : T('SIN MONTAR'), 172, y + 9, { color: now ? '#8df0a4' : UI.mute, max: 290 });
+    if (next) type(c, T('SIGUIENTE') + ': ' + T(next.name) + (per ? '  ·  ' + T('{0}/HORA', lv + 1) : set === 'G' ? '  ·  +3-6 ' + T('AL DÍA') : set === 'B' ? '  ·  +' + DEN.wash + ' ' + T('AL DÍA') : ''), 172, y + 25, { color: UI.gold, max: 292 }); else type(c, per ? T('AL MÁXIMO') + '  ·  ' + T('{0}/HORA', lv) : T('AL MÁXIMO'), 172, y + 25, { color: UI.gold });
+  });
+  type(c, T('DECORACIÓN'), 36, 266, { size: 'm', color: UI.cream }); type(c, T('LA CAJA DE LAS GRÁFICAS SE LLENA EN {0} HORAS: PASA A RECOGER', DEN.box), 604, 269, { align: 'right', color: UI.mute, max: 420 });
+  DEN_SHOP.filter(o => o.set === 'D').forEach((o, n) => { if (!denHas(o.id)) return; const x = 36 + n * 144; bx(c, x, 292, 136, 30, '#16351f'); type(c, T(o.name), x + 8, 303, { color: '#8df0a4', max: 120 }); });
+  items.forEach(b => b.o ? drawDenPrice(c, b) : drawButton(c, b, den.focus === b.id));
+}
+function drawDenStyle(c, items) {
+  bx(c, 0, 220, 640, 140, 'rgba(12,18,34,0.94)'); bx(c, 0, 219, 640, 1.5, UI.gold);
+  items.forEach(b => {
+    const hot = den.focus === b.id || !touchUi.active && inside(b);
+    if (b.arrow) { drawArrow(c, { ...b, d: b.arrow }, hot, '#33405e'); return; }
+    if (b.o) { drawDenPrice(c, b); return; }
+    if (!b.tile) { drawButton(c, b, hot); return; }
+    const q = b.tile; frame2(c, b.x, b.y, b.w, b.h, q.now ? UI.gold : hot ? UI.cream : '#33405e', q.now ? 2 : 1); bx(c, b.x, b.y, b.w, b.h, '#182238');
+    c.save(); c.beginPath(); c.rect(b.x, b.y, b.w, 40); c.clip(); c.imageSmoothingEnabled = true;
+    if (den.tab === 'fl') c.drawImage(denFloor(q.i), 590 * DEN_FS, 20 * DEN_FS, 150 * DEN_FS, 60 * DEN_FS, b.x, b.y, b.w, 40);
+    else if (den.tab === 'wa') c.drawImage(denWall(q.i, 0), 372 * DEN_WS, 40 * DEN_WS, 100 * DEN_WS, 60 * DEN_WS * 0.7, b.x, b.y, b.w, 40);
+    else { const col = den.tab === 'co' ? DEN_COLORS[q.i].c : [[255, 190, 112], [214, 236, 255], [255, 206, 140], null][q.i - 1]; bx(c, b.x, b.y, b.w, 40, '#0d1322'); for (let k = 0; k < 6; k++) { const w = b.w / 6, g = c.createRadialGradient(b.x + b.w * (col ? 0.5 : (k + 0.5) / 6), b.y + 6, 1, b.x + b.w * (col ? 0.5 : (k + 0.5) / 6), b.y + 6, 34), v = col || hue(k / 6); if (col && k) break; g.addColorStop(0, rgba(v, 1)); g.addColorStop(1, rgba(v, 0)); c.fillStyle = g; c.fillRect(col ? b.x : b.x + k * w - 8, b.y, col ? b.w : w + 16, 40); } }
+    if (!q.own) { bx(c, b.x, b.y, b.w, 40, 'rgba(8,10,20,0.35)'); drawLock(c, b.x + b.w - 11, b.y + 5, 0.75); } c.restore();
+    type(c, T(q.name), b.x + b.w / 2, b.y + 43.5, { align: 'center', max: b.w - 6, color: q.now ? UI.gold : UI.cream });
+    if (q.now && q.own) type(c, T('PUESTO'), b.x + b.w / 2, b.y + 53, { align: 'center', color: '#8df0a4', max: b.w - 6 }); else if (!q.own && q.o.price) type(c, q.o.price, b.x + b.w / 2, b.y + 53, { align: 'center', color: coins() >= q.o.price ? '#ffd34a' : '#ff8a84' }); else if (!q.own) type(c, T('LUZ') + ' ' + q.need, b.x + b.w / 2, b.y + 53, { align: 'center', color: UI.mute });
+  });
+  if (den.tab === 'who') { const w = denWho(); type(c, T('LUCHADOR'), 320, 262, { align: 'center', color: UI.mute }); type(c, ROSTER[w.who].name, 320, 274, { size: 'l', align: 'center', max: 200 }); type(c, T('ROPA'), 320, 306, { align: 'center', color: UI.mute }); type(c, T(skinsOf(ROSTER[w.who])[w.skin].name), 320, 318, { size: 'm', align: 'center', color: UI.gold, max: 200 }); }
+  else if (den.tab === 'co') type(c, T(denLook().li > 2 ? 'EL COLOR DE TUS LUCES' : 'NECESITAS FOCOS LED O NEONES'), 320, 332, { align: 'center', color: UI.mute });
+  else if (!den.try) type(c, T('TOCA UNO PARA VERLO PUESTO ANTES DE COMPRARLO'), 320, 332, { align: 'center', color: UI.mute, max: 600 });
+}
+function renderDen(c) {
+  const now = performance.now(), gap = now - den.seen; den.seen = now; if (gap < 200) { den.pace = lerp(den.pace || 16, gap, 0.02); if (den.pace > 24) den.low = true; }      // si el móvil no llega, se repintan menos los reflejos
+  const L = denLook(), lights = denLights(L);
+  denHeroArt(L);
+  const things = denThings();
+  const rise = den.panel === 'style' ? { fl: 112, who: 104, li: 60, co: 60, wa: 0 }[den.tab] : 0; den.rise = REDUCED_MOTION ? rise : lerp(den.rise || 0, rise, 0.16);      // con el panel de estilo abierto, la escena sube para que se vea lo que se cambia
+  bx(c, 0, 0, 640, 360, '#0b0807'); c.save(); c.translate(0, -half(den.rise));
+  drawDenGround(c, L);
+  drawDenMirror(c, L, things);
+  drawGymMirror(c);
+  drawDenNeon(c, L, true);
+  for (const o of things) {
+    const { x, y, k } = o.q; if (!o.flat) { c.globalAlpha = 0.34; const wide = o.draw === artSofa ? 72 : 34; oval(c, x, y + 1, wide * k * 0.9, 5 * k, '#05040c'); c.globalAlpha = 1; }
+    c.save(); c.translate(x, y); c.scale(k, k); o.draw(c); c.restore(); c.globalAlpha = 1;
+  }
+  denLightMap(c, L, lights);
+  denShine(c, L, lights);
+  c.restore();
+  const items = denItems(), near = !den.panel && items.find(b => b.spot), n = mined();
+  // Rótulos de las salas cerradas
+  if (!den.panel && !den.ex) { const e = denEnds(); for (const [i, xb, s] of [[e.a - 1, e.x0, -1], [e.b + 1, e.x1, 1]]) { const z = DEN_ZONES[i]; if (!z) continue; const p = denAt(xb, 100, 176), o = denGood.get(z.buy), x = clamp(p.x, 62, 578); if (Math.abs(p.x - 320) > 420) continue; drawLock(c, x, p.y - 22, 1); type(c, T(z.name), x, p.y, { align: 'center', outline: UI.ink, max: 118 }); drawPrice(c, String(o.price), x, p.y + 12, coins() >= o.price, 'center'); } }
+  drawPartyFx(c);
+  if (den.glow) { c.globalAlpha = (1 - den.glow.t / 60) * 0.25; bx(c, 0, 0, 640, 360, '#ffe9a8'); c.globalAlpha = 1; }
+  if (den.panel === 'up') drawDenUp(c, items);
+  else {
+    drawButton(c, selectBackButton, inside(selectBackButton));
+    if (den.panel === 'style') drawDenStyle(c, items);
+    else if (den.ex) drawDenEx(c);
+    else items.forEach(b => {
+      const s = b.spot; if (!s) { drawButton(c, b, !touchUi.active && inside(b)); return; }
+      if (s.o) { drawDenPrice(c, b); return; }
+      if (s.ex) { const ok = exReady(s.ex); slab(c, b.x, b.y, b.w, b.h, ok ? 'red' : 'dark', 0.1); type(c, T(s.ex.name), 320, b.y + 8, { size: 'm', align: 'center' }); type(c, ok ? T('ENTRENAR') + '  ·  +3-6' : clock.at ? T('HECHO POR HOY') : T('SIN CONEXIÓN'), 320, b.y + 27, { align: 'center', color: ok ? UI.gold : UI.mute }); return; }
+      drawButton(c, b, !touchUi.active && inside(b));
+    });
+  }
+  if (den.panel !== 'up') drawWallet(c, 628, 12);
+  if (mineRate() && !den.panel && !den.ex) { type(c, n + ' / ' + DEN.box * mineRate() + '  ·  ' + T('{0}/HORA', mineRate()), 622, 46, { align: 'right', color: n >= DEN.box * mineRate() ? '#ff8a80' : '#8df0a4', outline: UI.ink }); if (n >= DEN.box * mineRate()) type(c, T('¡CAJA LLENA!'), 622, 58, { align: 'right', color: '#ff8a80', outline: UI.ink }); }
+  if (den.saidAt) { c.globalAlpha = Math.min(1, den.saidAt / 20); type(c, den.said, 320, den.panel === 'up' ? 338 : 92, { size: 'm', align: 'center', color: UI.gold, outline: UI.ink, max: 560 }); c.globalAlpha = 1; }
+  else if (!den.panel && !den.ex && !den.wash && !near) type(c, T(!denLv('L') ? 'ESTÁ TODO A OSCURAS. ACÉRCATE AL GENERADOR' : den.sweat && denHas('hB1') ? 'ESTÁS SUDANDO. DÚCHATE Y GANA {0}' : den.t < 500 ? touchUi.active ? 'ARRASTRA PARA ANDAR O TOCA UN SITIO' : 'WASD O FLECHAS PARA ANDAR  ·  F PARA USAR' : '', DEN.wash), 320, 338, { align: 'center', outline: UI.ink, max: 560 });
 }
 
 
