@@ -72,6 +72,13 @@
   .solo .pt-b { flex: none; width: min(22vh, 10vw, 96px); height: min(20vh, 10vw, 92px); opacity: 0.78; }
   .solo .pt-b.act { margin-left: auto; width: min(38vh, 18vw, 160px); height: min(22vh, 11vw, 100px); }
   .touch-portrait #pt { bottom: 8vh; }
+  /* La plaza: palanca donde se apoya el pulgar, y saltar y bailar */
+  #pz { position: fixed; z-index: 2; width: 108px; height: 108px; margin: -54px 0 0 -54px; border-radius: 50%; border: 3px solid rgba(255, 246, 226, 0.6); background: rgba(16, 23, 42, 0.32); pointer-events: none; box-sizing: border-box; }
+  #pz i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(255, 246, 226, 0.85); border: 3px solid #18222c; box-sizing: border-box; }
+  #pz[hidden], #pzb[hidden] { display: none; }
+  #pzb { position: fixed; right: calc(env(safe-area-inset-right) + 10px); bottom: calc(env(safe-area-inset-bottom) + 10px); z-index: 2; display: flex; gap: 8px; pointer-events: none; }
+  #pzb .pt-b { flex: none; width: min(27vh, 12.5vw, 108px); height: min(18vh, 9vw, 74px); padding: 0; opacity: 0.8; }
+  .touch-portrait #pzb { bottom: 10vh; } .touch-portrait #pzb .pt-b { width: 26vw; height: 18vw; }
   .touch-portrait .solo .pt-b { width: 24vw; height: 24vw; }
   .touch-portrait .solo .pt-b.act { width: 34vw; height: 28vw; }
 
@@ -201,6 +208,7 @@
   10F. BAILES ........... coreografías de la pantalla de victoria
   10G. AMIGOS ........... lista de amigos, invitaciones y entrar en su sala
   10H. TARJETAS ......... fondos de la ficha de cada jugador
+  10I. LA PLAZA ......... donde se juntan los de la sala antes de jugar
   11. BUCLE ............. requestAnimationFrame + timestep fijo
   12. SPRITE_DATA ....... imágenes incrustadas (segundo <script>, al final)
                           y STAGE_DATA, los fondos de los escenarios
@@ -226,6 +234,17 @@ let BLOOD_FX = true;
 const LANGUAGES = [{ id: 'es', name: 'ESPAÑOL' }, { id: 'en', name: 'ENGLISH' }, { id: 'hu', name: 'MAGYAR' }];
 const TEXTS = {
   en: {
+    'IR A LA PLAZA': 'GO TO THE PLAZA',
+    'VOLVER A LA PLAZA': 'BACK TO THE PLAZA',
+    'MINIJUEGO': 'MINIGAME',
+    'VESTUARIO': 'WARDROBE',
+    'LUCHADOR': 'FIGHTER',
+    'BAILAR': 'DANCE',
+    'TÚ DECIDES A QUÉ SE JUEGA': 'YOU DECIDE WHAT TO PLAY',
+    'EL ANFITRIÓN DECIDE A QUÉ SE JUEGA': 'THE HOST DECIDES WHAT TO PLAY',
+    'MUÉVETE CON WASD O LAS FLECHAS  ·  F SALTAR  ·  G BAILAR': 'MOVE WITH WASD OR THE ARROWS  ·  F JUMP  ·  G DANCE',
+    'ARRASTRA PARA ANDAR O TOCA UN SITIO': 'DRAG TO WALK OR TAP A SPOT',
+    'ARRASTRA EN TU LADO PARA ANDAR. TOCA PARA SALTAR': 'DRAG ON YOUR SIDE TO WALK. TAP TO JUMP',
     'EL FARO': 'THE LIGHTHOUSE',
     'QUE NO SE ESTRELLE NI UNO': 'DON\'T LET A SINGLE ONE CRASH',
     'ENFOCAR': 'FOCUS',
@@ -1237,6 +1256,17 @@ const TEXTS = {
     'SALIR AL MENÚ': 'EXIT TO MENU'
   },
   hu: {
+    'IR A LA PLAZA': 'IRÁNY A TÉR',
+    'VOLVER A LA PLAZA': 'VISSZA A TÉRRE',
+    'MINIJUEGO': 'MINIJÁTÉK',
+    'VESTUARIO': 'ÖLTÖZŐ',
+    'LUCHADOR': 'HARCOS',
+    'BAILAR': 'TÁNC',
+    'TÚ DECIDES A QUÉ SE JUEGA': 'TE DÖNTÖD EL, MIT JÁTSZOTOK',
+    'EL ANFITRIÓN DECIDE A QUÉ SE JUEGA': 'A HÁZIGAZDA DÖNTI EL, MIT JÁTSZOTOK',
+    'MUÉVETE CON WASD O LAS FLECHAS  ·  F SALTAR  ·  G BAILAR': 'MOZGÁS: WASD VAGY NYILAK  ·  F UGRÁS  ·  G TÁNC',
+    'ARRASTRA PARA ANDAR O TOCA UN SITIO': 'HÚZD AZ UJJAD, VAGY ÉRINTS MEG EGY PONTOT',
+    'ARRASTRA EN TU LADO PARA ANDAR. TOCA PARA SALTAR': 'HÚZD AZ UJJAD A SAJÁT OLDALADON. ÉRINTÉS: UGRÁS',
     'EL FARO': 'A VILÁGÍTÓTORONY',
     'QUE NO SE ESTRELLE NI UNO': 'EGY SE FUSSON SZIKLÁRA',
     'ENFOCAR': 'FÓKUSZ',
@@ -6746,7 +6776,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 53,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 54,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -11830,7 +11860,7 @@ function dialogButtons() {
   ];
   const page = name => () => { game.pausePage = name; game.focus = 0; };
   if (game.screen === 'party' && !game.pausePage) return [[T('CONTINUAR'), () => setPaused(false), 'play'],
-    ...(mg.drill ? [[T('¡LISTO!'), () => endDrill(true), 'fist'], [T('SALIR DE LA PRÁCTICA'), () => endDrill(), 'home']] : [isGuest() ? [T('SALIR DE LA SALA'), () => { closeRoom(); mg.S = null; showParty('lobby'); }, 'home'] : [T(mg.fiesta ? 'DEJAR LA FIESTA' : 'DEJAR EL MINIJUEGO'), () => { mg.S = null; if (mg.fiesta) toLobby(); else showParty('pick'); }, 'home']]),
+    ...(mg.drill ? [[T('¡LISTO!'), () => endDrill(true), 'fist'], [T('SALIR DE LA PRÁCTICA'), () => endDrill(), 'home']] : [isGuest() ? [T('SALIR DE LA SALA'), () => { closeRoom(); mg.S = null; showParty('lobby'); }, 'home'] : [T(mg.fiesta ? 'DEJAR LA FIESTA' : 'DEJAR EL MINIJUEGO'), () => { mg.S = null; if (mg.fiesta) partyHome(); else showParty('pick'); }, 'home']]),
     ...(touchUi.capable ? [[touchLabel(), cycleTouchMode, 'touch']] : []), [T('SONIDO'), page('sound'), 'sound']].map(([label, click, icon], i) => ({ x: 30, y: 126 + i * 46, w: 226, h: 38, label, click, icon }));
   let options = [[T('CONTINUAR'), () => setPaused(false), 'play'], [T(cup.live ? 'VOLVER AL CUADRO' : 'VOLVER AL MENÚ'), requestMenu, 'home']];
   if (touchUi.capable) options.push([touchLabel(), cycleTouchMode, 'touch']);
@@ -18355,11 +18385,12 @@ const MINI_LISTS = { ev: MINI_EVENT, ob: { x: 0, k: 0, m: 0 }, it: { x: 0, y: 0,
 const miniBotRnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));       // azar de la CPU: solo en quien dirige la partida
 
 /* ---------- Estado de la sala ----------
-   mg.view: 'mode' (fiesta o libre) | 'rounds' (cuántas) | 'lobby' (plazas) | 'pick' (qué jugar) | 'intro' (reglas) | 'play' | 'result' | 'final'
+   mg.view: 'mode' (fiesta o libre) | 'rounds' (cuántas) | 'lobby' (plazas) | 'pick' (qué jugar) | 'intro' (reglas) | 'play' | 'result' | 'final' | 'plaza' (todos juntos, sección 10I)
    Una plaza es { kind: 'human' | 'bot' | 'empty', nick, char, skin, remote, held }. remote = móvil
    de otra persona; held = se le ha cortado y la CPU le guarda el sitio. */
-const PARTY_VIEWS = ['lobby', 'pick', 'intro', 'play', 'result', 'final', 'mode', 'rounds'], PARTY_KINDS = ['human', 'bot', 'empty'];
+const PARTY_VIEWS = ['lobby', 'pick', 'intro', 'play', 'result', 'final', 'mode', 'rounds', 'plaza'], PARTY_KINDS = ['human', 'bot', 'empty'];
 const mg = {
+  plaza: false,              // la sala está en la plaza: desde ahí se elige y ahí se vuelve
   view: 'lobby', mode: 'fiesta', rounds: 5, t: 0, focus: {}, level: 1,
   seats: Array.from({ length: SEATS }, (_, i) => ({ kind: i ? 'bot' : 'human', nick: '', char: [1, 0, 7, 9][i], skin: 0, remote: '', held: '', lr: false })),
   game: 0, queue: [], step: 0, fiesta: false, points: [0, 0, 0, 0], gid: 0,
@@ -18384,6 +18415,7 @@ function seatNames() {
 function showParty(view) {
   game.screen = 'party'; game.paused = false; game.pausePage = '';
   mg.view = view; mg.t = 0;
+  if (view === 'lobby' || view === 'mode') mg.plaza = false;
   if (view !== 'play') mg.drill = false;
   mg.touch.clear(); mg.taps.fill(0); mg.aim = null;
   pn.dirty = 3;
@@ -18642,9 +18674,12 @@ function partyBack() {                                      // ESC, ○ o < VOLV
   if (mg.drill) { endDrill(); return; }
   if (isGuest()) { openPartyPanel(); return; }
   if (mg.view === 'mode') leaveParty();
+  else if (mg.view === 'plaza') toLobby();
+  else if (mg.view === 'rounds' && mg.plaza) openPlaza();
+  else if (mg.view === 'lobby' && pn.role) openPartyPanel();
   else if (mg.view === 'rounds') { showParty('mode'); mg.focus.mode = 'fiesta'; }
   else if (mg.view === 'lobby') { showParty(mg.mode === 'fiesta' ? 'rounds' : 'mode'); if (mg.mode === 'fiesta') mg.focus.rounds = 'go'; else mg.focus.mode = 'free'; }
-  else if (mg.view === 'pick' || mg.fiesta) toLobby();
+  else if (mg.view === 'pick' || mg.fiesta) partyHome();
   else { mg.S = null; showParty('pick'); mg.page = Math.floor(mg.game / PAGE); mg.focus.pick = 'mini' + mg.game; }
 }
 
@@ -18731,8 +18766,8 @@ function partyItems() {
       list.push(item('level', 12, 268, 200, 26, () => { mg.level = (mg.level + 1) % CPU_LEVELS.length; saveParty(); }, { label: T('CPU'), value: T(CPU_LEVELS[mg.level]) }));
       list.push(item('net', 12, 300, 200, 36, openPartyPanel, { label: pn.role ? T('SALA') + ' ' + pn.code : T('JUGAR ONLINE'), icon: 'link', selectedNet: !!pn.role }));
       list.push(item('all', 222, 268, 96, 68, rollAll));
-      list.push(item('go', 330, 272, 298, 58, () => { if (!allLobbyReady()) { playSound('deny'); return; } stepRolls(true); if (mg.mode === 'fiesta') { startFiesta(mg.rounds); return; } showParty('pick'); mg.focus.pick = 'mini' + mg.page * PAGE; },
-        { label: allLobbyReady() ? mg.mode === 'fiesta' ? T('EMPEZAR: {0} RONDAS', mg.rounds) : T('ELEGIR MINIJUEGO') : T('FALTA: {0}', unreadyNames()), icon: 'play', primary: true }));
+      list.push(item('go', 330, 272, 298, 58, () => { if (!allLobbyReady()) { playSound('deny'); return; } stepRolls(true); if (pn.role) { openPlaza(); return; } if (mg.mode === 'fiesta') { startFiesta(mg.rounds); return; } showParty('pick'); mg.focus.pick = 'mini' + mg.page * PAGE; },
+        { label: allLobbyReady() ? pn.role ? T('IR A LA PLAZA') : mg.mode === 'fiesta' ? T('EMPEZAR: {0} RONDAS', mg.rounds) : T('ELEGIR MINIJUEGO') : T('FALTA: {0}', unreadyNames()), icon: 'play', primary: true }));
     } else list.push(item('net', 12, 300, 200, 36, openPartyPanel, { label: T('SALA') + ' ' + pn.code, icon: 'link' }));
     return list;
   }
@@ -18743,7 +18778,7 @@ function partyItems() {
   if (mg.view === 'rounds') return [
     item('less', 138, 96, 62, 74, () => setRounds(mg.rounds - 1), { label: '-', size: 'l' }), item('more', 440, 96, 62, 74, () => setRounds(mg.rounds + 1), { label: '+', size: 'l' }),
     ...roundPicks().map((n, k) => item('r' + n, 96 + k * 114, 206, 106, 34, () => setRounds(n), { label: n === MINIS.length ? T('LOS {0}', n) : String(n), selected: mg.rounds === n, plain: true })),
-    item('go', 206, 274, 228, 48, () => toLobby(), { label: T('SIGUIENTE'), icon: 'play', primary: true })
+    item('go', 206, 274, 228, 48, () => mg.plaza ? startFiesta(mg.rounds) : toLobby(), { label: T(mg.plaza ? '¡A JUGAR!' : 'SIGUIENTE'), icon: 'play', primary: true })
   ];
   const page = () => [item('prev', 12, 280, 150, 38, () => turnPage(-1), { label: T('ANTERIORES'), icon: 'back' }), item('page', 478, 280, 150, 38, () => turnPage(), { label: T('MÁS') + '  ' + (mg.page + 1) + '/' + miniPages(), icon: 'play' })];
   if (mg.view === 'intro') {
@@ -18764,11 +18799,11 @@ function partyItems() {
   ];
   if (mg.view === 'result') return [
     item('next', 400, 296, 228, 42, nextMini, { label: T(mg.fiesta ? mg.step + 1 < mg.queue.length ? 'SIGUIENTE' : 'VER CAMPEÓN' : 'OTRO MINIJUEGO'), icon: 'play', primary: true }),
-    ...(mg.fiesta ? [] : [item('again', 214, 300, 178, 34, () => startSingle(mg.game), { label: T('REPETIR'), icon: 'retry' })])
+    ...(mg.fiesta ? [] : [item('again', 214, 300, 178, 34, () => startSingle(mg.game), { label: T('REPETIR'), icon: 'retry' }), ...(mg.plaza ? [item('home', 18, 300, 188, 34, openPlaza, { label: T('VOLVER A LA PLAZA'), icon: 'home' })] : [])])
   ];
   if (mg.view === 'final') return [
     item('again', 400, 296, 228, 42, () => startFiesta(mg.queue.length), { label: T('OTRA FIESTA'), icon: 'retry', primary: true }),
-    item('back', 200, 300, 192, 34, toLobby, { label: T('CAMBIAR PLAZAS'), icon: 'home' })
+    item('back', 200, 300, 192, 34, partyHome, { label: T(mg.plaza ? 'VOLVER A LA PLAZA' : 'CAMBIAR PLAZAS'), icon: 'home' })
   ];
   return [];
 }
@@ -18778,6 +18813,8 @@ function updateParty() {
   stepRolls();
   if (stepReady()) return;
   if (mg.view === 'play') { updatePlay(); return; }
+  if (mg.view === 'plaza') { updatePlaza(); return; }
+  if (plazaChoosing() && mg.plaza) stepPlaza(false);        // mientras elige, los demás siguen por la plaza
   dressDolls();
   mg.seats.forEach((s, i) => {
     const r = mg.rank[i], best = mg.view === 'final' ? bestSeats().includes(i) : r === 1;
@@ -18944,6 +18981,9 @@ function hostParty() {
   if (!roomsWork()) { pn.error = T('Este navegador no puede usar salas de 4 letras. Usad el código largo.'); return drawPanel(); }
   if (net.status !== 'idle') { closeNet(); game.screen = 'party'; }
   closeRoom();
+  const first = mg.seats[localSeats()[0]];
+  if (first && !first.nick) first.nick = cleanNick(prog.data.look.nm).trim();
+  if (mg.view === 'mode' || mg.view === 'rounds') toLobby();
   pn.role = 'host'; pn.code = newRoomCode(); pn.error = ''; pn.late = false; pn.dirty = 3;
   const box = pn.box = openMail(pn.code, 'h', hostLetter);
   box.onRaw = (bytes, i) => {
@@ -18992,6 +19032,7 @@ function seatPeer(l) {
   const s = mg.seats[i], back = s.held === l.id;
   l.seat = i; l.hello = true; l.done = true;
   Object.assign(s, { kind: 'human', remote: l.id, held: '', lr: false });
+  plaza.walk[i].heard = 0;                                  // su primer sitio lo dice él
   if (!back) s.nick = '';
   mg.ready[i] = false;
   if (liveView() === 'play' && mg.S && !mg.S.p[i].on) l.wait = true;       // la partida ya estaba en marcha: entra en la siguiente
@@ -19020,7 +19061,8 @@ function hearLink(l, m) {
   if (!l.hello) seatPeer(l);
   const s = mg.seats[l.seat];
   if (!s || s.remote !== l.id) return;
-  if (['lobby', 'mode', 'rounds', 'result', 'final'].includes(mg.view) && validIndex(m.ch, ROSTER.length) && validIndex(m.sk, skinsOf(ROSTER[m.ch]).length)) {
+  if (m.w && mg.plaza) hearWalker(l.seat, m.w);
+  if ((isResting() || ['result', 'final'].includes(mg.view)) && validIndex(m.ch, ROSTER.length) && validIndex(m.sk, skinsOf(ROSTER[m.ch]).length)) {
     const nick = cleanNick(m.ni).trim();
     const changed = s.char !== m.ch || s.skin !== m.sk || s.nick !== nick;
     if (changed) { Object.assign(s, { char: m.ch, skin: m.sk, nick, lr: false }); pn.dirty = 3; }
@@ -19036,7 +19078,7 @@ function hearLink(l, m) {
 }
 function roomState() {
   const v = liveView();
-  return { k: 'l', v: v === 'mode' || v === 'rounds' ? 'lobby' : v, md: mg.mode === 'fiesta' ? 1 : 0, rn: mg.rounds, u: mg.turn, g: mg.gid, m: mg.game, f: mg.fiesta ? 1 : 0, st: mg.step, q: mg.queue.length, pt: mg.points, rk: mg.rank, lv: mg.level, pa: game.paused && !mg.drill ? 1 : 0,
+  return { k: 'l', v: mg.plaza && (v === 'pick' || v === 'rounds') ? 'plaza' : v === 'mode' || v === 'rounds' ? 'lobby' : v, ho: mg.plaza && plazaChoosing() ? 1 : 0, md: mg.mode === 'fiesta' ? 1 : 0, rn: mg.rounds, u: mg.turn, g: mg.gid, m: mg.game, f: mg.fiesta ? 1 : 0, st: mg.step, q: mg.queue.length, pt: mg.points, rk: mg.rank, lv: mg.level, pa: game.paused && !mg.drill ? 1 : 0,
            s: mg.seats.map((s, i) => ({ lr: s.lr ? 1 : 0, rd: mg.ready[i] ? 1 : 0, k: PARTY_KINDS.indexOf(s.kind), c: s.char, sk: s.skin, ni: s.nick, r: s.remote ? 1 : 0, h: s.held ? 1 : 0 })) };
 }
 // Tiempo de ida y vuelta: cada uno devuelve la última hora que ha recibido y lo que ha tardado en contestar.
@@ -19053,7 +19095,7 @@ function joinParty(room) {
   if (net.status !== 'idle') { closeNet(); game.screen = 'party'; }
   const again = pn.role === 'guest' && pn.code === room, me = again && pn.me || Math.random().toString(36).slice(2, 12), look = again && pn.mine || { ...mg.seats[0] };
   closeRoom(true);
-  Object.assign(pn, { role: 'guest', code: room, me, seat: -1, mine: { char: look.char, skin: look.skin, nick: look.nick }, error: '', late: false, viaMail: again && pn.viaMail, joinAt: performance.now(), heard: 0, snap: null, gid: 0, hist: [], lastBits: -1, ready: 0, press: 0 });
+  Object.assign(pn, { role: 'guest', code: room, me, seat: -1, mine: { char: look.char, skin: look.skin, nick: look.nick || cleanNick(prog.data.look.nm).trim() }, error: '', late: false, viaMail: again && pn.viaMail, joinAt: performance.now(), heard: 0, snap: null, gid: 0, hist: [], lastBits: -1, ready: 0, press: 0 });
   if (!again) { mg.S = null; showParty('lobby'); }
   openGuestMail();
   openPanel('party');
@@ -19120,6 +19162,7 @@ function hearHost(l, m) {
     return;
   }
   if (m.k === 'l') readRoom(m);
+  else if (m.k === 'w') hearPlaza(m);
   else if (m.k === 's' && validIndex(m.m, MINIS.length) && Number.isInteger(m.g)) {
     const shape = newMini(m.m, 1, [1, 1, 1, 1]), S = sameShape(shape, m.S);
     if (S && (!MINIS[m.m].ok || MINIS[m.m].ok(S)) && Math.abs(S.t) < 1e6 && S.p.every(p => !p.on || p.lv >= 0) && (S.hold === undefined || S.hold < SEATS) && (!S.bl || S.bl.length > 0 && S.bl.every(b => validIndex(b.to, SEATS) && validIndex(b.nx, SEATS) && b.T > 0))) { pn.snap = { S, g: m.g, m: m.m }; pn.snapAt = now; }
@@ -19154,9 +19197,9 @@ function readRoom(m) {
   mg.mode = m.md ? 'fiesta' : 'free'; mg.rounds = clamp(m.rn | 0, 1, MINIS.length);
   mg.ready = m.s.map((s, i) => i === pn.seat ? pn.ready > 0 && pn.ready === turn : s.rd === 1);
   mg.queue = Array(clamp(m.q | 0, 1, MINIS.length)).fill(0);
-  pn.hostPaused = !!m.pa;
+  pn.hostPaused = !!m.pa; plaza.busy = !!m.ho;
   const view = m.v === 'play' && (m.g !== pn.gid || !mg.S) ? 'intro' : m.v;           // a jugar se pasa al llegar el primer estado
-  if (view !== liveView() || mg.drill && moved) { if (mg.drill) mg.S = null; showParty(view); }
+  if (view !== liveView() || mg.drill && moved) { if (mg.drill) mg.S = null; if (view === 'plaza') openPlaza(); else showParty(view); }
   dressDolls();
   if (fresh) { if (net.panel === 'party') closePanel(); playSound('uiPick'); }
 }
@@ -19199,10 +19242,10 @@ function guestStep(def) {
 const heldBits = t => { let b = 0; for (const h of pn.hist) if (h.t <= t) b = h.bits; return b & 7; };
 function tellHost() {
   const l = pn.host, now = performance.now();
-  if (!l || !(linkOpen(l) || l.mail) || now - pn.at < (liveView() === 'play' ? l.mail && !linkOpen(l) ? 110 : 60 : 350)) return;
+  if (!l || !(linkOpen(l) || l.mail) || now - pn.at < (liveView() === 'play' ? l.mail && !linkOpen(l) ? 110 : 60 : mg.view === 'plaza' ? linkOpen(l) ? PLAZA.every : PLAZA.mailEvery : 350)) return;
   pn.at = now;
   const m = pn.mine;
-  linkSend(l, { k: 'i', c: Math.round(now), m: Math.max(0, pn.lastBits) & 7, p: pn.press, tp: pn.tap, rd: pn.ready, lr: mg.seats[pn.seat] && mg.seats[pn.seat].lr ? 1 : 0, ch: m.char, sk: m.skin, ni: m.nick, b: l.best });
+  linkSend(l, { k: 'i', c: Math.round(now), m: Math.max(0, pn.lastBits) & 7, p: pn.press, tp: pn.tap, w: mg.view === 'plaza' && pn.seat >= 0 ? tellWalker(pn.seat) : 0, rd: pn.ready, lr: mg.seats[pn.seat] && mg.seats[pn.seat].lr ? 1 : 0, ch: m.char, sk: m.skin, ni: m.nick, b: l.best });
 }
 
 /* ---------- Latido de la sala ---------- */
@@ -19211,9 +19254,10 @@ function pumpParty() {
   if (pn.role === 'host') {
     for (const l of [...pn.peers.values()]) {
       const quiet = now - l.heard;
-      if (l.hello && quiet > PARTY_NET.awayMs) dropSeat(l, ['lobby', 'mode', 'rounds'].includes(mg.view));
+      if (l.hello && quiet > PARTY_NET.awayMs) dropSeat(l, isResting());
       else if (!l.hello && quiet > PARTY_NET.goneMs) dropSeat(l, true);
     }
+    sharePlaza();
     const text = JSON.stringify(roomState());
     if (text !== pn.text) { pn.text = text; pn.dirty = 3; }
     if (now - pn.sent > (pn.dirty ? 90 : 450)) {
@@ -19223,7 +19267,7 @@ function pumpParty() {
   } else if (pn.role === 'guest') {
     if (game.screen === 'party') takeSnapshot();
     const s = mg.seats[pn.seat];
-    if (s && mg.view === 'lobby') pn.mine = { char: s.char, skin: s.skin, nick: s.nick };
+    if (s && (mg.view === 'lobby' || mg.view === 'plaza')) pn.mine = { char: s.char, skin: s.skin, nick: s.nick };
     if (liveView() !== 'play') pn.lastBits = 0;
     tellHost();
     const quiet = pn.heard ? now - pn.heard : 0;
@@ -20276,7 +20320,7 @@ function renderResult(c) {
   if (isGuest() && t > 30) type(c, T('ESPERANDO AL ANFITRIÓN'), 320, 312, { size: 'm', align: 'center', color: UI.gold, outline: UI.ink });
 }
 function renderParty(c) {
-  ({ mode: renderMode, rounds: renderRounds, lobby: renderLobby, pick: renderPick, intro: renderIntro, play: renderPlay, result: renderResult, final: renderResult }[mg.view])(c);
+  ({ mode: renderMode, rounds: renderRounds, lobby: renderLobby, pick: renderPick, intro: renderIntro, play: renderPlay, plaza: renderPlaza, result: renderResult, final: renderResult }[mg.view])(c);
   if (pn.role && mg.view !== 'play') {                   // sala abierta: código a la vista
     const n = pn.role === 'host' ? [...pn.peers.values()].filter(l => l.hello).length : 0, text = T('SALA') + ' ' + pn.code + (pn.role === 'host' ? '  ·  ' + (n + 1) + '/4' : ''), w = typeWidth(text, 's') + 26;
     slab(c, 628 - w, 18, w, 14, 'glass'); bx(c, 636 - w, 22.5, 5, 5, pn.role === 'host' ? pn.box && pn.box.up ? '#6fdc8c' : PAL.yellow : performance.now() - pn.heard < 2500 ? '#6fdc8c' : PAL.hpLow); type(c, text, 645 - w, 21.25);
@@ -22873,7 +22917,7 @@ function openRoom() {
   if (net.role === 'host' && net.status === 'connecting' && mail && !net.long && !net.sub && cleanRoom(net.short)) return { k: 'd', c: net.short };
   return null;
 }
-const isPlaying = () => net.status === 'connected' || ['match', 'victory', 'select', 'stage', 'pad'].includes(game.screen) || game.screen === 'party' && !['mode', 'rounds', 'lobby'].includes(mg.view);
+const isPlaying = () => net.status === 'connected' || ['match', 'victory', 'select', 'stage', 'pad'].includes(game.screen) || game.screen === 'party' && !isResting();
 function myHalf(id, extra) {
   const r = openRoom();
   const me = myLook();
@@ -23294,6 +23338,390 @@ setInterval(() => {
 
 
 /* =====================================================================
+   10I. LA PLAZA
+   ---------------------------------------------------------------------
+   Donde espera la gente de la sala mientras quien la creó decide a qué se juega. Se ve de
+   lado, pero se anda por un suelo con fondo:
+     x ... a lo ancho de la plaza       d ... profundidad: 0 delante, PLAZA.deep al fondo
+     h ... altura del salto
+   plazaAt(x, d) dice dónde cae ese punto en la pantalla y a qué tamaño (k).
+   Cada móvil mueve a los suyos y cuenta dónde están; quien dirige lo reparte a los demás
+   (mensaje w). Aquí no se gana nada, así que no hace falta ponerse de acuerdo en más.
+   Para añadir cosas: PLAZA.solid (por dónde no se pasa) y plazaThings() (lo que se dibuja).
+   ===================================================================== */
+const PLAZA = {
+  wide: 1100, deep: 245, lo: 34, front: 6, lens: 520, high: 400, sky: -62,      // lens y high: cuánto encoge el fondo y desde qué altura se mira
+  run: 3.3, side: 2.5, jump: 5.8, fall: 0.36, size: 0.8, every: 80, mailEvery: 170, camLo: 330, camHi: 770,
+  solid: [{ x: 550, d: 138, w: 106, z: 68 }, { x: 214, d: 196, w: 30, z: 17 }, { x: 886, d: 196, w: 30, z: 17 }, { x: 150, d: 74, w: 24, z: 14 }, { x: 962, d: 78, w: 40, z: 22 }, { x: 1036, d: 148, w: 38, z: 20 },
+          { x: 372, d: 226, w: 9, z: 7 }, { x: 728, d: 226, w: 9, z: 7 }, { x: 330, d: 60, w: 9, z: 7 }, { x: 770, d: 60, w: 9, z: 7 }, { x: 118, d: 214, w: 38, z: 12 }]
+};
+const DANCE_LIST = Object.keys(DANCES);
+const newWalker = i => ({ x: 400 + i * 100, d: 44 + i % 2 * 22, vx: 0, vd: 0, f: i < 2 ? 1 : -1, h: 0, vh: 0, jumps: 0, dance: 0, danceAt: 0, go: null, tx: 0, td: 0, tm: 0, heard: 0, mv: 0, wait: 60 + i * 50, act: 'idle' });
+const plaza = {
+  walk: Array.from({ length: SEATS }, (_, i) => newWalker(i)), cam: 550, t: 0, sent: 0, ward: false, sticks: new Map(), tap: null, was: {},
+  busy: false,                 // invitado: quien dirige está eligiendo
+  birds: Array.from({ length: 7 }, (_, i) => ({ x: 400 + i * 47 % 330, d: 20 + i * 31 % 60, up: 0, vx: 0, home: 0 })), pad: { shown: '' }
+};
+const plazaK = d => PLAZA.lens / (PLAZA.lens + d);
+const plazaAt = (x, d) => { const k = plazaK(d); return { x: 320 + (x - plaza.cam) * k, y: PLAZA.sky + PLAZA.high * k, k }; };
+const plazaFrom = (sx, sy) => { const k = clamp((sy - PLAZA.sky) / PLAZA.high, 0.6, 1.05); return { x: plaza.cam + (sx - 320) / k, d: PLAZA.lens / k - PLAZA.lens }; };
+const plazaHost = () => mg.seats.findIndex(s => s.kind === 'human' && !s.remote);      // quien dirige: la primera plaza que no viene de otro móvil
+const plazaChoosing = () => isGuest() ? plaza.busy : ['pick', 'rounds'].includes(mg.view);
+const myWardrobe = () => localSeats()[0];
+const isResting = () => ['lobby', 'mode', 'rounds', 'plaza'].includes(mg.view) || mg.plaza && mg.view === 'pick';      // nadie está jugando
+
+function openPlaza() {
+  mg.S = null; mg.fiesta = false; mg.plaza = true;
+  if (mg.view !== 'pick' && mg.view !== 'rounds' && mg.view !== 'plaza') { plaza.sticks.clear(); plaza.ward = false; const at = localSeats().map(i => plaza.walk[i].x); if (at.length) plaza.cam = clamp(at.reduce((a, b) => a + b) / at.length, PLAZA.camLo, PLAZA.camHi); }
+  dressDolls();
+  showParty('plaza');
+}
+const partyHome = () => mg.plaza ? openPlaza() : toLobby();
+function plazaPick(what) {                                  // quien dirige ha decidido: fiesta o un minijuego suelto
+  mg.mode = what; saveParty(); plaza.ward = false;
+  showParty(what === 'fiesta' ? 'rounds' : 'pick');
+  if (what === 'fiesta') mg.focus.rounds = 'go'; else mg.focus.pick = 'mini' + mg.page * PAGE;
+}
+
+/* ---------- Botones de la pantalla ---------- */
+function plazaItems() {
+  const item = (id, x, y, w, h, label, click, extra = {}) => ({ id, x, y, w, h, label, click, ...extra }), me = myWardrobe(), s = mg.seats[me], list = [];
+  if (!isGuest()) list.push(item('fiesta', 190, 10, 128, 32, T('FIESTA'), () => plazaPick('fiesta'), { primary: true, icon: 'play' }), item('free', 326, 10, 150, 32, T('MINIJUEGO'), () => plazaPick('free'), { primary: true, icon: 'fist' }));
+  if (pn.role === 'host') list.push(item('room', 14, 44, 104, 22, T('INVITAR'), openPartyPanel, { size: 's' }));
+  if (s) list.push(item('ward', 14, pn.role === 'host' ? 72 : 44, 104, 22, T('VESTUARIO'), () => { plaza.ward = !plaza.ward; playSound('uiPick'); }, { size: 's', selected: plaza.ward }));
+  if (s && plaza.ward) {
+    const y = pn.role === 'host' ? 102 : 74, ar = (id, x, dy, d1, d2) => item(id, x, y + dy, 30, 32, d1 + d2 < 0 ? '←' : '→', () => plazaDress(d1, d2), { arrow: true, d: d1 + d2 });
+    list.push(ar('c-', 18, 8, -1, 0), ar('c+', 176, 8, 1, 0), ar('s-', 18, 46, 0, -1), ar('s+', 176, 46, 0, 1), item('shut', 66, y + 86, 92, 22, T('¡LISTO!'), () => { plaza.ward = false; playSound('uiOk'); }, { size: 's', primary: true }));
+  }
+  return list;
+}
+function plazaDress(dChar, dSkin) {
+  const i = myWardrobe();
+  if (i === undefined) return;
+  changeSeat(i, dChar, dSkin); mg.seats[i].lr = true;      // en la plaza nadie tiene que volver a decir que está listo
+  playSound('uiMove');
+  const w = plaza.walk[i], q = plazaAt(w.x, w.d);
+  puff(q.x, q.y - 40 * q.k, 14, [SEAT_COLOR[i], '#ffffff', '#ffd34a'], 2.6, 0.04, 4);
+}
+
+/* ---------- Moverse ---------- */
+const PLAZA_KEYS = [
+  { l: ['KeyA'], r: ['KeyD'], u: ['KeyW'], b: ['KeyS'], j: ['KeyF', 'Space'], e: ['KeyG'] },
+  { l: ['ArrowLeft'], r: ['ArrowRight'], u: ['ArrowUp'], b: ['ArrowDown'], j: ['KeyK', 'Enter'], e: ['KeyL'] }
+];
+function plazaInput(i) {                                    // { x, d } de -1 a 1, j salta y e baila
+  const list = localSeats(), n = list.indexOf(i), solo = list.length === 1, k = n - pads.list.length, held = (set, c) => set[c].some(v => keys.held.has(v)), hit = (set, c) => set[c].some(v => keys.pressed.has(v)), o = { x: 0, d: 0, j: false, e: false };
+  (solo ? pads.list : pads.list.slice(n, n + 1)).forEach(pad => {
+    const st = pads.state.get(pad.index), on = b => !!st && st.down.has(b);
+    o.x += on('right') - on('left'); o.d += on('up') - on('down');
+    for (const [b, act] of [['cross', 'j'], ['square', 'e']]) { const id = 'z' + pad.index + b; if (on(b) && !plaza.was[id]) o[act] = true; plaza.was[id] = on(b); }
+  });
+  if (!(solo && pads.list.length && (o.x || o.d))) for (const set of solo ? PLAZA_KEYS : k >= 0 && PLAZA_KEYS[k] ? [PLAZA_KEYS[k]] : []) { o.x += held(set, 'r') - held(set, 'l'); o.d += held(set, 'u') - held(set, 'b'); if (hit(set, 'j') && !(solo && pads.list.length)) o.j = true; if (hit(set, 'e')) o.e = true; }
+  for (const q of plaza.sticks.values()) if (q.seat === i && q.moved) { o.x += q.vx; o.d += q.vd; }
+  const long = Math.hypot(o.x, o.d);
+  if (long > 1) { o.x /= long; o.d /= long; }
+  return o;
+}
+function plazaBot(w, i) {                                   // la CPU pasea, se para y a veces baila o salta
+  const o = { x: 0, d: 0, j: false, e: false };
+  if (w.go) return o;
+  if (--w.wait > 0) return o;
+  const r = Math.random();
+  w.wait = randInt(70, 260);
+  if (r < 0.62) { const near = plaza.walk[Math.max(0, plazaHost())], to = Math.random() < 0.45 && near ? near : { x: rand(120, 980), d: rand(20, 220) }; w.go = { x: clamp(to.x + rand(-90, 90), 60, 1040), d: clamp(to.d + rand(-40, 40), 10, 236), t: 0 }; }
+  else if (r < 0.8) { w.dance = 1 + randInt(0, DANCE_LIST.length - 1); w.danceAt = plaza.t; w.wait = 240; }
+  else o.j = r < 0.93;
+  return o;
+}
+const myDance = i => i === myWardrobe() && DANCE_LIST.includes(myLook().da) ? myLook().da : DANCE_LIST[[0, 6, 2, 5][i]];      // el que lleves puesto; si no, uno de serie
+function moveWalker(w, i, o) {
+  if (o.x || o.d) w.go = null;
+  else if (w.go) {                                          // ha tocado el suelo: va hasta allí
+    const dx = w.go.x - w.x, dd = w.go.d - w.d, long = Math.hypot(dx, dd * 1.3);
+    if (long < 5 || ++w.go.t > 300 || w.go.t > 20 && Math.hypot(w.vx, w.vd) < 0.25) w.go = null; else { const slow = Math.min(1, long / 26); o.x = dx / long * slow; o.d = dd * 1.3 / long * slow; }
+  }
+  w.vx = lerp(w.vx, o.x * PLAZA.run, 0.24); w.vd = lerp(w.vd, o.d * PLAZA.side, 0.24);
+  const was = { x: w.x, d: w.d };
+  w.x = clamp(w.x + w.vx, PLAZA.lo, PLAZA.wide - PLAZA.lo); w.d = clamp(w.d + w.vd, PLAZA.front, PLAZA.deep);
+  for (const s of PLAZA.solid) {
+    const a = (w.x - s.x) / s.w, b = (w.d - s.d) / s.z, q = Math.hypot(a, b);
+    if (q >= 1) continue;
+    const k = 1 / Math.max(q, 0.01); w.x = s.x + (q < 0.01 ? s.w : (w.x - s.x) * k); w.d = s.d + (w.d - s.d) * k;
+    if (w.go) { const turn = (w.go.d - w.d) * a >= 0 && Math.abs(a) > 0.25 ? 1 : -1; w.x += -b * turn * 1.2; w.d += a * turn * 0.7; }      // y lo rodea
+  }
+  w.x = clamp(w.x, PLAZA.lo, PLAZA.wide - PLAZA.lo); w.d = clamp(w.d, PLAZA.front, PLAZA.deep);
+  w.mv = Math.hypot(w.x - was.x, w.d - was.d) > 0.45 ? 1 : 0;
+  if (Math.abs(o.x) > 0.15) w.f = o.x < 0 ? -1 : 1;
+  if (o.j && !w.h && !w.vh) hopWalker(w, i);
+  if (w.mv || w.h) w.dance = 0;
+  if (o.e && !w.h) { w.dance = w.dance ? 0 : 1 + DANCE_LIST.indexOf(myDance(i)); w.danceAt = plaza.t; w.go = null; if (w.dance) playSound('uiPick'); }
+}
+function hopWalker(w, i) { w.vh = PLAZA.jump; w.jumps = (w.jumps + 1) % 256; const q = plazaAt(w.x, w.d); if (mg.view === 'plaza') playSound('jump', { x: q.x, vol: i === myWardrobe() ? 0.6 : 0.3 }); }
+function followWalker(w) {                                  // alguien de otro móvil: hacia lo último que ha contado
+  const far = Math.hypot(w.tx - w.x, w.td - w.d), was = w.x;
+  if (far > 220) { w.x = w.tx; w.d = w.td; } else { w.x = lerp(w.x, w.tx, 0.2); w.d = lerp(w.d, w.td, 0.2); }
+  w.mv = w.tm || far > 3 ? 1 : 0; w.vx = w.x - was;
+}
+function stepPlaza(live = true) {                           // live: esta pantalla está delante (si no, solo siguen los demás)
+  plaza.t++;
+  dressDolls();
+  const mine = localSeats();
+  mg.seats.forEach((s, i) => {
+    if (!seatOn(i)) return;
+    const w = plaza.walk[i], bot = s.kind === 'bot';
+    if (mine.includes(i)) moveWalker(w, i, live && !net.panel ? plazaInput(i) : { x: 0, d: 0, j: false, e: false });
+    else if (bot && !isGuest()) moveWalker(w, i, plazaBot(w, i));
+    else followWalker(w);
+    if (w.vh || w.h) { w.h += w.vh; w.vh -= PLAZA.fall; if (w.h <= 0) { w.h = w.vh = 0; if (live) { const q = plazaAt(w.x, w.d); puff(q.x, q.y, 4, '#e8d3a8', 1.4, 0.04, 3); } } }
+    w.act = w.h ? 'jump' : w.mv ? 'walk' : 'idle';
+    if (live) poseDoll(i, w.act, w.f, -w.vh);
+  });
+  for (const b of plaza.birds) {                            // palomas: si te acercas, echan a volar y vuelven al rato
+    if (b.up) { b.up++; b.x += b.vx; if (b.up > b.home) { b.up = 0; b.x = rand(300, 800); b.d = rand(12, 78); } }
+    else { const w = plaza.walk.find((w, i) => seatOn(i) && Math.hypot(w.x - b.x, (w.d - b.d) * 1.6) < 46); if (w) { b.up = 1; b.vx = b.x < w.x ? -2.4 : 2.4; b.home = randInt(260, 520); } else if (plaza.t % 37 === 0 && Math.random() < 0.3) b.x += rand(-5, 5); }
+  }
+  if (live) {
+    const at = mine.filter(seatOn).map(i => plaza.walk[i].x), to = clamp(at.length ? at.reduce((a, b) => a + b) / at.length : 550, PLAZA.camLo, PLAZA.camHi);
+    plaza.cam = lerp(plaza.cam, to, 0.09); if (Math.abs(plaza.cam - to) < 0.2) plaza.cam = to;
+  }
+}
+function updatePlaza() {
+  stepPlaza();
+  updatePartyFx();
+  if (net.panel || mg.t < 6) return;
+  if (pointer.clicked && inside(selectBackButton) || anyPressed('Escape', 'Backspace')) { if (plaza.ward) { plaza.ward = false; return; } partyBack(); return; }
+  if (!pointer.clicked) return;
+  const hit = plazaItems().find(inside);
+  if (hit) { hit.click(); return; }
+  if (plaza.finger || localSeats().length !== 1) return;    // con el dedo, al levantarlo (dropStick)
+  plazaGo(localSeats()[0], pointer.x, pointer.y);
+}
+function plazaGo(i, x, y) {
+  if (y < 196 || plaza.ward && x < 212 && y < 215) return;
+  const to = plazaFrom(x, y);
+  plaza.walk[i].go = { x: clamp(to.x, PLAZA.lo, PLAZA.wide - PLAZA.lo), d: clamp(to.d, PLAZA.front, PLAZA.deep), t: 0 };
+  const q = plazaAt(plaza.walk[i].go.x, plaza.walk[i].go.d); mgRing(q.x, q.y, 14, '#ffffff', 14);
+}
+
+/* ---------- Dedos: una palanca donde se apoye el pulgar ----------
+   Con varias personas en el mismo móvil, cada una tiene su franja de pantalla. Un toque corto en
+   el suelo lleva hasta allí si solo hay una persona; si hay varias, es saltar. */
+const plazaLive = () => game.screen === 'party' && mg.view === 'plaza' && !net.panel;
+function initPlazaTouch() {
+  const at = e => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * 640 / r.width, y: (e.clientY - r.top) * 360 / r.height }; };
+  const knob = document.createElement('div'); knob.id = 'pz'; knob.hidden = true; knob.append(document.createElement('i')); document.body.append(knob);
+  const paint = () => { const q = [...plaza.sticks.values()].find(q => q.moved); knob.hidden = !q; if (q) { knob.style.left = q.x0 + 'px'; knob.style.top = q.y0 + 'px'; knob.firstChild.style.transform = 'translate(' + q.vx * 30 + 'px,' + -q.vd * 30 + 'px)'; } };
+  window.addEventListener('pointerdown', e => {
+    plaza.finger = e.pointerType === 'touch';
+    if (!plazaLive() || !plaza.finger || e.target.closest && e.target.closest('#pt, #net, #invite, #rotate, button')) return;
+    const p = at(e), over = b => p.x >= b.x && p.x < b.x + b.w && p.y >= b.y && p.y < b.y + b.h, seats = localSeats();
+    if (over(selectBackButton) || plazaItems().some(over) || !seats.length) return;
+    const seat = seats.length < 2 ? seats[0] : seats[Math.min(seats.length - 1, Math.floor(e.clientX / innerWidth * seats.length))];
+    plaza.sticks.set(e.pointerId, { seat, x0: e.clientX, y0: e.clientY, vx: 0, vd: 0, moved: false, t: performance.now() });
+  });
+  window.addEventListener('pointermove', e => {
+    const q = plaza.sticks.get(e.pointerId);
+    if (!q) return;
+    let dx = e.clientX - q.x0, dy = e.clientY - q.y0;
+    const long = Math.hypot(dx, dy);
+    if (long > 9) q.moved = true;
+    if (long > 58) { q.x0 += dx * (1 - 58 / long); q.y0 += dy * (1 - 58 / long); dx *= 58 / long; dy *= 58 / long; }      // la palanca sigue al pulgar
+    q.vx = clamp(dx / 38, -1, 1); q.vd = clamp(-dy / 38, -1, 1);
+    paint();
+  });
+  const drop = up => e => {
+    const q = plaza.sticks.get(e.pointerId);
+    if (!q) return;
+    plaza.sticks.delete(e.pointerId); paint();
+    if (!up || q.moved || performance.now() - q.t > 350 || !plazaLive()) return;
+    const p = at(e), w = plaza.walk[q.seat];
+    if (localSeats().length < 2) plazaGo(q.seat, p.x, p.y); else if (!w.h) hopWalker(w, q.seat);
+  };
+  window.addEventListener('pointerup', drop(true)); window.addEventListener('pointercancel', drop(false));
+  const row = plaza.pad.el = document.createElement('div'); row.id = 'pzb'; row.hidden = true; document.body.append(row);
+}
+function syncPlazaTouch() {                                 // SALTAR y BAILAR, solo con una persona en el móvil
+  const pad = plaza.pad, list = plazaLive() && touchUi.capable && touchUi.mode !== 'off' ? touchSeats() : [], on = list.length === 1 && touchPlay(), state = on ? list[0] + '/' + language : '';
+  if (!plazaLive() && plaza.sticks.size) { plaza.sticks.clear(); $('pz').hidden = true; }
+  if (state === pad.shown) return;
+  pad.shown = state; pad.el.hidden = !on;
+  if (!on) return;
+  const i = list[0], put = (label, act) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'pt-b'; b.style.setProperty('--c', SEAT_COLOR[i]); pixelLabel(b, [label], 1.7, PAL.ink); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); unlockAudio(); act(plaza.walk[i]); }); return b; };
+  pad.el.replaceChildren(put(T('BAILAR'), w => { if (w.h) return; w.dance = w.dance ? 0 : 1 + DANCE_LIST.indexOf(myDance(i)); w.danceAt = plaza.t; w.go = null; playSound('uiPick'); }), put(T('SALTAR'), w => { if (!w.h) { w.dance = 0; hopWalker(w, i); } }));
+}
+
+/* ---------- En línea ---------- */
+const tellWalker = i => { const w = plaza.walk[i]; return [Math.round(w.x), Math.round(w.d), w.f, w.mv, w.jumps, w.dance]; };
+function hearWalker(i, v) {
+  if (!Array.isArray(v) || v.length !== 6 || !v.every(Number.isInteger)) return;
+  const w = plaza.walk[i], fresh = !w.heard;
+  w.tx = clamp(v[0], PLAZA.lo, PLAZA.wide - PLAZA.lo); w.td = clamp(v[1], PLAZA.front, PLAZA.deep); w.f = v[2] < 0 ? -1 : 1; w.tm = v[3] ? 1 : 0; w.heard = performance.now();
+  if (fresh) { w.x = w.tx; w.d = w.td; } else if (v[4] !== w.jumps && !w.h) { w.vh = PLAZA.jump; if (mg.view === 'plaza') playSound('jump', { x: plazaAt(w.x, w.d).x, vol: 0.3 }); }
+  w.jumps = v[4];
+  const dance = validIndex(v[5], DANCE_LIST.length + 1) ? v[5] : 0;
+  if (dance !== w.dance) { w.dance = dance; w.danceAt = plaza.t; }
+}
+function sharePlaza() {                                     // quien dirige: dónde está cada uno
+  if (pn.role !== 'host' || !mg.plaza || !isResting()) return;
+  const now = performance.now(), links = [...pn.peers.values()].filter(l => l.hello);
+  if (!links.length || now - plaza.sent < (links.every(linkOpen) ? PLAZA.every : PLAZA.mailEvery)) return;
+  plaza.sent = now;
+  const w = mg.seats.map((s, i) => seatOn(i) ? tellWalker(i) : 0);
+  for (const l of links) linkSend(l, withEcho(l, { k: 'w', w }));
+}
+function hearPlaza(m) { if (Array.isArray(m.w) && m.w.length === SEATS) m.w.forEach((v, i) => { if (v && i !== pn.seat) hearWalker(i, v); }); }
+
+/* ---------- Dibujo ---------- */
+const PZ_X = -160, PZ_W = 1420, PZ_H = 300, PZ_D = -46;
+const flower = (t, x, y, col) => { oval(t, x, y, 3, 2.6, '#3f8f45'); bx(t, x - 2.5, y - 2, 2, 2, col); bx(t, x + 0.5, y - 3, 2, 2, col); bx(t, x + 1.5, y, 2, 1.5, col); };
+const plazaWall = () => uiArt('plazaWall', PZ_W * 1.5, PZ_H * 1.5, t => {      // las casas del fondo. y = 0 arriba, PZ_H en el suelo
+  t.scale(1.5, 1.5);
+  const G = PZ_H, rnd = (a, b) => hash01(a, b);
+  const window2 = (x, y, w, h, balcony, k) => {
+    bx(t, x - 3, y - 3, w + 6, h + 6, '#fff6e2'); bx(t, x - 1, y - 1, w + 2, h + 2, UI.ink); bx(t, x, y, w, h, k % 3 ? '#4a6f96' : '#ffd98a'); bx(t, x, y, w, 2, '#a9cbe8'); bx(t, x + w / 2 - 0.75, y, 1.5, h, '#6b4224'); bx(t, x, y + h * 0.45, w, 1.5, '#6b4224');
+    if (k % 2) { bx(t, x - 9, y - 1, 8, h + 2, '#2f6d4a'); bx(t, x + w + 1, y - 1, 8, h + 2, '#2f6d4a'); for (let q = 2; q < h; q += 4) { bx(t, x - 8, y + q, 6, 1, '#1e4a32'); bx(t, x + w + 2, y + q, 6, 1, '#1e4a32'); } }
+    if (balcony) { bx(t, x - 11, y + h + 1, w + 22, 4, '#d8c39c'); for (let q = -9; q < w + 10; q += 4) bx(t, x + q, y + h - 13, 1.2, 14, '#2a2430'); bx(t, x - 10, y + h - 14, w + 20, 1.8, '#2a2430'); for (let q = -6; q < w + 8; q += 8) flower(t, x + q, y + h - 14, ['#e5273c', '#ff7ac0', '#ffd34a'][(k + q + 60) % 3 | 0]); }
+  };
+  const house = (x, w, h, tone, k) => {
+    const top = G - h;
+    bx(t, x - 1, top - 1, w + 2, h + 1, UI.ink); bx(t, x, top, w, h, tone[0]); bx(t, x + w - 9, top, 9, h, tone[1]); bx(t, x, G - 26, w, 26, tone[2]); bx(t, x, G - 27, w, 2, '#ffffff66');
+    for (let q = 0; q < 26; q++) bx(t, x + 4 + rnd(k, q) * (w - 12), top + 8 + rnd(q, k) * (h - 44), 3 + rnd(q, 2) * 5, 1.5, tone[1]);
+    bx(t, x - 5, top - 11, w + 10, 12, UI.ink); for (let q = -4; q < w + 3; q += 7) { bx(t, x + q, top - 10, 6.4, 10, q / 7 & 1 ? '#c9683d' : '#b5562f'); bx(t, x + q + 1, top - 10, 2, 10, '#e08a58'); }
+    const n = Math.floor(w / 58), gap = w / n; for (let r = 0; r < Math.floor((h - 96) / 62) + 1; r++) for (let q = 0; q < n; q++) window2(x + gap * (q + 0.5) - 11, top + 18 + r * 62, 22, 32, r === 0 || k % 2 === 0, k + q + r);
+  };
+  const door = (x, w, h, col) => { bx(t, x - 4, G - h - 4, w + 8, h + 4, '#fff6e2'); bx(t, x - 1, G - h - 1, w + 2, h + 1, UI.ink); bx(t, x, G - h, w, h, col); bx(t, x + w / 2 - 0.75, G - h, 1.5, h, UI.ink); for (const q of [0.14, 0.62]) for (const v of [0.1, 0.55]) { bx(t, x + w * q, G - h + h * v, w * 0.24, h * 0.32, 'rgba(0,0,0,0.22)'); bx(t, x + w * q, G - h + h * v, w * 0.24, 1.5, 'rgba(255,255,255,0.25)'); } oval(t, x + w / 2 - 4, G - h * 0.45, 1.6, 1.6, '#ffd34a'); };
+  const shop = (x, w, name, a, b) => {
+    bx(t, x - 2, G - 74, w + 4, 74, UI.ink); bx(t, x, G - 72, w, 72, '#3a2a30'); bx(t, x + 4, G - 48, w * 0.58, 34, '#ffd98a'); bx(t, x + 4, G - 48, w * 0.58, 2, '#fff3c4'); for (let q = 0; q < 5; q++) { const h = 7 + rnd(q, w) * 13; bx(t, x + 9 + q * w * 0.105, G - 14 - h, 6, h, ['#8a3b2a', '#2f6d4a', '#4a6f96'][q % 3]); } bx(t, x + w * 0.68, G - 50, w * 0.27, 50, '#6b4224'); bx(t, x + w * 0.71, G - 46, w * 0.21, 22, '#ffd98a');
+    bx(t, x, G - 72, w, 17, a); type(t, name, x + w / 2, G - 69, { size: 'm', align: 'center', color: '#fff6e2', outline: UI.ink });
+    for (let q = 0; q < w / 12; q++) { const X = x - 4 + q * (w + 8) / Math.ceil(w / 12), W = (w + 8) / Math.ceil(w / 12); bx(t, X, G - 55, W + 0.4, 11, q % 2 ? '#fff6e2' : a); oval(t, X + W / 2, G - 44, W / 2, 3.4, q % 2 ? '#fff6e2' : a); } bx(t, x - 4, G - 55, w + 8, 1.5, b);
+  };
+  const T1 = ['#fbf3e2', '#e4d4b8', '#d79a5a'], T2 = ['#f2c078', '#d99d52', '#b5562f'], T3 = ['#e79a86', '#c97766', '#8a3b2a'], T4 = ['#fff9ee', '#e8dcc6', '#4a7fb0'];
+  house(0, 176, 196, T2, 1); house(178, 190, 226, T1, 2); house(370, 158, 176, T3, 3); house(902, 168, 190, T4, 4); house(1072, 176, 230, T2, 5); house(1250, 172, 186, T1, 6);
+  // La iglesia, con su torre y su reloj
+  const cx = 710; bx(t, cx - 182, G - 156, 364, 156, UI.ink); bx(t, cx - 180, G - 154, 360, 154, '#fff6e2'); bx(t, cx + 160, G - 154, 20, 154, '#e4d4b8'); bx(t, cx - 180, G - 26, 360, 26, '#d8b27c'); bx(t, cx - 186, G - 162, 372, 9, UI.ink); bx(t, cx - 185, G - 161, 370, 7, '#d8b27c');
+  tri(t, [[cx - 96, G - 160], [cx + 96, G - 160], [cx, G - 214]], UI.ink); tri(t, [[cx - 90, G - 162], [cx + 90, G - 162], [cx, G - 210]], '#fff6e2'); tri(t, [[cx, G - 210], [cx + 90, G - 162], [cx, G - 162]], '#e8d9bd');
+  bx(t, cx - 41, G - 262, 82, 116, UI.ink); bx(t, cx - 39, G - 260, 78, 114, '#fff6e2'); bx(t, cx + 24, G - 260, 15, 114, '#e4d4b8'); bx(t, cx - 45, G - 266, 90, 7, UI.ink); bx(t, cx - 44, G - 265, 88, 5, '#d8b27c'); tri(t, [[cx - 40, G - 266], [cx + 40, G - 266], [cx, G - 297]], UI.ink); tri(t, [[cx - 35, G - 267], [cx + 35, G - 267], [cx, G - 294]], '#4a7fb0'); tri(t, [[cx, G - 294], [cx + 35, G - 267], [cx, G - 267]], '#2f5c88');
+  for (const x of [-23, 9]) { bx(t, cx + x - 1, G - 249, 16, 26, UI.ink); oval(t, cx + x + 7, G - 249, 8, 7, UI.ink); bx(t, cx + x + 1, G - 248, 12, 24, '#3a2a30'); oval(t, cx + x + 7, G - 236, 5, 5.5, '#c9a24a'); bx(t, cx + x + 2, G - 235, 10, 4, '#c9a24a'); }
+  oval(t, cx, G - 190, 20, 20, UI.ink); oval(t, cx, G - 190, 18.5, 18.5, '#c9a24a'); oval(t, cx, G - 190, 16, 16, '#fffdf4'); for (let q = 0; q < 12; q++) { const a = q * Math.PI / 6; oval(t, cx + Math.sin(a) * 13, G - 190 - Math.cos(a) * 13, q % 3 ? 0.8 : 1.5, q % 3 ? 0.8 : 1.5, UI.ink); }
+  oval(t, cx, G - 74, 32, 32, UI.ink); bx(t, cx - 32, G - 74, 64, 74, UI.ink); oval(t, cx, G - 74, 29, 29, '#d8b27c'); bx(t, cx - 29, G - 74, 58, 74, '#d8b27c'); oval(t, cx, G - 70, 23, 23, UI.ink); bx(t, cx - 23, G - 70, 46, 70, UI.ink); oval(t, cx, G - 69, 21, 21, '#7a4523'); bx(t, cx - 21, G - 69, 42, 69, '#7a4523'); bx(t, cx - 0.75, G - 90, 1.5, 90, UI.ink); for (const s of [-1, 1]) for (let q = 0; q < 6; q++) oval(t, cx + s * 11, G - 10 - q * 11, 1.4, 1.4, '#ffd34a');
+  for (const s of [-1, 1]) for (const u of [78, 136]) { const x = cx + s * u; bx(t, x - 13, G - 116, 26, 58, UI.ink); oval(t, x, G - 116, 13, 12, UI.ink); bx(t, x - 11, G - 115, 22, 55, '#8a4fc0'); oval(t, x, G - 115, 11, 10, '#8a4fc0'); for (let q = 0; q < 9; q++) bx(t, x - 10 + q % 3 * 7, G - 118 + Math.floor(q / 3) * 19, 6, 17, ['#ff7a5a', '#ffd34a', '#5fb4ec', '#6fdc8c'][(q * 2 + (u > 100)) % 4]); }
+  door(32, 30, 58, '#2f6d4a'); shop(84, 78, 'PAN', '#b5562f', '#ffd34a'); shop(214, 116, 'BAR', '#a3202f', '#ffd34a'); door(434, 32, 62, '#4a6f96'); door(930, 30, 60, '#8a3b2a'); shop(984, 72, 'CINE', '#5a3a8c', '#ffd34a'); shop(1104, 108, 'HOTEL', '#2f5c88', '#ffd34a'); door(1300, 32, 60, '#6b4224');
+  for (let x = 40; x < PZ_W; x += 128) if (Math.abs(x - cx) > 200) { bx(t, x - 1, G - 112, 3, 14, '#2a2430'); bx(t, x - 5, G - 101, 11, 12, UI.ink); bx(t, x - 3, G - 99, 7, 8, '#ffe9a8'); }
+});
+const plazaFloor = () => uiArt('plazaFloor', PZ_W * 1.6, (PLAZA.deep + 20 - PZ_D) * 1.6, t => {      // el suelo visto desde arriba: arriba, el fondo
+  const D = PLAZA.deep + 20, H = D - PZ_D; t.scale(1.6, 1.6);
+  bx(t, 0, 0, PZ_W, H, '#b98e5e');
+  for (let r = 0; r * 18 < H; r++) for (let k = -1; k * 34 < PZ_W; k++) { const x = k * 34 + (r % 2) * 17, v = hash01(r * 31, k); bx(t, x + 0.8, r * 18 + 0.8, 32.6, 16.6, ['#e6c595', '#dfba87', '#ebcda0', '#d9b27c'][Math.floor(v * 4)]); if (v > 0.8) bx(t, x + 6 + v * 9, r * 18 + 6, 7, 1.6, '#c9a06c'); }
+  bx(t, 0, 0, PZ_W, 26, '#8d8798'); for (let k = 0; k * 40 < PZ_W; k++) bx(t, k * 40 + (k % 2), 1, 38.5, 22, k % 2 ? '#a9a3b2' : '#b5afbe'); bx(t, 0, 24, PZ_W, 3, '#6f6a7c');      // acera
+  const X = 550 - PZ_X, Y = D - 138;
+  for (const [r, z, col] of [[186, 96, '#8a4a30'], [180, 92, '#c9683d'], [166, 85, '#fff1d6'], [160, 81, '#3f77ad'], [146, 74, '#fff1d6']]) oval(t, X, Y, r, z, col);
+  for (let q = 0; q < 40; q++) { const a = q * Math.PI / 20, b = a + Math.PI / 40; tri(t, [[X + Math.cos(a) * 146, Y + Math.sin(a) * 74], [X + Math.cos(b) * 146, Y + Math.sin(b) * 74], [X + Math.cos((a + b) / 2) * 104, Y + Math.sin((a + b) / 2) * 53]], '#c9683d'); }
+  for (const s of PLAZA.solid.slice(1)) oval(t, s.x - PZ_X + 5, D - s.d + 2, s.w * 1.25, s.z * 1.35, 'rgba(70,34,60,0.28)');
+  oval(t, X + 6, Y + 5, 112, 60, 'rgba(70,34,60,0.3)');
+});
+const plazaSky = () => wideArt('plazaSky', t => {
+  paintSky(t, ['#3a78c8', '#86bfe8', '#ffe2b0', '#ffc98a'], 215);
+  oval(t, 96, 62, 19, 19, '#fff3c4'); oval(t, 96, 62, 25, 25, 'rgba(255,240,190,0.3)');
+  for (const [x, y, k] of [[210, 40, 1], [420, 66, 0.8], [590, 34, 1.2], [20, 96, 0.7]]) for (const [dx, dy, r] of [[-20, 3, 9], [-7, -3, 13], [9, 0, 11], [22, 4, 7]]) { oval(t, x + dx * k, y + dy * k + 2, r * k * 1.5, r * k * 0.8, '#f3cfae'); oval(t, x + dx * k, y + dy * k, r * k * 1.5, r * k * 0.75, '#ffffff'); }
+  for (let k = 0; k < 16; k++) oval(t, -60 + k * 52, 176 + hash01(k, 5) * 12, 52, 34 + hash01(k, 8) * 18, k % 2 ? '#7fa08a' : '#8fb097');
+});
+const ground = { cv: null, cam: null };
+function drawGround(c) {                                    // cielo, casas y suelo. Solo se repinta si la cámara se mueve
+  const g = ground, cam = Math.round(plaza.cam * 2) / 2, k0 = plazaK(PLAZA.deep + 20);
+  if (!g.cv) { g.cv = document.createElement('canvas'); g.cv.width = 1280; g.cv.height = 720; }
+  if (g.cam !== cam) {
+    g.cam = cam;
+    const t = g.cv.getContext('2d'), floor = plazaFloor(), D = PLAZA.deep + 20, wall = plazaWall();
+    t.setTransform(2, 0, 0, 2, 0, 0); t.imageSmoothingEnabled = true;
+    t.save(); t.translate(-(cam - 550) * 0.08, 0); putWide(t, plazaSky()); t.restore();
+    const top = PLAZA.sky + PLAZA.high * k0;
+    for (let y = Math.floor(top); y < 360; y++) {           // cada raya del suelo, a su tamaño: de ahí sale la perspectiva
+      const k = (y + 0.5 - PLAZA.sky) / PLAZA.high, d = PLAZA.lens / k - PLAZA.lens, tall = PLAZA.lens / (k * k * PLAZA.high), sy = clamp((D - d - tall / 2) * 1.6, 0, floor.height - 1);
+      const w = 640 / k, x = cam - w / 2 - PZ_X; t.drawImage(floor, x * 1.6, sy, w * 1.6, Math.max(1, Math.min(tall * 1.6, floor.height - sy)), 0, y, 640, 1.5);
+    }
+    t.drawImage(wall, 320 + (PZ_X - cam) * k0, top - PZ_H * k0, PZ_W * k0, PZ_H * k0);
+    bx(t, 0, top - 0.5, 640, 1.5, '#4a3a4a');
+  }
+  c.drawImage(g.cv, 0, 0, 640, 360);
+  const now = new Date(realNow() || Date.now()), x = 320 + (710 + PZ_X - cam) * k0, y = PLAZA.sky + PLAZA.high * k0 - 190 * k0, hand = (a, r, w) => capsule(c, x, y, x + Math.sin(a) * r, y - Math.cos(a) * r, w, UI.ink), m = now.getMinutes();
+  hand((now.getHours() % 12 + m / 60) * Math.PI / 6, 5.5, 0.9); hand(m * Math.PI / 30, 8.6, 0.6);      // el reloj de la torre da la hora de verdad
+}
+const orangeTree = () => uiArt('orangeTree', 240, 300, t => {      // pies en (60, 140), a doble tamaño
+  t.scale(2, 2); bx(t, 34, 118, 52, 24, UI.ink); bx(t, 36, 120, 48, 20, '#f6e7c8'); bx(t, 36, 120, 48, 4, '#fffaf0'); for (let k = 0; k < 4; k++) { const x = 42 + k * 12; tri(t, [[x - 5, 131], [x, 126], [x + 5, 131], [x, 136]], k % 2 ? '#3f77ad' : '#c9683d'); }
+  bx(t, 54, 74, 11, 46, UI.ink); bx(t, 55.5, 74, 8, 45, '#7a4e2c'); bx(t, 55.5, 74, 2.5, 45, '#a06c40');
+  const leaf = [[60, 46, 40, 34], [34, 58, 24, 21], [86, 58, 24, 21], [46, 28, 24, 20], [74, 28, 25, 20]]; for (const [x, y, a, b] of leaf) oval(t, x, y, a + 1.6, b + 1.6, UI.ink); for (const [x, y, a, b] of leaf) oval(t, x, y, a, b, '#2f7d45'); for (const [x, y, a, b] of leaf) oval(t, x - 5, y - 6, a * 0.68, b * 0.6, '#4aa058');
+  for (let k = 0; k < 46; k++) { const x = 24 + hash01(k * 13 + 1, 3) * 72, y = 14 + hash01(k * 31 + 5, 47) * 56; bx(t, x, y, 5, 2, k % 3 ? '#6cc070' : '#236238'); } for (let k = 0; k < 12; k++) { const x = 28 + hash01(k * 17 + 3, 11) * 64, y = 18 + hash01(k * 29 + 7, 91) * 50; oval(t, x, y, 4.2, 4.2, UI.ink); oval(t, x, y, 3.2, 3.2, '#ff9a2e'); oval(t, x - 1, y - 1, 1.1, 1.1, '#ffd9a0'); }
+});
+function drawFountain(c, n) {                               // centro en el suelo; mide 98 de radio
+  const calm = REDUCED_MOTION, wob = (a, s) => calm ? 0 : Math.sin(n / s + a);
+  oval(c, 0, 0, 97, 40, UI.ink); oval(c, 0, -1, 95, 38.5, '#cfae80'); bx(c, -95, -22, 190, 21, '#cfae80'); bx(c, -97, -22, 2, 22, UI.ink); bx(c, 95, -22, 2, 22, UI.ink);
+  for (let k = -8; k < 9; k++) { const x = Math.sin(k * 0.19) * 95 * 1.02, y = Math.cos(k * 0.19) * 38; if (Math.abs(x) < 95) bx(c, x - 0.5, y - 20, 1.2, 19, '#a8855a'); }
+  oval(c, 0, -22, 97, 40, UI.ink); oval(c, 0, -23, 95, 38.5, '#fff1d6'); oval(c, 0, -22, 84, 32.5, '#a8855a'); oval(c, 0, -20, 82, 30, '#2f8fc8'); oval(c, 0, -18, 74, 25, '#4db4e4');
+  for (let k = 0; k < 9; k++) { const a = k * 0.7 + (calm ? 0 : n / 90), r = 26 + k % 3 * 17; bx(c, half(Math.cos(a) * r * 1.05 - 7), half(-18 + Math.sin(a) * r * 0.36), 12 + k % 3 * 3, 1.5, '#bfeaff'); }
+  bx(c, -9, -62, 18, 46, UI.ink); bx(c, -7.5, -61, 15, 44, '#e8cfa2'); bx(c, -7.5, -61, 4, 44, '#fff6e2'); oval(c, 0, -17, 14, 5, UI.ink); oval(c, 0, -18, 12.5, 4, '#d8b27c');
+  tri(c, [[-44, -66], [44, -66], [14, -50], [-14, -50]], UI.ink); oval(c, 0, -67, 44, 13, UI.ink); tri(c, [[-42, -66], [42, -66], [13, -51.5], [-13, -51.5]], '#d8b27c'); oval(c, 0, -67, 42.5, 11.8, '#fff1d6'); oval(c, 0, -66.5, 36, 9, '#4db4e4');
+  bx(c, -4.5, -92, 9, 27, UI.ink); bx(c, -3.5, -91, 7, 26, '#e8cfa2'); oval(c, 0, -93, 8, 5, UI.ink); oval(c, 0, -94, 6.8, 4, '#fff1d6');
+  c.globalAlpha = 0.8; for (let k = 0; k < 22; k++) { const s = k % 2 ? 1 : -1, u = calm ? (k % 11) / 11 : (n * 0.018 + k / 11) % 1, far = 12 + k % 5 * 6, x = s * far * u * 1.5, y = -98 - Math.sin(u * Math.PI) * 22 + u * u * 34; bx(c, half(x), half(y), 2, 3, k % 3 ? '#dff5ff' : '#8fd6ff'); }
+  for (let k = 0; k < 26; k++) { const s = k % 2 ? 1 : -1, u = calm ? (k % 13) / 13 : (n * 0.022 + k / 13) % 1, x = s * (41 + k % 4 * 0.8 + u * 9), y = -63 + u * u * 44; bx(c, half(x + wob(k, 9) * 0.4), half(y), 2, 4, k % 3 ? '#dff5ff' : '#8fd6ff'); } c.globalAlpha = 1;
+}
+function drawLamp(c) { bx(c, -7, -5, 14, 6, UI.ink); bx(c, -5.5, -4, 11, 4, '#3f4a5e'); bx(c, -2.5, -112, 5, 108, UI.ink); bx(c, -1.2, -112, 2.6, 107, '#4d5a72'); bx(c, -5, -34, 10, 4, UI.ink); bx(c, -11, -122, 22, 4, UI.ink); tri(c, [[-8, -122], [8, -122], [10.5, -141], [-10.5, -141]], UI.ink); tri(c, [[-6.4, -123], [6.4, -123], [8.6, -140], [-8.6, -140]], '#ffe9a8'); bx(c, -2, -139, 4, 15, '#ffffff'); tri(c, [[-12.5, -140], [12.5, -140], [0, -152]], UI.ink); }
+function drawBench(c) { for (const x of [-32, 27]) { bx(c, x - 1, -15, 7, 16, UI.ink); bx(c, x, -14, 5, 14, '#3f4a5e'); } bx(c, -38, -40, 76, 19, UI.ink); for (const y of [-39, -30]) { bx(c, -37, y, 74, 7.5, '#a86a3a'); bx(c, -37, y, 74, 2, '#d29a62'); } bx(c, -40, -19, 80, 7, UI.ink); bx(c, -39, -18, 78, 5, '#b87a45'); bx(c, -39, -18, 78, 1.5, '#e0aa70'); }
+function drawTerrace(c, tone) {                             // mesa con sombrilla y dos sillas
+  for (const s of [-1, 1]) { bx(c, s * 31 - 9, -19, 18, 20, UI.ink); bx(c, s * 31 - 7, -10, 3, 10, '#8a94a8'); bx(c, s * 31 + 4, -10, 3, 10, '#8a94a8'); bx(c, s * 31 - 8, -18, 16, 8, tone); bx(c, s * 38 - 3, -42, 6, 26, UI.ink); bx(c, s * 38 - 2, -41, 4, 24, tone); }
+  bx(c, -2.5, -110, 5, 110, UI.ink); bx(c, -1.2, -110, 2.4, 109, '#e8edf8'); oval(c, 0, -30, 23, 7, UI.ink); oval(c, 0, -31.5, 22, 6, '#fffaf0'); bx(c, -13, -42, 6, 10, UI.ink); bx(c, -12, -41, 4, 8, '#ffb52e'); bx(c, -12, -41, 4, 2, '#ffffff'); bx(c, 7, -39, 7, 7, UI.ink); bx(c, 8, -38, 5, 5, '#e5273c');
+  tri(c, [[-58, -86], [58, -86], [0, -122]], UI.ink); for (let k = 0; k < 6; k++) { const a = -55 + k * 18.33; tri(c, [[a, -87.5], [a + 18.33, -87.5], [0, -119.5]], k % 2 ? '#fff6e2' : tone); oval(c, a + 9.2, -87, 9, 4, k % 2 ? '#fff6e2' : tone); }
+}
+function drawPigeon(c, b, n) {
+  if (b.up) { const y = -b.up * 3.2, w = Math.sin(n * 0.9) * 8, s = b.vx < 0 ? -1 : 1; oval(c, 0, y, 7, 3.6, UI.ink); oval(c, s * 7, y - 2, 3, 2.8, UI.ink); oval(c, 0, y, 6, 2.7, '#8f9ab8'); oval(c, s * 7, y - 2, 2, 2, '#5f7a8c'); tri(c, [[-5, y], [5, y], [-s * 4, y - w - 3]], UI.ink); tri(c, [[-3.5, y - 0.5], [3.5, y - 0.5], [-s * 3.4, y - w - 1]], '#dfe5f2'); return; }
+  const peck = Math.sin(n / 11 + b.d) > 0.55, s = b.d % 2 > 1 ? 1 : -1; oval(c, 0, -5, 6.5, 4.5, UI.ink); oval(c, 0, -5, 5.5, 3.6, '#8f9ab8'); oval(c, -s * 2, -5.5, 3.4, 2.2, '#b9c2d8'); oval(c, s * 5.5, peck ? -3 : -10, 2.9, 2.8, UI.ink); oval(c, s * 5.5, peck ? -3 : -10, 2, 2, '#5f7a8c'); bx(c, s * 7.5 - 1, peck ? -2 : -10, 2, 1.2, '#ff9a2e'); bx(c, -1.5, -1.5, 1, 2, '#e5573c'); bx(c, 1, -1.5, 1, 2, '#e5573c');
+}
+const PLAZA_ART = [drawFountain, null, null, null, c => drawTerrace(c, '#d8343f'), c => drawTerrace(c, '#3f77ad'), drawLamp, drawLamp, drawLamp, drawLamp, drawBench];
+function plazaThings() {                                    // todo lo que tapa y se deja tapar: { d, draw }
+  const n = plaza.t, list = [], put = (x, d, k, draw) => { const q = plazaAt(x, d); if (q.x < -130 || q.x > 770) return; list.push({ d, draw: c => { c.save(); c.translate(half(q.x), half(q.y)); c.scale(q.k * k, q.k * k); draw(c); c.restore(); } }); };
+  PLAZA.solid.forEach((s, i) => put(s.x, i ? s.d : s.d - 4, 1, PLAZA_ART[i] ? c => PLAZA_ART[i](c, n) : c => c.drawImage(orangeTree(), -60, -140, 120, 150)));
+  for (const b of plaza.birds) if (!b.up || b.up < 105) put(b.x, b.d, 1, c => drawPigeon(c, b, n));
+  mg.seats.forEach((s, i) => { if (seatOn(i)) list.push({ d: plaza.walk[i].d - 0.5, draw: c => drawWalker(c, i) }); });
+  return list.sort((a, b) => b.d - a.d);
+}
+function drawWalker(c, i) {
+  const w = plaza.walk[i], q = plazaAt(w.x, w.d), k = q.k * PLAZA.size, y = q.y - w.h * q.k, doll = mg.dolls[i], id = w.dance && DANCE_LIST[w.dance - 1];
+  groundShadow(c, q.x, q.y + 1, (20 - Math.min(8, w.h * 0.12)) * q.k, 0.42);
+  if (localSeats().includes(i)) seatRing(c, i, q.x, q.y, 21 * q.k);
+  if (id && doll) { c.save(); c.translate(half(q.x), half(y)); c.scale(k, k); const ok = drawDance(c, doll, plaza.t - w.danceAt, id); c.restore(); if (ok) return; }
+  drawDoll(c, i, q.x, y, k);
+}
+function drawPlazaNames(c) {                                // encima de todo, para encontrarse siempre
+  const names = seatNames(), host = plazaHost(), order = mg.seats.map((s, i) => i).filter(seatOn).sort((a, b) => plaza.walk[b].d - plaza.walk[a].d);
+  for (const i of order) {
+    const w = plaza.walk[i], q = plazaAt(w.x, w.d), y = q.y - w.h * q.k - 92 * q.k * PLAZA.size - 15, name = names[i], wide = Math.min(110, typeWidth(name, 's')) + 10, x = clamp(q.x, 8 + wide / 2, 632 - wide / 2);
+    bx(c, half(x - wide / 2) - 1, half(y) - 1, wide + 2, 14, UI.ink); bx(c, half(x - wide / 2), half(y), wide, 12, SEAT_DARK[i]); bx(c, half(x - wide / 2), half(y) + 11, wide, 1.5, SEAT_COLOR[i]);
+    type(c, name, x, half(y) + 2.5, { align: 'center', max: 110, color: mg.seats[i].kind === 'bot' ? '#b9c2d8' : '#ffffff' });
+    if (i === host && pn.role) drawGoldCrown(c, x, y - 1, 0.62);
+    if (i === host && plazaChoosing()) { const X = x + 27, Y = y - 25; bx(c, X - 15, Y - 1, 30, 18, UI.ink); bx(c, X - 14, Y, 28, 16, '#ffffff'); tri(c, [[X - 9, Y + 15], [X - 1, Y + 15], [X - 11, Y + 23]], '#ffffff'); for (let n = 0; n < 3; n++) oval(c, X - 7 + n * 7, Y + 8 - (Math.floor(plaza.t / 12) % 4 === n ? 2 : 0), 2, 2, '#33405e'); }
+  }
+}
+function renderPlaza(c) {
+  const items = plazaItems(), guest = isGuest(), me = myWardrobe(), s = mg.seats[me];
+  drawGround(c);
+  for (const o of plazaThings()) o.draw(c);
+  drawPlazaNames(c);
+  drawPartyFx(c);
+  drawButton(c, selectBackButton, inside(selectBackButton));
+  if (plaza.ward && s) {
+    const y = pn.role === 'host' ? 102 : 74;
+    frame2(c, 14, y, 196, 114, SEAT_COLOR[me], 2); bx(c, 14, y, 196, 114, 'rgba(16,23,42,0.94)');
+    type(c, T('LUCHADOR'), 112, y + 11, { align: 'center', color: UI.mute }); type(c, ROSTER[s.char].name, 112, y + 24, { size: 'm', align: 'center', color: UI.cream, max: 118 });
+    type(c, T('ROPA'), 112, y + 49, { align: 'center', color: UI.mute }); type(c, T(skinsOf(ROSTER[s.char])[s.skin].name), 112, y + 62, { size: 'm', align: 'center', color: UI.gold, max: 118 });
+  }
+  for (const b of items) if (b.arrow) drawArrow(c, b, inside(b), SEAT_DARK[me]); else drawButton(c, b, !touchUi.active && inside(b));
+  if (guest) type(c, T(plaza.busy ? 'EL ANFITRIÓN ESTÁ ELIGIENDO' : 'EL ANFITRIÓN DECIDE A QUÉ SE JUEGA'), 320, 18, { size: 'm', align: 'center', color: plaza.busy ? '#8df0a4' : UI.gold, outline: UI.ink, max: 380 });
+  else type(c, T('TÚ DECIDES A QUÉ SE JUEGA'), 334, 48, { align: 'center', color: UI.cream, outline: UI.ink, max: 300 });
+  if (!touchUi.active && plaza.t < 900) type(c, T('MUÉVETE CON WASD O LAS FLECHAS  ·  F SALTAR  ·  G BAILAR'), 320, 345, { align: 'center', color: UI.cream, outline: UI.ink, max: 600 });
+  else if (touchUi.active && plaza.t < 500) type(c, T(localSeats().length > 1 ? 'ARRASTRA EN TU LADO PARA ANDAR. TOCA PARA SALTAR' : 'ARRASTRA PARA ANDAR O TOCA UN SITIO'), 320, 345, { align: 'center', color: UI.cream, outline: UI.ink, max: 330 });
+}
+
+
+/* =====================================================================
    11. BUCLE PRINCIPAL
    ===================================================================== */
 
@@ -23338,6 +23766,7 @@ function frame(now) {
   render();
   syncTouch();
   syncPartyTouch();
+  syncPlazaTouch();
   requestAnimationFrame(frame);
 }
 
@@ -23347,6 +23776,7 @@ function boot() {
   loadStages();
   loadUi();
   initPartyTouch();
+  initPlazaTouch();
   initTouch();            // detecta el dispositivo y ajusta el tamaño (llama a resize)
   initProgress();
   initNet();
