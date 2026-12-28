@@ -117,9 +117,15 @@
   .n-faces { display: flex; flex-wrap: wrap; gap: 8px; }
   .n-face { padding: 0; border: 3px solid #3b4d78; background: #0e1424; line-height: 0; }
   .n-face.on { border-color: #ffc93c; }
+  .n-face { position: relative; }
+  .n-face.off > canvas, .n-face.off > .n-card { opacity: 0.45; }
+  .n-face .n-price { position: absolute; right: 3px; top: 3px; padding: 3px 5px; background: #0a0f1c; border: 1px solid #ffc93c; }
+  .n-who, .n-cardpick { padding: 4px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .n-user > .n-card, #invite .n-card { border: 0; background: none; height: auto; }
+  .n-me { flex-wrap: wrap; } .n-me .n-side { min-width: 220px; }
   .n-face:focus { outline: 3px solid #fff; }
   .n-pal { flex-wrap: wrap; padding: 8px; box-sizing: border-box; background: rgba(10, 15, 28, 0.6); border-left: 4px solid #3b4d78; }
-  .n-pal .n-side { gap: 4px; min-width: 130px; }
+  .n-pal .n-side { gap: 8px; min-width: 200px; }
   .n-pal p.on { color: #8df0a4; }
   #net p.note { padding: 8px 10px; background: #1f3d5c; border-left: 4px solid #ffc93c; }
   #invite[hidden] { display: none; }
@@ -194,6 +200,7 @@
   10E. PROGRESO ......... monedas, retos, tienda, estilos y auras, cuenta de Google
   10F. BAILES ........... coreografías de la pantalla de victoria
   10G. AMIGOS ........... lista de amigos, invitaciones y entrar en su sala
+  10H. TARJETAS ......... fondos de la ficha de cada jugador
   11. BUCLE ............. requestAnimationFrame + timestep fijo
   12. SPRITE_DATA ....... imágenes incrustadas (segundo <script>, al final)
                           y STAGE_DATA, los fondos de los escenarios
@@ -219,6 +226,41 @@ let BLOOD_FX = true;
 const LANGUAGES = [{ id: 'es', name: 'ESPAÑOL' }, { id: 'en', name: 'ENGLISH' }, { id: 'hu', name: 'MAGYAR' }];
 const TEXTS = {
   en: {
+    'FOTOS': 'PICTURES',
+    'FOTO': 'PICTURE',
+    'TARJETAS': 'CARDS',
+    'TARJETA': 'CARD',
+    'NOMBRE': 'NAME',
+    'ANIMADA': 'ANIMATED',
+    'BÁSICA': 'BASIC',
+    'CAMUFLAJE': 'CAMO',
+    'PELIGRO': 'HAZARD',
+    'EL MURO': 'THE WALL',
+    'DIANA': 'BULLSEYE',
+    'ATARDECER': 'SUNSET',
+    'PÁDEL': 'PADEL',
+    'LLUVIA': 'RAIN',
+    'CÓDIGO': 'CODE',
+    'VELOCIDAD': 'LIGHT SPEED',
+    'MAREA': 'TIDE',
+    'DISCOTECA': 'NIGHTCLUB',
+    'TORMENTA': 'STORM',
+    'INCENDIO': 'WILDFIRE',
+    'VOLCÁN': 'VOLCANO',
+    'CALAVERAS': 'SKULLS',
+    'GALAXIA': 'GALAXY',
+    'DRAGÓN': 'DRAGON',
+    'ORO PURO': 'PURE GOLD',
+    'ASÍ TE VEN TUS AMIGOS': 'HOW FRIENDS SEE YOU',
+    'ELIGE PERSONAJE': 'CHOOSE A FIGHTER',
+    'ELIGE TU TARJETA': 'CHOOSE YOUR CARD',
+    'ELIGE TU TÍTULO': 'CHOOSE YOUR TITLE',
+    'COMPRAR': 'BUY',
+    'Cuesta {0} monedas y tienes {1}. También puede tocarte en la ruleta.': 'It costs {0} coins and you have {1}. You can also win it on the wheel.',
+    'Cuesta {0} monedas y tienes {1}: te faltan {2}. También puede tocarte en la ruleta.': 'It costs {0} coins and you have {1}: you need {2} more. You can also win it on the wheel.',
+    'Las apagadas se compran o tocan en la ruleta. Si tienes la ropa, la foto va incluida.': 'Dimmed ones can be bought or won on the wheel. If you own the outfit, its picture is included.',
+    'Aquí salen los que tienes. Consigue más en la tienda, con los retos y en la ruleta.': 'These are the ones you own. Get more in the shop, with challenges and on the wheel.',
+    'En línea, los demás ven esta ficha, no tus datos de Google.': 'Online, others see this card, not your Google details.',
     'AMIGOS': 'FRIENDS',
     'AÑADIR AMIGO': 'ADD FRIEND',
     '{0} QUIERE SER TU AMIGO': '{0} WANTS TO BE YOUR FRIEND',
@@ -1161,6 +1203,41 @@ const TEXTS = {
     'SALIR AL MENÚ': 'EXIT TO MENU'
   },
   hu: {
+    'FOTOS': 'KÉPEK',
+    'FOTO': 'KÉP',
+    'TARJETAS': 'KÁRTYÁK',
+    'TARJETA': 'KÁRTYA',
+    'NOMBRE': 'NÉV',
+    'ANIMADA': 'ANIMÁLT',
+    'BÁSICA': 'ALAP',
+    'CAMUFLAJE': 'TEREPSZÍN',
+    'PELIGRO': 'VESZÉLY',
+    'EL MURO': 'A FAL',
+    'DIANA': 'CÉLTÁBLA',
+    'ATARDECER': 'NAPLEMENTE',
+    'PÁDEL': 'PADEL',
+    'LLUVIA': 'ESŐ',
+    'CÓDIGO': 'KÓD',
+    'VELOCIDAD': 'FÉNYSEBESSÉG',
+    'MAREA': 'HULLÁMOK',
+    'DISCOTECA': 'DISZKÓ',
+    'TORMENTA': 'VIHAR',
+    'INCENDIO': 'TŰZVÉSZ',
+    'VOLCÁN': 'VULKÁN',
+    'CALAVERAS': 'KOPONYÁK',
+    'GALAXIA': 'GALAXIS',
+    'DRAGÓN': 'SÁRKÁNY',
+    'ORO PURO': 'SZÍNARANY',
+    'ASÍ TE VEN TUS AMIGOS': 'ÍGY LÁTNAK A BARÁTAID',
+    'ELIGE PERSONAJE': 'VÁLASSZ HARCOST',
+    'ELIGE TU TARJETA': 'VÁLASSZ KÁRTYÁT',
+    'ELIGE TU TÍTULO': 'VÁLASSZ CÍMET',
+    'COMPRAR': 'VÁSÁRLÁS',
+    'Cuesta {0} monedas y tienes {1}. También puede tocarte en la ruleta.': 'Ára {0} érme, neked {1} van. A keréken is nyerheted.',
+    'Cuesta {0} monedas y tienes {1}: te faltan {2}. También puede tocarte en la ruleta.': 'Ára {0} érme, neked {1} van: még {2} hiányzik. A keréken is nyerheted.',
+    'Las apagadas se compran o tocan en la ruleta. Si tienes la ropa, la foto va incluida.': 'A halványakat megveheted vagy a keréken nyerheted. Ha megvan a ruha, a képe is a tiéd.',
+    'Aquí salen los que tienes. Consigue más en la tienda, con los retos y en la ruleta.': 'Itt a megszerzett címeid látszanak. Továbbiakat a boltban, a kihívásokkal és a keréken szerezhetsz.',
+    'En línea, los demás ven esta ficha, no tus datos de Google.': 'Online a többiek ezt a kártyát látják, nem a Google-adataidat.',
     'AMIGOS': 'BARÁTOK',
     'AÑADIR AMIGO': 'BARÁT HOZZÁADÁSA',
     '{0} QUIERE SER TU AMIGO': '{0} A BARÁTOD SZERETNE LENNI',
@@ -6601,7 +6678,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 51,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 52,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -7957,7 +8034,7 @@ function openPanel(page) { net.panel = page; releaseTouches(); drawPanel(); }
 function closePanel() { net.panel = null; $('net').hidden = true; canvas.focus(); }
 
 function leavePanel() {
-  if (net.panel === 'photo') { openPanel('account'); return; }
+  if (['photo', 'cards', 'title'].includes(net.panel)) { pickBack(); return; }
   if (net.panel === 'addfriend') { openPals(); return; }
   if (['account', 'friends'].includes(net.panel)) { closeAccount(); return; }
   if (net.status === 'connected') { closePanel(); return; }   // la conexión sigue viva en el menú
@@ -8034,6 +8111,8 @@ function drawPanel() {
   else if (net.panel === 'party') parts.push(...partyPanel());
   else if (net.panel === 'account') parts.push(...accountPanel());
   else if (net.panel === 'photo') parts.push(...photoPanel());
+  else if (net.panel === 'cards') parts.push(...cardsPanel());
+  else if (net.panel === 'title') parts.push(...titlePanel());
   else if (net.panel === 'friends') parts.push(...palsPanel());
   else if (net.panel === 'addfriend') parts.push(...addPalPanel());
   else if (net.panel === 'home') {
@@ -8080,7 +8159,7 @@ function drawPanel() {
         ? panelButton(T('SEGUIR SIN MANDO'), () => { closeNet(); closePanel(); }, 'dark')
         : panelButton(T('SALIR AL MENÚ'), leavePanel, 'dark')));
   }
-  $('net-error').textContent = net.panel === 'nick' || net.panel === 'photo' ? '' : net.panel === 'account' ? T(cloud.error, cloud.code) : ['friends', 'addfriend'].includes(net.panel) ? T(cloud.error, cloud.code) || palErrorText() : net.panel === 'party' ? pn.error : net.error;
+  $('net-error').textContent = ['nick', 'photo', 'cards', 'title'].includes(net.panel) ? '' : net.panel === 'account' ? T(cloud.error, cloud.code) : ['friends', 'addfriend'].includes(net.panel) ? T(cloud.error, cloud.code) || palErrorText() : net.panel === 'party' ? pn.error : net.error;
   const old = [...body.querySelectorAll('button')], at = drawPanel.page === net.panel ? old.indexOf(document.activeElement) : -1;
   body.replaceChildren(...parts);
   if (pads.list.length && net.panel !== 'nick') {            // con mando siempre hay un botón marcado: ✕ funciona a la primera
@@ -8093,7 +8172,7 @@ function drawPanel() {
 
 function updatePanelStatus() {
   if (!net.panel) return;
-  const el = $('net-status'), text = ['nick', 'account', 'photo', 'friends', 'addfriend', 'party'].includes(net.panel) || net.panel === 'home' && net.status === 'idle' ? '' : netStatusText() +
+  const el = $('net-status'), text = ['nick', 'account', 'photo', 'cards', 'title', 'friends', 'addfriend', 'party'].includes(net.panel) || net.panel === 'home' && net.status === 'idle' ? '' : netStatusText() +
     (net.status === 'connected' && net.ping ? ' - ' + Math.round(net.ping) + ' MS' : '');
   if (el.dataset.text === text) return;
   el.dataset.text = text;
@@ -20999,7 +21078,7 @@ function lastEvent(e, at, col) {
      dev ...... contadores de cada dispositivo: { id: { c: monedas ganadas, win, ... } }
      sets ..... listas sin repetidos: personajes con los que se ha ganado y minijuegos jugados
      own ...... compras: { artículo: lo que costó }
-     look ..... lo que se lleva puesto: { au: aura, da: baile, ti: título, nm: nombre de usuario, av: foto, at: cuándo }
+     look ..... lo que se lleva puesto: { au: aura, da: baile, ti: título, ca: tarjeta, nm: nombre de usuario, av: foto, at: cuándo }
      spin ..... última tirada de la ruleta en la versión 48 (ahora va en dev: sp, y day para la diaria)
    Las monedas no se guardan como un número: salen de restar las compras a lo ganado. Así, si
    se juega en dos móviles, juntar las dos partidas nunca duplica ni pierde nada.
@@ -21009,9 +21088,32 @@ function lastEvent(e, at, col) {
    ===================================================================== */
 // Ropas (sk): las de SKINS, una por una. ORIGINAL es de todos. Clave corta y fija a partir de sus nombres.
 const skinKey = (char, id) => { let h = 2166136261; for (const ch of char + '/' + id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return 'k' + h.toString(36); };
-const SKIN_PRICE = 80;
+const SKIN_PRICE = 80, FACE_PRICE = 25;
 const SHOP = [
   ...ROSTER.flatMap((def, who) => (SKINS[def.id] || []).map((s, i) => ({ id: skinKey(def.id, s.id), kind: 'sk', name: s.name, who, skin: i + 1, price: s.price || SKIN_PRICE }))),
+  // Fotos de perfil: una por ropa, a la venta sin comprarla. Quien tiene la ropa ya tiene su foto; las de ORIGINAL son de todos.
+  ...ROSTER.flatMap((def, who) => (SKINS[def.id] || []).map((s, i) => ({ id: 'p' + skinKey(def.id, s.id).slice(1), kind: 'av', name: s.name, who, skin: i + 1, face: skinKey(def.id, s.id), price: FACE_PRICE }))),
+  // Tarjetas de visita: su dibujo está en CARDS. Desde LLUVIA en adelante se mueven.
+  { id: 'cCamo', kind: 'ca', name: 'CAMUFLAJE', price: 40 },
+  { id: 'cStripes', kind: 'ca', name: 'PELIGRO', price: 40 },
+  { id: 'cBrick', kind: 'ca', name: 'EL MURO', price: 50 },
+  { id: 'cTarget', kind: 'ca', name: 'DIANA', price: 60 },
+  { id: 'cSunset', kind: 'ca', name: 'ATARDECER', price: 90 },
+  { id: 'cFronton', kind: 'ca', name: 'FRONTÓN', price: 90 },
+  { id: 'cPadel', kind: 'ca', name: 'PÁDEL', price: 90 },
+  { id: 'cRain', kind: 'ca', name: 'LLUVIA', price: 150 },
+  { id: 'cCash', kind: 'ca', name: 'BILLETES', price: 180 },
+  { id: 'cCode', kind: 'ca', name: 'CÓDIGO', price: 180 },
+  { id: 'cWarp', kind: 'ca', name: 'VELOCIDAD', price: 200 },
+  { id: 'cSea', kind: 'ca', name: 'MAREA', price: 220 },
+  { id: 'cClub', kind: 'ca', name: 'DISCOTECA', price: 250 },
+  { id: 'cStorm', kind: 'ca', name: 'TORMENTA', price: 280 },
+  { id: 'cFire', kind: 'ca', name: 'INCENDIO', price: 300 },
+  { id: 'cLava', kind: 'ca', name: 'VOLCÁN', price: 320 },
+  { id: 'cSkulls', kind: 'ca', name: 'CALAVERAS', price: 350 },
+  { id: 'cGalaxy', kind: 'ca', name: 'GALAXIA', price: 400 },
+  { id: 'cDragon', kind: 'ca', name: 'DRAGÓN', price: 500 },
+  { id: 'cGold', kind: 'ca', name: 'ORO PURO', price: 600 },
   // Auras: rodean al luchador.
   { id: 'bubbles', kind: 'au', name: 'BURBUJAS', price: 120 },
   { id: 'snow', kind: 'au', name: 'NIEVE', price: 150 },
@@ -21071,7 +21173,7 @@ const GOALS = [
 const PAY = { cpu: [6, 10, 16, 25], net: 15, lose: 5, local: 6, mini: [12, 8, 5, 4], cupPlayer: 20, party: [10, 3] };      // combates: por asalto necesario
 const PROFILE_KEY = 'friends-combat-profile', USER_KEY = 'friends-combat-user';
 const newId = () => Math.random().toString(36).slice(2, 10);
-const blankProfile = () => ({ v: 1, dev: {}, sets: { chars: [], minis: [] }, own: {}, look: { au: '', da: '', ti: '', nm: '', av: '', at: 0 }, spin: 0 });
+const blankProfile = () => ({ v: 1, dev: {}, sets: { chars: [], minis: [] }, own: {}, look: { au: '', da: '', ti: '', ca: '', nm: '', av: '', at: 0 }, spin: 0 });
 
 /* Lo que llega de fuera (la nube o el almacén del navegador) no se da por bueno. Lo que no se
    conoce, si tiene buena forma, se conserva: puede ser de una versión más nueva. */
@@ -21082,9 +21184,9 @@ function cleanProfile(raw) {
   const counts = (from, max) => Object.fromEntries(Object.entries(obj(from)).filter(([k]) => goodKey(k)).slice(0, max).map(([k, v]) => [k, goodCount(v)]));
   for (const [id, list] of Object.entries(obj(r.dev)).slice(0, 60)) if (goodKey(id)) p.dev[id] = counts(list, 40);
   for (const k of ['chars', 'minis']) if (Array.isArray(obj(r.sets)[k])) p.sets[k] = [...new Set(r.sets[k].filter(v => typeof v === 'string' && goodKey(v)))].slice(0, 200);
-  p.own = counts(r.own, 300);
+  p.own = counts(r.own, 1000);
   const look = obj(r.look);
-  for (const k of ['au', 'da', 'ti']) if (typeof look[k] === 'string' && (look[k] === '' || goodKey(look[k]))) p.look[k] = look[k];
+  for (const k of ['au', 'da', 'ti', 'ca']) if (typeof look[k] === 'string' && (look[k] === '' || goodKey(look[k]))) p.look[k] = look[k];
   p.look.nm = cleanNick(typeof look.nm === 'string' ? look.nm : '').trim();
   p.look.av = typeof look.av === 'string' && goodKey(look.av) ? look.av : '';
   p.look.at = typeof look.at === 'number' && look.at > 0 && look.at < 1e14 ? look.at : 0;
@@ -21113,8 +21215,9 @@ function stats() {
 const goalCount = (g, s = stats()) => Math.min(g.goal, g.n(s, prog.data));
 const goalsDone = () => { const s = stats(); return GOALS.filter(g => goalCount(g, s) >= g.goal); };
 const coins = () => Math.max(0, stats().c + goalsDone().reduce((n, g) => n + g.pay, 0) - Object.entries(prog.data.own).reduce((n, [id, v]) => RETIRED.includes(id) ? n : n + v, 0));
-const owns = o => o.goal ? goalsDone().some(g => g.id === o.goal) : o.id in prog.data.own;
-const wearing = o => prog.data.look[o.kind] === o.id;
+const owns = o => o.goal ? goalsDone().some(g => g.id === o.goal) : o.id in prog.data.own || o.kind === 'av' && o.face in prog.data.own;
+const lookValue = o => o.kind === 'av' ? o.face : o.none ? '' : o.id;      // lo que se apunta en look al ponérselo
+const wearing = o => prog.data.look[o.kind] === lookValue(o);
 // ¿Se puede usar esta ropa? La original, siempre; las demás, si se tienen.
 const skinItem = (who, skin) => skin ? itemOf(skinKey(ROSTER[who].id, SKINS[ROSTER[who].id][skin - 1].id)) : null;
 const skinOpen = (who, skin) => { const o = skinItem(who, skin); return !o || owns(o); };
@@ -21238,14 +21341,23 @@ function watchParty() {                                      // también vale pa
 }
 
 /* ---------- Lo que se lleva puesto ---------- */
-const LOOKS = ['au', 'da', 'ti'];
+const LOOKS = ['au', 'da', 'ti', 'ca'];
 /* Foto de perfil: la cara de una ropa que se tenga. Su clave es la del artículo, o 'o' y el personaje para la ORIGINAL. */
 const faceKey = (who, skin) => skin ? skinItem(who, skin).id : 'o' + ROSTER[who].id;
 function faceOf(id) {
   const who = ROSTER.findIndex(d => 'o' + d.id === id), o = itemOf(id);
   return who >= 0 ? { who, skin: 0 } : o && o.kind === 'sk' ? { who: o.who, skin: o.skin } : null;
 }
-const ownFaces = () => ROSTER.flatMap((d, who) => openSkins(who).map(skin => ({ who, skin })));
+const faceItem = (who, skin) => skin ? itemOf('p' + faceKey(who, skin).slice(1)) : { id: 'o' + ROSTER[who].id, kind: 'av', name: skinsOf(ROSTER[who])[0].name, who, skin: 0, face: 'o' + ROSTER[who].id, none: true };
+const faceItems = who => skinsOf(ROSTER[who]).map((s, i) => faceItem(who, i));
+const has = o => !!o.none || owns(o);
+function buyItem(o) {                                        // true si ya es suyo
+  if (has(o)) return true;
+  if (o.goal || coins() < o.price) { playSound('deny'); return false; }
+  prog.data.own[o.id] = o.price;
+  playSound('uiPick'); saveProfile();
+  return true;
+}
 function drawFace(c, id, x, y, size) {                       // retrato cuadrado; false si no hay foto o no ha cargado
   const f = faceOf(id), base = f && skinArt(ROSTER[f.who], f.skin).sprite.base, entry = base && spriteCache[base.src];
   if (!entry || !entry.ready) return false;
@@ -21257,7 +21369,7 @@ function drawFace(c, id, x, y, size) {                       // retrato cuadrado
   c.restore();
   return true;
 }
-const myFace = () => { const { av } = prog.data.look, o = itemOf(av); return faceOf(av) && (!o || owns(o)) ? av : ''; };
+const myFace = () => { const { av } = prog.data.look, f = faceOf(av); return f && has(faceItem(f.who, f.skin)) ? av : ''; };
 const userLook = v => ({ nm: cleanNick(v && typeof v.nm === 'string' ? v.nm : '').trim(), av: v && typeof v.av === 'string' && faceOf(v.av) ? v.av : '' });
 function setLook(change) {
   prog.data.look = { ...prog.data.look, ...change, at: Math.max(Date.now(), prog.data.look.at + 1) };
@@ -21389,21 +21501,24 @@ function drawToasts(c) {
 
 /* ---------- Tienda ---------- */
 const shop = { tab: 'sk', focus: '', t: 0, who: 0, skin: 0, page: 0, demo: null, try: null, denied: 0 };
-const SHOP_PAGE = 9;
-const SHOP_TABS = [['sk', 'ESTILOS'], ['au', 'AURAS'], ['da', 'BAILES'], ['ti', 'TÍTULOS'], ['goals', 'RETOS']];
+const SHOP_PAGE = 9, byFighter = tab => tab === 'sk' || tab === 'av';      // ESTILOS y FOTOS van por personaje
+const SHOP_TABS = [['sk', 'ESTILOS'], ['av', 'FOTOS'], ['ca', 'TARJETAS'], ['au', 'AURAS'], ['da', 'BAILES'], ['ti', 'TÍTULOS'], ['goals', 'RETOS']];
 function openShop() { leaveFight(); game.menu.skins = game.menu.skins.map((k, i) => openSkin(game.menu.chars[i], k)); game.screen = 'shop'; game.paused = false; shop.t = 0; shop.who = game.menu.chars[0]; shop.skin = openSkin(shop.who, game.menu.skins[0]); shop.page = Math.floor(shop.skin / SHOP_PAGE); setShopTab(shop.tab); }
 function setShopTab(tab) {
   shop.tab = tab;
   const on = SHOP.find(o => o.kind === tab && wearing(o));
   shop.try = { ...myLook() };
   shop.t = 0;
-  if (tab !== 'sk') shop.skin = openSkin(shop.who, shop.skin);
-  shop.focus = tab === 'goals' ? 'tab-goals' : tab === 'sk' ? 'skin' + shop.skin : on ? on.id : 'none';
+  const face = tab === 'av' && faceOf(myFace());
+  if (face) { shop.who = face.who; shop.skin = face.skin; } else if (tab !== 'sk') shop.skin = openSkin(shop.who, shop.skin);
+  shop.page = byFighter(tab) ? Math.floor(shop.skin / SHOP_PAGE) : tab === 'ca' ? Math.floor(Math.max(0, shopItems('ca').indexOf(on)) / SHOP_PAGE) : 0;
+  shop.focus = tab === 'goals' ? 'tab-goals' : byFighter(tab) ? 'skin' + shop.skin : on ? on.id : 'none';
 }
 const shopItems = kind => kind === 'sk' ? skinsOf(ROSTER[shop.who]).map((s, i) => i ? skinItem(shop.who, i) : { id: 'skin0', kind, name: s.name, who: shop.who, skin: 0, none: true })
-  : [{ id: 'none', kind, name: { au: 'SIN AURA', da: 'SIN BAILE', ti: 'SIN TÍTULO' }[kind], none: true }, ...SHOP.filter(o => o.kind === kind)];
+  : kind === 'av' ? faceItems(shop.who)
+  : [{ id: 'none', kind, name: { au: 'SIN AURA', da: 'SIN BAILE', ti: 'SIN TÍTULO', ca: 'BÁSICA' }[kind], none: true }, ...SHOP.filter(o => o.kind === kind)];
 const shopTurn = d => { shop.who = (shop.who + d + ROSTER.length) % ROSTER.length; shop.skin = shop.page = 0; };
-const shopPicked = () => shop.tab === 'sk' ? shopItems('sk')[shop.skin] : shopItems(shop.tab).find(o => o.id === (shop.try[shop.tab] || 'none'));
+const shopPicked = () => byFighter(shop.tab) ? shopItems(shop.tab)[shop.skin] : shopItems(shop.tab).find(o => o.id === (shop.try[shop.tab] || 'none'));
 function shopAct() {                                        // botón grande: comprar, poner o quitar
   const o = shopPicked(), d = prog.data;
   if (!o) return;
@@ -21413,25 +21528,25 @@ function shopAct() {                                        // botón grande: co
   } else if (o.kind === 'sk') {                             // ponérsela: queda elegida para el próximo combate
     if (game.menu.chars[0] === o.who && game.menu.skins[0] === o.skin) return;
     game.menu.chars[0] = o.who; game.menu.skins[0] = o.skin; playSound('uiSkin'); return;
-  } else if (o.none ? !d.look[o.kind] : wearing(o)) return;
+  } else if (wearing(o)) return;
   if (o.kind === 'sk') { game.menu.chars[0] = o.who; game.menu.skins[0] = o.skin; playSound('uiPick'); saveProfile(); return; }
-  d.look = { ...d.look, [o.kind]: o.none ? '' : o.id, at: Math.max(Date.now(), d.look.at + 1) };
+  d.look = { ...d.look, [o.kind]: lookValue(o), at: Math.max(Date.now(), d.look.at + 1) };
   playSound('uiPick');
   saveProfile();
   sendLook();
 }
 function shopCells() {
-  const tabs = SHOP_TABS.map(([id, label], i) => ({ id: 'tab-' + id, x: 24 + i * 119, y: 48, w: 116, h: 25, label: T(label), selected: shop.tab === id, click: () => setShopTab(id) }));
+  const tabs = SHOP_TABS.map(([id, label], i) => ({ id: 'tab-' + id, x: 22 + i * 85.5, y: 48, w: 83, h: 25, size: 's', label: T(label), selected: shop.tab === id, click: () => setShopTab(id) }));
   if (shop.tab === 'goals') return tabs;
-  const sk = shop.tab === 'sk', all = shopItems(shop.tab), rows = Math.ceil(Math.min(all.length, sk ? 9 : 99) / 3), wide = 140, gap = 5, h = sk ? 70 : shop.tab === 'au' ? 78 : rows > 4 ? 43 : 57;
-  const pages = sk ? Math.ceil(all.length / SHOP_PAGE) : 1, list = sk ? all.slice(shop.page * SHOP_PAGE, shop.page * SHOP_PAGE + SHOP_PAGE) : all;
-  const flip = d => () => { shop.page = (shop.page + d + pages) % pages; shop.skin = shop.page * SHOP_PAGE; };
+  const sk = byFighter(shop.tab), paged = sk || shop.tab === 'ca', all = shopItems(shop.tab), rows = Math.ceil(Math.min(all.length, paged ? 9 : 99) / 3), wide = 140, gap = 5, h = paged ? 70 : shop.tab === 'au' ? 78 : rows > 4 ? 43 : 57;
+  const pages = paged ? Math.ceil(all.length / SHOP_PAGE) : 1, list = paged ? all.slice(shop.page * SHOP_PAGE, shop.page * SHOP_PAGE + SHOP_PAGE) : all;
+  const flip = d => () => { shop.page = (shop.page + d + pages) % pages; if (sk) shop.skin = shop.page * SHOP_PAGE; };
   return [...tabs, ...list.map((o, i) => ({ id: sk ? 'skin' + o.skin : o.id, item: o, x: 190 + i % 3 * (wide + gap + 1), y: 82 + Math.floor(i / 3) * (h + gap), w: wide, h, click: () => {
       const again = sk ? shop.skin === o.skin : shop.try[shop.tab] === (o.none ? '' : o.id);
       if (sk) shop.skin = o.skin; else shop.try[shop.tab] = o.none ? '' : o.id;
       if (!again) shop.t = 0; else if (shop.keys) shopAct();
     } })),
-    { id: 'left', x: 26, y: 180, w: 24, h: 34, label: '←', click: () => shopTurn(-1) }, { id: 'right', x: 150, y: 180, w: 24, h: 34, label: '→', click: () => shopTurn(1) },
+    ...(shop.tab === 'ca' ? [] : [{ id: 'left', x: 26, y: 180, w: 24, h: 34, label: '←', click: () => shopTurn(-1) }, { id: 'right', x: 150, y: 180, w: 24, h: 34, label: '→', click: () => shopTurn(1) }]),
     ...(pages > 1 ? [{ id: 'prev', x: 300, y: 309, w: 40, h: 23, label: '←', click: flip(-1) }, { id: 'next', x: 474, y: 309, w: 40, h: 23, label: '→', click: flip(1) }] : []),
     { id: 'act', x: 24, y: 292, w: 152, h: 36, act: true, click: shopAct }];
 }
@@ -21464,15 +21579,25 @@ function drawWallet(c, x, y) {
 }
 const wornSkin = o => skinOpen(o.who, o.skin) && game.menu.chars[0] === o.who && game.menu.skins[0] === o.skin;
 function drawShopCard(c, b) {
-  const o = b.item, sk = o.kind === 'sk', picked = sk ? shop.skin === o.skin : (shop.try[o.kind] || 'none') === o.id, focus = shop.focus === b.id, mine = o.none || owns(o);
-  const worn = sk ? wornSkin(o) && mine : o.none ? !myLook()[o.kind] : wearing(o) && mine, flat = o.kind === 'ti' || o.kind === 'da';
+  const o = b.item, sk = o.kind === 'sk', av = o.kind === 'av', picked = sk || av ? shop.skin === o.skin : (shop.try[o.kind] || 'none') === o.id, focus = shop.focus === b.id, mine = o.none || owns(o);
+  const worn = sk ? wornSkin(o) && mine : av ? myFace() === o.face : o.none ? !myLook()[o.kind] : wearing(o) && mine, flat = o.kind === 'ti' || o.kind === 'da';
   frame2(c, b.x, b.y, b.w, b.h, focus || picked ? UI.gold : worn ? '#6fdc8c' : UI.line, picked ? 2 : 1);
   c.fillStyle = picked ? '#26345a' : '#141c33'; c.fillRect(b.x, b.y, b.w, b.h);
+  if (o.kind === 'ca') {                                     // la tarjeta, entera y en movimiento
+    drawCard(c, o.none ? '' : o.id, b.x + 4, b.y + 4, 132);
+    type(c, T(o.name), b.x + 7, b.y + 48, { max: worn || mine ? b.w - 14 : b.w - 56 });
+    if (worn) type(c, T('PUESTO'), b.x + 7, b.y + 59, { color: '#8df0a4' }); else if (mine) type(c, T(o.none ? 'GRATIS' : 'TUYO'), b.x + 7, b.y + 59, { color: UI.mute });
+    else { if (cardMoves(o.id)) type(c, T('ANIMADA'), b.x + 7, b.y + 59, { color: '#7de2ff' }); drawPrice(c, String(o.price), b.x + b.w - 7, b.y + 51, coins() >= o.price, 'right'); }
+    return;
+  }
   const tx = flat ? b.x + 9 : b.x + 58, max = b.w - (flat ? 18 : 63);
   if (!flat) {
     c.fillStyle = '#0b1122'; c.fillRect(b.x + 4, b.y + 4, 48, b.h - 8);
     c.save(); c.beginPath(); c.rect(b.x + 4, b.y + 4, 48, b.h - 8); c.clip();
-    if (sk) {
+    if (av) {
+      drawFace(c, o.face, b.x + 4, b.y + (b.h - 48) / 2, 48);
+      if (!mine) { c.fillStyle = 'rgba(8,12,28,0.62)'; c.fillRect(b.x + 4, b.y + 4, 48, b.h - 8); drawLock(c, b.x + 28, b.y + b.h - 25); }
+    } else if (sk) {
       const base = skinArt(ROSTER[o.who], o.skin).sprite.base, entry = spriteCache[base.src], k = (base.scale || 0.5) * 2;
       if (entry && entry.ready) c.drawImage(mine ? entry.canvas : dimmed(entry.canvas), half(b.x + 26 - entry.anchorX * k), half(b.y + 8 - Math.max(0, entry.anchorY - (entry.tall || entry.anchorY)) * k * 0.6), entry.canvas.width * k, entry.canvas.height * k);
       if (!mine) drawLock(c, b.x + 28, b.y + b.h - 25);
@@ -21509,7 +21634,15 @@ function renderShop(c) {
   } else {
     c.fillStyle = 'rgba(7,10,18,0.55)'; c.fillRect(24, 82, 152, 204);
     const f = shop.demo, o = shopPicked();
-    if (f) {
+    if (shop.tab === 'av' && o) {                            // foto grande, y debajo la ficha como la ven los amigos
+      type(c, ROSTER[shop.who].name, 100, 88, { size: 'm', align: 'center', outline: UI.ink, max: 146 });
+      c.fillStyle = has(o) ? '#ffc93c' : UI.line; c.fillRect(54, 106, 92, 92); drawFace(c, o.face, 56, 108, 88);
+      drawVisit(c, { ...myLook(), av: o.face }, 28, 236, 144);
+    } else if (shop.tab === 'ca' && o) {
+      type(c, T(o.name), 100, 88, { size: 'm', align: 'center', outline: UI.ink, max: 146 });
+      drawVisit(c, { ...myLook(), ca: lookValue(o) }, 28, 150, 144);
+      type(c, T('ASÍ TE VEN TUS AMIGOS'), 100, 204, { align: 'center', color: UI.mute, max: 146 });
+    } else if (f) {
       c.save(); c.beginPath(); c.rect(24, 82, 152, 204); c.clip(); c.translate(100, 276); c.scale(1.7, 1.7);
       c.fillStyle = 'rgba(4,6,14,0.5)'; for (const [w, y] of [[24, -2], [32, -1], [34, 0], [32, 1], [24, 2]]) c.fillRect(-w, y, w * 2, 1);
       if (shop.tab !== 'da' || !drawDance(c, f, shop.t)) if (!drawSpriteFighter(c, f)) drawNpc(c, f);
@@ -21519,8 +21652,8 @@ function renderShop(c) {
       if (ti) type(c, T(ti.name), 100, 88, { size: 'm', align: 'center', color: '#ffd957', outline: UI.ink, max: 146 });
     }
     cells.filter(b => b.item).forEach(b => drawShopCard(c, b));
-    const act = cells.find(b => b.act), sk = shop.tab === 'sk', mine = o && (o.none || owns(o)), worn = o && (sk ? wornSkin(o) : o.none ? !prog.data.look[o.kind] : wearing(o));
-    const label = !o ? '' : mine ? T(worn ? 'PUESTO' : o.none && !sk ? 'QUITAR' : 'PONER') : o.goal ? T('CON UN RETO') : T(coins() >= o.price ? 'COMPRAR: {0}' : 'FALTAN {0}', coins() >= o.price ? o.price : o.price - coins());
+    const act = cells.find(b => b.act), sk = shop.tab === 'sk', mine = o && (o.none || owns(o)), worn = o && (sk ? wornSkin(o) : wearing(o));
+    const label = !o ? '' : mine ? T(worn ? 'PUESTO' : o.none && !['sk', 'av', 'ca'].includes(shop.tab) ? 'QUITAR' : 'PONER') : o.goal ? T('CON UN RETO') : T(coins() >= o.price ? 'COMPRAR: {0}' : 'FALTAN {0}', coins() >= o.price ? o.price : o.price - coins());
     const shakeX = shop.denied && !REDUCED_MOTION ? (shop.denied >> 1) % 2 * 4 - 2 : 0;
     drawButton(c, { ...act, x: act.x + shakeX, label, primary: !!o && !worn && (mine || !o.goal && coins() >= o.price) }, shop.focus === 'act');
     for (const b of cells.filter(b => ['left', 'right', 'prev', 'next'].includes(b.id))) {
@@ -21529,7 +21662,7 @@ function renderShop(c) {
       type(c, b.label, b.x + b.w / 2, b.y + b.h / 2 - 5, { size: 'm', align: 'center', color: on ? UI.ink : UI.cream });
     }
   }
-  if (cells.some(b => b.id === 'next')) type(c, shop.page + 1 + ' / ' + Math.ceil(shopItems('sk').length / SHOP_PAGE), 407, 316, { size: 'm', align: 'center', color: UI.gold });
+  if (cells.some(b => b.id === 'next')) type(c, shop.page + 1 + ' / ' + Math.ceil(shopItems(shop.tab).length / SHOP_PAGE), 407, 316, { size: 'm', align: 'center', color: UI.gold });
   cells.filter(b => b.id.startsWith('tab-')).forEach(b => drawButton(c, b, shop.focus === b.id));
   if (!touchUi.active) drawHints(c, T('{0} ELEGIR     {1} CONFIRMAR     {2} ATRÁS', '↑/↓/←/→', hint(0, 'cross', 'ENTER'), hint(0, 'circle', 'ESC')), footX(), 346);
 }
@@ -21537,8 +21670,8 @@ function renderShop(c) {
 /* ---------- Ruleta ----------
    Un premio de la tienda cada 12 horas. El premio se decide y se guarda al pulsar: la animación
    solo lo enseña, así que cerrar el juego a medias no lo pierde ni da otra tirada. */
-const SPIN = { wait: 12 * 3600 * 1000, frames: 270, slices: 12, coins: 100, odds: { sk: 50, da: 20, au: 16, ti: 14 } };
-const SPIN_COLOR = { sk: ['#2f7bff', '#1d4fae'], da: ['#e5273c', '#96142a'], au: ['#ff9a1f', '#b35c0c'], ti: ['#8a4be0', '#592a9c'], coin: ['#ffc93c', '#b98412'] };
+const SPIN = { wait: 12 * 3600 * 1000, frames: 270, slices: 12, coins: 100, odds: { sk: 38, av: 24, ca: 12, da: 10, au: 8, ti: 8 } };
+const SPIN_COLOR = { av: ['#2fa85a', '#1b6a37'], ca: ['#19b5c4', '#0f6b76'], sk: ['#2f7bff', '#1d4fae'], da: ['#e5273c', '#96142a'], au: ['#ff9a1f', '#b35c0c'], ti: ['#8a4be0', '#592a9c'], coin: ['#ffc93c', '#b98412'] };
 const wheel = { t: 0, on: false, list: [], prize: null, last: -1, demo: null, focus: 'spin' };
 const SPIN_ZERO = Date.UTC(2026, 0, 1), spinMinute = () => Math.floor((realNow() - SPIN_ZERO) / 60000);
 const lastSpin = () => Math.max(lastOf('sp') * 60000 + SPIN_ZERO, prog.data.spin <= realNow() ? prog.data.spin : 0);      // spin: tiradas de la versión 48, con el reloj del móvil
@@ -21582,7 +21715,7 @@ function wheelCells() {
 function wearPrize() {
   const o = wheel.prize;
   if (o.kind === 'sk') { game.menu.chars[0] = o.who; game.menu.skins[0] = o.skin; }
-  else { prog.data.look = { ...prog.data.look, [o.kind]: o.id, at: Math.max(Date.now(), prog.data.look.at + 1) }; saveProfile(); sendLook(); }
+  else { prog.data.look = { ...prog.data.look, [o.kind]: lookValue(o), at: Math.max(Date.now(), prog.data.look.at + 1) }; saveProfile(); sendLook(); }
   playSound('uiPick');
 }
 function leaveWheel() { goToMenu(); game.menu.row = HOME_ROWS.indexOf('spin'); }
@@ -21595,7 +21728,7 @@ function updateWheel() {
       const o = wheel.prize;
       wheel.on = false; wheel.t = 0; wheel.focus = o.kind === 'coin' ? 'back' : 'wear';
       const who = o.kind === 'sk' ? o.who : game.menu.chars[0];
-      wheel.demo = o.kind === 'coin' ? null : new Fighter(ROSTER[who], 0, o.kind === 'sk' ? o.skin : openSkin(who, game.menu.skins[0]));
+      wheel.demo = ['coin', 'av', 'ca'].includes(o.kind) ? null : new Fighter(ROSTER[who], 0, o.kind === 'sk' ? o.skin : openSkin(who, game.menu.skins[0]));
       if (wheel.demo) wheel.demo.look = cleanLook(o.kind === 'sk' ? {} : { [o.kind]: o.id });
       playSound('ultReady'); playSound('crowd');
     }
@@ -21614,6 +21747,8 @@ function updateWheel() {
 }
 function drawKindMark(t, kind, x, y, k) {                    // dibujo de cada clase de premio
   if (kind === 'sk') { t.save(); t.translate(x, y); t.scale(k, k); t.fillStyle = UI.ink; t.fillRect(-9, -7, 18, 7); t.fillRect(-6, -7, 12, 16); t.fillStyle = '#ffffff'; t.fillRect(-8, -6, 5, 5); t.fillRect(3, -6, 5, 5); t.fillRect(-5, -6, 10, 14); t.fillStyle = UI.ink; t.fillRect(-2, -7, 4, 3); t.restore(); }
+  else if (kind === 'av') { t.save(); t.translate(x, y); t.scale(k, k); t.fillStyle = UI.ink; t.fillRect(-9, -9, 18, 18); t.fillStyle = '#ffffff'; t.fillRect(-7, -7, 14, 14); t.fillStyle = '#1b6a37'; t.fillRect(-3, -5, 6, 6); t.fillRect(-5, 2, 10, 5); t.restore(); }
+  else if (kind === 'ca') { t.save(); t.translate(x, y); t.scale(k, k); t.fillStyle = UI.ink; t.fillRect(-11, -7, 22, 14); t.fillStyle = '#ffffff'; t.fillRect(-9, -5, 18, 10); t.fillStyle = '#0f6b76'; t.fillRect(-7, -3, 5, 6); t.fillRect(0, -3, 7, 2); t.fillRect(0, 1, 5, 2); t.restore(); }
   else if (kind === 'coin') t.drawImage(coinArt(), x - 9 * k, y - 9 * k, 18 * k, 18 * k);
   else if (kind === 'ti') type(t, 'T', x, y - typeCap('l') / 2, { size: 'l', align: 'center', outline: UI.ink });
   else t.drawImage(auraStamp(kind === 'da' ? 'notes' : 'stars'), x - 11 * k, y - 9 * k, 20 * k, 18 * k);
@@ -21655,12 +21790,14 @@ function renderWheel(c) {
       const f = wheel.demo;
       if (o.kind !== 'da' || !drawDance(c, f, wheel.t)) if (!drawSpriteFighter(c, f)) drawNpc(c, f);
       c.restore();
-    } else coin(c, mid - 40 * k, 150 - 40 * k, 80 * k);
+    } else if (o.kind === 'av') { c.fillStyle = '#ffc93c'; c.fillRect(mid - 52 * k, 146 - 52 * k, 104 * k, 104 * k); drawFace(c, o.face, mid - 49 * k, 146 - 49 * k, 98 * k); }
+    else if (o.kind === 'ca') drawVisit(c, { ...myLook(), ca: o.id }, mid - 98 * k, 146 - 27 * k, 196 * k);
+    else coin(c, mid - 40 * k, 150 - 40 * k, 80 * k);
     type(c, T('¡TE HA TOCADO!'), mid, 52, { size: 'm', align: 'center', color: UI.gold, outline: UI.ink });
-    type(c, o.kind === 'coin' ? T('{0} MONEDAS', SPIN.coins) : T({ sk: 'ESTILO', au: 'AURA', da: 'BAILE', ti: 'TÍTULO' }[o.kind]) + (o.kind === 'sk' ? '  ·  ' + ROSTER[o.who].name : ''), mid, 222, { align: 'center', color: UI.mute, outline: UI.ink, max: 200 });
+    type(c, o.kind === 'coin' ? T('{0} MONEDAS', SPIN.coins) : T({ sk: 'ESTILO', av: 'FOTO', ca: 'TARJETA', au: 'AURA', da: 'BAILE', ti: 'TÍTULO' }[o.kind]) + (o.who !== undefined ? '  ·  ' + ROSTER[o.who].name : ''), mid, 222, { align: 'center', color: UI.mute, outline: UI.ink, max: 200 });
     if (o.kind !== 'coin') type(c, T(o.name), mid, 235, { size: 'l', align: 'center', outline: UI.ink, max: 206 });
   } else if (!wheel.on) {
-    [['sk', 'ESTILOS'], ['da', 'BAILES'], ['au', 'AURAS'], ['ti', 'TÍTULOS']].forEach(([kind, label], i) => { const y = 82 + i * 28; c.fillStyle = SPIN_COLOR[kind][0]; c.fillRect(440, y, 24, 22); drawKindMark(c, kind, 452, y + 11, 0.9); type(c, T(label), 474, y + 6, { size: 'm' }); });
+    [['sk', 'ESTILOS'], ['av', 'FOTOS'], ['ca', 'TARJETAS'], ['da', 'BAILES'], ['au', 'AURAS'], ['ti', 'TÍTULOS']].forEach(([kind, label], i) => { const y = 62 + i * 24.5; c.fillStyle = SPIN_COLOR[kind][0]; c.fillRect(440, y, 24, 21); drawKindMark(c, kind, 452, y + 10.5, 0.85); type(c, T(label), 474, y + 5.5, { size: 'm' }); });
     type(c, T(!clock.at ? 'LA HORA LLEGA POR INTERNET' : spinLeft() ? 'PRÓXIMA TIRADA EN' : 'UNA TIRADA GRATIS CADA 12 HORAS'), mid, 214, { align: 'center', color: UI.gold, outline: UI.ink, max: 210 });
   }
   cells.forEach(b => drawButton(c, b, wheel.focus === b.id));
@@ -21766,29 +21903,74 @@ function faceCanvas(id, size) {
 function editUser(back = openAccount) {
   openNick({ title: T('NOMBRE DE USUARIO'), value: prog.data.look.nm, normal: T('JUGADOR'), save: nm => setLook({ nm }), back });
 }
-function photoPanel() {                                      // solo las ropas que se tienen
-  pixelLabel($('net-title'), [T('ELIGE TU FOTO')], innerWidth < 420 ? 1.5 : 2.5, PAL.cream);
-  const grid = document.createElement('div'), now = myFace();
+/* Elegir foto, tarjeta o título. Las que no se tienen salen apagadas, y al tocarlas se pueden comprar ahí mismo. */
+const pick = { who: -1, want: null };
+function openPick(page) { Object.assign(pick, { who: -1, want: null }); openPanel(page); }
+function pickTile(o, now, art, label) {
+  const b = document.createElement('button'), mine = has(o);
+  b.type = 'button';
+  b.className = 'n-face' + (now ? ' on' : '') + (mine ? '' : ' off');
+  b.setAttribute('aria-label', label + (mine ? '' : ' · ' + T('{0} MONEDAS', o.price)));
+  b.append(art);
+  if (!mine) { const tag = pixelNode(String(o.price), 1.5, UI.gold); tag.className = 'n-price'; b.append(tag); }
+  b.addEventListener('click', () => {
+    if (mine) { setLook({ [o.kind]: lookValue(o) }); playSound('uiPick'); openPanel('account'); return; }
+    pick.want = o; playSound('uiMove'); drawPanel(); $('net').scrollTop = 0;
+  });
+  return b;
+}
+function pickOffer(art) {                                    // la que se ha tocado sin tenerla
+  const o = pick.want, enough = coins() >= o.price, card = document.createElement('div'), side = document.createElement('div');
+  card.className = 'n-user n-pal'; side.className = 'n-side';
+  side.append(pixelNode(T(o.name), 2, UI.cream), paragraph(enough ? T('Cuesta {0} monedas y tienes {1}. También puede tocarte en la ruleta.', o.price, coins()) : T('Cuesta {0} monedas y tienes {1}: te faltan {2}. También puede tocarte en la ruleta.', o.price, coins(), o.price - coins()), 'small'));
+  card.append(art, side, buttonRow(enough && panelButton(T('COMPRAR'), () => { if (buyItem(o)) { setLook({ [o.kind]: lookValue(o) }); openPanel('account'); } }), panelButton(T('NO'), () => { pick.want = null; drawPanel(); }, 'dark')));
+  return card;
+}
+const mineFirst = list => [...list.filter(has), ...list.filter(o => !has(o))];
+const pickBack = () => { if (net.panel === 'photo' && pick.who >= 0) { pick.who = -1; pick.want = null; drawPanel(); } else openPanel('account'); };
+function photoPanel() {                                      // primero el personaje; dentro, sus fotos
+  const grid = document.createElement('div'), now = myFace(), f = faceOf(now), back = buttonRow(panelButton(T('VOLVER'), pickBack, 'dark'));
   grid.className = 'n-faces';
-  for (const { who, skin } of ownFaces()) {
-    const id = faceKey(who, skin), b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'n-face' + (id === now ? ' on' : '');
-    b.setAttribute('aria-label', ROSTER[who].name + ' · ' + T(skinsOf(ROSTER[who])[skin].name));
-    b.append(faceCanvas(id, 64));
-    b.addEventListener('click', () => { setLook({ av: id }); playSound('uiPick'); openPanel('account'); });
+  if (pick.who < 0) {
+    pixelLabel($('net-title'), [T('ELIGE PERSONAJE')], innerWidth < 420 ? 1.5 : 2.5, PAL.cream);
+    ROSTER.forEach((def, who) => {
+      const b = document.createElement('button'), list = faceItems(who), here = f && f.who === who;
+      b.type = 'button'; b.className = 'n-face n-who' + (here ? ' on' : '');
+      b.setAttribute('aria-label', def.name);
+      b.append(faceCanvas(here ? now : 'o' + def.id, 72), pixelNode(def.name, 1, UI.cream), pixelNode(list.filter(has).length + '/' + list.length, 1, UI.gold));
+      b.addEventListener('click', () => { pick.who = who; playSound('uiMove'); drawPanel(); $('net').scrollTop = 0; });
+      grid.append(b);
+    });
+    return [grid, back];
+  }
+  pixelLabel($('net-title'), [ROSTER[pick.who].name], innerWidth < 420 ? 1.5 : 2.5, PAL.cream);
+  for (const o of mineFirst(faceItems(pick.who))) grid.append(pickTile(o, o.face === now, faceCanvas(o.face, 72), ROSTER[o.who].name + ' · ' + T(o.name)));
+  return [...(pick.want ? [pickOffer(faceCanvas(pick.want.face, 72))] : [paragraph(T('Las apagadas se compran o tocan en la ruleta. Si tienes la ropa, la foto va incluida.'), 'small')]), grid, back];
+}
+function cardsPanel() {
+  pixelLabel($('net-title'), [T('ELIGE TU TARJETA')], innerWidth < 420 ? 1.5 : 2.5, PAL.cream);
+  const grid = document.createElement('div'), now = myLook().ca, art = (o, w) => cardNode(w, cardMoves(o.id), c => drawCard(c, lookValue(o), 1.5, 1.5, CARD.w));
+  grid.className = 'n-faces';
+  for (const o of mineFirst([{ id: 'none', kind: 'ca', name: 'BÁSICA', none: true }, ...SHOP.filter(o => o.kind === 'ca')])) {
+    const b = pickTile(o, lookValue(o) === now, art(o, 176), T(o.name));
+    b.classList.add('n-cardpick'); b.append(pixelNode(T(o.name), 1, UI.cream));
     grid.append(b);
   }
-  return [paragraph(T('Puedes usar cualquier ropa que tengas. Consigue más en la tienda y en la ruleta.')), grid,
-    buttonRow(panelButton(T('VOLVER'), () => openPanel('account'), 'dark'))];
+  return [...(pick.want ? [pickOffer(visitNode({ ...myLook(), ca: pick.want.id }, 200))] : []), grid, buttonRow(panelButton(T('VOLVER'), pickBack, 'dark'))];
+}
+function titlePanel() {
+  pixelLabel($('net-title'), [T('ELIGE TU TÍTULO')], innerWidth < 420 ? 1.5 : 2.5, PAL.cream);
+  const now = myLook().ti, list = [{ id: 'none', kind: 'ti', name: 'SIN TÍTULO', none: true }, ...SHOP.filter(o => o.kind === 'ti' && owns(o))];
+  return [buttonRow(...list.map(o => panelButton(T(o.name), () => { setLook({ ti: lookValue(o) }); playSound('uiPick'); openPanel('account'); }, lookValue(o) === now ? '' : 'dark'))),
+    paragraph(T('Aquí salen los que tienes. Consigue más en la tienda, con los retos y en la ruleta.'), 'small'), buttonRow(panelButton(T('VOLVER'), pickBack, 'dark'))];
 }
 function accountPanel() {
   pixelLabel($('net-title'), [T('CUENTA')], innerWidth < 420 ? 1.5 : 2.5, PAL.cream);
   const back = panelButton(T('VOLVER'), closeAccount, 'dark'), purse = pixelNode(T('{0} MONEDAS', coins()) + '   ' + T('{0} DE {1} RETOS', goalsDone().length, GOALS.length), 1.5, UI.gold);
   const card = document.createElement('div'), side = document.createElement('div');
-  card.className = 'n-user'; side.className = 'n-side';
-  side.append(pixelNode(prog.data.look.nm || T('JUGADOR'), 2.5, UI.cream), purse, buttonRow(panelButton(T('CAMBIAR NOMBRE'), () => editUser(), 'dark'), panelButton(T('CAMBIAR FOTO'), () => openPanel('photo'), 'dark')));
-  card.append(faceCanvas(myFace(), 96), side);
+  card.className = 'n-user n-me'; side.className = 'n-side';
+  side.append(purse, buttonRow(panelButton(T('NOMBRE'), () => editUser(), 'dark'), panelButton(T('FOTO'), () => openPick('photo'), 'dark'), panelButton(T('TARJETA'), () => openPick('cards'), 'dark'), panelButton(T('TÍTULO'), () => openPick('title'), 'dark')));
+  card.append(visitNode(myLook(), 300), side);
   if (!cloud.kit) return [card, paragraph(T('Tu progreso se guarda en este dispositivo. Para entrar con Google y no perderlo, juega desde la web del juego.')), buttonRow(back)];
   if (!cloud.signed) return [card, paragraph(T('Ahora tu progreso solo está en este dispositivo. Entra con Google para guardarlo en la nube y seguir en cualquier otro.')),
     buttonRow(panelButton(T('ENTRAR CON GOOGLE'), signIn), back),
@@ -21796,7 +21978,7 @@ function accountPanel() {
   const line = { saving: 'Guardando…', saved: 'Guardado en la nube.', error: 'Sin conexión con la nube: se guarda aquí y se subirá después.' }[cloud.state] || 'Guardando…';
   return [card, paragraph(T('Cuenta de Google: {0}.', cloud.name) + ' ' + T(line)),
     buttonRow(panelButton(T('GUARDAR AHORA'), () => { syncCloud(); drawPanel(); }), panelButton(T('CERRAR SESIÓN'), signOutNow, 'dark'), back),
-    paragraph(T('En línea, tu rival ve tu nombre de usuario y tu foto, no los de Google.'), 'small')];
+    paragraph(T('En línea, los demás ven esta ficha, no tus datos de Google.'), 'small')];
 }
 function initProgress() {
   initPals();
@@ -21986,7 +22168,7 @@ function drawDanceFx(c, id, t, front) {
    Solo con cuenta de Google. Cada pareja comparte un documento friends/{a_b} en Firestore:
      who ... las dos personas        from ... quién lo pidió        ok ... ¿aceptado?
      p ..... { persona: su mitad }. Cada una escribe solo la suya:
-       nm, av ... nombre de usuario y foto       on ... última señal de vida (0 = fuera)
+       nm, av ... nombre; foto/tarjeta/título     on ... última señal de vida (0 = fuera)
        st ....... 1 si está jugando              rk, rc ... sala abierta ('d' combate, 'm' minijuegos) y su código
        inv ...... cuándo me invitó               to ... a quién se lo pedí (hasta que acepte)
    codes/{CÓDIGO} dice de quién es cada código de amigo. Quien no es amigo no ve nada más.
@@ -22020,7 +22202,8 @@ const cleanTime = v => typeof v === 'number' && v > 0 && v < 1e14 ? v : 0;
 function cleanHalf(v) {
   if (!v || typeof v !== 'object') return null;
   const rc = cleanRoom(typeof v.rc === 'string' ? v.rc : ''), rk = rc && ['d', 'm'].includes(v.rk) ? v.rk : '';
-  return { ...userLook(v), on: cleanTime(v.on), st: v.st === 1 ? 1 : 0, rk, rc: rk ? rc : '', inv: cleanTime(v.inv), to: cleanNick(typeof v.to === 'string' ? v.to : '').trim() };
+  const [av, ca, ti] = String(typeof v.av === 'string' ? v.av : '').slice(0, 80).split('/');      // foto/tarjeta/título
+  return { ...cleanLook({ nm: v.nm, av, ca, ti }), on: cleanTime(v.on), st: v.st === 1 ? 1 : 0, rk, rc: rk ? rc : '', inv: cleanTime(v.inv), to: cleanNick(typeof v.to === 'string' ? v.to : '').trim() };
 }
 function readPals(list) {
   if (!pals.uid) return;
@@ -22090,7 +22273,8 @@ function openRoom() {
 const isPlaying = () => net.status === 'connected' || ['match', 'victory', 'select', 'stage', 'pad'].includes(game.screen) || game.screen === 'party' && !['mode', 'rounds', 'lobby'].includes(mg.view);
 function myHalf(id, extra) {
   const r = openRoom();
-  return { nm: prog.data.look.nm || '', av: myFace(), on: Math.round(palNow()), st: isPlaying() ? 1 : 0, rk: r ? r.k : '', rc: r ? r.c : '', inv: r && pals.inv.get(id) || 0, ...extra };
+  const me = myLook();
+  return { nm: me.nm, av: [me.av, me.ca, me.ti].join('/'), on: Math.round(palNow()), st: isPlaying() ? 1 : 0, rk: r ? r.k : '', rc: r ? r.c : '', inv: r && pals.inv.get(id) || 0, ...extra };
 }
 const halfKey = h => JSON.stringify([h.nm, h.av, h.st, h.rk, h.rc, h.inv]);
 async function tellPal(id, extra, accept = false) {
@@ -22155,8 +22339,8 @@ function hideInvite() { if (pals.invite === null) return; pals.invite = null; $(
 function showInvite(l, r, key) {
   pals.invite = key;
   const box = $('invite'), text = document.createElement('div'), done = () => { pals.seen.set(l.id, l.pal.inv); hideInvite(); };
-  text.append(pixelNode(palName(l.pal), 2, UI.gold), paragraph(T(r.k === 'd' ? 'te invita a un combate' : 'te invita a los minijuegos')));
-  box.replaceChildren(faceCanvas(l.pal.av, 44), text, buttonRow(panelButton(T('ENTRAR'), () => { done(); joinPal(r); }), panelButton(T('NO'), () => { done(); canvas.focus(); }, 'dark')));
+  text.append(paragraph(T(r.k === 'd' ? 'te invita a un combate' : 'te invita a los minijuegos')));
+  box.replaceChildren(visitNode(l.pal, 210), text, buttonRow(panelButton(T('ENTRAR'), () => { done(); joinPal(r); }), panelButton(T('NO'), () => { done(); canvas.focus(); }, 'dark')));
   box.hidden = false;
   playSound('ultReady');
 }
@@ -22274,8 +22458,8 @@ function palRow(l) {
   }
   const state = paragraph(line, 'small');
   if (on) state.classList.add('on');
-  side.append(pixelNode(l.ok || !l.mine ? palName(h) : l.me && l.me.to || T('JUGADOR'), 2, UI.cream), state);
-  row.append(faceCanvas(h && h.av || '', 48), side, buttonRow(...act));
+  side.append(state, buttonRow(...act));
+  row.append(visitNode(l.ok || !l.mine ? h : { nm: l.me && l.me.to || '' }, 230), side);
   return row;
 }
 function palsPanel() {
@@ -22321,6 +22505,189 @@ function initPals() {
   setInterval(stepPals, 1000);
   document.addEventListener('visibilitychange', () => { if (document.hidden) leavePals(); else if (palsWork()) { pals.sent.clear(); if (!pals.live) pals.listAt = -1e9; stepPals(); } });
 }
+
+
+/* =====================================================================
+   10H. TARJETAS DE VISITA
+   ---------------------------------------------------------------------
+   El fondo de la ficha de cada jugador: se ve en la lista de amigos, en las invitaciones y en
+   el perfil. Cada una se pinta en un lienzo de 160 x 44 y se amplía sin suavizar.
+     art(g, t) .... dibujo en el frame t (60 por segundo)     still ... no se mueve
+   Para añadir una: una entrada aquí y su línea en SHOP con el mismo id.
+   ===================================================================== */
+const CARD = { w: 160, h: 44, every: 4 };
+const cardBox = (g, col, x, y, w, h) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+const cardSky = (g, cols, h = CARD.h) => cols.forEach((col, i) => cardBox(g, col, 0, Math.floor(i * h / cols.length), CARD.w, Math.ceil(h / cols.length) + 1));
+const cardDisc = (g, col, x, y, r) => { g.fillStyle = col; for (let j = -r; j < r; j++) { const w = Math.round(Math.sqrt(r * r - (j + 0.5) ** 2)); g.fillRect(Math.round(x) - w, Math.round(y) + j, w * 2, 1); } };
+const cardStamp = (g, rows, x, y, col, k = 1) => rows.forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== '.') cardBox(g, ch === '#' ? col : ch === 'o' ? '#0b0f1c' : '#ffffff', x + i * k, y + j * k, k, k); }));
+const cardFire = (g, t, cols, tall, base = CARD.h) => cols.forEach(([col, k], n) => { for (let x = 0; x < CARD.w; x += 2) { const w = 0.55 + 0.22 * Math.sin(x * 0.21 + t * 0.09 + n) + 0.2 * Math.sin(x * 0.53 - t * 0.13) + 0.16 * Math.sin(x * 1.3 + t * 0.21), h = Math.max(1, tall * w * k); cardBox(g, col, x, base - h, 2, h); } });
+const SKULL = ['.#####.', '#######', '#oo#oo#', '#oo#oo#', '###o###', '.#####.', '.#o#o#.'];
+const CARDS = {
+  '': { still: true, art(g) {
+    cardSky(g, ['#2a3a63', '#25345a', '#202d50', '#1b2745']);
+    for (let i = 0; i < 5; i++) for (let y = 0; y < CARD.h; y++) cardBox(g, i % 2 ? '#31446f' : '#2c3d66', 96 + i * 15 - y * 0.4, y, 6, 1);
+  } },
+  cCamo: { still: true, art(g) {
+    cardBox(g, '#5b6b3a', 0, 0, 160, 44);
+    for (let i = 0; i < 46; i++) { const col = ['#3a4727', '#7d8450', '#23291a'][i % 3], x = hash01(i, 1) * 170 - 5, y = hash01(i, 2) * 48 - 2; for (let k = 0; k < 4; k++) cardDisc(g, col, x + (hash01(i, 3 + k) - 0.5) * 18, y + (hash01(i, 9 + k) - 0.5) * 7, 3 + Math.floor(hash01(i, 14 + k) * 3)); }
+  } },
+  cStripes: { still: true, art(g) {
+    cardBox(g, '#191919', 0, 0, 160, 44);
+    for (let i = -1; i < 9; i++) for (let y = 0; y < 44; y++) cardBox(g, '#f2b81c', i * 22 + y * 0.8, y, 11, 1);
+    cardBox(g, '#000000', 0, 0, 160, 2); cardBox(g, '#000000', 0, 42, 160, 2);
+  } },
+  cBrick: { still: true, art(g) {
+    cardBox(g, '#4a1f1a', 0, 0, 160, 44);
+    for (let j = 0; j < 6; j++) for (let i = -1; i < 11; i++) { const c = ['#a34a38', '#8f3d2e', '#b35a45'][Math.floor(hash01(i + 5, j) * 3)], x = i * 16 + (j % 2) * 8, y = j * 8 - 1; cardBox(g, c, x, y, 15, 7); cardBox(g, 'rgba(255,255,255,0.12)', x, y, 15, 1); }
+    cardStamp(g, SKULL, 118, 5, '#f4efe2', 5);
+  } },
+  cTarget: { still: true, art(g) {
+    cardSky(g, ['#d9c39a', '#cfb689', '#c4a97a']);
+    for (const [r, col] of [[40, '#1b1b1f'], [32, '#f3ead6'], [24, '#c8202f'], [16, '#f3ead6'], [8, '#c8202f']]) cardDisc(g, col, 122, 22, r);
+    for (const [x, y] of [[114, 14], [126, 25], [139, 10], [104, 33], [122, 20]]) { cardDisc(g, '#0a0a0c', x, y, 2); cardBox(g, '#ffffff', x - 1, y - 2, 1, 1); }
+  } },
+  cSunset: { still: true, art(g) {
+    cardSky(g, ['#2b1a5a', '#5a226b', '#95306d', '#d24a5c', '#f07b4a', '#f9ae4e'], 32);
+    cardDisc(g, '#ffe58a', 116, 25, 13); for (let y = 22; y < 33; y += 3) cardBox(g, '#f07b4a', 100, y, 34, 1);
+    cardBox(g, '#1b1440', 0, 31, 160, 13); for (let i = 0; i < 16; i++) cardBox(g, '#f9ae4e', 104 + hash01(i, 4) * 24, 32 + i * 0.75, 3 + hash01(i, 5) * 8, 1);
+    for (const x of [62, 146]) { for (let y = 10; y < 40; y++) cardBox(g, '#0c0920', x + Math.sin(y / 9) * 2, y, 2, 1); for (const [dx, dy] of [[-1, 0.5], [1, 0.5], [-1, -0.2], [1, -0.2], [0.2, -0.6]]) for (let k = 0; k < 11; k++) cardBox(g, '#0c0920', x + dx * k, 10 + dy * k + k * k * 0.045, 2, 2); }
+  } },
+  cFronton: { still: true, art(g) {
+    cardBox(g, '#2f7d4d', 0, 0, 160, 44); cardBox(g, '#276b41', 0, 0, 160, 5);
+    for (let i = 0; i < 9; i++) cardBox(g, 'rgba(0,0,0,0.14)', i * 20, 0, 1, 34);
+    cardBox(g, '#f4efe2', 0, 24, 160, 2); cardBox(g, '#b98a55', 0, 34, 160, 10); cardBox(g, '#8f6538', 0, 34, 160, 1);
+    for (let i = 5; i > 0; i--) { g.globalAlpha = 0.14 * (6 - i) / 2; cardDisc(g, '#ffffff', 124 - i * 9, 14 + i * 3, 5); } g.globalAlpha = 1;
+    cardDisc(g, '#0c1f14', 125, 14, 7); cardDisc(g, '#ffe14d', 124, 13, 6); cardBox(g, '#fff7b8', 121, 9, 2, 2);
+  } },
+  cPadel: { still: true, art(g) {
+    cardBox(g, '#1f6fd0', 0, 0, 160, 44); cardBox(g, '#1a5fb5', 0, 0, 160, 12);
+    for (let i = 0; i < 160; i += 4) cardBox(g, 'rgba(255,255,255,0.18)', i, 0, 1, 12); for (let y = 0; y < 12; y += 4) cardBox(g, 'rgba(255,255,255,0.18)', 0, y, 160, 1);
+    cardBox(g, '#ffffff', 0, 30, 160, 1); cardBox(g, '#ffffff', 80, 12, 1, 32);
+    for (let i = 0; i < 26; i++) cardBox(g, i % 5 > 3 ? '#1c1c24' : '#d1283d', 128 - i * 0.62, 23 + i * 0.75, 4, 1);
+    cardDisc(g, '#12131a', 134, 14, 13); cardDisc(g, '#ff4b5c', 134, 14, 11); for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) cardBox(g, '#5a0d1a', 127 + i * 4, 7 + j * 4, 2, 2);
+    cardDisc(g, '#e6ff4d', 104, 20, 4);
+  } },
+  cRain: { art(g, t) {
+    cardSky(g, ['#0d1030', '#141643', '#1f1a56', '#33206a']);
+    for (let i = 0; i < 14; i++) { const h = 12 + hash01(i, 2) * 22, x = i * 12; cardBox(g, '#090b20', x, 44 - h, 11, h); for (let y = 44 - h + 3; y < 41; y += 4) for (let k = 2; k < 9; k += 3) if (hash01(i * 40 + k, Math.floor(y)) > 0.5) cardBox(g, ['#ff4fa3', '#4fe0ff', '#ffd257'][Math.floor(hash01(i, k) * 3)], x + k, y, 1, 2); }
+    for (let i = 0; i < 46; i++) { const sp = 1.1 + hash01(i, 1) * 0.9, y = (hash01(i, 3) * 60 + t * sp) % 60 - 8, x = (hash01(i, 7) * 180 - t * sp * 0.25 % 180 + 360) % 180 - 10; cardBox(g, 'rgba(170,215,255,0.55)', x, y, 1, 5); }
+    cardBox(g, 'rgba(255,79,163,0.35)', 100, 42, 26, 1); cardBox(g, 'rgba(79,224,255,0.35)', 60, 43, 30, 1);
+  } },
+  cCash: { art(g, t) {
+    cardSky(g, ['#0d3b22', '#0f4527', '#12502d']);
+    for (let i = 0; i < 26; i++) { const sp = 0.25 + hash01(i, 1) * 0.35, y = (hash01(i, 2) * 64 + t * sp) % 64 - 10, x = hash01(i, 3) * 165 - 5 + Math.sin(t / 22 + i) * 4, w = Math.max(2, Math.abs(Math.cos(t / 17 + i * 2)) * 14); cardBox(g, '#0a2415', x - w / 2 - 1, y - 1, w + 2, 9); cardBox(g, i % 3 ? '#7ed08a' : '#a5e6a5', x - w / 2, y, w, 7); if (w > 7) { cardDisc(g, '#2f7a42', x, y + 3.5, 2); cardBox(g, '#e8ffe0', x - w / 2, y, w, 1); } }
+  } },
+  cCode: { art(g, t) {
+    cardBox(g, '#030b06', 0, 0, 160, 44);
+    for (let i = 0; i < 32; i++) { const sp = 0.25 + hash01(i, 1) * 0.5, head = Math.floor((hash01(i, 2) * 80 + t * sp) / 5) % 18; for (let k = 0; k < 9; k++) { const y = (head - k) * 5; if (y < 0 || y > 44) continue; g.globalAlpha = 1 - k / 9; const bits = Math.floor(hash01(i * 31 + head - k, 5 + (k ? 0 : t >> 3)) * 511); for (let b = 0; b < 9; b++) if (bits >> b & 1) cardBox(g, k ? '#2fd06a' : '#d6ffe2', i * 5 + b % 3, y + Math.floor(b / 3), 1, 1); } }
+    g.globalAlpha = 1;
+  } },
+  cWarp: { art(g, t) {
+    cardBox(g, '#04061a', 0, 0, 160, 44);
+    for (let i = 0; i < 170; i++) { const a = hash01(i, 1) * Math.PI * 2, q = (hash01(i, 2) + t * (0.004 + hash01(i, 3) * 0.006)) % 1, r = q * q * 110, len = 1 + q * q * 16, col = ['#ffffff', '#7fb6ff', '#b79bff'][i % 3]; g.globalAlpha = Math.min(1, q * 1.8); for (let k = 0; k < len; k += 1) cardBox(g, col, 108 + Math.cos(a) * (r + k), 22 + Math.sin(a) * (r + k), q > 0.7 ? 2 : 1, 1); }
+    g.globalAlpha = 1; cardDisc(g, '#cfe2ff', 108, 22, 2);
+  } },
+  cSea: { art(g, t) {
+    cardSky(g, ['#0b1440', '#12235c', '#1d3a7d'], 26); cardDisc(g, '#f7f3d8', 122, 11, 7); cardDisc(g, '#12235c', 119, 9, 6);
+    for (let i = 0; i < 18; i++) if ((t + i * 37) % 120 > 22) cardBox(g, '#dfe9ff', hash01(i, 1) * 160, hash01(i, 2) * 18, 1, 1);
+    [['#1c4f96', 23, 2, 0.05], ['#17427f', 28, 2.6, 0.075], ['#123568', 34, 3.2, 0.1]].forEach(([col, y, amp, sp], n) => { for (let x = 0; x < 160; x += 2) { const top = y + Math.sin(x * 0.09 + t * sp + n * 2) * amp; cardBox(g, col, x, top, 2, 44 - top); if (Math.sin(x * 0.09 + t * sp + n * 2) < -0.55) cardBox(g, '#d8f0ff', x, top, 2, 1); } });
+    const bx = (t * 0.12) % 200 - 20, by = 23 + Math.sin(bx * 0.09 + t * 0.05) * 2; cardBox(g, '#3a1d12', bx, by - 3, 14, 3); cardBox(g, '#f4efe2', bx + 6, by - 12, 1, 9); for (let k = 0; k < 8; k++) cardBox(g, '#f4efe2', bx + 7, by - 11 + k, k, 1);
+  } },
+  cClub: { art(g, t) {
+    cardBox(g, '#0c0718', 0, 0, 160, 44);
+    const beat = 1 - t % 24 / 24;
+    for (let i = 0; i < 5; i++) { const x = 20 + i * 32, a = Math.sin(t / 30 + i * 1.7) * 0.9, col = ['#ff3b8d', '#38e1ff', '#ffe14d', '#8f5bff', '#4dff9a'][(i + Math.floor(t / 48)) % 5]; g.globalAlpha = 0.28 + beat * 0.25; g.fillStyle = col; for (let y = 0; y < 44; y++) g.fillRect(Math.round(x + a * y - y * 0.18), y, Math.ceil(2 + y * 0.36), 1); }
+    g.globalAlpha = 1;
+    for (let i = 0; i < 32; i++) { const h = 3 + Math.abs(Math.sin(i * 1.3 + Math.floor(t / 6) * 1.7)) * 13 * (0.4 + beat * 0.6); for (let y = 0; y < h; y += 3) cardBox(g, y > 10 ? '#ff3b8d' : y > 5 ? '#ffe14d' : '#38e1ff', i * 5, 42 - y, 4, 2); }
+    cardDisc(g, '#cfd6ea', 112, 9, 7); for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) if ((i + j + (t >> 3)) % 3 === 0) cardBox(g, '#ffffff', 106 + i * 3, 4 + j * 3, 2, 2);
+  } },
+  cStorm: { art(g, t) {
+    const n = Math.floor(t / 70), at = t % 70, hit = at < 5 || at > 9 && at < 13;
+    cardSky(g, hit ? ['#5a6699', '#6d7bb0', '#8594c6'] : ['#141931', '#1c2342', '#262f55']);
+    for (let i = 0; i < 20; i++) { const x = (hash01(i, 1) * 200 + t * (0.05 + hash01(i, 2) * 0.08)) % 200 - 20; cardDisc(g, hit ? '#8f9cc9' : i % 2 ? '#2f3861' : '#39436f', x, hash01(i, 3) * 11, 6 + Math.floor(hash01(i, 4) * 5)); }
+    if (at < 16) { let x = 70 + hash01(n, 1) * 80, y = 8; g.globalAlpha = at < 13 ? 1 : 0.4; while (y < 44) { const x2 = x + (hash01(n * 9 + y, 2) - 0.5) * 16, y2 = y + 4; for (let k = 0; k <= 4; k++) { cardBox(g, '#9db8ff', x + (x2 - x) * k / 4 - 1, y + k, 4, 1); cardBox(g, '#ffffff', x + (x2 - x) * k / 4, y + k, 2, 1); } if (hash01(n + y, 6) > 0.75) for (let k = 0; k < 9; k++) cardBox(g, '#c9d8ff', x2 + k * (hash01(n, y) > 0.5 ? 1 : -1), y2 + k * 0.8, 1, 1); x = x2; y = y2; } g.globalAlpha = 1; }
+    for (let i = 0; i < 30; i++) cardBox(g, 'rgba(190,205,255,0.4)', hash01(i, 8) * 160, (hash01(i, 9) * 50 + t * 1.6) % 50 - 4, 1, 4);
+  } },
+  cFire: { art(g, t) {
+    cardSky(g, ['#1a0606', '#2a0808', '#450c08']); cardFire(g, t, [['#a81c0c', 1.25], ['#f2541f', 0.95], ['#ffb52e', 0.62], ['#fff0a0', 0.3]], 34);
+    for (let i = 0; i < 20; i++) { const q = (hash01(i, 1) + t * (0.005 + hash01(i, 2) * 0.006)) % 1; g.globalAlpha = 1 - q; cardBox(g, '#ffd257', hash01(i, 3) * 160 + Math.sin(t / 14 + i) * 4, 40 - q * 42, 1 + (i & 1), 1 + (i & 1)); } g.globalAlpha = 1;
+  } },
+  cLava: { art(g, t) {
+    cardSky(g, ['#1a0e20', '#3a1424', '#6b2024'], 34);
+    for (let y = 8; y < 36; y++) cardBox(g, y % 5 ? '#4a2a30' : '#5e363a', 112 - (y - 6) * 1.7, y, (y - 6) * 3.4, 1);
+    cardBox(g, '#ff7a1f', 106, 8, 12, 2); for (let y = 9; y < 36; y++) cardBox(g, (y + (t >> 2)) % 6 < 3 ? '#ffb52e' : '#ff5a1f', 111 + Math.sin(y * 0.5) * 3, y, 3, 1);
+    for (let i = 0; i < 22; i++) { const q = (hash01(i, 1) + t * 0.011) % 1, vx = (hash01(i, 2) - 0.5) * 70, y = 8 - q * 34 * (0.5 + hash01(i, 3) * 0.5) + q * q * 46; cardBox(g, q < 0.4 ? '#ffe58a' : '#ff6a1f', 112 + vx * q, y, 2, 2); }
+    for (let i = 0; i < 7; i++) { const q = (i / 7 + t * 0.003) % 1; g.globalAlpha = 0.5 * (1 - q); cardDisc(g, '#5a4a52', 112 + q * 30 + Math.sin(i) * 3, 6 - q * 10, 3 + Math.floor(q * 7)); } g.globalAlpha = 1;
+    for (let x = 0; x < 160; x += 2) { const top = 35 + Math.sin(x * 0.12 + t * 0.05) * 1.6; cardBox(g, '#ff5a1f', x, top, 2, 10); cardBox(g, '#ffd257', x, top, 2, 1); if (Math.sin(x * 0.3 + t * 0.04) > 0.6) cardBox(g, '#ffa02e', x, top + 4, 2, 2); }
+  } },
+  cSkulls: { art(g, t) {
+    cardSky(g, ['#1b0b2b', '#260f3b', '#33144c']);
+    for (let i = 0; i < 24; i++) { const x = (hash01(i, 1) * 200 + t * 0.12 * (1 + i % 3)) % 200 - 20, y = 26 + hash01(i, 2) * 18; g.globalAlpha = 0.16; cardDisc(g, '#a56bff', x, y, 9); } g.globalAlpha = 1;
+    for (let i = 0; i < 5; i++) { const x = 176 - (t * 0.28 + i * 44) % 220, y = 9 + (i % 2) * 7 + Math.sin(t / 26 + i * 2) * 4, k = 3; cardStamp(g, SKULL, x + 1, y + 1, '#0b0f1c', k); cardStamp(g, SKULL, x, y, i % 2 ? '#d9c8ff' : '#f4efe2', k); const glow = (t >> 4) % 5 === i ? '#7dff9a' : '#ff3b46'; cardBox(g, glow, x + 4, y + 7, 3, 3); cardBox(g, glow, x + 13, y + 7, 3, 3); }
+  } },
+  cGalaxy: { art(g, t) {
+    cardBox(g, '#070417', 0, 0, 160, 44);
+    for (let i = 0; i < 40; i++) if ((t + i * 23) % 140 > 25) cardBox(g, i % 4 ? '#c9d2ff' : '#ffffff', hash01(i, 1) * 160, hash01(i, 2) * 44, 1, 1);
+    for (let i = 0; i < 260; i++) { const q = hash01(i, 3), arm = i % 2 * Math.PI, a = arm + q * 5.4 - t * 0.012 + (hash01(i, 4) - 0.5) * 0.7, r = 3 + q * 46; g.globalAlpha = 0.9 - q * 0.6; cardBox(g, q < 0.25 ? '#fff0cf' : q < 0.55 ? '#ff8ad0' : q < 0.8 ? '#a26bff' : '#5b8cff', 110 + Math.cos(a) * r, 22 + Math.sin(a) * r * 0.42, 2, 1); }
+    g.globalAlpha = 1; cardDisc(g, '#ffe9b8', 110, 22, 4); cardDisc(g, '#ffffff', 110, 22, 2);
+    const s = t % 160; if (s < 24) for (let k = 0; k < 14; k++) { g.globalAlpha = 1 - k / 14; cardBox(g, '#ffffff', 50 + s * 4 - k * 2, 4 + s * 1.1 - k * 0.55, 2, 1); } g.globalAlpha = 1;
+  } },
+  cDragon: { art(g, t) {
+    cardSky(g, ['#24060c', '#3b0a12', '#5a1016']); cardDisc(g, '#c81d33', 116, 21, 17); cardDisc(g, '#e5404b', 116, 21, 14);
+    const at = k => { const u = t * 0.02 - k * 0.075; return [104 + Math.cos(u) * 46, 22 + Math.sin(u * 2) * 13]; };
+    for (let k = 40; k >= 0; k--) { const [x, y] = at(k), r = k < 3 ? 5 : Math.max(1, Math.round(5 - k * 0.1)); cardDisc(g, '#5c2a04', x, y + 1, r + 1); cardDisc(g, k % 3 ? '#ffb52e' : '#e58a1c', x, y, r); if (k % 3 === 1 && k > 2) cardBox(g, '#fff0a0', x - 1, y - r - 2, 2, 3); }
+    const [x, y] = at(0), [px] = at(1), d = x > px ? 1 : -1;
+    cardBox(g, '#ffb52e', d > 0 ? x + 2 : x - 10, y - 2, 8, 5); cardBox(g, '#5c2a04', d > 0 ? x + 3 : x - 10, y + 1, 7, 1); cardBox(g, '#c81d33', x - 1 + d * 2, y - 4, 2, 2); cardBox(g, '#fff0a0', x - d * 4, y - 9, 2, 5); cardBox(g, '#fff0a0', x - d * 1, y - 8, 2, 4);
+    for (let i = 0; i < 12; i++) { const q = (i / 12 + t * 0.03) % 1; g.globalAlpha = 1 - q; cardBox(g, q < 0.4 ? '#fff0a0' : '#ff7a1f', x + d * (9 + q * 24), y + Math.sin(i * 5) * q * 7, 3, 2); } g.globalAlpha = 1;
+  } },
+  cGold: { art(g, t) {
+    cardSky(g, ['#fff0a0', '#ffdc6b', '#ffc93c', '#eeb02a', '#d4931a', '#b67512']);
+    for (let i = 0; i < 10; i++) { const x = i * 18 - 4; for (let k = 0; k < 9; k++) for (const y of [4, 30]) cardBox(g, 'rgba(120,70,5,0.35)', x + k, y + Math.abs(k - 4), 1, 2); }
+    cardBox(g, '#8a5208', 0, 0, 160, 2); cardBox(g, '#8a5208', 0, 42, 160, 2); cardBox(g, '#fff7cf', 0, 2, 160, 1);
+    const s = t * 1.3 % 260 - 40; for (let y = 2; y < 42; y++) { cardBox(g, 'rgba(255,255,255,0.6)', s - y * 0.6, y, 12, 1); cardBox(g, 'rgba(255,255,255,0.35)', s + 17 - y * 0.6, y, 4, 1); }
+    for (let i = 0; i < 12; i++) { const q = (t + i * 31) % 90; if (q > 22) continue; const r = q < 11 ? q / 4 : (22 - q) / 4, x = 46 + hash01(i, 1 + Math.floor((t + i * 31) / 90)) * 108, y = 7 + hash01(i, 3) * 30; cardBox(g, '#ffffff', x - r, y, r * 2 + 1, 1); cardBox(g, '#ffffff', x, y - r, 1, r * 2 + 1); }
+  } }
+};
+const cardCanvas = new Map();
+function cardArt(id) {                                       // lienzo con el dibujo de ahora mismo; varias fichas lo comparten
+  const card = CARDS[id] || CARDS[''], t = card.still || REDUCED_MOTION ? 100 : Math.floor(performance.now() / 1000 * 60 / CARD.every) * CARD.every;
+  let e = cardCanvas.get(card);
+  if (!e) { const cv = document.createElement('canvas'); cv.width = CARD.w; cv.height = CARD.h; cardCanvas.set(card, e = { cv, g: cv.getContext('2d'), t: -1 }); }
+  if (e.t !== t) { e.t = t; e.g.globalAlpha = 1; card.art(e.g, t % 1e6); }
+  return e.cv;
+}
+function drawCard(c, id, x, y, w) {
+  const smooth = c.imageSmoothingEnabled;
+  c.imageSmoothingEnabled = false; c.drawImage(cardArt(id), x, y, w, w * CARD.h / CARD.w); c.imageSmoothingEnabled = smooth;
+}
+// Ficha entera: tarjeta, foto, nombre y título. look: { nm, av, ca, ti }
+function drawVisit(c, look, x, y, w) {
+  const k = w / CARD.w, ti = look && look.ti && itemOf(look.ti);
+  c.save(); c.translate(x, y); c.scale(k, k);
+  c.fillStyle = UI.ink; c.fillRect(-1.5, -1.5, CARD.w + 3, CARD.h + 3);
+  drawCard(c, look && look.ca || '', 0, 0, CARD.w);
+  for (let i = 0; i < 12; i++) { c.fillStyle = 'rgba(6,8,18,' + (0.62 - i * 0.05).toFixed(2) + ')'; c.fillRect(40 + i * 10, 0, 10, CARD.h); }
+  c.fillStyle = '#ffc93c'; c.fillRect(4, 4, 36, 36); c.fillStyle = '#0e1424'; c.fillRect(5, 5, 34, 34);
+  if (!drawFace(c, look && look.av || '', 5, 5, 34)) { capsule(c, 22, 17, 22, 17, 6, UI.line); c.fillStyle = UI.line; c.fillRect(12, 27, 20, 12); }
+  type(c, look && look.nm || T('JUGADOR'), 46, ti ? 12 : 17, { size: 'm', outline: UI.ink, max: 108 });
+  if (ti) type(c, T(ti.name), 46, 27, { color: '#ffd957', outline: UI.ink, max: 108 });
+  c.restore();
+}
+// Lo mismo, como elemento de los paneles. Los animados se repintan mientras están a la vista.
+const movingCards = new Set();
+function cardNode(w, moves, paint) {
+  const cv = document.createElement('canvas'), c = cv.getContext('2d'), k = 4;
+  cv.width = 163 * k; cv.height = 47 * k; cv.className = 'n-card'; cv.style.width = w + 'px';
+  const draw = () => { c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, 163, 47); c.imageSmoothingEnabled = false; paint(c); };
+  draw();
+  if (moves && !REDUCED_MOTION) movingCards.add({ cv, draw, seen: false });
+  return cv;
+}
+const cardMoves = id => !!CARDS[id] && !CARDS[id].still;
+const visitNode = (look, w) => cardNode(w, cardMoves(look && look.ca), c => drawVisit(c, look, 1.5, 1.5, CARD.w));
+setInterval(() => {
+  for (const m of movingCards) { if (m.cv.isConnected) { m.seen = true; if (!document.hidden) m.draw(); } else if (m.seen || (m.age = (m.age || 0) + 1) > 20) movingCards.delete(m); }
+}, 1000 / 15);
 
 
 /* =====================================================================
