@@ -235,6 +235,21 @@ let BLOOD_FX = true;
 const LANGUAGES = [{ id: 'es', name: 'ESPAÑOL' }, { id: 'en', name: 'ENGLISH' }, { id: 'hu', name: 'MAGYAR' }];
 const TEXTS = {
   en: {
+    'COFRE': 'CHEST',
+    '¡ÁBRELO!': 'OPEN IT!',
+    '¡ABRIR!': 'OPEN!',
+    'COFRE DIARIO': 'DAILY CHEST',
+    '¡TOCA MÁS RÁPIDO!': 'TAP FASTER!',
+    '¡SEMANA COMPLETA!': 'FULL WEEK!',
+    'DÍA {0} DE RACHA': 'DAY {0} OF YOUR STREAK',
+    'EL PRÓXIMO COFRE, EN {0}': 'NEXT CHEST IN {0}',
+    'DÍA {0}': 'DAY {0}',
+    'MAÑANA: +{0}': 'TOMORROW: +{0}',
+    'AJUSTES': 'SETTINGS',
+    'MANDO, TECLADO Y TÁCTIL': 'GAMEPAD, KEYBOARD AND TOUCH',
+    'MÚSICA Y EFECTOS': 'MUSIC AND EFFECTS',
+    '¿CONFIRMAS LA COMPRA?': 'CONFIRM THE PURCHASE?',
+    'TIENES {0} Y TE QUEDARÁN {1}': 'YOU HAVE {0} AND WILL HAVE {1} LEFT',
     'MONSTRUO DE HUMO': 'SMOKE MONSTER',
     'HUMAREDA': 'SMOKE CLOUD',
     'DEPORTIVO': 'SPORTY',
@@ -1419,6 +1434,21 @@ const TEXTS = {
     'SALIR AL MENÚ': 'EXIT TO MENU'
   },
   hu: {
+    'COFRE': 'LÁDA',
+    '¡ÁBRELO!': 'NYISD KI!',
+    '¡ABRIR!': 'KINYITOM!',
+    'COFRE DIARIO': 'NAPI LÁDA',
+    '¡TOCA MÁS RÁPIDO!': 'KOPPINTS GYORSABBAN!',
+    '¡SEMANA COMPLETA!': 'TELJES HÉT!',
+    'DÍA {0} DE RACHA': 'SOROZAT: {0}. NAP',
+    'EL PRÓXIMO COFRE, EN {0}': 'KÖVETKEZŐ LÁDA: {0}',
+    'DÍA {0}': '{0}. NAP',
+    'MAÑANA: +{0}': 'HOLNAP: +{0}',
+    'AJUSTES': 'BEÁLLÍTÁSOK',
+    'MANDO, TECLADO Y TÁCTIL': 'KONTROLLER, BILLENTYŰZET, ÉRINTÉS',
+    'MÚSICA Y EFECTOS': 'ZENE ÉS HATÁSOK',
+    '¿CONFIRMAS LA COMPRA?': 'MEGERŐSÍTED A VÁSÁRLÁST?',
+    'TIENES {0} Y TE QUEDARÁN {1}': '{0} ÉRMÉD VAN, {1} MARAD',
     'MONSTRUO DE HUMO': 'FÜSTSZÖRNY',
     'HUMAREDA': 'FÜSTFELHŐ',
     'DEPORTIVO': 'SPORTOS',
@@ -7717,7 +7747,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 58,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 61,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -12579,7 +12609,7 @@ function synthLoop(name) {
 /* ---------- Oído: convierte lo que pasa en sonidos ----------
    Compara cada imagen con la anterior, así que la lógica no necesita llamadas nuevas. */
 const heard = { scene: '', depth: 0, menu: null, match: null, phase: '', round: 0, second: 0, side: [{}, {}], shots: new WeakSet() };
-const sceneDepth = () => ({ shop: 1, wheel: 1, menu: game.menu.page === 'home' ? 0 : 1, select: 2, stage: 3, match: 4, victory: 5, pad: 1, cup: { setup: 2, slot: 3, bracket: 3, sim: 3 }[cup.view], party: { mode: 1, rounds: 1.3, lobby: 1.6, pick: 2, intro: 3, play: 4, result: 5, final: 6 }[mg.view] }[game.screen]);
+const sceneDepth = () => ({ shop: 1, wheel: 1, chest: 1, menu: game.menu.page === 'home' ? 0 : SETTINGS_ROWS.includes(game.menu.page) ? 1.5 : 1, select: 2, stage: 3, match: 4, victory: 5, pad: 1, cup: { setup: 2, slot: 3, bracket: 3, sim: 3 }[cup.view], party: { mode: 1, rounds: 1.3, lobby: 1.6, pick: 2, intro: 3, play: 4, result: 5, final: 6 }[mg.view] }[game.screen]);
 
 function listenMenus() {
   const m = game.menu, s = game.select, scene = game.screen + (game.screen === 'menu' ? m.page : game.screen === 'cup' ? cup.view : game.screen === 'party' ? mg.view : '') + (game.paused ? 'P' + (game.pausePage || '') : '') + (net.panel || '');
@@ -12707,7 +12737,7 @@ function listenGame() {
   if (game.screen === 'party') listenParty(); else stopLoop('minicar', 0.2);
   if (game.screen === 'party') { /* su música la lleva listenParty */ }
   else if (game.screen === 'pad') setMusic(null);
-  else if (['menu', 'shop', 'wheel'].includes(game.screen)) setMusic('menu');
+  else if (['menu', 'shop', 'wheel', 'chest'].includes(game.screen)) setMusic('menu');
   else if (game.screen === 'den') setMusic('select', 0.7);
   else if (game.screen === 'victory') setMusic(game.victoryFrame > 215 ? 'victory' : null, game.victoryFrame > 215 ? 0.4 : 0.3);      // primero, la fanfarria
   else if (cupCrowned()) setMusic(cup.anim.t >= cup.anim.total ? 'victory' : null, 0.4);
@@ -12747,13 +12777,14 @@ function goToSelect() {
   leaveFight();
 }
 
-// page: 'home' (principal) | 'play' (modo y rondas) | 'controls' | 'sound' | 'language'
-const HOME_ROWS = ['play', 'practice', 'cup', 'party', 'controls', 'sound', 'language', 'shop', 'account', 'daily', 'pals', 'den', 'spin'];
+// page: 'home' (principal) | 'play' (modo y rondas) | 'settings' (AJUSTES), y dentro: 'controls' | 'sound' | 'language'
+const HOME_LEFT = 6, SETTINGS_ROWS = ['controls', 'sound', 'language'];      // botones de la izquierda | páginas de AJUSTES
+const HOME_ROWS = ['play', 'practice', 'cup', 'party', 'shop', 'settings', 'account', 'pals', 'den', 'daily', 'spin'];
 function setMenuPage(page) {
   const from = game.menu.page;                       // al volver, el foco queda donde estaba
   game.menu.page = page;
   game.menu.row = page === 'language' ? LANGUAGES.findIndex(l => l.id === language) : page === 'play' ? 3
-    : page === 'home' ? Math.max(0, HOME_ROWS.indexOf(from)) : 0;
+    : Math.max(0, page === 'home' ? HOME_ROWS.indexOf(from) : page === 'settings' ? SETTINGS_ROWS.indexOf(from) : 0);
 }
 
 function goToMenu(page = 'home') {
@@ -12782,11 +12813,14 @@ function menuRows() {
   const single = (key, label, y, click, extra = {}) => ({ key, y, move() {}, cells: [{ x: 30, y, w: 226, h: 34, label, click, ...extra }] });
   if (menu.page === 'home') return [
     ['play', 'JUGAR', () => setMenuPage('play'), 'fist'], ['practice', 'PRÁCTICA', openPractice, 'retry'], ['cup', 'TORNEO', openCup, 'cup'], ['party', 'MINIJUEGOS', openMinis, 'party'],
-    ['controls', 'CONTROLES', () => setMenuPage('controls'), 'pad'], ['sound', 'SONIDO', () => setMenuPage('sound'), 'sound'], ['language', 'IDIOMA', () => setMenuPage('language'), 'globe'],
-    ['shop', 'TIENDA', openShop, 'coin'], ['account', 'CUENTA', openAccount, 'user'], ['daily', 'DIARIO', claimDaily, 'gift'], ['pals', 'AMIGOS', openPals, 'pals'], ['den', 'REFUGIO', openDen, 'den'], ['spin', 'RULETA', openWheel, 'wheel']
+    ['shop', 'TIENDA', openShop, 'coin'], ['settings', 'AJUSTES', () => setMenuPage('settings'), 'gear'],
+    ['account', 'CUENTA', openAccount, 'user'], ['pals', 'AMIGOS', openPals, 'pals'], ['den', 'REFUGIO', openDen, 'den'], ['daily', 'COFRE', openChest, 'chest'], ['spin', 'RULETA', openWheel, 'wheel']
   ].map(([key, label, click, icon], i) => key === 'spin' ? single(key, T(label) + '  ' + (spinLeft() ? spinClock() : T('¡GIRA!')), 316, click, { x: 456, w: 172, h: 32, icon, size: 'm', primary: !spinLeft() })
-    : i > 6 ? single(key, key === 'pals' ? palsLabel() : key === 'daily' ? T(!clock.at ? 'SIN CONEXIÓN' : dailyReady() ? 'DÍA {1}: +{0}' : 'RACHA: {1}', dailyReady() ? dailyPay() : 0, dailyReady() ? streakNext() : streakOf()) : key === 'account' && prog.data.look.nm ? prog.data.look.nm : T(label) + (key === 'shop' ? '  ' + coins() : ''), 42 + (i - 7) * 34, click, { x: 484, w: 144, h: 29, icon, size: 'm', primary: key === 'daily' && dailyReady() || key === 'den' && mineMinutes() >= DEN.box * 60 || key === 'pals' && palAsks().length > 0 })
-    : single(key, T(label), 134 + i * 28.75, click, { primary: !i, icon, h: 26, size: 'l' }));
+    : key === 'daily' ? single(key, T(label) + '  ' + (dailyReady() ? T('¡ÁBRELO!') : dayClock()), 278, click, { x: 456, w: 172, h: 32, icon, size: 'm', primary: dailyReady() })
+    : i >= HOME_LEFT ? single(key, key === 'pals' ? palsLabel() : key === 'account' && prog.data.look.nm ? prog.data.look.nm : T(label), 42 + (i - HOME_LEFT) * 34, click, { x: 484, w: 144, h: 29, icon, size: 'm', primary: key === 'den' && mineMinutes() >= DEN.box * 60 || key === 'pals' && palAsks().length > 0 })
+    : single(key, T(label) + (key === 'shop' ? '  ' + coins() : ''), 135 + i * 33.5, click, { primary: !i, icon, h: 29, size: 'l' }));
+  if (menu.page === 'settings') return [['controls', 'CONTROLES', 'pad', T('MANDO, TECLADO Y TÁCTIL')], ['sound', 'SONIDO', 'sound', T('MÚSICA Y EFECTOS')], ['language', 'IDIOMA', 'globe', LANGUAGES.find(l => l.id === language).name]].map(([key, label, icon, about], i) =>
+    single(key, T(label), 92 + i * 68, () => setMenuPage(key), { x: 130, w: 380, h: 54, icon, about }));
   if (menu.page === 'sound') {
     const levels = (bus, label, y) => { const cell = { x: x0, y, w: 592, h: 56, slider: bus, label, click() {} }; return { key: bus, y, cells: [cell], move() {}, cell }; };
     return [levels('bgm', T('MÚSICA'), 74), levels('sfx', T('EFECTOS'), 148),
@@ -12854,7 +12888,7 @@ function updateMenu() {
 
   const rows = menuRows(), menu = game.menu, page = menu.page;
   if (page !== 'home' && ((pointer.clicked && inside(selectBackButton)) || anyPressed('Escape', 'Backspace') ||
-      (page === 'controls' && confirmPressed()))) { setMenuPage('home'); return; }
+      (page === 'controls' && confirmPressed()))) { setMenuPage(SETTINGS_ROWS.includes(page) ? 'settings' : 'home'); return; }
   if (page !== 'controls' && touchUi.capable && pointer.clicked && inside(touchToggleButton)) { cycleTouchMode(); return; }
   if (!rows.length) return;
 
@@ -13276,7 +13310,7 @@ function update() {
   game.tick++;
   watchParty();
   stepToasts();
-  if (['menu', 'wheel', 'den'].includes(game.screen)) watchClock();
+  if (['menu', 'wheel', 'chest', 'den'].includes(game.screen)) watchClock();
   if (game.screen === 'menu') watchSocial();
   if (net.panel) {                                   // panel abierto: el juego espera detrás
     keys.pressed.clear();
@@ -13293,6 +13327,7 @@ function update() {
   else if (game.screen === 'party') updateParty();
   else if (game.screen === 'shop') updateShop();
   else if (game.screen === 'wheel') updateWheel();
+  else if (game.screen === 'chest') updateChest();
   else if (game.screen === 'den') updateDen();
   else if (game.paused && game.pausePage && anyPressed('Escape')) { game.pausePage = ''; game.focus = 0; }      // de una página de la pausa se vuelve a la pausa
   else if (anyPressed('Escape', 'KeyP')) setPaused(!game.paused);
@@ -15547,6 +15582,12 @@ function icon(c, name, x, y, color = UI.cream, zoom = 1) {
   if (name === 'coin') { coin(c, x, y, 16 * zoom); return; }
   if (name === 'wheel') { ['#2f7bff', '#e5273c', '#ff9a1f', '#8a4be0', '#2f7bff', '#e5273c', '#ff9a1f', '#8a4be0'].forEach((col, i) => { c.fillStyle = col; c.beginPath(); c.moveTo(x + 8, y + 8); c.arc(x + 8, y + 8, 8, i * Math.PI / 4, (i + 1) * Math.PI / 4); c.fill(); }); c.fillStyle = '#fff4dc'; c.fillRect(x + 6.5, y + 6.5, 3, 3); return; }
   if (name === 'den') { c.fillStyle = color; for (let k = 0; k < 7; k++) c.fillRect(x + 7 - k, y + 1 + k, 2 + k * 2, 1); c.fillRect(x + 2, y + 8, 12, 7); c.fillStyle = 'rgba(0,0,0,0.45)'; c.fillRect(x + 6, y + 10, 4, 5); return; }
+  if (name === 'chest') { c.fillStyle = color; c.fillRect(x + 2, y + 2, 12, 1); c.fillRect(x + 1, y + 3, 14, 4); c.fillRect(x + 1, y + 8, 14, 6); c.fillStyle = 'rgba(0,0,0,0.4)'; c.fillRect(x + 4, y + 3, 1, 11); c.fillRect(x + 11, y + 3, 1, 11); c.fillStyle = UI.ink; c.fillRect(x + 7, y + 6, 2, 4); return; }
+  if (name === 'gear') {                                     // rueda dentada, a píxeles
+    c.fillStyle = color;
+    ['.......##.......', '..##..####..##..', '.##############.', '.##############.', '..############..', '..####....####..', '.####......####.', '####........####', '####........####', '.####......####.', '..####....####..', '..############..', '.##############.', '.##############.', '..##..####..##..', '.......##.......'].forEach((row, j) => { for (let i = 0; i < 16; i++) if (row[i] === '#') c.fillRect(x + i * zoom, y + j * zoom, zoom, zoom); });
+    return;
+  }
   if (name === 'gift') { c.fillStyle = color; c.fillRect(x + 1, y + 5, 14, 4); c.fillRect(x + 2, y + 10, 12, 6); c.fillRect(x + 3, y + 1, 4, 3); c.fillRect(x + 9, y + 1, 4, 3); c.fillStyle = 'rgba(0,0,0,0.35)'; c.fillRect(x + 7, y + 4, 2, 12); return; }
   if (name === 'pals') { [[11.5, 5, 0.75], [5.5, 5.5, 1]].forEach(([px, py, k], n) => { c.fillStyle = n ? color : shade(color, -0.35); capsule(c, x + px, y + py, x + px, y + py, 3.2 * k, c.fillStyle); c.fillStyle = n ? color : shade(color, -0.35); c.fillRect(x + px - 4.5 * k, y + 10, 9 * k, 5); }); return; }
   if (name === 'user' && drawFace(c, myFace(), x, y, 16 * zoom)) return;
@@ -15760,13 +15801,13 @@ function renderMenu(c) {
     if (m) {                                           // quién pelea de fondo
       const names = m.fighters.map(f => f.art.name).join(' VS '), w = Math.max(typeWidth(names, 'm'), typeWidth(placeName(m.stage, m.hour), 's') + typeWidth(T('DEMO'), 's') + 22);
       c.globalAlpha = 1 - clamp(dim, 0, 1);
-      c.fillStyle = UI.red; c.fillRect(626 - w, 280, typeWidth(T('DEMO'), 's') + 10, 12);
-      type(c, T('DEMO'), 631 - w, 282);
-      type(c, placeName(m.stage, m.hour), 626, 282, { align: 'right', color: UI.mute, outline: UI.ink });
-      type(c, names, 626, 297, { size: 'm', align: 'right', outline: UI.ink });
+      c.fillStyle = UI.red; c.fillRect(626 - w, 242, typeWidth(T('DEMO'), 's') + 10, 12);
+      type(c, T('DEMO'), 631 - w, 244);
+      type(c, placeName(m.stage, m.hour), 626, 244, { align: 'right', color: UI.mute, outline: UI.ink });
+      type(c, names, 626, 259, { size: 'm', align: 'right', outline: UI.ink });
       c.globalAlpha = 1;
     }
-  } else drawHeader(c, T({ play: 'JUGAR', language: 'IDIOMA', controls: 'CONTROLES', sound: 'SONIDO' }[page]));
+  } else drawHeader(c, T({ play: 'JUGAR', settings: 'AJUSTES', language: 'IDIOMA', controls: 'CONTROLES', sound: 'SONIDO' }[page]));
   if (page === 'controls') { renderControls(c); return; }
 
   rows.forEach((row, i) => {
@@ -16192,7 +16233,7 @@ function warmUi() {
   if (warmLanguage !== language) {
     warmLanguage = language;
     const title = text => () => sign(T(text), TITLE_STYLE), dry = document.createElement('canvas').getContext('2d');
-    warmList = [() => veil(dry, 'page', pageVeil), title('JUGAR'), title('CONTROLES'), title('SONIDO'), title('TORNEO'), title('IDIOMA'), () => veil(dry, 'select', selectVeil), title('ELIGE LUCHADOR'),
+    warmList = [() => veil(dry, 'page', pageVeil), title('JUGAR'), title('AJUSTES'), title('CONTROLES'), title('SONIDO'), title('TORNEO'), title('IDIOMA'), () => veil(dry, 'select', selectVeil), title('ELIGE LUCHADOR'),
       () => veil(dry, 'stage', stageVeil), title('ELIGE ESCENARIO'), title('VOTA ESCENARIO'), title('SORTEO DE MAPA'), () => veil(dry, 'pause', PAUSE_VEIL), () => sign(T('PAUSA'), PAUSE_STYLE), () => sign(T('¡VICTORIA!'), WIN_STYLE),
       ...['red', 'dark', 'gold'].map(kind => () => slab(dry, 0, 0, 192, 84, kind, 0.1)),
       ...ROSTER.flatMap(def => ['p1', 'p2'].map(pal => () => sign(def.name, { ...NAME_STYLE, pal }))),
@@ -16241,6 +16282,7 @@ function render() {
   else if (game.screen === 'party') renderParty(ctx);
   else if (game.screen === 'shop') renderShop(ctx);
   else if (game.screen === 'wheel') renderWheel(ctx);
+  else if (game.screen === 'chest') renderChest(ctx);
   else if (game.screen === 'den') renderDen(ctx);
   else {
     renderWorld(ctx, m);
@@ -23465,10 +23507,11 @@ const today = () => Math.floor(Date.parse(spanishDay.format(realNow()) + 'T00:00
 const lastOf = key => Object.values(prog.data.dev).reduce((n, d) => Math.max(n, d[key] || 0), 0);
 const dailyReady = () => !!clock.at && lastOf('day') < today();
 const myCounts = () => prog.data.dev[prog.me] = prog.data.dev[prog.me] || {};
-function claimDaily() {
+function claimDaily(quiet = false) {                         // quiet: lo cuenta el cofre
   if (!dailyReady()) { playSound('deny'); syncClock(); return; }
   const n = streakNext(), pay = dailyPay(), mine = myCounts();
   mine.day = today(); mine.stk = n; mine.stm = Math.max(mine.stm || 0, n);
+  if (quiet) { mine.c = (mine.c || 0) + pay; saveProfile(); return pay; }
   earn({ c: pay });
   toast(T(n > 1 ? 'RACHA: {0} DÍAS. MAÑANA, +{1}' : 'VUELVE MAÑANA: +{1}', n, STREAK_PAY[n % STREAK_PAY.length]));
 }
@@ -23745,12 +23788,13 @@ function drawToasts(c) {
 }
 
 /* ---------- Tienda ---------- */
-const shop = { tab: 'sk', focus: '', t: 0, who: 0, skin: 0, page: 0, map: 1, demo: null, try: null, denied: 0 };
+const shop = { tab: 'sk', focus: '', t: 0, who: 0, skin: 0, page: 0, map: 1, demo: null, try: null, denied: 0, ask: null, asked: 0 };      // ask: lo que se está a punto de comprar
 const SHOP_MAPS = STAGES.map((st, i) => i).filter(i => !STAGES[i].fixed), wornMap = o => game.menu.stage === o.st && game.menu.hour === (o.hour || 0);
 const GOAL_PAGE = 12, SHOP_PAGE = 9, byFighter = tab => tab === 'sk' || tab === 'av';      // ESTILOS y FOTOS van por personaje
 const SHOP_TABS = [['sk', 'ESTILOS'], ['av', 'FOTOS'], ['ma', 'MAPAS'], ['ca', 'TARJETAS'], ['au', 'AURAS'], ['da', 'BAILES'], ['ti', 'TÍTULOS'], ['goals', 'RETOS']];
 function openShop() { leaveFight(); game.menu.skins = game.menu.skins.map((k, i) => openSkin(game.menu.chars[i], k)); game.screen = 'shop'; game.paused = false; shop.t = 0; shop.who = game.menu.chars[0]; shop.skin = openSkin(shop.who, game.menu.skins[0]); shop.page = Math.floor(shop.skin / SHOP_PAGE); setShopTab(shop.tab); }
 function setShopTab(tab) {
+  shop.ask = null;
   shop.tab = tab;
   const on = SHOP.find(o => o.kind === tab && wearing(o));
   shop.try = { ...myLook(), ma: '' };
@@ -23767,11 +23811,12 @@ const shopItems = kind => kind === 'sk' ? skinsOf(ROSTER[shop.who]).map((s, i) =
   : [{ id: 'none', kind, name: { au: 'SIN AURA', da: 'SIN BAILE', ti: 'SIN TÍTULO', ca: 'BÁSICA' }[kind], none: true }, ...SHOP.filter(o => o.kind === kind)];
 const shopTurn = d => { if (shop.tab === 'ma') { const now = shopPicked(); shop.map = (shop.map + d + SHOP_MAPS.length) % SHOP_MAPS.length; shop.try.ma = now && now.hour ? mapSkinId(SHOP_MAPS[shop.map], now.hour) : ''; shop.t = 0; return; } shop.who = (shop.who + d + ROSTER.length) % ROSTER.length; shop.skin = shop.page = 0; };
 const shopPicked = () => byFighter(shop.tab) ? shopItems(shop.tab)[shop.skin] : shopItems(shop.tab).find(o => o.id === (shop.try[shop.tab] || 'none'));
-function shopAct() {                                        // botón grande: comprar, poner o quitar
+function shopAct(sure = false) {                            // botón grande: comprar (con confirmación), poner o quitar
   const o = shopPicked(), d = prog.data;
   if (!o) return;
   if (!o.none && !owns(o)) {
     if (o.goal || coins() < o.price) { shop.denied = 30; playSound('deny'); return; }
+    if (sure !== true) { shop.ask = o; shop.asked = 0; shop.sure = 'yes'; playSound('uiOk'); return; }
     d.own[o.id] = o.price;
     if (o.kind === 'ma') { game.menu.stage = o.st; game.menu.hour = o.hour; playSound('uiPick'); saveProfile(); return; }
   } else if (o.kind === 'ma') {                             // queda elegido para el próximo combate
@@ -23792,7 +23837,7 @@ function shopCells() {
   if (shop.tab === 'goals') { const n = Math.ceil(GOALS.length / GOAL_PAGE), flip = d => () => { shop.page = (shop.page + d + n) % n; }; return [...tabs, { id: 'prev', x: 257, y: 311, w: 40, h: 23, label: '←', click: flip(-1) }, { id: 'next', x: 343, y: 311, w: 40, h: 23, label: '→', click: flip(1) }]; }
   const sk = byFighter(shop.tab), all = shopItems(shop.tab), paged = sk || all.length > SHOP_PAGE, rows = Math.ceil(Math.min(all.length, paged ? 9 : 99) / 3), wide = 140, gap = 5, h = paged ? 70 : 57;
   if (shop.tab === 'ma') return [...tabs, ...all.map((o, i) => ({ id: o.id, item: o, x: 190 + i % 2 * 221, y: 82 + Math.floor(i / 2) * 119, w: 216, h: 114, click: () => { const again = shop.try.ma === (o.none ? '' : o.id); shop.try.ma = o.none ? '' : o.id; if (!again) shop.t = 0; else if (shop.keys) shopAct(); } })),
-    { id: 'left', x: 26, y: 180, w: 24, h: 34, label: '←', click: () => shopTurn(-1) }, { id: 'right', x: 150, y: 180, w: 24, h: 34, label: '→', click: () => shopTurn(1) }, { id: 'act', x: 24, y: 292, w: 152, h: 36, act: true, click: shopAct }];
+    { id: 'left', x: 26, y: 180, w: 24, h: 34, label: '←', click: () => shopTurn(-1) }, { id: 'right', x: 150, y: 180, w: 24, h: 34, label: '→', click: () => shopTurn(1) }, { id: 'act', x: 24, y: 292, w: 152, h: 36, act: true, click: () => shopAct() }];
   const pages = paged ? Math.ceil(all.length / SHOP_PAGE) : 1, list = paged ? all.slice(shop.page * SHOP_PAGE, shop.page * SHOP_PAGE + SHOP_PAGE) : all;
   const flip = d => () => { shop.page = (shop.page + d + pages) % pages; if (sk) shop.skin = shop.page * SHOP_PAGE; };
   return [...tabs, ...list.map((o, i) => ({ id: sk ? 'skin' + o.skin : o.id, item: o, x: 190 + i % 3 * (wide + gap + 1), y: 82 + Math.floor(i / 3) * (h + gap), w: wide, h, click: () => {
@@ -23802,13 +23847,48 @@ function shopCells() {
     } })),
     ...(shop.tab === 'ca' ? [] : [{ id: 'left', x: 26, y: 180, w: 24, h: 34, label: '←', click: () => shopTurn(-1) }, { id: 'right', x: 150, y: 180, w: 24, h: 34, label: '→', click: () => shopTurn(1) }]),
     ...(pages > 1 ? [{ id: 'prev', x: 300, y: 309, w: 40, h: 23, label: '←', click: flip(-1) }, { id: 'next', x: 474, y: 309, w: 40, h: 23, label: '→', click: flip(1) }] : []),
-    { id: 'act', x: 24, y: 292, w: 152, h: 36, act: true, click: shopAct }];
+    { id: 'act', x: 24, y: 292, w: 152, h: 36, act: true, click: () => shopAct() }];
+}
+/* Ventana de compra: qué es, cuánto cuesta y cuánto queda. No hace caso hasta pasado un momento,
+   para que un doble toque no compre sin querer. */
+const ASK_BOX = { x: 170, y: 72, w: 300, h: 224 }, ASK_WAIT = 14;
+const askButtons = () => [{ id: 'no', x: 186, y: 252, w: 130, h: 32, label: T('CANCELAR'), click: closeAsk }, { id: 'yes', x: 324, y: 252, w: 130, h: 32, label: T('COMPRAR'), primary: true, click: () => { shop.ask = null; shopAct(true); } }];
+function closeAsk() { shop.ask = null; playSound('uiBack'); }
+function updateAsk() {
+  shop.asked++;
+  const list = askButtons();
+  if (anyPressed('Escape', 'Backspace')) { closeAsk(); return; }
+  for (const b of list) if (inside(b) && pointer.moved && !touchUi.active) shop.sure = b.id;
+  if (shop.asked < ASK_WAIT) return;
+  if (pointer.clicked) {
+    const b = list.find(inside);
+    if (b) b.click(); else if (!inside(ASK_BOX)) closeAsk();      // tocar fuera también la cierra
+    return;
+  }
+  if (horizontalDir() || verticalDir()) { shop.sure = shop.sure === 'yes' ? 'no' : 'yes'; playSound('uiMove'); }
+  else if (confirmPressed()) list.find(b => b.id === shop.sure).click();
+}
+function drawAsk(c) {
+  const o = shop.ask, k = REDUCED_MOTION ? 1 : easeOut(Math.min(1, shop.asked / 8)), B = ASK_BOX, map = o.kind === 'ma', w = map ? 216 : 140, h = map ? 114 : 70, left = coins() - o.price;
+  c.save();
+  c.globalAlpha = 0.72 * k; c.fillStyle = '#05070f'; c.fillRect(0, 0, CONFIG.width, CONFIG.height); c.globalAlpha = k;
+  c.translate(0, (1 - k) * 10);
+  frame2(c, B.x, B.y, B.w, B.h, qualityOf(o) && o.q !== undefined ? qualityOf(o).color : UI.gold, 2);
+  c.fillStyle = '#101831'; c.fillRect(B.x, B.y, B.w, B.h);
+  type(c, T('¿CONFIRMAS LA COMPRA?'), 320, B.y + 13, { size: 'm', align: 'center', color: UI.gold, max: B.w - 24 });
+  drawShopCard(c, { item: o, id: 'ask', x: 320 - w / 2, y: B.y + 34 + (114 - h) / 2, w, h });
+  const text = T('TIENES {0} Y TE QUEDARÁN {1}', coins(), left);
+  type(c, text, 320, B.y + 158, { align: 'center', color: UI.cream, max: B.w - 24 });
+  for (const b of askButtons()) drawButton(c, b, shop.sure === b.id);
+  c.restore();
 }
 function updateShop() {
   shop.t++;
+  if (shop.ask && has(shop.ask)) shop.ask = null;            // mientras tanto ha llegado por la nube
   if (shop.denied > 0) shop.denied--;
   if (!shop.demo || shop.demo.def !== ROSTER[shop.who] || shop.demo.skin !== shop.skin) shop.demo = new Fighter(ROSTER[shop.who], 0, shop.skin);
   shop.demo.look = shop.try; shop.demo.stateFrame++; shop.demo.animate();
+  if (shop.ask) { updateAsk(); return; }
   if (pointer.clicked && inside(selectBackButton) || anyPressed('Escape', 'Backspace')) { goToMenu(); game.menu.row = HOME_ROWS.indexOf('shop'); return; }
   const cells = shopCells(), at = cells.find(b => b.id === shop.focus) || cells[0], was = shop.focus;
   shop.keys = false;
@@ -23826,8 +23906,8 @@ function drawPrice(c, n, x, y, enough, align = 'left') {
   const w = typeWidth(n, 'm') + 15, left = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
   coin(c, left, y - 2, 12); type(c, n, left + 15, y, { size: 'm', color: enough ? UI.gold : '#ff8a84' });
 }
-function drawWallet(c, x, y) {
-  const text = String(coins()), w = typeWidth(text, 'l') + 44;
+function drawWallet(c, x, y, n = coins()) {
+  const text = String(n), w = typeWidth(text, 'l') + 44;
   slab(c, x - w, y, w, 26, 'dark', 0.1);
   coin(c, x - w + 10, y + 5); type(c, text, x - 12, y + 7, { size: 'l', align: 'right', color: UI.gold });
 }
@@ -23936,6 +24016,7 @@ function renderShop(c) {
   if (shop.tab !== 'goals' && cells.some(b => b.id === 'next')) type(c, shop.page + 1 + ' / ' + Math.ceil(shopItems(shop.tab).length / SHOP_PAGE), 407, 316, { size: 'm', align: 'center', color: UI.gold });
   cells.filter(b => b.id.startsWith('tab-')).forEach(b => drawButton(c, b, shop.focus === b.id));
   if (!touchUi.active) drawHints(c, T('{0} ELEGIR     {1} CONFIRMAR     {2} ATRÁS', '↑/↓/←/→', hint(0, 'cross', 'ENTER'), hint(0, 'circle', 'ESC')), footX(), 346);
+  if (shop.ask) drawAsk(c);
 }
 
 /* ---------- Ruleta ----------
@@ -24077,6 +24158,195 @@ function renderWheel(c) {
     type(c, T(!clock.at ? 'LA HORA LLEGA POR INTERNET' : spinLeft() ? 'PRÓXIMA TIRADA EN' : 'UNA TIRADA GRATIS CADA 12 HORAS'), mid, 214, { align: 'center', color: UI.gold, outline: UI.ink, max: 210 });
   }
   cells.forEach(b => drawButton(c, b, wheel.focus === b.id));
+}
+
+/* ---------- Cofre diario ----------
+   La recompensa de la racha, en un cofre: se cobra y se guarda al tocarlo, y lo demás es espectáculo;
+   así que salir a medias no pierde nada. phase: 'wait' (cerrado) | 'shake' (tiembla) | 'open'. */
+const DAYBOX = { x: 320, y: 246, w: 120, shake: 104, thumps: [1, 26, 48, 66, 80, 90, 97], wallet: [566, 23] };
+const chest = { phase: 'wait', t: 0, pay: 0, day: 1, mega: false, base: 0, got: 0, total: 0, fx: [], jump: 0, bump: 0, focus: 'act' };
+const spanishTime = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const dayClock = () => { if (!clock.at) return T('SIN CONEXIÓN'); const [h, m] = spanishTime.format(realNow()).split(':').map(Number), left = 1440 - h * 60 - m; return left < 60 ? T('{0} MIN', left) : T('{0} H {1} MIN', Math.floor(left / 60), left % 60); };
+function openChest() {
+  leaveFight(); game.screen = 'chest'; game.paused = false;
+  const ready = dailyReady(), day = ready ? streakNext() : Math.max(1, streakOf());
+  Object.assign(chest, { phase: 'wait', t: 0, pay: 0, day, mega: day % STREAK_PAY.length === 0, fx: [], jump: 0, bump: 0, focus: ready ? 'act' : 'back' });
+}
+function leaveChest() { if (chest.phase !== 'wait') cheerGoals(); chest.fx = []; goToMenu(); game.menu.row = HOME_ROWS.indexOf('daily'); }
+function buzz(ms) { if (!REDUCED_MOTION && navigator.vibrate) try { navigator.vibrate(ms); } catch (err) { /* no deja */ } }
+function hitChest() {
+  if (chest.phase === 'shake') { chest.t += 9; chest.jump = 1; return; }      // cada toque lo acelera
+  if (chest.phase !== 'wait') return;
+  if (!dailyReady()) { playSound('deny'); syncClock(); return; }
+  chest.day = streakNext(); chest.mega = chest.day % STREAK_PAY.length === 0;
+  chest.base = coins(); chest.pay = claimDaily(true);
+  Object.assign(chest, { phase: 'shake', t: 0, got: 0, thump: 0, total: chest.mega ? 46 : 16 + Math.round(chest.pay / 2) });
+}
+const chestCells = () => chest.phase === 'wait' && dailyReady() ? [{ id: 'act', x: 225, y: 318, w: 190, h: 34, label: T('¡ABRIR!'), primary: true, click: hitChest }]
+  : chest.phase === 'wait' || chest.phase === 'open' && chest.t > 70 ? [{ id: 'back', x: 225, y: 318, w: 190, h: 34, label: T('VOLVER'), icon: 'back', click: leaveChest }] : [];
+const chestDust = (n, power, colors) => {
+  const r = Math.random;
+  for (let i = 0; i < n && chest.fx.length < 260; i++) { const a = -Math.PI * (0.08 + r() * 0.84), v = power * (0.4 + r()); chest.fx.push({ k: 'dot', x: DAYBOX.x + (r() - 0.5) * 96, y: DAYBOX.y - 56, vx: Math.cos(a) * v, vy: Math.sin(a) * v, s: r() < 0.3 ? 3 : 2, g: 0.09, life: 24 + r() * 34, color: colors[Math.floor(r() * colors.length)] }); }
+};
+const CHEST_GOLD = ['#fff6c8', '#ffd957', '#ff9a1f'], CHEST_PARTY = ['#ff3b5c', '#2f9bff', '#6fdc8c', '#ffd957', '#c77bff', '#ffffff'];
+function updateChest() {
+  const r = Math.random;
+  chest.t++;
+  chest.jump *= 0.84; chest.bump *= 0.84;
+  if (chest.phase === 'shake') {
+    while (chest.thump < DAYBOX.thumps.length && chest.t >= DAYBOX.thumps[chest.thump]) {      // golpes cada vez más seguidos y más agudos
+      const n = chest.thump++;
+      chest.jump = 0.5 + n * 0.12;
+      playSound('heavy', { vol: 0.25 + n * 0.05, rate: 0.7 + n * 0.09 }); playSound('candleUp', { rate: 0.75 + n * 0.14 });
+      chestDust(4 + n * 3, 1.6 + n * 0.35, CHEST_GOLD); buzz(12 + n * 4);
+    }
+    if (chest.t % 3 === 0) chestDust(1, 1 + chest.t / 50, CHEST_GOLD);
+    if (chest.t >= DAYBOX.shake) {
+      chest.phase = 'open'; chest.t = 0; chest.jump = 1.6; chest.coins = 0;
+      playSound('ultOn'); playSound('cash'); playSound('crowd'); if (chest.mega) playSound('clashFinal');
+      chestDust(chest.mega ? 80 : 44, 4.2, CHEST_GOLD); buzz(chest.mega ? [70, 40, 120] : 70);
+    }
+  } else if (chest.phase === 'open') {
+    if (chest.coins < chest.total && chest.t % (chest.mega ? 1 : 2) === 0) {      // surtidor
+      const i = chest.coins++;
+      chest.fx.push({ k: 'coin', x: DAYBOX.x + (r() - 0.5) * 60, y: DAYBOX.y - 58, vx: (r() - 0.5) * 7.4, vy: -4.6 - r() * 4.4, spin: r() * 6, floor: DAYBOX.y + 4 + r() * 14, wait: 62 + i * (chest.mega ? 1.7 : 2.6), fly: 0 });
+    }
+    if (chest.t < (chest.mega ? 90 : 46) && chest.t % 2) for (let i = 0; i < (chest.mega ? 3 : 1); i++) chest.fx.push({ k: 'paper', x: r() * 640, y: -6, vx: (r() - 0.5) * 1.2, vy: 1.2 + r() * 1.8, s: 3, g: 0, spin: r() * 6, life: 190, color: CHEST_PARTY[Math.floor(r() * 6)] });
+    if (chest.t === 8) playSound('ultReady');
+    if (chest.t > 8 && chest.t < 56 && chest.t % 5 === 0) playSound('uiMove', { vol: 0.7, rate: 0.8 + chest.t / 60 });
+  } else if (dailyReady() && chest.t % 70 === 40) { chest.jump = 0.45; chestDust(5, 1.5, CHEST_GOLD); }      // llama la atención
+  for (const p of chest.fx) {
+    if (p.k !== 'coin') { p.x += p.vx + (p.k === 'paper' ? Math.sin(p.life / 11 + p.spin) * 0.6 : 0); p.y += p.vy; p.vy += p.g; p.life--; continue; }
+    if (chest.t > p.wait) {                                  // a la cartera, en curva
+      if (!p.fly) { p.x0 = p.x; p.y0 = p.y; }
+      p.fly += 1 / 24;
+      const k = Math.min(1, p.fly) ** 1.7, bend = Math.sin(k * Math.PI) * 60;
+      p.x = lerp(p.x0, DAYBOX.wallet[0], k) - bend * 0.5; p.y = lerp(p.y0, DAYBOX.wallet[1], k) - bend * 0.35;
+      if (p.fly >= 1) { p.life = 0; chest.got++; chest.bump = 1; playSound('candleUp', { vol: 0.6, rate: 1 + chest.got / chest.total * 0.9 }); if (chest.got === chest.total) { playSound('uiPick'); chest.focus = 'back'; cheerGoals(); } }
+      continue;
+    }
+    p.x += p.vx; p.y += p.vy; p.vy += 0.3; p.spin += 0.24;
+    if (p.y > p.floor && p.vy > 0) { p.y = p.floor; p.vy *= -0.42; p.vx *= 0.6; if (Math.abs(p.vy) < 0.7) { p.vy = -0.3; p.vx = 0; p.still = true; } }
+    p.x = clamp(p.x, 12, 628);
+  }
+  chest.fx = chest.fx.filter(p => p.life === undefined || p.life > 0);
+  if (chest.phase !== 'shake' && (pointer.clicked && inside(selectBackButton) || anyPressed('Escape', 'Backspace'))) { leaveChest(); return; }
+  const cells = chestCells(), box = { x: DAYBOX.x - 74, y: DAYBOX.y - 104, w: 148, h: 108 };
+  for (const b of cells) if (inside(b) && pointer.clicked) { b.click(); return; }
+  if (pointer.clicked && inside(box) || confirmPressed()) { if (chest.phase === 'open' || chest.phase === 'wait' && !dailyReady() && !pointer.clicked) { if (!pointer.clicked && cells.length) cells[0].click(); } else hitChest(); }
+}
+
+/* Piezas del cofre, pintadas píxel a píxel una sola vez. */
+const CHEST_TONES = {
+  wood: ['#2a120c', '#4a2113', '#6b3319', '#8c4822', '#ad6230', '#cf8446'], royal: ['#1c0d3a', '#33175f', '#4f2590', '#6f3abf', '#9560e0', '#c39bff'],
+  gold: ['#5c3205', '#9a5a0c', '#d18c1b', '#ffc93c', '#ffe58a', '#fff8d8'], velvet: ['#2b0512', '#540a1f', '#86122e', '#b51f3f', '#dc4560', '#ff8a7a']
+};
+function chestArt(part, mega) {
+  const W = part === 'body' ? 240 : 248, H = { body: 112, lid: 78, inner: 92 }[part];
+  return uiArt('chest|' + part + mega, W, H, t => {
+    const image = t.createImageData(W, H), d = image.data, ink = rgb(UI.ink), ramps = {};
+    for (const k in CHEST_TONES) ramps[k] = CHEST_TONES[k].map(rgb);
+    const wood = mega ? 'royal' : 'wood', put = (x, y, col) => { const i = (y * W + x) * 4; d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = 255; };
+    const tone = (x, y, name, v) => put(x, y, ramps[name][clamp(Math.floor(v * 5 + BAYER[(y & 3) * 4 + (x & 3)]), 0, 5)]);
+    const across = (n, wide) => 0.86 - Math.abs(n / wide - 0.35) * 0.75;      // metal curvado: luz a un tercio
+    const bands = [W / 2 - 62, W / 2 + 62], rivet = (x, y, bx, by) => { const q = (x - bx) ** 2 + (y - by) ** 2; return q < 10 ? x + y < bx + by ? 1 : 0.62 : q < 19 ? 0.05 : -1; };
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const u = (x + 0.5 - W / 2) / (W / 2), f = part === 'body' ? 0 : Math.abs(u) ** 7 + (1 - (y + 0.5) / H) ** 4;
+      if (f > 1) continue;
+      const edge = part === 'body' ? x < 3 || x >= W - 3 || y < 3 || y >= H - 3 : f > 0.9 || x < 3 || x >= W - 3 || y >= H - 3;
+      if (edge) { put(x, y, ink); continue; }
+      const light = part === 'body' ? 0.74 - y / H * 0.42 : 0.38 + Math.sin(clamp(y / H, 0, 1) * Math.PI * 0.9) * 0.4;
+      if (part === 'inner') {
+        if (f > 0.58 || Math.abs(u) > 0.92 || y > H - 12) tone(x, y, 'gold', 0.42 + y / H * 0.4);
+        else tone(x, y, 'velvet', 0.12 + y / H * 0.6 - ((x + y) % 28 < 2 || (x - y + 280) % 28 < 2 ? 0.16 : 0));      // acolchado
+        continue;
+      }
+      const band = bands.find(b => Math.abs(x - b) < 10), side = x < 17 ? x : x >= W - 17 ? W - 1 - x : -1, rim = part === 'body' ? y < 13 || y >= H - 13 : y >= H - 13;
+      if (band !== undefined || side >= 0 || rim) {
+        const bx = band !== undefined ? band : side >= 0 ? x < W / 2 ? 9 : W - 9 : Math.round(x / 31) * 31, by = rim ? y < H / 2 ? 7 : H - 7 : Math.round((y - 9) / 23) * 23 + 9, dot = rivet(x, y, bx, by);
+        const line = band !== undefined && Math.abs(Math.abs(x - band) - 9) < 1 || side === 16;
+        tone(x, y, 'gold', dot >= 0 ? dot : line ? 0.02 : (rim ? across(y < H / 2 ? y : y - H + 13, 13) : across(band !== undefined ? x - band + 10 : side, band !== undefined ? 20 : 17)) * (0.62 + light * 0.45));
+      } else {
+        const plank = (y + 4) % 25, grain = hash01(Math.floor(x / 9) + Math.floor(y / 25) * 40, y) * 0.16;
+        tone(x, y, wood, plank < 2 ? 0 : plank < 4 ? light + 0.2 : light - 0.04 - grain);
+      }
+    }
+    t.putImageData(image, 0, 0);
+  });
+}
+const chestGlow = () => uiArt('chestglow', 256, 256, t => { const g = t.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, 'rgba(255,244,190,1)'); g.addColorStop(0.3, 'rgba(255,206,84,0.55)'); g.addColorStop(1, 'rgba(255,150,30,0)'); t.fillStyle = g; t.fillRect(0, 0, 256, 256); });
+function drawLockPlate(c, x, y) {
+  frame2(c, x - 13, y - 13, 26, 28, '#ffe58a', 1);
+  c.fillStyle = '#d18c1b'; c.fillRect(x - 13, y - 13, 26, 28); c.fillStyle = '#ffc93c'; c.fillRect(x - 12, y - 12, 22, 23);
+  c.fillStyle = UI.ink; c.fillRect(x - 4, y - 6, 7, 7); c.fillRect(x - 2.5, y, 4, 8);
+}
+function drawDayBox(c, open, glow, mega) {                    // en (0, 0) el centro de la base; open: 0 cerrado, 1 abierto
+  const w = DAYBOX.w, body = chestArt('body', mega), lid = chestArt('lid', mega), inner = chestArt('inner', mega);
+  if (open > 0.5) {                                          // la tapa ya enseña el forro
+    const k = (open - 0.5) * 2, h = 46 * k;
+    c.drawImage(inner, -62, -60 - h, 124, h);
+    c.fillStyle = UI.ink; c.fillRect(-59, -64, 118, 12);
+    c.fillStyle = '#ffd34a'; c.fillRect(-56, -61, 112, 10);
+    for (let i = 0; i < 17; i++) coin(c, -58 + i * 6.3, -68 - hash01(i, 5) * 7 - (i > 4 && i < 12 ? 4 : 0), 15);
+  }
+  c.drawImage(body, -w / 2, -56, w, 56);
+  if (glow > 0 && open < 0.5) { c.globalAlpha = Math.min(1, glow); c.fillStyle = '#fff3b0'; c.fillRect(-59, -58 - glow * 2, 118, 3 + glow * 3); c.globalAlpha = 1; }
+  if (open <= 0.5) { const h = 39 * (1 - open * 1.7), up = glow * 3 + open * 20; c.drawImage(lid, -62, -55 - h - up, 124, h); }
+  drawLockPlate(c, 0, -46);
+}
+function renderChest(c) {
+  const ready = dailyReady(), { phase, t, mega } = chest, still = REDUCED_MOTION, open = phase === 'open', charge = phase === 'shake' ? clamp(t / DAYBOX.shake, 0, 1) : 0;
+  c.fillStyle = UI.night; c.fillRect(0, 0, CONFIG.width, CONFIG.height);
+  veil(c, 'select', selectVeil);
+  drawSparks(c, 14);
+  const force = still ? 0 : charge ? charge * charge * 3.2 : open ? Math.max(0, 1 - t / 22) * 7 : 0;
+  c.save();
+  c.translate(half(Math.sin(t * 2.7) * force * 0.6), half(Math.cos(t * 3.3) * force * 0.5));
+  const shine = open ? 1 : charge ? 0.15 + charge * 0.7 : ready ? 0.28 + Math.sin(game.tick / 18) * 0.06 : 0, cy = DAYBOX.y - 56;
+  if (shine) {                                               // rayos y resplandor
+    c.save(); c.translate(DAYBOX.x, cy); c.fillStyle = mega ? '#d8a4ff' : UI.gold;
+    const n = 12, spin = still ? 0 : game.tick / (open ? 130 : 260), R = open ? 330 * easeOut(clamp(t / 16, 0, 1)) + 60 : 110 + charge * 170;
+    c.globalAlpha = shine * (open ? 0.22 : 0.16);
+    c.beginPath(); for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + spin; c.moveTo(0, 0); c.lineTo(Math.cos(a) * R, Math.sin(a) * R); c.lineTo(Math.cos(a + 0.24) * R, Math.sin(a + 0.24) * R); } c.fill();
+    c.globalCompositeOperation = 'lighter'; c.globalAlpha = shine * 0.8;
+    const s = 210 + charge * 110 + (open ? 110 : 0); c.drawImage(chestGlow(), -s / 2, -s / 2, s, s);
+    c.restore();
+  }
+  c.fillStyle = 'rgba(4,6,14,0.55)'; for (const [w, y] of [[62, -2], [72, 0], [76, 2], [72, 4], [60, 6]]) c.fillRect(DAYBOX.x - w, DAYBOX.y + y, w * 2, 2);
+  const lift = still ? 0 : chest.jump * 11, wide = 1 + (still ? 0 : (0.5 - Math.abs(chest.jump - 0.4)) * 0.09 * Math.min(1, chest.jump * 3));
+  c.save(); c.translate(DAYBOX.x, half(DAYBOX.y - lift));
+  if (charge && !still) c.rotate(Math.sin(t * 1.25) * charge * 0.055);
+  c.scale(wide * 1.08, 1.08 * (2 - wide));
+  if (phase === 'wait' && !ready) c.globalAlpha = 0.75;
+  drawDayBox(c, open ? still ? 1 : easeOut(clamp(t / 13, 0, 1)) : 0, charge, mega);
+  c.restore();
+  for (const p of chest.fx) if (p.k === 'dot') { c.globalAlpha = Math.min(1, p.life / 14); c.fillStyle = p.color; c.fillRect(half(p.x), half(p.y), p.s, p.s); }
+  c.globalAlpha = 1;
+  for (const p of chest.fx) if (p.k === 'coin') { const s = 18 - (p.fly || 0) * 5, k = p.still || p.fly ? 1 : Math.max(0.18, Math.abs(Math.cos(p.spin))); c.drawImage(coinArt(), half(p.x - s * k / 2), half(p.y - s), s * k, s); }
+  for (const p of chest.fx) if (p.k === 'paper') { c.globalAlpha = Math.min(1, p.life / 30); c.fillStyle = p.color; c.fillRect(half(p.x), half(p.y), Math.max(1, Math.abs(Math.cos(p.life / 9 + p.spin)) * 5), p.s); }
+  c.globalAlpha = 1;
+  if (open) {                                                // el premio, contando
+    const n = Math.round(chest.pay * easeOut(clamp((t - 8) / 48, 0, 1))), pop = still ? 1 : t < 8 ? 0 : 1 + Math.max(0, 1 - (t - 8) / 14) * 0.9 + (t > 8 && t < 58 ? (t % 5) * 0.015 : 0) + Math.max(0, 1 - Math.abs(t - 60) / 7) * 0.28;
+    if (pop) { const text = '+' + n, w = typeWidth(text, 'l') + 20; c.save(); c.translate(320, 92); c.scale(2.4 * pop, 2.4 * pop); type(c, text, -w / 2, -6, { size: 'l', color: UI.gold, outline: UI.ink }); coin(c, w / 2 - 16, -8, 16); c.restore(); }
+  }
+  c.restore();
+  if (open && !still && t < 16) { c.globalAlpha = (1 - t / 16) * 0.85; c.fillStyle = '#fff8dc'; c.fillRect(0, 0, CONFIG.width, CONFIG.height); c.globalAlpha = 1; }
+  drawHeader(c, T('COFRE DIARIO'));
+  const shown = phase === 'wait' ? coins() : chest.got < chest.total ? chest.base + Math.floor(chest.pay * chest.got / chest.total) : coins();
+  c.save(); if (chest.bump > 0.05 && !still) { c.translate(622, 23); c.scale(1 + chest.bump * 0.12, 1 + chest.bump * 0.12); c.translate(-622, -23); }
+  drawWallet(c, 622, 10, shown); c.restore();
+  const line = !clock.at ? T('LA HORA LLEGA POR INTERNET') : open ? '' : phase === 'shake' ? T('¡TOCA MÁS RÁPIDO!') : mega && ready ? T('¡SEMANA COMPLETA!') : ready ? T('DÍA {0} DE RACHA', chest.day) : T('EL PRÓXIMO COFRE, EN {0}', dayClock());
+  if (line) type(c, line, 320, 74, { size: 'm', align: 'center', color: mega && ready ? '#e0b8ff' : UI.gold, outline: UI.ink, max: 380 });
+  const at = (chest.day - 1) % STREAK_PAY.length, week = Math.floor((chest.day - 1) / STREAK_PAY.length) * STREAK_PAY.length;      // la semana de la racha
+  STREAK_PAY.forEach((pay, i) => {
+    const x = 85 + i * 68, y = 270, w = 62, done = i < at || i === at && !(phase === 'wait' && ready), now = i === at, big = i === STREAK_PAY.length - 1;
+    frame2(c, x, y, w, 36, now ? '#ffffff' : done ? '#6fdc8c' : big ? '#b26bff' : UI.line, now ? 2 : 1);
+    c.fillStyle = done ? '#16351f' : now ? '#5a3a08' : big ? '#2c1650' : '#141c33'; c.fillRect(x, y, w, 36);
+    type(c, T('DÍA {0}', week + i + 1), x + w / 2, y + 6, { align: 'center', color: done ? '#8df0a4' : now ? UI.gold : UI.mute, max: w - 6 });
+    drawPrice(c, String(pay), x + w / 2, y + 19, true, 'center');
+  });
+  if (open && t > 70) type(c, T('MAÑANA: +{0}', STREAK_PAY[chest.day % STREAK_PAY.length]), 612, 322, { size: 'm', align: 'right', color: UI.cream, outline: UI.ink, max: 180 });
+  chestCells().forEach(b => drawButton(c, b, true));
 }
 
 /* ---------- Cuenta de Google y nube ----------
