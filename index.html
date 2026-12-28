@@ -5602,7 +5602,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 41,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 43,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -6583,7 +6583,7 @@ function updateNetSelect() {
   const s = game.select, i = net.side, was = s.ready[i], cancel = anyPressed('Escape', 'Backspace');
   if ((pointer.clicked && inside(selectBackButton)) || (cancel && !was && !s.dice[i] && s.step[i] === 'char')) { backToLobby(true); return; }
   if (s.dice[i]) { if (cancel || anyPressed('KeyG', 'KeyK')) stepBack(i); else stepDice(i); }
-  else if (pointer.clicked && inside(selectFightButton)) { if (was) reopenFighter(i); else lockFighter(i); }
+  else if (pointer.clicked && inside(selectFightButton)) { if (was) reopenFighter(i); else if (s.step[i] === 'char' && skinCount(i) > 1 && !s.any[i]) s.step[i] = 'skin'; else lockFighter(i); }
   else if (cancel || anyPressed('KeyG', 'KeyK')) stepBack(i);
   else if (!was) {
     if (!clickSkinArrows([i])) selectCards().forEach((card, n) => { if (pointer.clicked && inside(card)) { aimCard(i, n); s.step[i] = 'char'; if (s.any[i]) startDice(i, false); } });
@@ -10823,6 +10823,9 @@ function skinBar(i) {
   const x = i ? 477 : 13, y = 62, h = 26;
   return { x, y, w: 150, h, arrows: [{ x, y, w: 22, h, d: -1 }, { x: x + 128, y, w: 22, h, d: 1 }] };
 }
+// Con varias ropas, después de elegir luchador hay que darle a LISTO (no se queda listo solo).
+const skinReadyVisible = i => !netOn('p2p') && skinCount(i) > 1 && game.select.step[i] === 'skin' && !game.select.ready[i] && !game.select.any[i] && !game.select.dice[i];
+const skinReadyBtn = i => { const b = skinBar(i); return { x: b.x, y: b.y + b.h + 5, w: b.w, h: 22, label: T('¡LISTO!'), primary: true, click() {} }; };
 function clickSkinArrows(sides) {
   if (!pointer.clicked) return false;
   for (const i of sides) {
@@ -10845,6 +10848,7 @@ function updateSelect() {
   // Ratón / táctil: las cartas eligen para el lado activo; tocar un luchador lo reabre.
   if (pointer.clicked && inside(selectBackButton)) { goToMenu('play'); return; }
   if (pointer.clicked && wasReady && inside(selectFightButton)) { goToStage(); return; }
+  for (const i of [0, 1]) if (pointer.clicked && skinReadyVisible(i) && inside(skinReadyBtn(i))) { lockFighter(i); return; }
   if (clickSkinArrows([0, 1])) return;
   for (const i of nickSides()) if (anyPressed(i ? 'KeyB' : 'KeyN') || (pointer.clicked && inside(nickBox(i)))) { editQuickNick(i); return; }
   const asking = levelSide();
@@ -10856,7 +10860,7 @@ function updateSelect() {
   } else selectCards().forEach((card, i) => {
     if (!inside(card)) return;
     if (pointer.clicked && needsLevel(s.active)) { s.ready[s.active] = false; s.step[s.active] = 'char'; }      // otra carta: se vuelve a preguntar
-    if (pointer.clicked) { aimCard(s.active, i); lockFighter(s.active); }
+    if (pointer.clicked) { aimCard(s.active, i); if (!s.any[s.active] && skinCount(s.active) > 1) { s.step[s.active] = 'skin'; s.active = s.ready[1 - s.active] ? s.active : 1 - s.active; } else lockFighter(s.active); }
     else if (pointer.moved && !s.ready[s.active] && s.step[s.active] === 'char') aimCard(s.active, i);
   });
   if (pointer.clicked && pointer.y > 90) {
@@ -13125,6 +13129,7 @@ function renderSelect(c) {
     const tag = nickSides().includes(i) ? mode.tags[i] + '  ·  ' + T('APODO') + (touchUi.active || padFor(i) ? '' : i ? ' (B)' : ' (N)') : mode.tags[i];      // se toca para cambiarlo
     sideTag(c, tag, x + off, 40, i);
     if (skinCount(i) > 1 && !s.any[i]) drawSkinBar(c, i);
+    if (skinReadyVisible(i)) drawButton(c, skinReadyBtn(i), false);
   });
 
   // Cartas del roster: todos los nombres, al mismo tamaño
@@ -15654,7 +15659,7 @@ const miniBotRnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));       
 const PARTY_VIEWS = ['lobby', 'pick', 'intro', 'play', 'result', 'final'], PARTY_KINDS = ['human', 'bot', 'empty'];
 const mg = {
   view: 'lobby', t: 0, focus: {}, level: 1,
-  seats: Array.from({ length: SEATS }, (_, i) => ({ kind: i ? 'bot' : 'human', nick: '', char: [1, 0, 7, 9][i], skin: 0, remote: '', held: '' })),
+  seats: Array.from({ length: SEATS }, (_, i) => ({ kind: i ? 'bot' : 'human', nick: '', char: [1, 0, 7, 9][i], skin: 0, remote: '', held: '', lr: false })),
   game: 0, queue: [], step: 0, fiesta: false, points: [0, 0, 0, 0], gid: 0,
   page: 0, S: null, dolls: [], roll: [null, null, null, null], bots: [], at: [], fx: [], seen: new Map(), shake: 0, flash: 0, rank: [0, 0, 0, 0],
   ready: [false, false, false, false], turn: 0, go: 0, drill: false, idle: 0,      // turn: qué previsualización es; drill: practicando antes de empezar
@@ -15927,10 +15932,23 @@ function partyBack() {                                      // ESC, ○ o < VOLV
 
 /* ---------- Botones de cada vista ---------- */
 const seatBox = i => ({ x: 12 + i * 155, y: 52, w: 151, h: 206 });
+/* Listo de la plaza: sin él, el anfitrión no puede elegir minijuego. Cambiar luchador, ropa,
+   apodo o plaza lo quita, para que nadie quede listo con algo que ya no ha elegido. */
+const allLobbyReady = () => mg.seats.every(s => s.kind !== 'human' || s.lr) && seatCount() > 0;
+const unreadyNames = () => { const names = seatNames(); return mg.seats.map((s, i) => i).filter(i => seatOn(i) && mg.seats[i].kind === 'human' && !mg.seats[i].lr).map(i => names[i]).join(', '); };
+function setLobbyReady(i, on = !mg.seats[i].lr) {
+  const s = mg.seats[i];
+  if (s.lr === on) return;
+  s.lr = on;
+  playSound(on ? 'uiPick' : 'uiBack');
+  if (isGuest() && i === pn.seat) { for (let k = 0; k < 2; k++) { pn.at = 0; tellHost(); } }
+  else pn.dirty = 3;
+}
+function unready(i) { if (mg.seats[i].lr) { mg.seats[i].lr = false; pn.dirty = 3; } }
 function cycleSeat(i) {
   const s = mg.seats[i];
   if (s.remote) return;
-  s.held = '';
+  s.held = ''; unready(i);
   s.kind = PARTY_KINDS[(PARTY_KINDS.indexOf(s.kind) + 1) % 3];
   if (s.kind === 'bot') s.nick = '';
   saveParty();
@@ -15938,6 +15956,7 @@ function cycleSeat(i) {
 function changeSeat(i, dChar, dSkin) {
   const s = mg.seats[i];
   mg.roll[i] = null;                                       // elegir a mano manda sobre el sorteo
+  unready(i);
   if (s.kind === 'empty') { s.kind = 'human'; }
   if (dChar) { s.char = (s.char + dChar + ROSTER.length) % ROSTER.length; s.skin = 0; }
   if (dSkin) { const n = skinsOf(ROSTER[s.char]).length; s.skin = (s.skin + dSkin + n) % n; }
@@ -15965,7 +15984,7 @@ function stepRolls(now = false) {                           // now: se resuelven
     for (let n = 0; n < DICE_HOPS.length && face < 0; n++) { if (t < DICE_HOPS[n]) face = d.seq[n]; t -= DICE_HOPS[n]; }
     if (face >= 0 && !now) { if (face !== d.face) playSound('uiMove', { vol: 0.5 }); d.face = face; return; }
     mg.roll[i] = null;
-    Object.assign(mg.seats[i], { char: d.to, skin: d.skin });
+    Object.assign(mg.seats[i], { char: d.to, skin: d.skin, lr: false });
     playSound('uiPick');
     dressDolls(); saveParty();
   });
@@ -15982,18 +16001,20 @@ function partyItems() {
       if (!mine) return;
       if (!guest) list.push(item('kind' + i, b.x + 34, b.y + 3, b.w - 37, 20, () => cycleSeat(i), { seat: i }));
       if (s.kind === 'empty') { list.push(item('add' + i, b.x + 26, b.y + 84, b.w - 52, 40, () => { s.kind = 'human'; saveParty(); }, { seat: i, label: '+' })); return; }
+      if (s.kind === 'human') list.push(item('lr' + i, b.x + 6, b.y + 187, b.w - 12, 17, () => setLobbyReady(i), { seat: i }));
       for (const d of [-1, 1]) {
         list.push(item('char' + i + d, d < 0 ? b.x + 4 : b.x + b.w - 28, b.y + 66, 24, 38, () => changeSeat(i, d, 0), { seat: i, d }));
         list.push(item('skin' + i + d, d < 0 ? b.x + 4 : b.x + b.w - 28, b.y + 156, 24, 22, () => changeSeat(i, 0, d), { seat: i, d }));
       }
       list.push(item('dice' + i, b.x + b.w - 28, b.y + 31, 24, 24, () => rollSeat(i), { seat: i }));
-      if (s.kind === 'human') list.push(item('nick' + i, b.x + 32, b.y + 134, b.w - 64, 18, () => openNick({ title: 'P' + (i + 1), value: s.nick, normal: ROSTER[s.char].name, save: v => { s.nick = v; saveParty(); } }), { seat: i }));
+      if (s.kind === 'human') list.push(item('nick' + i, b.x + 32, b.y + 134, b.w - 64, 18, () => openNick({ title: 'P' + (i + 1), value: s.nick, normal: ROSTER[s.char].name, save: v => { s.nick = v; unready(i); saveParty(); } }), { seat: i }));
     });
     if (!guest) {
       list.push(item('level', 12, 268, 200, 26, () => { mg.level = (mg.level + 1) % CPU_LEVELS.length; saveParty(); }, { label: T('CPU'), value: T(CPU_LEVELS[mg.level]) }));
       list.push(item('net', 12, 300, 200, 36, openPartyPanel, { label: pn.role ? T('SALA') + ' ' + pn.code : T('JUGAR ONLINE'), icon: 'link', selectedNet: !!pn.role }));
       list.push(item('all', 222, 268, 96, 68, rollAll));
-      list.push(item('go', 330, 272, 298, 58, () => { if (seatCount()) { stepRolls(true); showParty('pick'); mg.focus.pick = 'fiesta'; } }, { label: T('ELEGIR MINIJUEGO'), icon: 'play', primary: true }));
+      list.push(item('go', 330, 272, 298, 58, () => { if (!allLobbyReady()) { playSound('deny'); return; } stepRolls(true); showParty('pick'); mg.focus.pick = 'fiesta'; },
+        { label: allLobbyReady() ? T('ELEGIR MINIJUEGO') : T('FALTA: {0}', unreadyNames()), icon: 'play', primary: true }));
     } else list.push(item('net', 12, 300, 200, 36, openPartyPanel, { label: T('SALA') + ' ' + pn.code, icon: 'link' }));
     return list;
   }
@@ -16237,7 +16258,7 @@ function seatPeer(l) {
   if (i < 0) { linkSend(l, { k: 'x', w: 'full' }); return; }
   const s = mg.seats[i], back = s.held === l.id;
   l.seat = i; l.hello = true; l.done = true;
-  Object.assign(s, { kind: 'human', remote: l.id, held: '' });
+  Object.assign(s, { kind: 'human', remote: l.id, held: '', lr: false });
   if (!back) s.nick = '';
   mg.ready[i] = false;
   if (liveView() === 'play' && mg.S && !mg.S.p[i].on) l.wait = true;       // la partida ya estaba en marcha: entra en la siguiente
@@ -16247,7 +16268,7 @@ function seatPeer(l) {
 }
 function dropSeat(l, gone) {                                // gone: se ha ido a propósito o lleva demasiado fuera
   const s = mg.seats[l.seat];
-  if (s && s.remote === l.id) Object.assign(s, { kind: gone && liveView() !== 'play' ? 'empty' : 'bot', remote: '', held: gone ? '' : l.id });
+  if (s && s.remote === l.id) Object.assign(s, { kind: gone && liveView() !== 'play' ? 'empty' : 'bot', remote: '', held: gone ? '' : l.id, lr: false });
   l.hello = false;
   if (gone) { closeLink(l); pn.peers.delete(l.id); }
   pn.dirty = 3;
@@ -16268,7 +16289,9 @@ function hearLink(l, m) {
   if (!s || s.remote !== l.id) return;
   if (['lobby', 'result', 'final'].includes(mg.view) && validIndex(m.ch, ROSTER.length) && validIndex(m.sk, skinsOf(ROSTER[m.ch]).length)) {
     const nick = cleanNick(m.ni).trim();
-    if (s.char !== m.ch || s.skin !== m.sk || s.nick !== nick) { Object.assign(s, { char: m.ch, skin: m.sk, nick }); pn.dirty = 3; }
+    const changed = s.char !== m.ch || s.skin !== m.sk || s.nick !== nick;
+    if (changed) { Object.assign(s, { char: m.ch, skin: m.sk, nick, lr: false }); pn.dirty = 3; }
+    else if (s.lr !== (m.lr === 1)) { s.lr = m.lr === 1; pn.dirty = 3; }      // lo que dice su móvil: listo o no
   }
   // Los cambios se gastan en orden, uno por frame: si llegan juntos, no se pierde ningún toque corto.
   const last = l.queue.length ? l.queue[l.queue.length - 1].m : l.mask, now = validIndex(m.m, 8) ? m.m : 0;
@@ -16279,7 +16302,7 @@ function hearLink(l, m) {
 }
 function roomState() {
   return { k: 'l', v: liveView(), u: mg.turn, g: mg.gid, m: mg.game, f: mg.fiesta ? 1 : 0, st: mg.step, q: mg.queue.length, pt: mg.points, rk: mg.rank, lv: mg.level, pa: game.paused && !mg.drill ? 1 : 0,
-           s: mg.seats.map((s, i) => ({ rd: mg.ready[i] ? 1 : 0, k: PARTY_KINDS.indexOf(s.kind), c: s.char, sk: s.skin, ni: s.nick, r: s.remote ? 1 : 0, h: s.held ? 1 : 0 })) };
+           s: mg.seats.map((s, i) => ({ lr: s.lr ? 1 : 0, rd: mg.ready[i] ? 1 : 0, k: PARTY_KINDS.indexOf(s.kind), c: s.char, sk: s.skin, ni: s.nick, r: s.remote ? 1 : 0, h: s.held ? 1 : 0 })) };
 }
 // Tiempo de ida y vuelta: cada uno devuelve la última hora que ha recibido y lo que ha tardado en contestar.
 const withEcho = (l, msg) => l.echo ? { ...msg, e: l.echo, d: Math.round(performance.now() - l.echoAt) } : msg;
@@ -16386,10 +16409,11 @@ function readRoom(m) {
   const four = (v, n) => Array.isArray(v) && v.length === SEATS && v.every(x => validIndex(x, n));
   if (!PARTY_VIEWS.includes(m.v) || !validIndex(m.m, MINIS.length) || !four(m.pt, 10000) || !four(m.rk, SEATS + 1) || !Array.isArray(m.s) || m.s.length !== SEATS ||
       !m.s.every(s => s && validIndex(s.k, 3) && validIndex(s.c, ROSTER.length) && validIndex(s.sk, skinsOf(ROSTER[s.c]).length)) || !validIndex(m.y, SEATS)) return;
+  const mine = pn.seat >= 0 && mg.seats[pn.seat] ? mg.seats[pn.seat].lr : false;      // lo de mi plaza lo digo yo, no el eco
   const fresh = pn.seat < 0, turn = Number.isInteger(m.u) ? m.u : 0, moved = turn !== mg.turn;
   pn.seat = m.y;
-  mg.seats = m.s.map((s, i) => ({ kind: PARTY_KINDS[s.k], nick: cleanNick(s.ni), char: s.c, skin: s.sk, remote: s.r ? 'x' : '', held: s.h ? 'x' : '' }));
-  Object.assign(mg.seats[pn.seat], pn.mine);
+  mg.seats = m.s.map((s, i) => ({ kind: PARTY_KINDS[s.k], nick: cleanNick(s.ni), char: s.c, skin: s.sk, remote: s.r ? 'x' : '', held: s.h ? 'x' : '', lr: !!s.lr }));
+  Object.assign(mg.seats[pn.seat], pn.mine, { lr: mine });
   Object.assign(mg, { game: m.m, fiesta: !!m.f, step: m.st | 0, points: m.pt, rank: m.rk, level: validIndex(m.lv, CPU_LEVELS.length) ? m.lv : 1 });
   mg.turn = turn;
   mg.ready = m.s.map((s, i) => i === pn.seat ? pn.ready > 0 && pn.ready === turn : s.rd === 1);
@@ -16442,7 +16466,7 @@ function tellHost() {
   if (!l || !(linkOpen(l) || l.mail) || now - pn.at < (liveView() === 'play' ? l.mail && !linkOpen(l) ? 110 : 60 : 350)) return;
   pn.at = now;
   const m = pn.mine;
-  linkSend(l, { k: 'i', c: Math.round(now), m: Math.max(0, pn.lastBits) & 7, p: pn.press, rd: pn.ready, ch: m.char, sk: m.skin, ni: m.nick, b: l.best });
+  linkSend(l, { k: 'i', c: Math.round(now), m: Math.max(0, pn.lastBits) & 7, p: pn.press, rd: pn.ready, lr: mg.seats[pn.seat] && mg.seats[pn.seat].lr ? 1 : 0, ch: m.char, sk: m.skin, ni: m.nick, b: l.best });
 }
 
 /* ---------- Latido de la sala ---------- */
@@ -17327,7 +17351,9 @@ function renderLobby(c) {
     bx(c, b.x + 4, b.y + 156, b.w - 8, 22, 'rgba(8,12,26,0.55)');
     type(c, mg.roll[i] ? '?' : T(skinsOf(ROSTER[s.char])[s.skin].name), b.x + b.w / 2, b.y + 163, { align: 'center', color: UI.cream, max: b.w - 62 });
     const ping = Math.round(roomPing(i)), how = s.kind === 'bot' ? s.held ? T('LE GUARDA EL SITIO LA CPU') : T('CPU') + ' ' + T(CPU_LEVELS[mg.level]) : s.remote && !(guest && own) ? T('EN SU MÓVIL') + (ping ? '  ' + ping + ' MS' : '') : deviceName(i);
-    type(c, how, b.x + b.w / 2, b.y + 189, { align: 'center', color: s.remote ? '#8df0a4' : UI.mute, max: b.w - 10 });
+    type(c, how, b.x + b.w / 2, b.y + 178, { size: 's', align: 'center', color: s.remote ? '#8df0a4' : UI.mute, max: b.w - 10 });
+    const lb = by('lr' + i);
+    if (lb) { const hot = at === lb.id; slab(c, lb.x, lb.y, lb.w, lb.h, s.lr ? 'dark' : hot ? 'gold' : 'red', 0.1); type(c, T(s.lr ? '¡LISTO!' : 'LISTO'), lb.x + lb.w / 2, lb.y + 4.5, { size: 's', align: 'center', color: s.lr ? '#8df0a4' : hot ? UI.ink : UI.cream, max: lb.w - 8 }); }
     c.restore();
   });
   const ab = by('all');
