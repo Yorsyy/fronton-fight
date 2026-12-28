@@ -235,6 +235,34 @@ let BLOOD_FX = true;
 const LANGUAGES = [{ id: 'es', name: 'ESPAÑOL' }, { id: 'en', name: 'ENGLISH' }, { id: 'hu', name: 'MAGYAR' }];
 const TEXTS = {
   en: {
+    'SUEÑO': 'SLEEPY',
+    'PÍXELES': 'PIXELS',
+    'NUBE NEGRA': 'RAIN CLOUD',
+    'LUCIÉRNAGAS': 'FIREFLIES',
+    'FANTASMAS': 'GHOSTS',
+    'CRISTALES': 'CRYSTALS',
+    'ENERGÍA': 'ENERGY',
+    'DRAGÓN DE JADE': 'JADE DRAGON',
+    'PORTAL': 'PORTAL',
+    'SIN SEÑAL': 'NO SIGNAL',
+    'SELVA': 'JUNGLE',
+    'DESIERTO': 'DESERT',
+    'TREN NOCTURNO': 'NIGHT TRAIN',
+    'ABDUCCIÓN': 'ABDUCTION',
+    'BARCO PIRATA': 'PIRATE SHIP',
+    'PIROTECNIA': 'FIREWORKS',
+    'KRAKEN': 'KRAKEN',
+    'CASTILLO': 'SKY CASTLE',
+    'LA RULETA': 'THE WHEEL',
+    'GIRAR': 'SPIN',
+    'EL MARTILLO': 'THE HAMMER',
+    'PÁRALO EN EL CENTRO': 'STOP IT IN THE MIDDLE',
+    '¡GOLPEAR!': 'HIT!',
+    'RÉCORD DE LA SALA': 'ROOM RECORD',
+    '¡CAMPANA!': 'DING!',
+    '¡GOOOL!': 'GOOOAL!',
+    'H GIRAR  ·  R APUESTA': 'H SPIN  ·  R BET',
+    'H GOLPEAR': 'H HIT',
     'REPETIDAS': 'DUPLICATES',
     'QUEMAR 1': 'BURN 1',
     'QUEMAR {0}': 'BURN {0}',
@@ -1568,6 +1596,34 @@ const TEXTS = {
     'SALIR AL MENÚ': 'EXIT TO MENU'
   },
   hu: {
+    'SUEÑO': 'ÁLMOS',
+    'PÍXELES': 'PIXELEK',
+    'NUBE NEGRA': 'ESŐFELHŐ',
+    'LUCIÉRNAGAS': 'SZENTJÁNOSBOGARAK',
+    'FANTASMAS': 'SZELLEMEK',
+    'CRISTALES': 'KRISTÁLYOK',
+    'ENERGÍA': 'ENERGIA',
+    'DRAGÓN DE JADE': 'JÁDESÁRKÁNY',
+    'PORTAL': 'PORTÁL',
+    'SIN SEÑAL': 'NINCS JEL',
+    'SELVA': 'DZSUNGEL',
+    'DESIERTO': 'SIVATAG',
+    'TREN NOCTURNO': 'ÉJSZAKAI VONAT',
+    'ABDUCCIÓN': 'ELRABLÁS',
+    'BARCO PIRATA': 'KALÓZHAJÓ',
+    'PIROTECNIA': 'TŰZIJÁTÉK',
+    'KRAKEN': 'KRAKEN',
+    'CASTILLO': 'LÉGVÁR',
+    'LA RULETA': 'A KERÉK',
+    'GIRAR': 'PÖRGETÉS',
+    'EL MARTILLO': 'A KALAPÁCS',
+    'PÁRALO EN EL CENTRO': 'ÁLLÍTSD MEG KÖZÉPEN',
+    '¡GOLPEAR!': 'ÜTÉS!',
+    'RÉCORD DE LA SALA': 'SZOBAREKORD',
+    '¡CAMPANA!': 'CSENGŐ!',
+    '¡GOOOL!': 'GÓÓÓL!',
+    'H GIRAR  ·  R APUESTA': 'H PÖRGETÉS  ·  R TÉT',
+    'H GOLPEAR': 'H ÜTÉS',
     'REPETIDAS': 'ISMÉTLŐDŐK',
     'QUEMAR 1': 'ÉGESS EL 1-ET',
     'QUEMAR {0}': 'ÉGESS EL: {0}',
@@ -8015,7 +8071,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 66,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 67,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -20989,6 +21045,7 @@ function hearLink(l, m) {
   const s = mg.seats[l.seat];
   if (!s || s.remote !== l.id) return;
   if (m.w && mg.plaza) hearWalker(l.seat, m.w);
+  if (mg.plaza) hearFair(l.seat, m.fr || [2, 0, 0, 0]);
   if ((isResting() || ['result', 'final'].includes(mg.view)) && validIndex(m.ch, ROSTER.length) && validIndex(m.sk, skinsOf(ROSTER[m.ch]).length)) {
     const nick = cleanNick(m.ni).trim();
     const changed = s.char !== m.ch || s.skin !== m.sk || s.nick !== nick;
@@ -21172,7 +21229,7 @@ function tellHost() {
   if (!l || !(linkOpen(l) || l.mail) || now - pn.at < (liveView() === 'play' ? l.mail && !linkOpen(l) ? 110 : 60 : mg.view === 'plaza' ? linkOpen(l) ? PLAZA.every : PLAZA.mailEvery : 350)) return;
   pn.at = now;
   const m = pn.mine;
-  linkSend(l, { k: 'i', c: Math.round(now), m: Math.max(0, pn.lastBits) & 7, p: pn.press, tp: pn.tap, w: mg.view === 'plaza' && pn.seat >= 0 ? tellWalker(pn.seat) : 0, rd: pn.ready, lr: mg.seats[pn.seat] && mg.seats[pn.seat].lr ? 1 : 0, ch: m.char, sk: m.skin, ni: m.nick, b: l.best });
+  linkSend(l, { k: 'i', c: Math.round(now), m: Math.max(0, pn.lastBits) & 7, p: pn.press, tp: pn.tap, w: mg.view === 'plaza' && pn.seat >= 0 ? tellWalker(pn.seat) : 0, fr: pn.seat >= 0 && plaza.walk[pn.seat].fair || 0, rd: pn.ready, lr: mg.seats[pn.seat] && mg.seats[pn.seat].lr ? 1 : 0, ch: m.char, sk: m.skin, ni: m.nick, b: l.best });
 }
 
 /* ---------- Latido de la sala ---------- */
@@ -23778,6 +23835,8 @@ const SHOP = [
   { id: 'cChess', kind: 'ca', name: 'AJEDREZ', q: 0 },
   { id: 'cGraff', kind: 'ca', name: 'GRAFITI', q: 0 },
   { id: 'cArcade', kind: 'ca', name: 'RECREATIVA', q: 0 },
+  { id: 'cTv', kind: 'ca', name: 'SIN SEÑAL', q: 0 },
+  { id: 'cJungle', kind: 'ca', name: 'SELVA', q: 0 },
   { id: 'cSunset', kind: 'ca', name: 'ATARDECER', q: 1 },
   { id: 'cFronton', kind: 'ca', name: 'FRONTÓN', q: 1 },
   { id: 'cPadel', kind: 'ca', name: 'PÁDEL', q: 1 },
@@ -23788,6 +23847,8 @@ const SHOP = [
   { id: 'cSnow', kind: 'ca', name: 'NEVADA', q: 1 },
   { id: 'cReef', kind: 'ca', name: 'ARRECIFE', q: 1 },
   { id: 'cSynth', kind: 'ca', name: 'RETROWAVE', q: 1 },
+  { id: 'cDesert', kind: 'ca', name: 'DESIERTO', q: 1 },
+  { id: 'cTrain', kind: 'ca', name: 'TREN NOCTURNO', q: 1 },
   { id: 'cWarp', kind: 'ca', name: 'VELOCIDAD', q: 2 },
   { id: 'cSea', kind: 'ca', name: 'MAREA', q: 2 },
   { id: 'cClub', kind: 'ca', name: 'DISCOTECA', q: 2 },
@@ -23799,12 +23860,17 @@ const SHOP = [
   { id: 'cSamurai', kind: 'ca', name: 'SAMURÁI', q: 2 },
   { id: 'cHaunt', kind: 'ca', name: 'CASA EMBRUJADA', q: 2 },
   { id: 'cJelly', kind: 'ca', name: 'MEDUSAS', q: 2 },
+  { id: 'cUfo', kind: 'ca', name: 'ABDUCCIÓN', q: 2 },
+  { id: 'cPirate', kind: 'ca', name: 'BARCO PIRATA', q: 2 },
+  { id: 'cParty', kind: 'ca', name: 'PIROTECNIA', q: 2 },
   { id: 'cGalaxy', kind: 'ca', name: 'GALAXIA', q: 3 },
   { id: 'cDragon', kind: 'ca', name: 'DRAGÓN', q: 3 },
   { id: 'cGold', kind: 'ca', name: 'ORO PURO', q: 3 },
   { id: 'cPhoenix', kind: 'ca', name: 'FÉNIX', q: 3 },
   { id: 'cHole', kind: 'ca', name: 'AGUJERO NEGRO', q: 3 },
   { id: 'cGems', kind: 'ca', name: 'DIAMANTES', q: 3 },
+  { id: 'cKraken', kind: 'ca', name: 'KRAKEN', q: 3 },
+  { id: 'cCastle', kind: 'ca', name: 'CASTILLO', q: 3 },
   // Skins de mapa: una por mapa y estilo (sección 7D).
   ...STAGES.flatMap((st, i) => st.fixed ? [] : [3, 4, 5].map(h => ({ id: mapSkinId(i, h), kind: 'ma', name: HOURS[h], st: i, hour: h, q: MAP_SKIN_Q[h - 3] }))),
   // Auras: rodean al luchador.
@@ -23812,19 +23878,28 @@ const SHOP = [
   { id: 'notes', kind: 'au', name: 'MÚSICA', q: 0 },
   { id: 'leaves', kind: 'au', name: 'HOJAS', q: 0 },
   { id: 'steam', kind: 'au', name: 'VAPOR', q: 0 },
+  { id: 'sleep', kind: 'au', name: 'SUEÑO', q: 0 },
+  { id: 'pixels', kind: 'au', name: 'PÍXELES', q: 0 },
   { id: 'snow', kind: 'au', name: 'NIEVE', q: 1 },
   { id: 'hearts', kind: 'au', name: 'CORAZONES', q: 1 },
   { id: 'cash', kind: 'au', name: 'BILLETES', q: 1 },
   { id: 'petals', kind: 'au', name: 'PÉTALOS', q: 1 },
   { id: 'flies', kind: 'au', name: 'MARIPOSAS', q: 1 },
+  { id: 'cloud', kind: 'au', name: 'NUBE NEGRA', q: 1 },
+  { id: 'glow', kind: 'au', name: 'LUCIÉRNAGAS', q: 1 },
   { id: 'stars', kind: 'au', name: 'ESTRELLAS', q: 2 },
   { id: 'flames', kind: 'au', name: 'LLAMAS', q: 2 },
   { id: 'toxic', kind: 'au', name: 'TÓXICA', q: 2 },
   { id: 'code', kind: 'au', name: 'CÓDIGO', q: 2 },
+  { id: 'ghosts', kind: 'au', name: 'FANTASMAS', q: 2 },
+  { id: 'frost', kind: 'au', name: 'CRISTALES', q: 2 },
+  { id: 'ki', kind: 'au', name: 'ENERGÍA', q: 2 },
   { id: 'bolts', kind: 'au', name: 'RAYOS', q: 3 },
   { id: 'shadow', kind: 'au', name: 'SOMBRAS', q: 3 },
   { id: 'planets', kind: 'au', name: 'PLANETAS', q: 3 },
   { id: 'holy', kind: 'au', name: 'DIVINA', q: 3 },
+  { id: 'wyrm', kind: 'au', name: 'DRAGÓN DE JADE', q: 3 },
+  { id: 'portal', kind: 'au', name: 'PORTAL', q: 3 },
   // Bailes: los hace el ganador en la pantalla de victoria. Cada id tiene su coreografía en DANCES.
   { id: 'bounce', kind: 'da', name: 'BOTE', q: 0 },
   { id: 'wave', kind: 'da', name: 'LA OLA', q: 0 },
@@ -23939,7 +24014,7 @@ function stats() {
 }
 const goalCount = (g, s = stats()) => Math.min(g.goal, g.n(s, prog.data));
 const goalsDone = () => { const s = stats(); return GOALS.filter(g => goalCount(g, s) >= g.goal); };
-const coins = () => Math.max(0, stats().c + goalsDone().reduce((n, g) => n + g.pay, 0) - Object.entries(prog.data.own).reduce((n, [id, v]) => RETIRED.includes(id) ? n : n + v, 0));
+const coins = () => Math.max(0, stats().c - (stats().rul || 0) + goalsDone().reduce((n, g) => n + g.pay, 0) - Object.entries(prog.data.own).reduce((n, [id, v]) => RETIRED.includes(id) ? n : n + v, 0));
 const owns = o => o.goal ? goalsDone().some(g => g.id === o.goal) : o.id in prog.data.own || o.kind === 'av' && o.face in prog.data.own;
 const lookValue = o => o.kind === 'av' ? o.face : o.none ? '' : o.id;      // lo que se apunta en look al ponérselo
 const wearing = o => prog.data.look[o.kind] === lookValue(o);
@@ -24226,6 +24301,54 @@ const AURAS2 = {
       c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.5; c.drawImage(glowDot('#ffe08a'), -wide * 2.6, -tall * 1.25, wide * 5.2, tall * 1.6); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + n / 190; c.globalAlpha = 0.16 + 0.08 * Math.sin(n / 14 + i); c.fillStyle = '#fff0b0'; c.beginPath(); c.moveTo(0, -tall * 0.55); c.lineTo(Math.cos(a) * 88, -tall * 0.55 + Math.sin(a) * 88); c.lineTo(Math.cos(a + 0.2) * 88, -tall * 0.55 + Math.sin(a + 0.2) * 88); c.fill(); } c.globalCompositeOperation = 'source-over';
       const flap = Math.sin(n / 13) * 0.12; for (const s of [-1, 1]) for (let k = 0; k < 6; k++) { const a = -0.95 + k * 0.33 + flap * (1 + k * 0.2), len = 42 - k * 4.5, x0 = s * 6, y0 = -tall * 0.66 + k * 2.4, x1 = x0 + s * Math.cos(a) * len, y1 = y0 + Math.sin(a) * len; c.globalAlpha = 0.96; capsule(c, x0, y0, x1, y1, 4.2, '#c8a048'); capsule(c, x0, y0, x1, y1, 3.1, k % 2 ? '#fff6dc' : '#ffffff'); }
     } else { const y = -tall - 3 + Math.sin(n / 18) * 1.6; for (const [w, col] of [[4, '#a8761c'], [2.2, '#ffe27a']]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.ellipse(0, y, 12, 3.6, 0, 0, TAU); c.stroke(); } for (let i = 0; i < 5; i++) { const q = (n * 0.01 + i * 0.618) % 1; c.globalAlpha = Math.sin(q * Math.PI); c.fillStyle = '#fff6c8'; c.fillRect(half((hash01(i * 7) - 0.5) * wide * 2.6), half(-tall * q), 2, 2); } }
+  },
+  // ---- Segunda tanda ----
+  sleep(c, n, tall, wide, front) {                           // zetas que suben de la cabeza
+    for (let i = 0; i < 5; i++) { if ((i % 2 === 0) !== front) continue; const q = (n * 0.006 + i * 0.2) % 1, s = 1 + q * 1.5, x = 8 + q * 26 + Math.sin(n / 18 + i) * 4, y = -tall * 0.86 - q * 34; c.globalAlpha = Math.min(1, Math.sin(q * Math.PI) * 2); for (const [o, col] of [[1, UI.ink], [0, i % 2 ? '#9fd0ff' : '#ffffff']]) { c.fillStyle = col; const w = 5 * s, t = 1.6 * s; c.fillRect(x - o, y - o, w + o * 2, t + o * 2); c.fillRect(x - o, y + 4 * s - o, w + o * 2, t + o * 2); for (let k = 0; k < 4; k++) c.fillRect(x + w - t - k * (w - t) / 3 - o, y + t + k * (4 * s - t) / 4 - o, t + o * 2, 4 * s / 4 + o * 2); } }
+    for (let i = 0; i < 6; i++) { if ((i % 2 === 0) !== front) continue; const q = (n * 0.004 + i * 0.618) % 1; c.globalAlpha = Math.sin(q * Math.PI) * 0.7; const x = (hash01(i, 4) - 0.5) * wide * 2.6, y = -tall * q; capsule(c, x, y, x, y, 2 + q * 2, '#b8c8ff'); }
+  },
+  pixels(c, n, tall, wide, front) {                          // se deshace en cuadraditos
+    const cols = ['#ff4f8b', '#ffd23c', '#5fe0ff', '#6ff08a', '#b07bff']; for (let i = 0; i < 26; i++) { if ((i % 3 === 0) !== front) continue; const q = (n * 0.009 + i * 0.618) % 1, side = i % 2 ? 1 : -1, x = side * (wide * 0.45 + q * 30 + hash01(i, 2) * 8), y = -tall * (0.08 + hash01(i, 5) * 0.86) - q * 16, s = Math.round((1 - q) * 5) + 1; c.globalAlpha = Math.min(1, (1 - q) * 2); c.fillStyle = UI.ink; c.fillRect(Math.round(x) - 0.5, Math.round(y) - 0.5, s + 1, s + 1); c.fillStyle = cols[i % 5]; c.fillRect(Math.round(x), Math.round(y), s, s); }
+  },
+  cloud(c, n, tall, wide, front) {                           // su nube negra, con lluvia y algún rayo
+    const y = -tall - 16 + Math.sin(n / 26) * 2, bolt = n % 150 < 10;
+    if (!front) for (let i = 0; i < 16; i++) { const q = (n * 0.03 + i * 0.618) % 1, x = (hash01(i, 3) - 0.5) * 46; c.globalAlpha = 0.85; c.fillStyle = i % 3 ? '#7fb8f0' : '#d0e8ff'; c.fillRect(half(x - q * 3), half(y + 8 + q * (tall + 8)), 1, 5); }
+    else { for (let i = 0; i < 6; i++) { const q = (n * 0.034 + i * 0.618) % 1, x = (hash01(i, 8) - 0.5) * 46; c.globalAlpha = 0.9; c.fillStyle = '#b8dcff'; c.fillRect(half(x - q * 3), half(y + 8 + q * (tall + 8)), 1, 5); }
+      c.globalAlpha = 1; for (const [o, col] of [[1.4, UI.ink], [0, bolt ? '#a9b4d8' : '#39415e']]) for (const [dx, dy, r] of [[-17, 2, 7], [-6, -4, 10], [8, -3, 9], [18, 3, 6.5], [0, 4, 8]]) capsule(c, dx, y + dy, dx, y + dy, r + o, col); for (const [dx, dy, r] of [[-7, -7, 5], [7, -6, 4]]) capsule(c, dx, y + dy, dx, y + dy, r, bolt ? '#ffffff' : '#65709a');
+      if (bolt) { const P = [[4, 9], [-4, 24], [2, 25], [-7, 44]]; for (let k = 0; k < 3; k++) { capsule(c, P[k][0], y + P[k][1], P[k + 1][0], y + P[k + 1][1], 2.2, '#ffb52e'); capsule(c, P[k][0], y + P[k][1], P[k + 1][0], y + P[k + 1][1], 1, '#fffbe0'); } } }
+  },
+  glow(c, n, tall, wide, front) {                            // luciérnagas con su estela
+    for (let i = 0; i < 9; i++) { const at = t => { const a = t / (34 + i * 4) + i * 1.7; return [Math.cos(a) * (wide + 2 + i % 3 * 7), -tall * (0.12 + i * 0.1) + Math.sin(t / (21 + i) + i) * 9, Math.sin(a)]; }; if ((at(n)[2] > 0) !== front) continue; const lit = 0.45 + 0.55 * Math.abs(Math.sin(n / 19 + i * 1.3)); for (let k = 6; k >= 0; k--) { const [x, y] = at(n - k * 3); c.globalAlpha = (1 - k / 7) * lit * (k ? 0.5 : 1); if (!k) { c.globalCompositeOperation = 'lighter'; c.drawImage(glowDot('#c8ff4a'), x - 9, y - 9, 18, 18); c.globalCompositeOperation = 'source-over'; } c.fillStyle = k ? '#b8f04a' : '#fdffd0'; c.fillRect(half(x - 1), half(y - 1), k ? 1.5 : 2.5, k ? 1.5 : 2.5); } }
+  },
+  ghosts(c, n, tall, wide, front) {
+    for (let i = 0; i < 4; i++) { const a = n / 58 + i * TAU / 4, z = Math.sin(a); if ((z > 0) !== front) continue; const x = Math.cos(a) * (wide + 13), y = -tall * (0.34 + i * 0.17) + Math.sin(n / 21 + i * 2) * 6, d = -Math.sin(a) < 0 ? -1 : 1; c.globalAlpha = 0.85; for (const [o, col] of [[1.2, UI.ink], [0, ['#e8f4ff', '#d8d0ff', '#ffe0f0', '#d8ffe8'][i]]]) { capsule(c, x, y - 2, x, y + 2, 6.5 + o, col); for (let k = -1; k < 2; k++) { const v = Math.sin(n / 7 + k * 2 + i) * 1.2; capsule(c, x + k * 4.4, y + 5, x + k * 4.4 - d * 1.5, y + 9 + v, 2 + o, col); } } c.fillStyle = '#2a2440'; c.fillRect(half(x - 3.5 + d), half(y - 4), 2, 3.5); c.fillRect(half(x + 1 + d), half(y - 4), 2, 3.5); c.fillRect(half(x - 1.2 + d), half(y + 1.5), 2.5, 2.5); }
+  },
+  frost(c, n, tall, wide, front) {                           // cristales que brotan del suelo y escarcha
+    if (!front) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.35; c.drawImage(glowDot('#6ac8ff'), -wide * 2.2, -tall * 0.9, wide * 4.4, tall * 1.15); c.globalCompositeOperation = 'source-over'; }
+    const list = front ? [[-31, 17, -0.3], [-20, 9, -0.1], [24, 12, 0.2], [34, 21, 0.34]] : [[-38, 46, -0.34], [-26, 66, -0.2], [-12, 40, -0.08], [14, 52, 0.1], [27, 72, 0.22], [39, 42, 0.36]]; c.globalAlpha = front ? 1 : 0.92;
+    list.forEach(([x, h, lean], i) => { const H = h * (0.93 + 0.07 * Math.sin(n / 24 + i)), w = 4 + h * 0.07, tx = x + lean * H, poly = (pts, col) => { c.fillStyle = col; c.beginPath(); pts.forEach(p => c.lineTo(p[0], p[1])); c.fill(); }; poly([[x - w - 1.2, 1], [tx - w * 0.75 - 1.2, -H * 0.8], [tx, -H - 2], [tx + w * 0.75 + 1.2, -H * 0.8], [x + w + 1.2, 1]], UI.ink); poly([[x - w, 0], [tx - w * 0.75, -H * 0.8], [tx, -H]  , [x, 0]], '#d8f6ff'); poly([[x, 0], [tx, -H], [tx + w * 0.75, -H * 0.8], [x + w, 0]], '#5fb4f0'); poly([[x + w * 0.4, 0], [tx + w * 0.3, -H * 0.86], [tx + w * 0.75, -H * 0.8], [x + w, 0]], '#3a86d0'); });
+    for (let i = 0; i < 12; i++) { if ((i % 3 === 0) !== front) continue; const q = (n * 0.007 + i * 0.618) % 1, x = (hash01(i, 6) - 0.5) * wide * 3, y = -q * tall; c.globalAlpha = Math.sin(q * Math.PI); c.fillStyle = '#ffffff'; c.fillRect(half(x - 1.5), half(y), 3.5, 1); c.fillRect(half(x - 0.25), half(y - 1.25), 1, 3.5); }
+  },
+  ki(c, n, tall, wide, front) {                              // energía dorada que tira hacia arriba
+    if (!front) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.5 + 0.1 * Math.sin(n / 5); c.drawImage(glowDot('#ffc93c'), -wide * 2.7, -tall * 1.3, wide * 5.4, tall * 1.6); c.globalCompositeOperation = 'source-over';
+      for (const [col, k, a] of [['#f09a1a', 1, 0.75], ['#ffd23c', 0.84, 0.85], ['#fff7c0', 0.6, 0.8]]) { c.fillStyle = col; c.globalAlpha = a; c.beginPath(); c.moveTo(-wide * 1.25 * k, 0); const N = 11; for (let i = 0; i <= N; i++) { const u = i / N * 2 - 1, body = Math.sqrt(Math.max(0, 1 - u * u * 0.86)), w = u * wide * 1.32 * k; c.lineTo(w - 3, -tall * body * 0.72 * k); c.lineTo(w + u * 7, -tall * k * (body * 1.02 + 0.13 * Math.abs(Math.sin(n * 0.21 + i * 1.9)))); } c.lineTo(wide * 1.25 * k, 0); c.fill(); } }
+    for (let i = 0; i < 10; i++) { if ((i % 2 === 0) !== front) continue; const q = (n * 0.022 + i * 0.618) % 1, x = (hash01(i, 9) - 0.5) * wide * 3; c.globalAlpha = 1 - q; c.fillStyle = i % 3 ? '#ffe27a' : '#ffffff'; c.fillRect(half(x), half(-q * tall * 1.1), 1.5, 9 * (1 - q) + 2); }
+    if (front && n % 26 < 4) { const x = (hash01(Math.floor(n / 26), 1) - 0.5) * wide * 2; c.globalAlpha = 0.9; for (let k = 0; k < 4; k++) capsule(c, x + (k % 2 ? 5 : -5), -tall * (0.2 + k * 0.17), x + (k % 2 ? -5 : 5), -tall * (0.37 + k * 0.17), 0.9, '#ffffff'); }
+  },
+  wyrm(c, n, tall, wide, front) {                            // dragón de jade enroscado alrededor
+    const N = 46, at = k => { const a = n / 27 - k * 0.17; return [Math.cos(a) * (wide + 13), -tall * 0.92 + k * (tall * 0.92 / N) + Math.sin(a * 2 + n / 30) * 3, Math.sin(a)]; };
+    if (!front) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.32; c.drawImage(glowDot('#3affa0'), -wide * 2.3, -tall * 1.15, wide * 4.6, tall * 1.4); c.globalCompositeOperation = 'source-over'; }
+    for (const pass of [0, 1]) for (let k = N; k > 0; k--) { const [x, y, z] = at(k), [x2, y2] = at(k - 1); if ((z > 0) !== front) continue; const r = 1.4 + 5 * Math.sin(Math.min(1, (N - k + 4) / N) * Math.PI * 0.62); c.globalAlpha = 1; if (!pass) { capsule(c, x, y, x2, y2, r + 1.2, '#06281c'); if (k % 3 === 0) capsule(c, x, y - r, x, y - r - 3.5, 1.4, '#ffb52e'); } else { capsule(c, x, y, x2, y2, r, k % 2 ? '#1fa868' : '#2cc87c'); capsule(c, x, y + r * 0.45, x2, y2 + r * 0.45, r * 0.4, '#d8f5a0'); capsule(c, x, y - r * 0.5, x2, y2 - r * 0.5, r * 0.25, '#8affc0'); } }
+    const [x, y, z] = at(0); if ((z > 0) === front) { const [bx1] = at(2), s = x < bx1 ? -1 : 1; for (const e of [-1, 1]) { capsule(c, x - s * 3, y - 5, x - s * 10, y - 12 + e * 2, 1.7, '#06281c'); capsule(c, x - s * 3, y - 5, x - s * 10, y - 12 + e * 2, 0.9, '#ffe08a'); } capsule(c, x - s * 1, y, x + s * 8, y + 1.5, 6.6, '#06281c'); capsule(c, x - s * 1, y, x + s * 8, y + 1.5, 5.4, '#2cc87c'); capsule(c, x + s * 4, y + 4, x + s * 11, y + 4.5, 2, '#d8f5a0'); capsule(c, x, y - 3, x + s * 5, y - 3.5, 1.8, '#8affc0'); c.fillStyle = '#ffe14d'; c.fillRect(half(x + s * 2 - 1.5), half(y - 2.5), 3, 2.5); c.fillStyle = '#06281c'; c.fillRect(half(x + s * 3 - 0.5), half(y - 2.5), 1, 2.5); for (const e of [0, 1]) { const w = Math.sin(n / 9 + e) * 3; capsule(c, x + s * 11, y + 2, x + s * 16, y - 3 + e * 7 + w, 0.8, '#ffe08a'); } }
+  },
+  portal(c, n, tall, wide, front) {
+    const y0 = -tall * 0.54, RX = wide + 17, RY = tall * 0.62;
+    if (!front) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.6; c.drawImage(glowDot('#8a3cff'), -RX * 1.7, y0 - RY * 1.5, RX * 3.4, RY * 3); c.restore();
+      const rim = (k, col) => { c.fillStyle = col; c.beginPath(); for (let i = 0; i < 40; i++) { const a = i / 40 * TAU, w = 1 + 0.05 * Math.sin(a * 5 + n / 7) + 0.03 * Math.sin(a * 9 - n / 5); c.lineTo(Math.cos(a) * RX * k * w, y0 + Math.sin(a) * RY * k * w); } c.fill(); };
+      c.globalAlpha = 1; rim(1.07, UI.ink); rim(1.03, '#ff5fd8'); rim(0.95, '#8a3cff'); rim(0.85, '#1a0838'); c.save(); c.beginPath(); c.ellipse(0, y0, RX * 0.85, RY * 0.85, 0, 0, TAU); c.clip();
+      for (let j = 0; j < 3; j++) for (let k = 0; k < 34; k++) { const u = k / 34, a = j * TAU / 3 + u * 5 - n / 22; c.globalAlpha = 0.85 * u; const r = 1 + u * 2.6; capsule(c, Math.cos(a) * RX * u * 0.88, y0 + Math.sin(a) * RY * u * 0.88, Math.cos(a) * RX * u * 0.88, y0 + Math.sin(a) * RY * u * 0.88, r, ['#ff5fd8', '#5fd0ff', '#a45cff'][j]); }
+      for (let i = 0; i < 18; i++) { const q = 1 - (n * 0.008 + i * 0.618) % 1, a = i * 2.4 + n / 60; c.globalAlpha = q; c.fillStyle = '#ffffff'; c.fillRect(half(Math.cos(a) * RX * q), half(y0 + Math.sin(a) * RY * q), 1.5, 1.5); } c.restore(); }
+    else for (let i = 0; i < 9; i++) { const q = (n * 0.012 + i * 0.618) % 1, a = i * 2.4, k = 0.95 + q * 0.4; c.globalAlpha = 1 - q; c.fillStyle = i % 2 ? '#ff8ae4' : '#8ae0ff'; c.fillRect(half(Math.cos(a) * RX * k), half(y0 + Math.sin(a) * RY * k), 2, 2); }
   }
 };
 
@@ -26790,6 +26913,58 @@ const CARDS = {
       [[0, 1, 6], [1, 2, 6], [2, 7, 6], [2, 3, 7], [3, 4, 7], [0, 6, 5], [6, 7, 5], [7, 4, 5]].forEach((f, i) => { g.fillStyle = tones[(i * 3 + Math.floor((Math.sin(t / 26 + i * 1.3 + ph) + 1) * 2)) % tones.length]; g.beginPath(); f.forEach(k => g.lineTo(P[k][0], P[k][1])); g.fill(); }); g.strokeStyle = '#f4fdff'; g.lineWidth = 0.7; g.beginPath(); [0, 1, 3, 4, 5, 0].forEach(k => g.lineTo(P[k][0], P[k][1])); g.stroke(); };
     gem(80, 27, 10, ['#ff8ab8', '#ff5f9a', '#d8357a', '#ffc2da'], 1); gem(148, 27, 10, ['#8affc0', '#4fe89a', '#22b872', '#d0ffe6'], 2); gem(114, 21, 20, ['#e6fbff', '#a8ecff', '#6fd0ff', '#3fa8f0', '#c8f4ff'], 0);
     for (let i = 0; i < 9; i++) { const q = (t + i * 23) % 80; if (q > 20) continue; const r = q < 10 ? q / 3 : (20 - q) / 3, x = 70 + hash01(i, 1 + Math.floor((t + i * 23) / 80)) * 86, y = 4 + hash01(i, 5) * 34; cardBox(g, '#ffffff', x - r, y, r * 2 + 1, 1); cardBox(g, '#ffffff', x, y - r, 1, r * 2 + 1); }
+  } },
+  // ---- Tercera tanda ----
+  cTv: { art(g, t) {                                         // televisor sin señal
+    const cols = ['#e8e8e8', '#e8d93a', '#3ad8d8', '#3ad85a', '#d83ad8', '#d83a3a', '#3a4ad8']; cols.forEach((col, i) => cardBox(g, col, i * 23, 0, 23, 30)); cols.forEach((col, i) => cardBox(g, i % 2 ? '#14141c' : cols[6 - i], i * 23, 30, 23, 5)); cardBox(g, '#14141c', 0, 35, 160, 9); cardBox(g, '#ffffff', 58, 35, 26, 9); cardBox(g, '#2a2a6a', 100, 35, 24, 9);
+    for (let i = 0; i < 90; i++) { const k = Math.floor(t / 3) * 7 + i; cardBox(g, i % 2 ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)', hash01(k, 1) * 160, hash01(k, 2) * 44, 2 + i % 4, 1); } const b = t * 0.5 % 60 - 8; cardBox(g, 'rgba(255,255,255,0.28)', 0, b, 160, 6); for (let y = 0; y < 44; y += 2) cardBox(g, 'rgba(0,0,0,0.13)', 0, y, 160, 1);
+  } },
+  cJungle: { art(g, t) {
+    cardSky(g, ['#cfe88a', '#8fc85a', '#4f9a48', '#2a6a3c', '#164a30']); for (let i = 0; i < 5; i++) { g.globalAlpha = 0.16; for (let y = 0; y < 44; y++) cardBox(g, '#fff8b0', 56 + i * 24 - y * 0.6 + Math.sin(t / 50 + i) * 3, y, 7, 1); } g.globalAlpha = 1;
+    for (let i = 0; i < 26; i++) { const x = i * 6.6 - 3, h = 10 + hash01(i, 1) * 14, sw = Math.sin(t / 26 + i) * 1.5; for (let k = 0; k < h; k++) cardBox(g, i % 3 ? '#0f3a26' : '#1c5a36', x + sw * k / h + (i % 2 ? k * 0.3 : -k * 0.3), 44 - k, Math.max(1, 5 - k * 0.22), 1); }
+    for (const x of [62, 96, 131]) for (let k = 0; k < 26; k++) cardBox(g, k % 6 === 5 ? '#6fc04a' : '#1c5a36', x + Math.sin(k / 5 + t / 30 + x) * 2, k, k % 6 === 5 ? 4 : 1, k % 6 === 5 ? 2 : 1);
+    const bird = (x, y, a, b) => { const up = (t >> 3) + Math.floor(x) & 1; cardStamp(g, up ? ['##...##..', '.##.##...', '..#####o#', '...###...'] : ['.........', '..#####o#', '.#######.', '##..#....'], x, y, a, 1); cardBox(g, b, x + 3, y + 2, 3, 1); }; bird(((t * 0.5) % 190) - 20, 9, '#e8303a', '#ffd23c'); bird(170 - (t * 0.35 + 60) % 190, 17, '#2f7ae8', '#ffd23c');
+    for (const [x, y] of [[74, 35], [112, 37], [148, 34]]) { const wink = (t + x) % 130 < 6; cardBox(g, wink ? '#0f3a26' : '#ffe14d', x, y, 3, 2); cardBox(g, wink ? '#0f3a26' : '#ffe14d', x + 6, y, 3, 2); cardBox(g, '#0a1a12', x + 1, y, 1, 2); cardBox(g, '#0a1a12', x + 7, y, 1, 2); }
+  } },
+  cDesert: { art(g, t) {
+    cardSky(g, ['#ffcf7a', '#ffb45c', '#ff9450', '#f2704e'], 30); cardDisc(g, '#fff0b8', 120, 14, 9); for (const [k, col, a] of [[0, '#e8924e', 24], [1, '#d6753e', 30], [2, '#b85a34', 36]]) for (let x = 0; x < 160; x++) cardBox(g, col, x, a + Math.sin(x / (15 + k * 6) + k * 2) * 3, 1, 44);
+    const cactus = (x, y, h) => { cardBox(g, '#1f5a3a', x, y - h, 4, h); cardBox(g, '#1f5a3a', x - 5, y - h * 0.62, 3, h * 0.3); cardBox(g, '#1f5a3a', x - 5, y - h * 0.36, 6, 2); cardBox(g, '#1f5a3a', x + 6, y - h * 0.78, 3, h * 0.32); cardBox(g, '#1f5a3a', x + 3, y - h * 0.5, 6, 2); cardBox(g, '#4a9a5a', x, y - h, 1, h); }; cactus(70, 38, 17); cactus(146, 41, 22); cactus(98, 33, 9);
+    for (let k = 0; k < 3; k++) { const x = 176 - (t * 0.16 + k * 15) % 210, y = 25 + Math.sin(x / 15) * 3, leg = (t >> 3) + k & 1; cardStamp(g, ['........##', '.##..##.##', '#########.', '########..', leg ? '#.#..#.#..' : '.#.#..#.#.', leg ? '#.#..#.#..' : '.#.#..#.#.'], x, y - 5, '#6a3426', 1); }
+    const r = (t * 0.7) % 220 - 20, hop = Math.abs(Math.sin(t / 9)) * 5; g.strokeStyle = '#7a4a28'; for (let k = 0; k < 14; k++) { const a = k * 1.9 + t / 8; cardBox(g, k % 2 ? '#7a4a28' : '#a8703c', r + Math.cos(a) * (2 + k % 4), 38 - hop + Math.sin(a) * (2 + k % 4), 2, 1); }
+  } },
+  cTrain: { art(g, t) {                                      // tren de noche: el paisaje corre
+    cardSky(g, ['#0a1236', '#152052', '#26326e', '#454a8a'], 34); cardDisc(g, '#fff4d0', 132, 9, 6); for (let i = 0; i < 26; i++) cardBox(g, '#dfe6ff', (hash01(i, 1) * 170 - t * 0.05 % 170 + 170) % 170 - 5, hash01(i, 2) * 18, 1, 1);
+    for (let x = 0; x < 160; x++) { const u = x + t * 0.4; cardBox(g, '#1c2450', x, 30 - Math.abs(Math.sin(u * 0.045)) * 9 - Math.sin(u * 0.13) * 2, 1, 20); } for (let k = 0; k < 9; k++) { const x = 176 - (t * 1.1 + k * 23) % 207, h = 8 + k * 5 % 9; cardBox(g, '#10163a', x, 33 - h, 12, h); for (let j = 0; j < 3; j++) if ((k + j) % 2) cardBox(g, '#ffd98a', x + 2 + j * 3, 35 - h, 1, 2); }
+    cardBox(g, '#070a1c', 0, 33, 160, 11); const b = Math.sin(t / 5) * 0.5; for (let k = 0; k < 4; k++) { const x = 40 + k * 31, y = 22 + (k % 2 ? b : -b); cardBox(g, k === 3 ? '#e8303a' : '#c8d0e4', x, y, 29, 13); cardBox(g, k === 3 ? '#8a1626' : '#7a86a8', x, y + 9, 29, 4); cardBox(g, '#ffe08a', x, y + 7, 29, 1); for (let j = 0; j < 4; j++) { cardBox(g, '#ffe9a0', x + 3 + j * 6, y + 2, 4, 4); if ((j + k) % 3 === 0) cardBox(g, '#3a2a4a', x + 4 + j * 6, y + 3, 2, 3); } cardBox(g, '#14182e', x + 3, y + 13, 5, 2); cardBox(g, '#14182e', x + 20, y + 13, 5, 2); } cardBox(g, '#e8303a', 160, 24, 0, 0); for (let r = 0; r < 14; r++) { g.globalAlpha = 0.5 - r * 0.03; cardBox(g, '#fff2b0', 162 - 0 + r, 27, 1, 2); } g.globalAlpha = 1;
+    for (let k = 0; k < 14; k++) cardBox(g, '#4a4f74', 170 - (t * 4 + k * 13) % 182, 38, 6, 2); cardBox(g, '#8a90b8', 0, 37, 160, 1); for (let k = 0; k < 3; k++) { const x = 190 - (t * 4 + k * 80) % 240; cardBox(g, '#050714', x, 6, 3, 38); cardBox(g, '#050714', x - 5, 9, 13, 2); }
+  } },
+  cUfo: { art(g, t) {
+    cardSky(g, ['#070b26', '#101a44', '#1e2f66', '#33508c'], 38); for (let i = 0; i < 36; i++) if ((t + i * 31) % 120 > 14) cardBox(g, '#dfe8ff', hash01(i, 4) * 160, hash01(i, 6) * 28, 1, 1); for (let x = 0; x < 160; x++) cardBox(g, '#0c2a22', x, 37 - Math.sin(x / 19) * 2, 1, 10); for (let x = 0; x < 160; x += 4) cardBox(g, '#1c5a3a', x, 36 - Math.sin(x / 19) * 2 - x % 3, 1, 3);
+    const X = 108 + Math.sin(t / 60) * 12, Y = 9 + Math.sin(t / 23) * 1.5; for (let y = 0; y < 26; y++) { g.globalAlpha = 0.4 - y * 0.008; const w = 5 + y * 0.75; cardBox(g, y + (t >> 1) & 4 ? '#c8ff8a' : '#8affb0', X - w, Y + 6 + y, w * 2, 1); } g.globalAlpha = 1;
+    const q = (t % 240) / 240, cy = 34 - q * 20, k = q > 0.92 ? 0 : 1; if (k) cardStamp(g, (t >> 4) % 2 ? ['.........##', '#..######o#', '##########.', '.#o##o###..', '.#.#..#.#..', '#...#.#..#.'] : ['.........##', '...######o#', '##########.', '##o##o###..', '..##..##...', '.#..#...##.'], X - 5, cy - 4, '#f4f0ea', 1);
+    for (let y = -4; y < 4; y++) { const w = Math.sqrt(1 - (y / 4.5) ** 2) * 19; cardBox(g, y < -1 ? '#dfe8f4' : y < 2 ? '#9aa8c4' : '#5f6c8c', X - w, Y + 3 + y, w * 2, 1); } for (let y = 0; y < 7; y++) { const w = Math.sqrt(1 - ((7 - y) / 7.4) ** 2) * 9; cardBox(g, '#7ae8d0', X - w, Y - 7 + y, w * 2, 1); } cardBox(g, '#e8fff8', X - 5, Y - 4, 3, 2); cardBox(g, '#2a6a3a', X - 1, Y - 4, 4, 4); cardBox(g, '#0a1410', X, Y - 3, 1, 1); cardBox(g, '#0a1410', X + 2, Y - 3, 1, 1); for (let i = 0; i < 6; i++) cardBox(g, (t >> 3) % 6 === i ? '#ffffff' : ['#ff4f5f', '#ffd23c'][i % 2], X - 15 + i * 6, Y + 4, 2, 2);
+  } },
+  cPirate: { art(g, t) {
+    cardSky(g, ['#2a1440', '#5a2050', '#a03a50', '#e8744a', '#ffb45c'], 30); cardDisc(g, '#ffe9a0', 80, 24, 9); const X = 116, Y = 24 + Math.sin(t / 24) * 1.5, lean = Math.sin(t / 34) * 0.05; for (let i = 0; i < 3; i++) { const x = (i * 60 - t * 0.12 % 180 + 180) % 180 - 14; cardBox(g, '#7a2c50', x, 6 + i * 5, 22, 2); cardBox(g, '#7a2c50', x + 4, 4 + i * 5, 11, 2); }
+    g.save(); g.translate(X, Y); g.rotate(lean); for (let y = 0; y < 11; y++) cardBox(g, y < 2 ? '#c98a3a' : y === 5 ? '#ffc93c' : '#4a2418', -23 + y * 0.8, 2 + y, 46 - y * 1.9, 1); cardBox(g, '#4a2418', 17, -3, 10, 6); cardBox(g, '#4a2418', -27, 0, 6, 3); for (let k = 0; k < 4; k++) { cardBox(g, '#160a10', -13 + k * 8, 8, 3, 3); } for (const [x, h] of [[-11, 21], [3, 25], [15, 17]]) { cardBox(g, '#2a1210', x, 3 - h, 2, h); const fill = 1.5 + Math.sin(t / 18 + x) * 1; for (let y = 0; y < h * 0.72; y++) { const w = 6 + Math.sin(y / (h * 0.72) * Math.PI) * fill * 2; cardBox(g, y % 6 === 5 ? '#c8b8a4' : '#f4ead8', x - 5, 5 - h + y, w + 5, 1); } }
+    cardStamp(g, ['.###.', '#o#o#', '#####', '.#.#.'], 2, -16, '#2a1a24', 1); const fl = Math.sin(t / 6); for (let k = 0; k < 9; k++) cardBox(g, '#14080f', 5 + k, -23 + Math.sin(k / 2 + t / 6) * 1, 1, 5); g.restore();
+    for (let n = 0; n < 3; n++) for (let x = 0; x < 160; x++) { const y = 34 + n * 3 + Math.sin(x / (8 + n * 3) + t / (18 - n * 4)) * 1.5; cardBox(g, ['#1f4a7a', '#17385f', '#0e2546'][n], x, y, 1, 12); if (Math.sin(x / (8 + n * 3) + t / (18 - n * 4)) < -0.9) cardBox(g, '#bfe4f4', x, y, 1, 1); } if (t % 170 < 16) { const q = t % 170; cardDisc(g, q < 6 ? '#fff2b0' : '#d8d0c8', X - 27 - q, Y + 9, 3 + Math.floor(q / 4)); }
+  } },
+  cParty: { art(g, t) {                                      // fuegos artificiales sobre la ciudad
+    cardSky(g, ['#080824', '#10103a', '#1c1650', '#301c60']); const cols = ['#ff4f8b', '#ffd23c', '#5fe0ff', '#8aff7a', '#c88aff', '#ff8a3c']; for (let i = 0; i < 6; i++) { const T = t + i * 37, cyc = Math.floor(T / 110), q = (T % 110) / 110, x = 52 + hash01(i, cyc) * 100, y = 8 + hash01(cyc, i + 3) * 13, col = cols[(i + cyc) % 6]; if (q < 0.25) { const u = q / 0.25; cardBox(g, '#ffe9b0', x, 42 - (42 - y) * u, 1, 4); } else { const u = (q - 0.25) / 0.75; g.globalAlpha = 1 - u; if (u < 0.1) cardDisc(g, '#ffffff', x, y, 4); for (let k = 0; k < 28; k++) { const a = k / 28 * Math.PI * 2, r = (1 - (1 - u) ** 3) * (k % 2 ? 15 : 9); for (let z = 0; z < 3; z++) cardBox(g, z ? col : '#ffffff', x + Math.cos(a) * (r - z * 1.4), y + Math.sin(a) * (r - z * 1.4) + u * u * 7, 1, 1); } } } g.globalAlpha = 1;
+    for (let i = 0; i < 15; i++) { const x = i * 11, h = 6 + hash01(i, 12) * 13; cardBox(g, '#05050f', x, 44 - h, 10, h); for (let k = 0; k < h - 3; k += 3) for (let j = 0; j < 3; j++) if (hash01(i * 9 + k, j) > 0.5) cardBox(g, '#ffc86a', x + 2 + j * 3, 46 - h + k, 1, 1); }
+  } },
+  cKraken: { art(g, t) {
+    cardSky(g, ['#0c2438', '#0f3248', '#0c2a44', '#071a30', '#040e1e']); for (let i = 0; i < 6; i++) { g.globalAlpha = 0.08; for (let y = 0; y < 44; y++) cardBox(g, '#9fe8e0', 40 + i * 24 - y * 0.4 + Math.sin(t / 50 + i) * 5, y, 6, 1); } g.globalAlpha = 1;
+    const X = 112, Y = 19 + Math.sin(t / 30) * 1.5; for (let n = 0; n < 8; n++) { const dir = n < 4 ? -1 : 1, m = n % 4; for (let k = 0; k < 40; k++) { const u = k / 40, x = X + dir * (5 + k * (0.55 + m * 0.42)), y = Y + 9 + Math.sin(u * 5 + t / 19 + n * 1.1) * (3 + u * 7) + (m - 1) * 4 * u + u * 6 * (m === 0 ? 2 : 0.4), w = Math.max(1, 6 - u * 5.4); cardBox(g, '#3a0c2c', x - 1, y - 1, w + 2, w + 2); cardBox(g, '#b0305c', x, y, w, w); if (k % 4 === 0 && w > 2) cardBox(g, '#ffb0c0', x + 1, y + w - 2, 2, 1); } }
+    for (let y = -17; y < 12; y++) { const w = y < 4 ? Math.sqrt(Math.max(0, 1 - ((y + 2) / 16) ** 2)) * 15 : 13 - (y - 4) * 0.5; cardBox(g, '#3a0c2c', X - w - 1, Y + y, w * 2 + 2, 1); cardBox(g, y < -8 ? '#d8486c' : y < 3 ? '#c03a60' : '#98284e', X - w, Y + y, w * 2, 1); } for (const [x, y] of [[-8, -9], [5, -11], [-2, -14], [9, -6]]) cardDisc(g, '#e8708a', X + x, Y + y, 1); const look = Math.sin(t / 46) * 2, wink = t % 170 < 7; for (const s of [-1, 1]) { cardDisc(g, '#1a0614', X + s * 7, Y + 4, 5); if (!wink) { cardDisc(g, '#ffe14d', X + s * 7, Y + 4, 4); cardBox(g, '#1a0614', X + s * 7 + look - 1, Y + 1, 2, 7); } } cardBox(g, '#3a0c2c', X - 11, Y - 2, 8, 2); cardBox(g, '#3a0c2c', X + 3, Y - 2, 8, 2);
+    for (let i = 0; i < 16; i++) { const y = 44 - (hash01(i, 8) * 50 + t * 0.35) % 50; cardBox(g, 'rgba(210,250,255,0.7)', 46 + hash01(i, 9) * 110 + Math.sin(t / 14 + i) * 2, y, i % 3 ? 1 : 2, i % 3 ? 1 : 2); }
+  } },
+  cCastle: { art(g, t) {                                     // castillo en una isla que flota
+    cardSky(g, ['#3a5ac8', '#6a8ae0', '#a8b8f0', '#f0c8e0', '#ffd8c0']); cardDisc(g, '#fff6d8', 62, 12, 7); const cl = (x, y, w, a) => { g.globalAlpha = a; cardBox(g, '#ffffff', x, y, w, 4); cardBox(g, '#ffffff', x + w * 0.2, y - 3, w * 0.5, 4); cardBox(g, '#ffffff', x + w * 0.4, y - 5, w * 0.25, 3); g.globalAlpha = 1; }; for (let i = 0; i < 4; i++) cl(((i * 52 - t * 0.12) % 208 + 208) % 208 - 36, 14 + i * 6 % 17, 26, 0.7);
+    const X = 114, Y = 23 + Math.sin(t / 34) * 2; for (let y = 0; y < 17; y++) { const w = 27 * (1 - (y / 17) ** 0.8) + hash01(y, 3) * 4; cardBox(g, y < 2 ? '#8a6a4a' : y % 4 === 1 ? '#5a4438' : '#6f5644', X - w, Y + 4 + y, w * 2, 1); } cardBox(g, '#58b04a', X - 29, Y + 1, 58, 4); cardBox(g, '#8ad85a', X - 28, Y, 56, 2); for (let k = 0; k < 13; k++) cardBox(g, '#2f7a3a', X - 27 + k * 4.4, Y + 4, 2, 2 + k % 3);
+    const tw = (x, w, h, roof) => { cardBox(g, '#4a4468', X + x - 1, Y - h - 1, w + 2, h + 2); cardBox(g, '#e8e4f4', X + x, Y - h, w, h); cardBox(g, '#b8b0d4', X + x + w * 0.65, Y - h, w * 0.35, h); for (let k = 0; k < w + 2; k++) { const e = (w + 2) / 2 - Math.abs(k - (w + 1) / 2); cardBox(g, roof, X + x - 1 + k, Y - h - e * 1.7, 1, e * 1.7); } cardBox(g, (t >> 5) % 3 ? '#ffd23c' : '#fff6c0', X + x + w / 2 - 1, Y - h + 3, 2, 3); const f = Math.sin(t / 7 + x); cardBox(g, '#4a4468', X + x + w / 2, Y - h - w * 1.05 - 5, 1, 5); cardBox(g, '#ff4f6b', X + x + w / 2 + 1, Y - h - w * 1.05 - 5 + f * 0.5, 4, 2); }; tw(-21, 7, 9, '#c8405a'); tw(14, 7, 10, '#c8405a'); tw(-10, 8, 14, '#5a5ad0'); tw(3, 8, 12, '#5a5ad0'); cardBox(g, '#d8d2ea', X - 15, Y - 7, 30, 7); for (let k = 0; k < 8; k++) cardBox(g, '#e8e4f4', X - 15 + k * 4, Y - 9, 2, 2); cardBox(g, '#5a3a2a', X - 2, Y - 5, 5, 5);
+    for (let k = 0; k < 18; k++) { const q = (t * 0.03 + k / 18) % 1; g.globalAlpha = 1 - q; cardBox(g, k % 2 ? '#d8f4ff' : '#9fdcff', X + 21 + k % 3, Y + 3 + q * 24, 1, 3); } g.globalAlpha = 1; for (let i = 0; i < 3; i++) { const x = ((t * (0.3 + i * 0.07) + i * 60) % 190) - 12, y = 6 + i * 11 + Math.sin(t / 13 + i) * 2; cardStamp(g, (t >> 3) + i & 1 ? ['#...#', '.#.#.', '..#..'] : ['.....', '##.##', '..#..'], x, y, '#4a4468', 1); }
   } }
 };
 const cardCanvas = new Map();
@@ -26890,7 +27065,7 @@ function plazaItems() {
     const y = pn.role === 'host' ? 102 : 74, ar = (id, x, dy, d1, d2) => item(id, x, y + dy, 30, 32, d1 + d2 < 0 ? '←' : '→', () => plazaDress(d1, d2), { arrow: true, d: d1 + d2 });
     list.push(ar('c-', 18, 8, -1, 0), ar('c+', 176, 8, 1, 0), ar('s-', 18, 46, 0, -1), ar('s+', 176, 46, 0, 1), item('shut', 66, y + 86, 92, 22, T('¡LISTO!'), () => { plaza.ward = false; playSound('uiOk'); }, { size: 's', primary: true }));
   }
-  return list;
+  return [...list, ...fairItems()];
 }
 function plazaDress(dChar, dSkin) {
   const i = myWardrobe();
@@ -26899,6 +27074,176 @@ function plazaDress(dChar, dSkin) {
   playSound('uiMove');
   const w = plaza.walk[i], q = plazaAt(w.x, w.d);
   puff(q.x, q.y - 40 * q.k, 14, [SEAT_COLOR[i], '#ffffff', '#ffd34a'], 2.6, 0.04, 4);
+}
+
+/* ---------- La feria de la plaza ----------
+   Cosas para distraerse mientras se espera; no paran a nadie ni cambian los minijuegos:
+     ruleta .... con monedas del juego. Los premios enormes del disco son de adorno: lo máximo que toca es x1,25 (odds).
+     martillo .. dar en el centro de la barra; guarda el récord de la sala.
+     balón ..... se empuja andando; lo mueve quien dirige y los demás lo siguen. Con portería.
+     cama ...... elástica: el salto es mucho más alto y rebota.
+   Lo que hace cada uno va en walk[i].fair = [qué, número, resultado, apuesta]; al cambiar el número, los demás móviles
+   ponen la misma animación. Las monedas perdidas van en el contador rul: así c solo sube y se junta bien. */
+const FAIR = {
+  wheel: { x: 398, d: 184, w: 34, z: 13 }, hammer: { x: 822, d: 184, w: 22, z: 12 }, tramp: { x: 232, d: 112, w: 42, z: 24 }, goal: { x: 46, d: 132, z: 30, h: 52 },
+  bets: [4, 20, 40, 100], spin: 230, hit: 120, show: 130, ball: { x: 700, d: 40 },
+  slices: [100, 0, 1.25, 50, 0.5, 1, 10, 1.25, 0.5, 25, 1, 1.25],      // se gira hacia atrás: justo antes de una grande siempre cae una pequeña
+  odds: [[0, 15], [0.5, 25], [1, 30], [1.25, 30]]
+};
+const FAIR_COLOR = { 100: '#ffc93c', 50: '#e0458f', 25: '#7a4fe0', 10: '#1f9ad8', 1.25: '#2f9a4a', 1: '#3a5ac8', 0.5: '#c8641a', 0: '#33384e' };
+const fair = { bet: 1, base: null, best: 0, bestWho: '', log: [], ball: { x: FAIR.ball.x, d: FAIR.ball.d, h: 0, vx: 0, vd: 0, vh: 0, tx: FAIR.ball.x, td: FAIR.ball.d, spin: 0, goals: 0, cheer: 0 }, solid: null, pressed: false };
+const fairSolid = () => fair.solid || (fair.solid = [...PLAZA.solid, FAIR.wheel, FAIR.hammer]);
+const onTramp = w => ((w.x - FAIR.tramp.x) / FAIR.tramp.w) ** 2 + ((w.d - FAIR.tramp.d) / FAIR.tramp.z) ** 2 < 1;
+const hopPower = w => onTramp(w) ? 9.4 : PLAZA.jump;
+const fairNear = i => { const w = plaza.walk[i]; if (!w) return ''; for (const k of ['wheel', 'hammer']) if (Math.hypot(w.x - FAIR[k].x, (w.d - FAIR[k].d) * 1.5) < 92) return k; return ''; };
+const fairBusy = i => { const a = plaza.walk[i].play; return !!a && a.t < (a.k === 1 ? FAIR.spin : FAIR.hit) + 30; };
+const multText = m => 'X' + String(m).replace('.', language === 'en' ? '.' : ',');
+const fairMeter = () => Math.sin(plaza.t * 0.105);          // de -1 a 1
+function playFair(i, k, val, bet) {                          // lo mío: se apunta y empieza
+  const w = plaza.walk[i], n = (w.fair ? w.fair[1] : 0) % 255 + 1;
+  w.fair = [k, n, val, bet]; startFair(i);
+}
+function startFair(i) { const w = plaza.walk[i], [k, , val, bet] = w.fair; w.play = { k, val, bet, t: 0, from: hash01(w.fair[1], i) }; w.dance = 0; if (mg.view === 'plaza') playSound(k === 1 ? 'uiStart' : 'swingHeavy', { vol: 0.7 }); }
+function hearFair(i, v) {
+  if (!Array.isArray(v) || v.length !== 4 || !v.every(Number.isInteger)) return;
+  const [k, n, val, bet] = v, w = plaza.walk[i];
+  if (!(k === 1 && validIndex(val, FAIR.slices.length) && FAIR.slices[val] <= 1.25 && FAIR.bets.includes(bet) || k === 2 && val >= 0 && val <= 100)) return;
+  const fresh = !w.heardFair; w.heardFair = true;
+  if (w.fair && w.fair[1] === n && w.fair[0] === k) return;
+  w.fair = [k, n & 255, val, bet]; if (!fresh && n) startFair(i);
+}
+function spinFair(i) {
+  const bet = FAIR.bets[fair.bet];
+  if (fairBusy(i)) return;
+  if (coins() < bet) { playSound('deny'); return; }
+  let r = Math.random() * 100, mult = 0; for (const [m, p] of FAIR.odds) { mult = m; if ((r -= p) < 0) break; }
+  const at = FAIR.slices.map((m, k) => k).filter(k => FAIR.slices[k] === mult), net = Math.round(bet * mult) - bet, mine = myCounts();
+  fair.base = coins(); if (net > 0) mine.c = (mine.c || 0) + net; else mine.rul = (mine.rul || 0) - net;      // se cobra ya; el resto es espectáculo
+  saveProfile(); playFair(i, 1, at[Math.floor(Math.random() * at.length)], bet);
+}
+function hitFair(i) { if (!fairBusy(i)) playFair(i, 2, Math.round(100 * (1 - Math.abs(fairMeter())) ** 0.8), 0); }
+const fairMe = () => { const i = myWardrobe(); return i !== undefined && !plaza.ward && mg.seats[i] ? i : -1; };
+const FAIR_BOX = { x: 468, y: 54, w: 160, h: 198 };
+const fairPanel = () => { const i = fairMe(); return i >= 0 && mg.view === 'plaza' ? fairNear(i) : ''; };
+function fairItems() {
+  const i = fairMe(), k = fairPanel(), B = FAIR_BOX, item = (id, x, y, w, h, label, click, extra = {}) => ({ id, x, y, w, h, label, click, ...extra });
+  if (!k) return [];
+  if (k === 'hammer') return [item('fhit', B.x + 12, B.y + 160, B.w - 24, 30, T('¡GOLPEAR!'), () => hitFair(i), { primary: !fairBusy(i) })];
+  const step = d => () => { fair.bet = clamp(fair.bet + d, 0, FAIR.bets.length - 1); playSound('uiMove'); }, bet = FAIR.bets[fair.bet];
+  return [item('fb-', B.x + 8, B.y + 133, 28, 24, '←', step(-1), { arrow: true, d: -1 }), item('fb+', B.x + B.w - 36, B.y + 133, 28, 24, '→', step(1), { arrow: true, d: 1 }), item('fspin', B.x + 12, B.y + 163, B.w - 24, 28, T('GIRAR'), () => spinFair(i), { primary: !fairBusy(i) && coins() >= bet })];
+}
+function fairAct() {                                         // tecla o botón del mando
+  const i = fairMe(), k = fairPanel(), pad = pads.list.some(p => { const s = pads.state.get(p.index); return s && s.down.has('triangle'); }), hit = anyPressed('KeyH') || pad && !fair.pressed; fair.pressed = pad;
+  if (hit && k) (k === 'wheel' ? spinFair : hitFair)(i);
+  if (k === 'wheel' && anyPressed('KeyR')) { fair.bet = (fair.bet + 1) % FAIR.bets.length; playSound('uiMove'); }
+}
+const fairTurn = a => { const u = clamp(a.t / FAIR.spin, 0, 1), end = TAU * 7 - (a.val + 0.18 + a.from * 0.6) / FAIR.slices.length * TAU; return end - (1 - u) ** 3 * TAU * 6.2; };      // cuánto ha girado el disco
+function stepFair(live) {
+  mg.seats.forEach((s, i) => {
+    const w = plaza.walk[i], a = w.play; if (!a) return;
+    if (!seatOn(i)) { w.play = null; return; }
+    const was = a.k === 1 ? Math.floor(fairTurn(a) / TAU * 12) : 0; a.t++;
+    if (a.k === 1) {
+      if (live && a.t <= FAIR.spin && Math.floor(fairTurn(a) / TAU * 12) !== was) playSound('uiMove', { vol: 0.5, rate: 1.3 });
+      if (a.t === FAIR.spin) { const m = FAIR.slices[a.val]; fair.log.unshift({ who: i, m }); fair.log.length = Math.min(5, fair.log.length); if (live) { const q = plazaAt(FAIR.wheel.x, FAIR.wheel.d); if (m > 1) { playSound('cash'); puff(q.x, q.y - 70 * q.k, 22, ['#ffd34a', '#ffffff', SEAT_COLOR[i]], 3, 0.06, 4); } else playSound(m === 1 ? 'uiPick' : 'deny'); } }
+    } else {
+      if (live && a.t === 26) { const q = plazaAt(FAIR.hammer.x, FAIR.hammer.d); playSound('heavy'); puff(q.x, q.y, 12, ['#ffd34a', '#ffffff'], 2.4, 0.06, 4); }
+      if (a.t === FAIR.hit) { if (a.val > fair.best) { fair.best = a.val; fair.bestWho = seatNames()[i]; } if (live) { const q = plazaAt(FAIR.hammer.x, FAIR.hammer.d); if (a.val >= 95) { playSound('bell'); playSound('crowd'); puff(q.x, q.y - 150 * q.k, 30, ['#ffd34a', '#ffffff', '#ff4f6b'], 3.6, 0.06, 4); } else playSound(a.val > 60 ? 'uiPick' : 'fall', { vol: 0.7 }); } }
+    }
+    if (a.t > (a.k === 1 ? FAIR.spin : FAIR.hit) + FAIR.show) { w.play = null; if (i === fairMe()) fair.base = null; }
+  });
+  stepBall(live);
+}
+function stepBall(live) {
+  const b = fair.ball, was = { x: b.x, d: b.d }; if (b.cheer > 0) b.cheer--;
+  if (isGuest()) { const far = Math.hypot(b.tx - b.x, b.td - b.d); if (far > 200) { b.x = b.tx; b.d = b.td; } else { b.x = lerp(b.x, b.tx, 0.25); b.d = lerp(b.d, b.td, 0.25); } b.h = lerp(b.h, b.th || 0, 0.3); b.spin += (b.x - was.x) / 9; return; }
+  mg.seats.forEach((s, i) => {
+    if (!seatOn(i)) return; const w = plaza.walk[i], dx = b.x - w.x, dd = (b.d - w.d) * 1.35, long = Math.hypot(dx, dd);
+    const mx = w.x - (w.bx === undefined ? w.x : w.bx), md = w.d - (w.bd === undefined ? w.d : w.bd); w.bx = w.x; w.bd = w.d;
+    if (long > 21 || w.h > 26 || b.h > 34 || b.kick > plaza.t) return;
+    const go = Math.hypot(mx, md), k = 1 / Math.max(long, 1), hard = 2 + Math.min(4, go) * 1.25; b.vx = dx * k * hard + mx * 0.6; b.vd = dd * k * hard * 0.6 + md * 0.5; if (go > 1.6) b.vh = 2 + go * 0.5; b.kick = plaza.t + 9;
+    if (live) playSound('ball', { vol: 0.6 });
+  });
+  b.x += b.vx; b.d += b.vd; b.h += b.vh; b.vh -= 0.32; if (b.h <= 0) { b.h = 0; b.vh = b.vh < -1.2 ? -b.vh * 0.55 : 0; } const rub = b.h ? 0.995 : 0.965; b.vx *= rub; b.vd *= rub;
+  const G = FAIR.goal; if (!b.cheer && b.x < G.x + 4 && b.vx < 0 && Math.abs(b.d - G.d) < G.z && b.h < G.h) { b.goals = (b.goals + 1) % 1000; ballGoal(live); return; }
+  if (b.cheer === 1) Object.assign(b, { x: FAIR.ball.x - 260, d: FAIR.ball.d, h: 120, vx: 0, vd: 0, vh: 0 });
+  if (b.x < PLAZA.lo + 6 || b.x > PLAZA.wide - PLAZA.lo - 6) { b.x = clamp(b.x, PLAZA.lo + 6, PLAZA.wide - PLAZA.lo - 6); b.vx *= -0.7; } if (b.d < PLAZA.front + 2 || b.d > PLAZA.deep - 4) { b.d = clamp(b.d, PLAZA.front + 2, PLAZA.deep - 4); b.vd *= -0.7; }
+  if (b.h < 30) for (const s of fairSolid()) { const A = (b.x - s.x) / (s.w + 5), B = (b.d - s.d) / (s.z + 4), q = Math.hypot(A, B); if (q >= 1) continue; const k = 1 / Math.max(q, 0.01); b.x = s.x + (b.x - s.x) * k; b.d = s.d + (b.d - s.d) * k; const nx = A / Math.max(q, 0.01), nd = B / Math.max(q, 0.01), dot = b.vx * nx + b.vd * nd; if (dot < 0) { b.vx -= 1.7 * dot * nx; b.vd -= 1.7 * dot * nd; } }
+  if (onTramp(b) && !b.h && Math.hypot(b.vx, b.vd) > 0.2) b.vh = 5.5;
+  b.spin += (b.x - was.x) / 9;
+}
+function ballGoal(live = mg.view === 'plaza') { const b = fair.ball, q = plazaAt(FAIR.goal.x, FAIR.goal.d); b.cheer = 90; b.vx = b.vd = 0; if (live) { playSound('crowd'); playSound('ultReady'); puff(q.x + 10, q.y - 30, 34, SEAT_COLOR.concat('#ffffff'), 4, 0.06, 4); } }
+const tellFair = () => mg.seats.map((s, i) => seatOn(i) && plaza.walk[i].fair || 0), tellBall = () => { const b = fair.ball; return [Math.round(b.x), Math.round(b.d), Math.round(b.h), b.goals]; };
+function hearBall(v) {
+  if (!Array.isArray(v) || v.length !== 4 || !v.every(Number.isInteger)) return; const b = fair.ball;
+  b.tx = clamp(v[0], 0, PLAZA.wide); b.td = clamp(v[1], 0, PLAZA.deep); b.th = clamp(v[2], 0, 300); if (b.heard && v[3] !== b.goals) ballGoal(); b.goals = clamp(v[3], 0, 999); b.heard = true;
+}
+
+/* ---------- Dibujo ---------- */
+const wheelDisc = () => uiArt('fairdisc' + language, 256, 256, t => {
+  const N = FAIR.slices.length; t.translate(128, 128); cardDisc(t, UI.ink, 0, 0, 126); cardDisc(t, '#ffd957', 0, 0, 123); cardDisc(t, '#8a4a10', 0, 0, 115);
+  FAIR.slices.forEach((m, i) => { const a = i / N * TAU - Math.PI / 2, b = a + TAU / N, big = m > 2; t.fillStyle = FAIR_COLOR[m]; t.beginPath(); t.moveTo(0, 0); t.arc(0, 0, 112, a, b); t.fill(); t.fillStyle = 'rgba(255,255,255,0.16)'; t.beginPath(); t.moveTo(0, 0); t.arc(0, 0, 112, a, a + TAU / N * 0.3); t.fill(); t.strokeStyle = '#1a1022'; t.lineWidth = 2.5; t.beginPath(); t.moveTo(0, 0); t.lineTo(Math.cos(a) * 112, Math.sin(a) * 112); t.stroke();
+    t.save(); t.rotate((a + b) / 2 + Math.PI / 2); t.translate(0, -100); t.scale(big ? 1.9 : 1.55, big ? 1.9 : 1.55); type(t, multText(m), 0, 0, { size: 's', align: 'center', color: big && m === 100 ? '#5c1f05' : '#ffffff', outline: big && m === 100 ? '#fff3b4' : UI.ink, max: 32 }); t.restore(); });
+  for (let i = 0; i < N * 2; i++) { const a = i / (N * 2) * TAU; cardDisc(t, i % 2 ? '#ffffff' : '#ff4f5f', Math.cos(a) * 118.5, Math.sin(a) * 118.5, 3); } cardDisc(t, UI.ink, 0, 0, 25); cardDisc(t, '#ffc93c', 0, 0, 22); cardDisc(t, '#e39a24', 0, 0, 15); cardDisc(t, '#fff3b4', -4, -4, 5);
+});
+const spinner = () => { let best = -1; mg.seats.forEach((s, i) => { const a = plaza.walk[i].play; if (seatOn(i) && a && a.k === 1 && (best < 0 || a.t < plaza.walk[best].play.t)) best = i; }); return best; };      // si coinciden dos, el último
+const striker = () => { let best = -1; mg.seats.forEach((s, i) => { const a = plaza.walk[i].play; if (seatOn(i) && a && a.k === 2 && (best < 0 || a.t < plaza.walk[best].play.t)) best = i; }); return best; };
+function drawDisc(c, x, y, r, a) {                           // disco con su flecha
+  c.save(); c.translate(x, y); c.rotate(a ? fairTurn(a) : REDUCED_MOTION ? 0 : plaza.t / 400); c.imageSmoothingEnabled = true; c.drawImage(wheelDisc(), -r, -r, r * 2, r * 2); c.restore();
+  const kick = a && a.t < FAIR.spin ? Math.sin(fairTurn(a) * 12) * 0.12 * r / 40 : 0; c.save(); c.translate(x, y - r * 1.04); c.rotate(kick); tri(c, [[-r * 0.13, -r * 0.1], [r * 0.13, -r * 0.1], [0, r * 0.17]], UI.ink); tri(c, [[-r * 0.09, -r * 0.08], [r * 0.09, -r * 0.08], [0, r * 0.12]], '#ff3b46'); c.restore();
+}
+function drawWheelStall(c) {
+  const i = spinner(), a = i >= 0 ? plaza.walk[i].play : null; oval(c, 0, 1, 44, 12, 'rgba(20,10,30,0.4)');
+  for (const s of [-1, 1]) { capsule(c, s * 30, 0, s * 12, -66, 4, UI.ink); capsule(c, s * 30, 0, s * 12, -66, 2.8, '#a3202f'); } bx(c, -36, -9, 72, 9, UI.ink); bx(c, -35, -8, 70, 7, '#ffd957'); bx(c, -35, -3, 70, 2, '#d18c1b'); drawDisc(c, 0, -68, 41, a);
+  bx(c, -55, -138, 110, 22, UI.ink); bx(c, -54, -137, 108, 20, '#a3202f'); bx(c, -54, -137, 108, 2, '#ff7d74'); type(c, T('LA RULETA'), 0, -130.5, { align: 'center', color: '#ffe9a8', max: 100 }); for (let k = 0; k < 14; k++) cardDisc(c, (k + (plaza.t >> 3)) % 2 ? '#fff6c0' : '#ff9a3c', -52 + k * 8, -116, 1.5);
+}
+function drawStriker(c) {
+  const i = striker(), a = i >= 0 ? plaza.walk[i].play : null, H = 128; oval(c, 0, 1, 30, 9, 'rgba(20,10,30,0.4)'); bx(c, -11, -H - 8, 22, H + 8, UI.ink); bx(c, -9.5, -H - 6, 19, H + 5, '#2f5cc8'); bx(c, -9.5, -H - 6, 5, H + 5, '#5f8bff'); bx(c, -2.5, -H, 5, H - 8, '#101a3a');
+  for (let k = 0; k < 10; k++) { const lit = a && a.t > 26 && a.val >= k * 10 && (a.t - 26) / 60 > k / 10; bx(c, -8.5, -14 - k * 11.6, 5, 4, lit ? ['#6fdc8c', '#ffd957', '#ff5a5a'][Math.min(2, k >> 2)] : '#16244e'); bx(c, 4, -14 - k * 11.6, 5, 4, lit ? ['#6fdc8c', '#ffd957', '#ff5a5a'][Math.min(2, k >> 2)] : '#16244e'); }
+  const ring = a && a.val >= 95 && a.t > 84, u = a ? clamp((a.t - 26) / 58, 0, 1) : 0, up = a ? a.t < 26 ? 0 : a.t < 84 ? easeOut(u) * a.val / 100 : Math.max(0, a.val / 100 - ((a.t - 84) / 34) ** 2) : 0; bx(c, -6, -13 - up * (H - 18), 12, 7, UI.ink); bx(c, -5, -12 - up * (H - 18), 10, 5, '#ff4f5f');
+  c.save(); c.translate(ring && !REDUCED_MOTION ? Math.sin(a.t * 1.4) * 2 : 0, -H - 14); cardDisc(c, UI.ink, 0, 0, 12); cardDisc(c, ring && a.t % 6 < 3 ? '#ffffff' : '#ffc93c', 0, 0, 10); cardDisc(c, '#fff3b4', -3, -3, 3); c.restore();
+  bx(c, -21, -9, 42, 10, UI.ink); bx(c, -20, -8, 40, 8, '#a3202f'); oval(c, 0, -9, 13, 4, UI.ink); oval(c, 0, -10, 11.5, 3, '#ffd957'); const swing = a && a.t < 34 ? a.t < 18 ? -1.5 * easeOut(a.t / 18) : -1.5 + 1.5 * ((Math.min(a.t, 26) - 18) / 8) ** 2 : 0.3; c.save(); c.translate(29, -4); c.rotate(swing - 0.35); capsule(c, 0, 0, -3, -34, 2.6, UI.ink); capsule(c, 0, 0, -3, -34, 1.6, '#c98a4a'); bx(c, -12, -43, 18, 13, UI.ink); bx(c, -11, -42, 16, 11, '#d84a3a'); bx(c, -11, -42, 16, 3, '#ff8a7a'); c.restore();
+}
+function drawTramp(c) {
+  const near = plaza.walk.some((w, i) => seatOn(i) && onTramp(w) && w.h < 4), y = -13; oval(c, 3, 2, 47, 17, 'rgba(20,10,30,0.4)'); for (const [x, z] of [[-40, 4], [40, 4], [-22, 14], [22, 14]]) { bx(c, x - 2, y + z - 4, 4, 14, UI.ink); bx(c, x - 1, y + z - 4, 2, 13, '#8f9ab8'); } oval(c, 0, y + 1.5, 47, 17.5, UI.ink); oval(c, 0, y, 46, 16.5, '#2f7ae8'); oval(c, 0, y - 1.5, 45, 15, '#5fa8ff'); oval(c, 0, y, 38, 12, UI.ink); oval(c, 0, y + (near ? 2 : 0.5), 37, 11, '#262c44'); for (let k = -3; k < 4; k++) bx(c, k * 9, y - 8 + Math.abs(k), 1, 17 - Math.abs(k) * 2, 'rgba(255,255,255,0.09)');
+}
+const GOAL_SIDE = [-1, 1];
+function drawGoal(c) {                                       // portería mirando a la derecha, en perspectiva
+  const G = FAIR.goal, P = (x, d, h) => { const q = plazaAt(x, d); return [q.x, q.y - h * q.k, q.k]; }, a0 = P(G.x, G.d - G.z, 0), a1 = P(G.x, G.d - G.z, G.h), b0 = P(G.x, G.d + G.z, 0), b1 = P(G.x, G.d + G.z, G.h), c0 = P(G.x - 28, G.d - G.z, 0), d0 = P(G.x - 28, G.d + G.z, 0); if (a0[0] < -60) return;
+  c.strokeStyle = 'rgba(255,255,255,0.55)'; c.lineWidth = 0.8; c.beginPath(); const mix = (p, q, u) => [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u]; for (let k = 0; k <= 8; k++) { const u = k / 8; for (const [p, q, r, s] of [[a1, b1, c0, d0]]) { const m = mix(p, q, u), n = mix(r, s, u); c.moveTo(m[0], m[1]); c.lineTo(n[0], n[1]); } const m = mix(a1, c0, u), n = mix(b1, d0, u); c.moveTo(m[0], m[1]); c.lineTo(n[0], n[1]); for (const [t, l, g] of [[a1, a0, c0], [b1, b0, d0]]) { const e = mix(t, g, u), f = mix(l, g, u); c.moveTo(e[0], e[1]); c.lineTo(f[0], f[1]); } } c.stroke();
+  for (const [w, col] of [[2.6, UI.ink], [1.6, '#ffffff']]) { capsule(c, b0[0], b0[1], b1[0], b1[1], w * b0[2], col); capsule(c, a1[0], a1[1], b1[0], b1[1], w * a0[2], col); capsule(c, a0[0], a0[1], a1[0], a1[1], w * a0[2], col); }
+}
+function drawBall(c) {
+  const b = fair.ball, q = plazaAt(b.x, b.d), r = 9 * q.k, y = q.y - (b.h + 8) * q.k; groundShadow(c, q.x, q.y + 1, r * (1.1 - Math.min(0.5, b.h / 200)), 0.42); c.save(); c.translate(half(q.x), half(y)); c.rotate(b.spin); cardDisc(c, UI.ink, 0, 0, Math.round(r + 1)); cardDisc(c, '#ffffff', 0, 0, Math.round(r)); c.fillStyle = '#22344e'; for (let k = 0; k < 5; k++) { const a = k / 5 * TAU; c.fillRect(Math.cos(a) * r * 0.66 - 1.3, Math.sin(a) * r * 0.66 - 1.3, 2.6, 2.6); } c.fillRect(-1.8, -1.8, 3.6, 3.6); c.restore();
+}
+function fairThings(put, list) {
+  put(FAIR.wheel.x, FAIR.wheel.d, 1, drawWheelStall); put(FAIR.hammer.x, FAIR.hammer.d, 1, drawStriker);
+  list.push({ d: FAIR.tramp.d + FAIR.tramp.z, draw: c => { const q = plazaAt(FAIR.tramp.x, FAIR.tramp.d); if (q.x > -80 && q.x < 720) { c.save(); c.translate(half(q.x), half(q.y)); c.scale(q.k, q.k); drawTramp(c); c.restore(); } } }, { d: FAIR.goal.d + FAIR.goal.z, draw: drawGoal }, { d: fair.ball.d, draw: drawBall });
+}
+function drawFairNews(c) {                                   // lo que saca cada uno, sobre su cabeza: lo ven todos
+  mg.seats.forEach((s, i) => {
+    const w = plaza.walk[i], a = w.play; if (!seatOn(i) || !a) return; const q = plazaAt(w.x, w.d), y = q.y - w.h * q.k - 92 * q.k * PLAZA.size - 32, end = a.k === 1 ? FAIR.spin : FAIR.hit, x = clamp(q.x, 40, 600);
+    if (a.t < end) { if (a.k === 1) { const W = typeWidth(String(a.bet), 'm') + 18; bx(c, half(x - W / 2) - 4, half(y) - 3, W + 8, 17, UI.ink); type(c, a.bet, x - W / 2, y, { size: 'm', color: UI.gold }); coin(c, x + W / 2 - 14, y - 2, 14); } return; }
+    const u = a.t - end, pop = REDUCED_MOTION ? 1 : 1 + Math.max(0, 1 - u / 12) * 0.8, net = a.k === 1 ? Math.round(a.bet * FAIR.slices[a.val]) - a.bet : 0, text = a.k === 1 ? multText(FAIR.slices[a.val]) + '  ' + (net > 0 ? '+' : '') + net : a.val + (a.val >= 95 ? '  ' + T('¡CAMPANA!') : ''), col = a.k === 1 ? net > 0 ? '#6fdc8c' : net ? '#ff8a80' : '#ffffff' : a.val >= 95 ? UI.gold : '#ffffff';
+    c.save(); c.globalAlpha = clamp((FAIR.show - u) / 20, 0, 1); c.translate(x, y - Math.min(8, u * 0.4)); c.scale(pop, pop); type(c, text, 0, -4, { size: 'l', align: 'center', color: col, outline: UI.ink }); c.restore();
+  });
+  if (fair.ball.cheer > 0) { const u = 90 - fair.ball.cheer, k = REDUCED_MOTION ? 1 : 1 + Math.max(0, 1 - u / 14); c.save(); c.globalAlpha = clamp(fair.ball.cheer / 20, 0, 1); c.translate(320, 120); c.scale(1.7 * k, 1.7 * k); type(c, T('¡GOOOL!') + '  ' + fair.ball.goals, 0, 0, { size: 'l', align: 'center', color: UI.gold, outline: UI.ink }); c.restore(); }
+}
+function drawFairPanel(c) {
+  const k = fairPanel(), B = FAIR_BOX, i = fairMe(); if (!k) return; const mid = B.x + B.w / 2;
+  frame2(c, B.x, B.y, B.w, B.h, k === 'wheel' ? '#ffd957' : '#5f8bff', 2); bx(c, B.x, B.y, B.w, B.h, 'rgba(14,18,38,0.95)');
+  if (k === 'wheel') {
+    const n = spinner(), a = n >= 0 ? plaza.walk[n].play : null, mine = plaza.walk[i].play, hide = mine && mine.k === 1 && mine.t < FAIR.spin && fair.base !== null, bet = FAIR.bets[fair.bet]; type(c, T('LA RULETA'), mid, B.y + 6, { align: 'center', color: UI.gold, max: 150 }); drawDisc(c, mid - 14, B.y + 63, 40, a);
+    if (n >= 0) type(c, seatNames()[n], mid - 14, B.y + 108, { align: 'center', color: SEAT_COLOR[n], outline: UI.ink, max: 100 });
+    fair.log.forEach((r, j) => { const y = B.y + 26 + j * 17; bx(c, B.x + B.w - 35, y, 31, 14, SEAT_COLOR[r.who]); bx(c, B.x + B.w - 34, y + 1, 29, 12, '#141a30'); type(c, multText(r.m), B.x + B.w - 19.5, y + 3.5, { align: 'center', max: 27, color: r.m > 1 ? '#6fdc8c' : r.m === 1 ? '#ffffff' : '#ff8a80' }); });
+    const W = typeWidth(String(bet), 'm') + 18; type(c, bet, mid - W / 2, B.y + 140, { size: 'm', color: coins() >= bet ? UI.gold : '#ff8a80' }); coin(c, mid + W / 2 - 14, B.y + 138, 14); drawWallet(c, pn.role ? B.x - 6 : 628, pn.role ? B.y : 28, hide ? fair.base - mine.bet : coins());
+  } else {
+    const a = plaza.walk[i].play, busy = a && a.k === 2 && a.t < FAIR.hit + 30, v = fairMeter(), X = B.x + 14, W = B.w - 28; type(c, T('EL MARTILLO'), mid, B.y + 8, { size: 'm', align: 'center', color: UI.gold, max: 148 }); type2(c, T('PÁRALO EN EL CENTRO'), mid, B.y + 28, 148, UI.cream);
+    bx(c, X - 1, B.y + 63, W + 2, 24, UI.ink); ['#b3202f', '#e0702a', '#ffd23c', '#4fc86a', '#ffd23c', '#e0702a', '#b3202f'].forEach((col, j) => { const at = [0, 0.18, 0.33, 0.45, 0.55, 0.67, 0.82, 1]; bx(c, X + W * at[j], B.y + 64, W * (at[j + 1] - at[j]), 22, col); }); if (!busy) { const x = X + W * (v + 1) / 2; bx(c, x - 3, B.y + 59, 6, 32, UI.ink); bx(c, x - 2, B.y + 60, 4, 30, '#ffffff'); }
+    else if (a.t > 26) type(c, Math.round(a.val * clamp((a.t - 26) / 58, 0, 1)), mid, B.y + 68, { size: 'l', align: 'center', color: '#ffffff', outline: UI.ink });
+    type(c, T('RÉCORD DE LA SALA'), mid, B.y + 104, { align: 'center', color: UI.mute, max: 148 }); type(c, fair.best ? fair.best + '  ' + fair.bestWho : '-', mid, B.y + 120, { size: 'm', align: 'center', color: UI.gold, max: 148 });
+  }
+  if (!touchUi.active) type(c, k === 'wheel' ? T('H GIRAR  ·  R APUESTA') : T('H GOLPEAR'), mid, B.y + B.h + 8, { align: 'center', color: UI.cream, outline: UI.ink, max: 156 });
 }
 
 /* ---------- Moverse ---------- */
@@ -26925,7 +27270,7 @@ function plazaBot(w, i) {                                   // la CPU pasea, se 
   if (--w.wait > 0) return o;
   const r = Math.random();
   w.wait = randInt(70, 260);
-  if (r < 0.62) { const near = plaza.walk[Math.max(0, plazaHost())], to = Math.random() < 0.45 && near ? near : { x: rand(120, 980), d: rand(20, 220) }; w.go = { x: clamp(to.x + rand(-90, 90), 60, 1040), d: clamp(to.d + rand(-40, 40), 10, 236), t: 0 }; }
+  if (r < 0.62) { const near = plaza.walk[Math.max(0, plazaHost())], luck = Math.random(), to = luck < 0.35 && near ? near : luck < 0.55 ? fair.ball : luck < 0.63 ? FAIR.tramp : { x: rand(120, 980), d: rand(20, 220) }; w.go = { x: clamp(to.x + rand(-90, 90), 60, 1040), d: clamp(to.d + rand(-40, 40), 10, 236), t: 0 }; }
   else if (r < 0.8) { w.dance = 1 + randInt(0, DANCE_LIST.length - 1); w.danceAt = plaza.t; w.wait = 240; }
   else o.j = r < 0.93;
   return o;
@@ -26940,7 +27285,7 @@ function moveWalker(w, i, o) {
   w.vx = lerp(w.vx, o.x * PLAZA.run, 0.24); w.vd = lerp(w.vd, o.d * PLAZA.side, 0.24);
   const was = { x: w.x, d: w.d };
   w.x = clamp(w.x + w.vx, PLAZA.lo, PLAZA.wide - PLAZA.lo); w.d = clamp(w.d + w.vd, PLAZA.front, PLAZA.deep);
-  for (const s of PLAZA.solid) {
+  for (const s of fairSolid()) {
     const a = (w.x - s.x) / s.w, b = (w.d - s.d) / s.z, q = Math.hypot(a, b);
     if (q >= 1) continue;
     const k = 1 / Math.max(q, 0.01); w.x = s.x + (q < 0.01 ? s.w : (w.x - s.x) * k); w.d = s.d + (w.d - s.d) * k;
@@ -26953,7 +27298,7 @@ function moveWalker(w, i, o) {
   if (w.mv || w.h) w.dance = 0;
   if (o.e && !w.h) { w.dance = w.dance ? 0 : 1 + DANCE_LIST.indexOf(myDance(i)); w.danceAt = plaza.t; w.go = null; if (w.dance) playSound('uiPick'); }
 }
-function hopWalker(w, i) { w.vh = PLAZA.jump; w.jumps = (w.jumps + 1) % 256; const q = plazaAt(w.x, w.d); if (mg.view === 'plaza') playSound('jump', { x: q.x, vol: i === myWardrobe() ? 0.6 : 0.3 }); }
+function hopWalker(w, i) { w.vh = w.tv = hopPower(w); w.jumps = (w.jumps + 1) % 256; const q = plazaAt(w.x, w.d); if (mg.view === 'plaza') playSound('jump', { x: q.x, vol: i === myWardrobe() ? 0.6 : 0.3 }); }
 function followWalker(w) {                                  // alguien de otro móvil: hacia lo último que ha contado
   const far = Math.hypot(w.tx - w.x, w.td - w.d), was = w.x;
   if (far > 220) { w.x = w.tx; w.d = w.td; } else { w.x = lerp(w.x, w.tx, 0.2); w.d = lerp(w.d, w.td, 0.2); }
@@ -26969,10 +27314,12 @@ function stepPlaza(live = true) {                           // live: esta pantal
     if (mine.includes(i)) moveWalker(w, i, live && !net.panel ? plazaInput(i) : { x: 0, d: 0, j: false, e: false });
     else if (bot && !isGuest()) moveWalker(w, i, plazaBot(w, i));
     else followWalker(w);
-    if (w.vh || w.h) { w.h += w.vh; w.vh -= PLAZA.fall; if (w.h <= 0) { w.h = w.vh = 0; if (live) { const q = plazaAt(w.x, w.d); puff(q.x, q.y, 4, '#e8d3a8', 1.4, 0.04, 3); } } }
+    if (w.vh || w.h) { w.h += w.vh; w.vh -= PLAZA.fall; if (w.h <= 0) { const back = -w.vh; w.h = w.vh = 0; if (onTramp(w) && back > 3.4) w.vh = w.tv = back * 0.78; if (live) { const q = plazaAt(w.x, w.d); puff(q.x, q.y, 4, '#e8d3a8', 1.4, 0.04, 3); } } }
+    if (w.play && w.play.t < 40) w.go = null;
     w.act = w.h ? 'jump' : w.mv ? 'walk' : 'idle';
     if (live) poseDoll(i, w.act, w.f, -w.vh);
   });
+  stepFair(live);
   for (const b of plaza.birds) {                            // palomas: si te acercas, echan a volar y vuelven al rato
     if (b.up) { b.up++; b.x += b.vx; if (b.up > b.home) { b.up = 0; b.x = rand(300, 800); b.d = rand(12, 78); } }
     else { const w = plaza.walk.find((w, i) => seatOn(i) && Math.hypot(w.x - b.x, (w.d - b.d) * 1.6) < 46); if (w) { b.up = 1; b.vx = b.x < w.x ? -2.4 : 2.4; b.home = randInt(260, 520); } else if (plaza.t % 37 === 0 && Math.random() < 0.3) b.x += rand(-5, 5); }
@@ -26986,6 +27333,7 @@ function updatePlaza() {
   stepPlaza();
   updatePartyFx();
   if (net.panel || mg.t < 6) return;
+  fairAct();
   if (pointer.clicked && inside(selectBackButton) || anyPressed('Escape', 'Backspace')) { if (plaza.ward) { plaza.ward = false; return; } partyBack(); return; }
   if (!pointer.clicked) return;
   const hit = plazaItems().find(inside);
@@ -26994,7 +27342,7 @@ function updatePlaza() {
   plazaGo(localSeats()[0], pointer.x, pointer.y);
 }
 function plazaGo(i, x, y) {
-  if (y < 196 || plaza.ward && x < 212 && y < 215) return;
+  if (y < 196 || plaza.ward && x < 212 && y < 215 || fairPanel() && x > FAIR_BOX.x - 4 && y < FAIR_BOX.y + FAIR_BOX.h + 4) return;
   const to = plazaFrom(x, y);
   plaza.walk[i].go = { x: clamp(to.x, PLAZA.lo, PLAZA.wide - PLAZA.lo), d: clamp(to.d, PLAZA.front, PLAZA.deep), t: 0 };
   const q = plazaAt(plaza.walk[i].go.x, plaza.walk[i].go.d); mgRing(q.x, q.y, 14, '#ffffff', 14);
@@ -27056,7 +27404,7 @@ function hearWalker(i, v) {
   if (!Array.isArray(v) || v.length !== 6 || !v.every(Number.isInteger)) return;
   const w = plaza.walk[i], fresh = !w.heard;
   w.tx = clamp(v[0], PLAZA.lo, PLAZA.wide - PLAZA.lo); w.td = clamp(v[1], PLAZA.front, PLAZA.deep); w.f = v[2] < 0 ? -1 : 1; w.tm = v[3] ? 1 : 0; w.heard = performance.now();
-  if (fresh) { w.x = w.tx; w.d = w.td; } else if (v[4] !== w.jumps && !w.h) { w.vh = PLAZA.jump; if (mg.view === 'plaza') playSound('jump', { x: plazaAt(w.x, w.d).x, vol: 0.3 }); }
+  if (fresh) { w.x = w.tx; w.d = w.td; } else if (v[4] !== w.jumps && !w.h) { w.vh = w.tv = hopPower(w); if (mg.view === 'plaza') playSound('jump', { x: plazaAt(w.x, w.d).x, vol: 0.3 }); }
   w.jumps = v[4];
   const dance = validIndex(v[5], DANCE_LIST.length + 1) ? v[5] : 0;
   if (dance !== w.dance) { w.dance = dance; w.danceAt = plaza.t; }
@@ -27067,9 +27415,9 @@ function sharePlaza() {                                     // quien dirige: dó
   if (!links.length || now - plaza.sent < (links.every(linkOpen) ? PLAZA.every : PLAZA.mailEvery)) return;
   plaza.sent = now;
   const w = mg.seats.map((s, i) => seatOn(i) ? tellWalker(i) : 0);
-  for (const l of links) linkSend(l, withEcho(l, { k: 'w', w }));
+  for (const l of links) linkSend(l, withEcho(l, { k: 'w', w, fr: tellFair(), bl: tellBall() }));
 }
-function hearPlaza(m) { if (Array.isArray(m.w) && m.w.length === SEATS) m.w.forEach((v, i) => { if (v && i !== pn.seat) hearWalker(i, v); }); }
+function hearPlaza(m) { if (Array.isArray(m.w) && m.w.length === SEATS) m.w.forEach((v, i) => { if (v && i !== pn.seat) hearWalker(i, v); }); if (Array.isArray(m.fr) && m.fr.length === SEATS) m.fr.forEach((v, i) => { if (i !== pn.seat && seatOn(i)) hearFair(i, v || [2, 0, 0, 0]); }); hearBall(m.bl); }
 
 /* ---------- Dibujo ----------
    Dos ambientes, según la hora real: tarde dorada (de 8 a 19) y noche. Fachadas, suelo y objetos vienen ya
@@ -27253,6 +27601,7 @@ function plazaThings() {                                    // todo lo que tapa 
   if (rich) PLAZA.solid.forEach((s, i) => put(s.x, i ? s.d : s.d - 4, 1, c => { plazaBit(c, rich, PLAZA_RICH[i]); if (!i) fountainWater(c, n, night); }));
   else PLAZA.solid.forEach((s, i) => put(s.x, i ? s.d : s.d - 4, 1, PLAZA_ART[i] ? c => PLAZA_ART[i](c, n) : c => c.drawImage(orangeTree(), -60, -140, 120, 150)));
   for (const b of plaza.birds) if (!b.up || b.up < 105) put(b.x, b.d, 1, c => drawPigeon(c, b, n));
+  fairThings(put, list);
   mg.seats.forEach((s, i) => { if (seatOn(i)) list.push({ d: plaza.walk[i].d - 0.5, draw: c => drawWalker(c, i) }); });
   return list.sort((a, b) => b.d - a.d);
 }
@@ -27260,7 +27609,8 @@ function drawWalker(c, i) {
   const w = plaza.walk[i], q = plazaAt(w.x, w.d), k = q.k * PLAZA.size, y = q.y - w.h * q.k, doll = mg.dolls[i], id = w.dance && DANCE_LIST[w.dance - 1];
   groundShadow(c, q.x, q.y + 1, (20 - Math.min(8, w.h * 0.12)) * q.k, 0.42);
   if (localSeats().includes(i)) seatRing(c, i, q.x, q.y, 21 * q.k);
-  const body = g => { if (id && doll) { g.save(); g.translate(half(q.x), half(y)); g.scale(k, k); const ok = drawDance(g, doll, plaza.t - w.danceAt, id); g.restore(); if (ok) return; } drawDoll(g, i, q.x, y, k); };
+  const flip = w.h && w.tv > PLAZA.jump + 0.8 && !REDUCED_MOTION ? clamp((w.tv - w.vh) / (2 * w.tv), 0, 1) * TAU * w.f : 0;
+  const body = g => { if (!flip) { still(g); return; } g.save(); g.translate(q.x, y - 46 * k); g.rotate(flip); g.translate(-q.x, -y + 46 * k); still(g); g.restore(); }, still = g => { if (id && doll) { g.save(); g.translate(half(q.x), half(y)); g.scale(k, k); const ok = drawDance(g, doll, plaza.t - w.danceAt, id); g.restore(); if (ok) return; } drawDoll(g, i, q.x, y, k); };
   if (!plazaParts() || plazaPace.slow > 0) { body(c); return; }
   const was = sceneLive; sceneLive = true;                  // con la luz de donde esté
   litDraw(c, q.x, y, q.x, body, { w: 260, up: 180, down: 30, rim: 0.8, light: plazaLight(w.x, w.d) });
@@ -27282,7 +27632,9 @@ function renderPlaza(c) {
   for (const o of plazaThings()) o.draw(c);
   if (plazaParts() && plazaPace.slow < 2) drawPlazaAir(c);
   drawPlazaNames(c);
+  drawFairNews(c);
   drawPartyFx(c);
+  drawFairPanel(c);
   drawButton(c, selectBackButton, inside(selectBackButton));
   if (plaza.ward && s) {
     const y = pn.role === 'host' ? 102 : 74;
