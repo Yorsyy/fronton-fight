@@ -196,7 +196,7 @@
   10. RENDER ............ todo el dibujo (nunca cambia la lógica)
   10B. INTERFAZ ......... letra, rótulos, paneles y pantallas de menú
   10C. TORNEO ........... plazas, apodos, cuadro animado y sus combates
-  10D. MINIJUEGOS ....... salas de hasta 4 (también en línea) y sus 38 juegos
+  10D. MINIJUEGOS ....... salas de hasta 4 (también en línea) y sus 41 juegos
   10E. PROGRESO ......... monedas, retos, tienda, estilos y auras, cuenta de Google
   10F. BAILES ........... coreografías de la pantalla de victoria
   10G. AMIGOS ........... lista de amigos, invitaciones y entrar en su sala
@@ -226,6 +226,40 @@ let BLOOD_FX = true;
 const LANGUAGES = [{ id: 'es', name: 'ESPAÑOL' }, { id: 'en', name: 'ENGLISH' }, { id: 'hu', name: 'MAGYAR' }];
 const TEXTS = {
   en: {
+    'EL FARO': 'THE LIGHTHOUSE',
+    'QUE NO SE ESTRELLE NI UNO': 'DON\'T LET A SINGLE ONE CRASH',
+    'ENFOCAR': 'FOCUS',
+    'GIRAR Y ENFOCAR LA LUZ': 'TURN AND FOCUS THE LIGHT',
+    'GIRA LA LUZ CON ← → Y ALUMBRA CADA BARCO HASTA QUE VEA EL CAMINO.': 'TURN THE LIGHT WITH ← → AND SHINE IT ON EACH SHIP UNTIL IT SEES THE WAY.',
+    'MANTÉN EL BOTÓN PARA ENFOCAR: EL RAYO ES MÁS FINO Y GIRA LENTO, PERO GUÍA EL DOBLE DE RÁPIDO.': 'HOLD THE BUTTON TO FOCUS: THE BEAM IS THINNER AND TURNS SLOWLY, BUT GUIDES TWICE AS FAST.',
+    'PESQUERO +1, YATE DE LUJO +3. SI UNO CHOCA, -1. ¡Y A LOS PIRATAS NI LOS MIRES!': 'FISHING BOAT +1, LUXURY YACHT +3. IF ONE CRASHES, -1. AND DON\'T EVEN LOOK AT THE PIRATES!',
+    '¡PIRATAS!': 'PIRATES!',
+    'EL RESERVADO': 'THE VIP BOOTH',
+    'TUS FLORES NO SE TOCAN': 'HANDS OFF YOUR FLOWERS',
+    '¡LARGO!': 'SHOO!',
+    'MOVERTE Y ESPANTAR': 'MOVE AND SHOO',
+    'LA LADRONA DE FLORES ENTRA POR LAS CORTINAS. ACÉRCATE CON ← → Y ÉCHALA CON EL BOTÓN.': 'THE FLOWER THIEF COMES IN THROUGH THE CURTAINS. GET CLOSE WITH ← → AND SHOO HER WITH THE BUTTON.',
+    'SI YA LLEVA UNA FLOR, PÍLLALA ANTES DE QUE SALGA Y LA RECUPERAS. A VECES DISIMULA BAILANDO.': 'IF SHE ALREADY HAS A FLOWER, CATCH HER BEFORE SHE LEAVES TO GET IT BACK. SOMETIMES SHE PRETENDS TO DANCE.',
+    'NO ESPANTES AL CAMARERO, QUE TE LLEVAS UN CORTE. GANA QUIEN CONSERVE MÁS FLORES EN 45 SEGUNDOS.': 'DON\'T SHOO THE WAITER OR YOU\'LL BE LEFT STUNNED. WHOEVER KEEPS THE MOST FLOWERS IN 45 SECONDS WINS.',
+    '¡TE HAN PELADO!': 'CLEANED OUT!',
+    '¡RECUPERADA!': 'GOT IT BACK!',
+    '¡FUERA DE AQUÍ!': 'GET OUT!',
+    '¡ERA EL CAMARERO!': 'THAT WAS THE WAITER!',
+    '-1 FLOR': '-1 FLOWER',
+    '1 FLOR': '1 FLOWER',
+    '{0} FLORES': '{0} FLOWERS',
+    'BUSCA A KEVIN': 'FIND KEVIN',
+    'ESTÁ DE FIESTA, PERO ¿DÓNDE?': 'HE\'S PARTYING, BUT WHERE?',
+    '¡ES ÉL!': 'IT\'S HIM!',
+    'BUSCAR ENTRE LA GENTE': 'SEARCH THE CROWD',
+    'MIRA CÓMO VA VESTIDO KEVIN Y ENCUÉNTRALO ENTRE TODA LA GENTE.': 'LOOK AT WHAT KEVIN IS WEARING AND FIND HIM IN THE CROWD.',
+    'TOCA A QUIEN CREAS QUE ES, O MUÉVETE CON ← → Y PULSA EL BOTÓN. SI FALLAS, ESPERAS UN POCO.': 'TAP WHO YOU THINK IT IS, OR MOVE WITH ← → AND PRESS THE BUTTON. IF YOU\'RE WRONG, YOU WAIT A BIT.',
+    'QUIEN LO ENCUENTRE ANTES SE LLEVA MÁS PUNTOS. SON 5 RONDAS Y CADA VEZ HAY MÁS GENTE.': 'WHOEVER FINDS HIM FIRST GETS MORE POINTS. 5 ROUNDS, AND THE CROWD KEEPS GROWING.',
+    '¿DÓNDE ESTÁ KEVIN?': 'WHERE IS KEVIN?',
+    'HOY VA ASÍ': 'TODAY\'S LOOK',
+    '¡AQUÍ ESTABA!': 'HERE HE WAS!',
+    '¡LO TENGO!': 'FOUND HIM!',
+    'JUEGA A 38 MINIJUEGOS DISTINTOS': 'PLAY 38 DIFFERENT MINIGAMES',
     'FOTOS': 'PICTURES',
     'FOTO': 'PICTURE',
     'TARJETAS': 'CARDS',
@@ -1203,6 +1237,40 @@ const TEXTS = {
     'SALIR AL MENÚ': 'EXIT TO MENU'
   },
   hu: {
+    'EL FARO': 'A VILÁGÍTÓTORONY',
+    'QUE NO SE ESTRELLE NI UNO': 'EGY SE FUSSON SZIKLÁRA',
+    'ENFOCAR': 'FÓKUSZ',
+    'GIRAR Y ENFOCAR LA LUZ': 'FORGASD ÉS FÓKUSZÁLD A FÉNYT',
+    'GIRA LA LUZ CON ← → Y ALUMBRA CADA BARCO HASTA QUE VEA EL CAMINO.': 'FORGASD A FÉNYT: ← →, ÉS VILÁGÍTSD MEG A HAJÓKAT, AMÍG MEG NEM LÁTJÁK AZ UTAT.',
+    'MANTÉN EL BOTÓN PARA ENFOCAR: EL RAYO ES MÁS FINO Y GIRA LENTO, PERO GUÍA EL DOBLE DE RÁPIDO.': 'TARTSD NYOMVA A GOMBOT: A SUGÁR VÉKONYABB ÉS LASSABB, DE KÉTSZER OLYAN GYORSAN VEZET.',
+    'PESQUERO +1, YATE DE LUJO +3. SI UNO CHOCA, -1. ¡Y A LOS PIRATAS NI LOS MIRES!': 'HALÁSZHAJÓ +1, LUXUSJACHT +3. HA EGY ÜTKÖZIK, -1. A KALÓZOKRA RÁ SE NÉZZ!',
+    '¡PIRATAS!': 'KALÓZOK!',
+    'EL RESERVADO': 'A VIP-BOKSZ',
+    'TUS FLORES NO SE TOCAN': 'EL A KEZEKKEL A VIRÁGOKTÓL',
+    '¡LARGO!': 'SICC!',
+    'MOVERTE Y ESPANTAR': 'MOZOGJ ÉS ZAVARD EL',
+    'LA LADRONA DE FLORES ENTRA POR LAS CORTINAS. ACÉRCATE CON ← → Y ÉCHALA CON EL BOTÓN.': 'A VIRÁGTOLVAJ A FÜGGÖNYÖK MÖGÜL JÖN. MENJ KÖZEL: ← →, ÉS ZAVARD EL A GOMBBAL.',
+    'SI YA LLEVA UNA FLOR, PÍLLALA ANTES DE QUE SALGA Y LA RECUPERAS. A VECES DISIMULA BAILANDO.': 'HA MÁR NÁLA EGY VIRÁG, KAPD EL, MIELŐTT KIMEGY, ÉS VISSZAKAPOD. NÉHA TÁNCOT SZÍNLEL.',
+    'NO ESPANTES AL CAMARERO, QUE TE LLEVAS UN CORTE. GANA QUIEN CONSERVE MÁS FLORES EN 45 SEGUNDOS.': 'A PINCÉRT NE ZAVARD EL, MERT LEBLOKKOLSZ. AZ NYER, AKINEK 45 MÁSODPERC UTÁN TÖBB VIRÁGA MARAD.',
+    '¡TE HAN PELADO!': 'MINDET ELVITTÉK!',
+    '¡RECUPERADA!': 'VISSZASZEREZVE!',
+    '¡FUERA DE AQUÍ!': 'KIFELÉ!',
+    '¡ERA EL CAMARERO!': 'EZ A PINCÉR VOLT!',
+    '-1 FLOR': '-1 VIRÁG',
+    '1 FLOR': '1 VIRÁG',
+    '{0} FLORES': '{0} VIRÁG',
+    'BUSCA A KEVIN': 'KERESD KEVINT',
+    'ESTÁ DE FIESTA, PERO ¿DÓNDE?': 'BULIZIK, DE HOL?',
+    '¡ES ÉL!': 'Ő AZ!',
+    'BUSCAR ENTRE LA GENTE': 'KERESÉS A TÖMEGBEN',
+    'MIRA CÓMO VA VESTIDO KEVIN Y ENCUÉNTRALO ENTRE TODA LA GENTE.': 'NÉZD MEG, MIT VISEL KEVIN, ÉS TALÁLD MEG A TÖMEGBEN.',
+    'TOCA A QUIEN CREAS QUE ES, O MUÉVETE CON ← → Y PULSA EL BOTÓN. SI FALLAS, ESPERAS UN POCO.': 'ÉRINTSD MEG, AKIRE GYANAKSZOL, VAGY MOZOGJ: ← →, ÉS NYOMD MEG A GOMBOT. HA TÉVEDSZ, VÁRNOD KELL.',
+    'QUIEN LO ENCUENTRE ANTES SE LLEVA MÁS PUNTOS. SON 5 RONDAS Y CADA VEZ HAY MÁS GENTE.': 'AKI ELŐBB MEGTALÁLJA, TÖBB PONTOT KAP. 5 KÖR, ÉS EGYRE NAGYOBB A TÖMEG.',
+    '¿DÓNDE ESTÁ KEVIN?': 'HOL VAN KEVIN?',
+    'HOY VA ASÍ': 'A MAI SZERELÉSE',
+    '¡AQUÍ ESTABA!': 'ITT VOLT!',
+    '¡LO TENGO!': 'MEGVAN!',
+    'JUEGA A 38 MINIJUEGOS DISTINTOS': 'JÁTSSZ 38 KÜLÖNBÖZŐ MINIJÁTÉKOT',
     'FOTOS': 'KÉPEK',
     'FOTO': 'KÉP',
     'TARJETAS': 'KÁRTYÁK',
@@ -6678,7 +6746,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 52,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 53,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -15494,6 +15562,7 @@ function renderCup(c) { (cup.view === 'setup' ? renderCupSetup : cup.view === 's
      draw(c, S, at) ..... dibujo. at[i] = posición suavizada de cada jugador
      ok(S) .............. (opcional) ¿es válido un estado que llega por la red?
      act(S, p, i) ....... (opcional) [pose, hacia dónde mira]; si falta, la de dollFor
+     tap, aim ........... (opcional) tocar la escena: a qué apunta el dedo y qué botones llevan hasta allí
    El estado S es solo números, textos cortos y listas: así viaja por la red tal
    cual y los demás móviles pueden adelantarse y corregirse. Por eso el azar del
    juego sale siempre de S.seed (miniRnd) y nunca de Math.random.
@@ -18023,8 +18092,264 @@ const CHESTS = {
   act: (S, p) => [p.st > 0 ? 'hurt' : S.g && p.ds ? 'win' : Math.abs(p.vx) > 14 ? 'jump' : p.gr ? 'jab' : 'idle', p.f]
 };
 
+/* =====================================================================
+   Minijuegos 39 a 41
+   ===================================================================== */
+
+/* ---------- 39. El faro ----------
+   Cada uno lleva su faro. Los barcos bajan hacia las rocas y hay que alumbrarlos hasta que vean el camino.
+   p.x = hacia dónde apunta la luz, en grados. S.sh = 4 barcos por jugador: k 0 nada, 1 pesquero, 2 yate y
+   3 piratas; s 1 llega, 2 a salvo, 3 hundido y 4 piratas furiosos; l = luz que lleva. */
+const FARO = { time: 50 * 60, slots: 4, top: 74, lamp: 262, rocks: 226, wide: 8.5, slim: 5, need: 60, pirate: 34, max: 62 };
+const faroAngle = q => Math.atan2(q.x, FARO.lamp - q.y) * 180 / Math.PI;
+const LIGHTHOUSE = {
+  id: 'faro', name: 'EL FARO', stage: 4, moves: true, button: 'ENFOCAR', hint: 'GIRAR Y ENFOCAR LA LUZ', color: '#ffd76a',
+  about: 'QUE NO SE ESTRELLE NI UNO',
+  how: ['GIRA LA LUZ CON ← → Y ALUMBRA CADA BARCO HASTA QUE VEA EL CAMINO.', 'MANTÉN EL BOTÓN PARA ENFOCAR: EL RAYO ES MÁS FINO Y GIRA LENTO, PERO GUÍA EL DOBLE DE RÁPIDO.', 'PESQUERO +1, YATE DE LUJO +3. SI UNO CHOCA, -1. ¡Y A LOS PIRATAS NI LOS MIRES!'],
+  init(S) { S.s0 = S.seed % 1000000; S.nx = 30; S.nb = 0; S.sh = Array.from({ length: SEATS * FARO.slots }, () => ({ k: 0, s: 0, x: 0, y: 0, v: 0, d: 0, l: 0, t: 0 })); S.p.forEach(p => { p.x = 0; p.y = 0; }); },
+  step(S, o) {
+    const lane = i => climbLane(S, i).x;
+    S.p.forEach((p, i) => {
+      if (!p.on) return;
+      if (p.st > 0) p.st--;
+      p.gr = o[i].h && !p.st ? 1 : 0;
+      const dir = p.st ? 0 : (o[i].r ? 1 : 0) - (o[i].l ? 1 : 0), top = p.gr ? 0.95 : 2.2;
+      p.vx = dir ? clamp(p.vx + dir * 0.35, -top, top) : p.vx * 0.6;
+      p.x = clamp(p.x + p.vx, -FARO.max, FARO.max);
+      if (dir) p.f = dir;
+      for (let n = 0; n < FARO.slots; n++) {
+        const q = S.sh[i * FARO.slots + n];
+        if (!q.k) continue;
+        q.t++;
+        if (q.s === 1) {
+          q.y += q.v; q.x = clamp(q.x + q.d, -56, 56);
+          const lit = !S.ph && !p.st && Math.abs(faroAngle(q) - p.x) < (p.gr ? FARO.slim : FARO.wide);
+          q.l = Math.max(0, q.l + (lit ? p.gr ? 2.3 : 1 : -0.25));
+          if (q.l >= (q.k === 3 ? FARO.pirate : FARO.need)) {
+            q.t = 0;
+            if (q.k === 3) { q.s = 4; p.st = 75; p.sc = Math.max(0, p.sc - 2); miniTell(S, 'fpirate', i, lane(i) + q.x, q.y); }
+            else { q.s = 2; p.sc += q.k === 2 ? 3 : 1; miniTell(S, 'fsave', i, lane(i) + q.x, q.y, q.k === 2 ? 3 : 1); }
+          } else if (q.y >= FARO.rocks) {
+            if (q.k === 3 || S.ph) { q.s = 2; q.t = 0; }                       // los piratas, sin luz, pasan de largo
+            else { q.s = 3; q.t = 0; p.sc = Math.max(0, p.sc - 1); miniTell(S, 'fcrash', i, lane(i) + q.x, q.y); }
+          }
+        } else if (q.s === 2) { q.x += (q.x < 0 ? -1 : 1) * Math.min(2.4, 0.4 + q.t * 0.05); q.y += 0.25; if (Math.abs(q.x) > 100) q.k = 0; }
+        else if (q.t > (q.s === 3 ? 70 : 90)) q.k = 0;
+      }
+    });
+    if (S.ph) return;
+    if (--S.nx <= 0 && S.t < FARO.time - 200) {
+      const n = S.nb++, u = S.t / FARO.time, h = hash01(S.s0, n * 5), k = n > 2 && h < 0.17 ? 3 : n > 1 && h > 0.86 ? 2 : 1;
+      S.p.forEach((p, i) => {
+        if (!p.on) return;
+        for (let z = 0; z < FARO.slots; z++) { const q = S.sh[i * FARO.slots + z]; if (q.k) continue; Object.assign(q, { k, s: 1, x: (hash01(S.s0, n * 5 + 1) * 2 - 1) * 54, y: FARO.top, v: (0.46 + u * 0.42 + hash01(S.s0, n * 5 + 2) * 0.12) * (k === 2 ? 1.35 : 1), d: (hash01(S.s0, n * 5 + 3) - 0.5) * 0.24, l: 0, t: 0 }); break; }
+      });
+      if (k > 1) miniTell(S, k === 3 ? 'fflag' : 'fgold', 0, 320, 90);
+      S.nx = lerp(92, 44, u) + hash01(S.s0, n * 5 + 4) * 24;
+    }
+    lastTicks(S, FARO.time - S.t);
+    if (S.t >= FARO.time) endMini(S, p => p.sc);
+  },
+  bot(S, i, mem, lv) {
+    const p = S.p[i];
+    if (S.ph || p.st) return 0;
+    if (S.t >= (mem.next || 0)) {
+      mem.next = S.t + miniBotRnd([44, 30, 20, 9][lv], [80, 52, 32, 15][lv]);
+      let best = null, top = -1e9;
+      for (let n = 0; n < FARO.slots; n++) {
+        const q = S.sh[i * FARO.slots + n];
+        if (!q.k || q.s !== 1 || q.k === 3 && Math.random() > [0.16, 0.06, 0.01, 0][lv]) continue;
+        const left = (FARO.rocks - q.y) / q.v, v = (q.k === 2 ? 60 : 0) - left * 0.5 - Math.abs(faroAngle(q) - p.x) * 0.5 + q.l * 1.3 + Math.random() * [90, 50, 20, 0][lv];
+        if (v > top) { top = v; best = n; }
+      }
+      mem.n = best; mem.off = (Math.random() - 0.5) * [26, 20, 14, 7][lv];
+    }
+    const q = mem.n !== null && mem.n !== undefined && S.sh[i * FARO.slots + mem.n];
+    if (!q || !q.k || q.s !== 1) return 0;
+    const d = faroAngle(q) + (mem.off || 0) - p.x, near = Math.abs(d) < 4;
+    return (d > 2 ? 2 : d < -2 ? 1 : 0) | (near && lv > 0 && q.k !== 3 ? 4 : 0);
+  },
+  ok: S => S.s0 >= 0 && S.nb >= 0 && S.sh.every(q => validIndex(q.k, 4) && validIndex(q.s, 5)),
+  act: (S, p) => [p.st > 0 ? 'hurt' : 'idle', p.f]
+};
+
+/* ---------- 40. El reservado ----------
+   Cada uno cuida los tres jarrones de su reservado. La ladrona entra por las cortinas, coge una flor y se la lleva.
+   Posiciones contadas desde el centro de cada calle. S.fl = flores de cada jarrón (3 por jugador). S.th = 2 visitas
+   por jugador: k 0 nadie, 1 ladrona, 2 camarero; s 1 va, 2 bailando, 3 cogiendo, 4 huye con flor, 5 huye sin nada; v = jarrón. */
+const LOUNGE = { time: 45 * 60, door: 80, vase: [-40, 0, 40], full: 4, reach: 31, side: 60 };
+const BOOTH = {
+  id: 'booth', name: 'EL RESERVADO', stage: 6, moves: true, button: '¡LARGO!', hint: 'MOVERTE Y ESPANTAR', color: '#ff6fb5',
+  about: 'TUS FLORES NO SE TOCAN',
+  how: ['LA LADRONA DE FLORES ENTRA POR LAS CORTINAS. ACÉRCATE CON ← → Y ÉCHALA CON EL BOTÓN.', 'SI YA LLEVA UNA FLOR, PÍLLALA ANTES DE QUE SALGA Y LA RECUPERAS. A VECES DISIMULA BAILANDO.', 'NO ESPANTES AL CAMARERO, QUE TE LLEVAS UN CORTE. GANA QUIEN CONSERVE MÁS FLORES EN 45 SEGUNDOS.'],
+  init(S) { S.s0 = S.seed % 1000000; S.nx = 40; S.nb = 0; S.fl = Array(SEATS * 3).fill(LOUNGE.full); S.th = Array.from({ length: SEATS * 2 }, () => ({ k: 0, s: 0, x: 0, d: 1, v: 0, w: 0, t: 0, n: 0 })); S.p.forEach(p => { p.x = 0; }); },
+  left: (S, i) => S.fl[i * 3] + S.fl[i * 3 + 1] + S.fl[i * 3 + 2],
+  step(S, o) {
+    const u = Math.min(1, S.t / LOUNGE.time), grab = lerp(40, 22, u);
+    S.p.forEach((p, i) => {
+      if (!p.on) return;
+      const lx = climbLane(S, i).x, mine = [S.th[i * 2], S.th[i * 2 + 1]];
+      if (p.cd > 0) p.cd--;
+      walkRunner(S, p, i, o[i], { max: 2.5, lo: -LOUNGE.side, hi: LOUNGE.side });
+      if (!S.ph && o[i].a && !p.cd && !p.st) {
+        p.cd = 22; p.an = 0;
+        const q = mine.filter(q => q.k && q.s < 5 && Math.abs(q.x - p.x) < LOUNGE.reach).sort((a, b) => (b.s === 4) - (a.s === 4) || (a.k - b.k) || Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
+        if (!q) miniTell(S, 'rmiss', i, lx + p.x, MINI_G - 60);
+        else {
+          p.f = q.x < p.x ? -1 : 1;
+          if (q.k === 2) { q.s = 5; q.t = 0; p.st = 70; p.sc = Math.max(0, p.sc - 1); miniTell(S, 'rwaiter', i, lx + q.x, MINI_G - 60); }
+          else {
+            if (q.s === 4) { S.fl[i * 3 + q.v]++; miniTell(S, 'rback', i, lx + q.x, MINI_G - 60); } else miniTell(S, 'rshoo', i, lx + q.x, MINI_G - 60);
+            p.sc++; q.s = 5; q.t = 0; q.d = q.x < p.x ? -1 : 1;
+          }
+        }
+      }
+      for (const q of mine) {
+        if (!q.k) continue;
+        q.t++;
+        const to = LOUNGE.vase[q.v];
+        if (q.k === 2) { q.x += q.d * (q.s === 5 ? 2.6 : 1.05); if (Math.abs(q.x) > LOUNGE.door && q.x * q.d > 0) q.k = 0; continue; }
+        if (q.s === 1) {
+          const gap = to - q.x;
+          q.d = Math.sign(gap) || q.d;
+          if (q.n === 1 && Math.abs(gap) < 34) { q.s = 2; q.t = 0; q.n = 2; continue; }
+          q.x += q.d * Math.min(Math.abs(gap), q.w * (q.n === 2 ? 1.5 : 1));
+          if (Math.abs(to - q.x) < 1) {
+            if (S.fl[i * 3 + q.v] > 0) { q.s = 3; q.t = 0; miniTell(S, 'rgrab', i, lx + q.x, MINI_G - 70); }
+            else { const next = [0, 1, 2].find(v => S.fl[i * 3 + v] > 0); if (next === undefined) { q.s = 5; q.t = 0; } else q.v = next; }
+          }
+        } else if (q.s === 2) { if (q.t > 46) { q.s = 1; q.t = 0; } }
+        else if (q.s === 3) {
+          if (q.t < grab || S.ph) continue;
+          if (S.fl[i * 3 + q.v] > 0) { S.fl[i * 3 + q.v]--; q.s = 4; miniTell(S, 'rsteal', i, lx + q.x, MINI_G - 70); } else q.s = 5;
+          q.t = 0; q.d = Math.abs(q.x - p.x) < 4 ? q.x < 0 ? -1 : 1 : q.x < p.x ? -1 : 1;      // huye hacia el lado contrario al tuyo
+        } else {
+          q.x += q.d * (q.s === 5 ? 3.2 : lerp(1.5, 2.1, u));
+          if (Math.abs(q.x) > LOUNGE.door) { if (q.s === 4) miniTell(S, 'rgone', i, lx + clamp(q.x, -60, 60), MINI_G - 70); q.k = 0; }
+        }
+      }
+    });
+    if (S.ph) return;
+    if (--S.nx <= 0 && S.t < LOUNGE.time - 90) {
+      const n = S.nb++, h = z => hash01(S.s0, n * 6 + z), k = n > 1 && h(0) < 0.22 ? 2 : 1, d = h(1) < 0.5 ? 1 : -1;
+      S.p.forEach((p, i) => {
+        const q = p.on && [S.th[i * 2], S.th[i * 2 + 1]].find(q => !q.k);
+        if (q) Object.assign(q, { k, s: 1, x: -d * LOUNGE.door, d, v: Math.floor(h(2) * 3), w: lerp(1.15, 2.1, u), t: 0, n: h(3) < 0.35 ? 1 : 0 });
+      });
+      S.nx = lerp(118, 46, u) + h(4) * 30;
+    }
+    lastTicks(S, LOUNGE.time - S.t);
+    if (S.t >= LOUNGE.time || !inGame(S).some(i => BOOTH.left(S, i))) endMini(S, (p, i) => BOOTH.left(S, i) * 1000 + p.sc);
+  },
+  bot(S, i, mem, lv) {
+    const p = S.p[i];
+    if (S.ph || p.st) return 0;
+    if (S.t < (mem.next || 0)) return mem.b || 0;
+    mem.next = S.t + miniBotRnd([9, 8, 6, 3][lv], [18, 20, 16, 9][lv]);
+    const mine = [S.th[i * 2], S.th[i * 2 + 1]], q = mine.filter(q => q.k === 1 && q.s < 5 && q.t > [36, 20, 14, 9][lv] * (q.s === 1 ? 1 : 0.3)).sort((a, b) => (b.s === 4) * 2 + (b.s === 3) - (a.s === 4) * 2 - (a.s === 3) || Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
+    if (!q) { mem.b = Math.abs(p.x) > 14 ? p.x > 0 ? 1 : 2 : 0; return mem.b; }
+    const d = q.x + q.d * 5 - p.x, waiter = mine.some(w => w.k === 2 && w.s < 5 && Math.abs(w.x - p.x) < Math.abs(q.x - p.x) && Math.abs(w.x - p.x) < LOUNGE.reach);
+    if (Math.abs(q.x - p.x) < LOUNGE.reach - 6 && !p.cd && (!waiter || Math.random() < [0.4, 0.2, 0.05, 0][lv])) { mem.b = Math.random() < [0.42, 0.6, 0.72, 0.84][lv] && !mem.held ? 4 : 0; return mem.b; }
+    return mem.b = Math.abs(d) < 8 ? 0 : d < 0 ? 1 : 2;
+  },
+  ok: S => S.s0 >= 0 && S.nb >= 0 && S.fl.every(v => validIndex(v, 10)) && S.th.every(q => validIndex(q.k, 3) && validIndex(q.s, 6) && validIndex(q.v, 3)),
+  act: (S, p) => [p.st > 0 ? 'hurt' : p.an < 14 && S.t > 0 ? 'jab' : Math.abs(p.vx) > 0.5 ? 'walk' : 'idle', p.f]
+};
+
+/* ---------- 41. Busca a Kevin ----------
+   Una pista llena de gente y un solo Kevin. La multitud sale entera de S.s0 y la ronda, así que por la red no viaja.
+   p.bx = a quién señala cada uno, p.ds = en qué puesto lo ha encontrado (0 = aún no) y p.cd = castigo por equivocarse. */
+const WHERE = { rounds: 5, show: 100, time: 20 * 60, rush: 8 * 60, after: 150, rows: [3, 4, 4, 4, 4], cols: [13, 13, 15, 16, 17], lock: 80,
+  // Ropa de Kevin en cada ronda, de la que más canta a la que menos, y ropas parecidas que lo rodean.
+  looks: [['andino', 'malvado'], ['castro', 'gta'], ['casual', 'gta'], ['motero', 'cs'], ['']], twins: [0, 0.1, 0.25, 0.45, 0.62] };
+const KEVIN_AT = ROSTER.findIndex(d => d.id === 'kevin');
+const whereMemo = { key: '', v: null };
+const crowdPeople = S => WHERE.rows[S.rd] * WHERE.cols[S.rd];
+function kevinCrowd(S) {
+  const rd = Math.min(S.rd, WHERE.rounds - 1), key = S.s0 + '/' + rd;
+  if (whereMemo.key === key) return whereMemo.v;
+  const h = n => hash01(S.s0 + rd * 7919, n), rows = WHERE.rows[rd], cols = WHERE.cols[rd], total = rows * cols, kev = Math.min(total - 1, Math.floor(h(1) * total));
+  const look = WHERE.looks[rd][Math.floor(h(2) * WHERE.looks[rd].length)], skin = look ? Math.max(0, skinsOf(ROSTER[KEVIN_AT]).findIndex(s => s.id === look)) : 0;
+  const all = ROSTER.flatMap((d, who) => who === KEVIN_AT ? [] : skinsOf(d).map((s, i) => ({ who, skin: i }))), dark = /NEGRA|CHUPA|BOMBER|SEGURATA|ABRIGO|AIRSOFT|KILLA|USEC|SUDADERA|INVIERNO|TRAJE|ELEGANTE/;
+  const twins = all.filter(o => rd === 4 ? !o.skin : rd > 2 ? dark.test(skinsOf(ROSTER[o.who])[o.skin].name) : /CASUAL|TRABAJADOR|URBANO|DEJAO|CAMISA/.test(skinsOf(ROSTER[o.who])[o.skin].name));
+  const people = Array.from({ length: total }, (_, n) => {
+    const row = Math.floor(n / cols), col = n % cols, r = z => h(n * 9 + z + 10), from = r(0) < WHERE.twins[rd] && twins.length ? twins : all, k = n === kev ? { who: KEVIN_AT, skin } : from[Math.min(from.length - 1, Math.floor(r(1) * from.length))], gap = 596 / cols;
+    return { ...k, n, row, kev: n === kev, x: 22 + gap * (col + 0.5 + (r(2) - 0.5) * 0.36 + (row % 2 ? 0.18 : -0.18)), y: (rows === 3 ? [184, 252, 322][row] : [166, 217, 269, 323][row]) + (r(3) - 0.5) * 9, k: 0.58 + row * 0.03 + (4 - rows) * 0.05, f: r(4) < 0.5 ? -1 : 1, ph: r(5) * 6.28, extra: n === kev ? 0 : Math.floor(r(6) * 9), tint: Math.floor(r(7) * 4) };
+  });
+  whereMemo.key = key;
+  return whereMemo.v = { people, kev, skin };
+}
+// Hacia dónde tirar para llegar antes a una persona: la fila da la vuelta.
+const whereWay = (from, to, n) => { const d = ((to - from) % n + n) % n; return !d ? 0 : d <= n / 2 ? 2 : 1; };
+const FIND_KEVIN = {
+  id: 'kevin', name: 'BUSCA A KEVIN', stage: 6, moves: true, button: '¡ES ÉL!', hint: 'BUSCAR ENTRE LA GENTE', color: '#a78bfa',
+  about: 'ESTÁ DE FIESTA, PERO ¿DÓNDE?',
+  how: ['MIRA CÓMO VA VESTIDO KEVIN Y ENCUÉNTRALO ENTRE TODA LA GENTE.', 'TOCA A QUIEN CREAS QUE ES, O MUÉVETE CON ← → Y PULSA EL BOTÓN. SI FALLAS, ESPERAS UN POCO.', 'QUIEN LO ENCUENTRE ANTES SE LLEVA MÁS PUNTOS. SON 5 RONDAS Y CADA VEZ HAY MÁS GENTE.'],
+  init(S) { Object.assign(S, { s0: S.seed % 1000000, rd: 0, g: 0, gt: 0, tm: WHERE.time, nf: 0 }); FIND_KEVIN.fresh(S); },
+  fresh(S) { const n = crowdPeople(S); S.g = S.gt = S.nf = 0; S.tm = WHERE.time; S.p.forEach((p, i) => { p.bx = Math.floor(n * (i * 2 + 1) / 8); p.ds = p.cd = p.ak = 0; }); },
+  step(S, o) {
+    if (S.ph) return;
+    S.gt++;
+    const n = crowdPeople(S), { kev, people } = kevinCrowd(S), before = S.nf;
+    S.p.forEach((p, i) => {
+      if (!p.on) return;
+      const fresh = freshDir(p, o[i]), dir = (o[i].r ? 1 : 0) - (o[i].l ? 1 : 0);
+      if (p.cd > 0) p.cd--;
+      if (S.g !== 1 || p.ds) return;
+      p.ak = dir ? p.ak + 1 : 0;                            // mantener: primero de uno en uno y luego deprisa
+      if (fresh || dir && (p.ak > 34 || p.ak > 10 && p.ak % 2)) { p.bx = (p.bx + dir + n) % n; if (fresh || p.ak % 4 === 1) miniTell(S, 'kstep', i, people[p.bx].x, people[p.bx].y - 60); }
+      if (!o[i].a || p.cd) return;
+      const at = people[p.bx];
+      if (p.bx !== kev) { p.cd = WHERE.lock; p.an = 0; miniTell(S, 'kwrong', i, at.x, at.y - 74); return; }
+      p.ds = before + 1; S.nf++;
+      const v = S.n < 2 ? 1 + Math.ceil((S.tm - S.gt) / 300) : 5 - p.ds;
+      p.sc += v; p.an = 0;
+      miniTell(S, 'kfound', i, climbLane(S, i).x, 52, v);        // sin chivar el sitio a los demás
+    });
+    if (S.g === 0) { if (S.gt >= WHERE.show) { S.g = 1; S.gt = 0; miniTell(S, 'kgo', 0, 320, 200); } return; }
+    if (S.g === 1) {
+      if (before === 0 && S.nf) S.tm = Math.min(S.tm, S.gt + WHERE.rush);
+      lastTicks(S, S.tm - S.gt);
+      if (S.gt >= S.tm || S.p.every(p => !p.on || p.ds)) { S.g = 2; S.gt = 0; miniTell(S, 'kshow', 0, people[kev].x, people[kev].y - 50, S.nf ? 1 : 0); }
+      return;
+    }
+    if (S.gt < WHERE.after) return;
+    if (S.rd + 1 >= WHERE.rounds) { endMini(S, p => p.sc); return; }
+    S.rd++; FIND_KEVIN.fresh(S);
+  },
+  // Tocar a alguien en la pantalla: el cursor va hasta él y pulsa solo. En línea viaja a quién se ha tocado, y lo lleva quien dirige.
+  tap(S, x, y) {
+    if (S.g !== 1) return -1;
+    let best = -1, top = 30;
+    for (const q of kevinCrowd(S).people) { const d = Math.hypot(q.x - x, (q.y - 92 * q.k - y) * 0.8) - q.row * 1.5; if (d < top) { top = d; best = q.n; } }
+    return best;
+  },
+  aim(S, i, a) {
+    const p = S.p[i];
+    if (S.g !== 1 || p.ds || S.ph || a.rd !== S.rd || a.to >= crowdPeople(S)) return -1;
+    const way = whereWay(p.bx, a.to, crowdPeople(S));
+    if (way) { a.still = 0; return way; }
+    return ++a.still > 2 && !p.cd ? 12 : 0;
+  },
+  bot(S, i, mem, lv) {
+    const p = S.p[i], n = crowdPeople(S);
+    if (S.ph || S.g !== 1 || p.ds) return 0;
+    if (mem.rd !== S.rd) { mem.rd = S.rd; mem.go = 60 * [12.5, 9, 6.2, 4][lv] * (0.55 + S.rd * 0.14) * (0.6 + Math.random() * 0.9); mem.to = -1; mem.wait = 0; }
+    if (S.gt > mem.go && mem.to !== kevinCrowd(S).kev) { mem.to = kevinCrowd(S).kev; mem.wait = 0; }
+    if (mem.to < 0) { mem.to = Math.floor(Math.random() * n); mem.wait = 0; }
+    const way = whereWay(p.bx, mem.to, n);
+    if (way) return way;
+    if (++mem.wait < 14) return 0;
+    if (mem.to === kevinCrowd(S).kev && S.gt > mem.go || Math.random() < [0.012, 0.006, 0.002, 0][lv]) return mem.held ? 0 : 4;
+    if (mem.wait > 40) mem.to = -1;
+    return 0;
+  },
+  ok: S => S.s0 >= 0 && validIndex(S.rd, WHERE.rounds) && validIndex(S.g, 3) && S.p.every(p => validIndex(p.bx, crowdPeople(S)) && validIndex(p.ds, 5)),
+  act: (S, p) => [p.cd > 40 ? 'hurt' : p.ds ? 'win' : 'idle', 1]
+};
+
 const MINIS = [CAKE_BOMB, BLUE_CAR, CASH_RAIN, CRAZY_WALL, PADEL, CLIMB, RAFT_FIGHT, STATUES, BOX_TOWER, ROPE_JUMP, DANCE_FLOOR, NEON_BIKES, FISHING, BALLOONS, REMEMBER, LAVA_FLOOR, SNOW_WAR, PAINTERS,
-  CHAIRS, SUN_DUEL, MOLES, SACKS, HOOPS, JETPACK, BUMPERS, BOWLING, CROSSING, TIGHTROPE, CLOUDS, BRICKS, CROCODILE, CROWN, FEASTING, SIMON, COUNT_CATS, LASERS, MINER, CHESTS];
+  CHAIRS, SUN_DUEL, MOLES, SACKS, HOOPS, JETPACK, BUMPERS, BOWLING, CROSSING, TIGHTROPE, CLOUDS, BRICKS, CROCODILE, CROWN, FEASTING, SIMON, COUNT_CATS, LASERS, MINER, CHESTS, LIGHTHOUSE, BOOTH, FIND_KEVIN];
 // Listas de tamaño variable de cada estado: así se revisa lo que llega por la red.
 const MINI_LISTS = { ev: MINI_EVENT, ob: { x: 0, k: 0, m: 0 }, it: { x: 0, y: 0, k: 0, w: 0 }, it2: { x: 0, y: 0, vx: 0, vy: 0, a: 0 }, bl: WALL_BALL, tr: { x: 0, y: 0, i: 0 }, fi: { x: 0, y: 0, k: 0, m: 0, v: 0 }, sb: { x: 0, y: 0, vx: 0, vy: 0, i: 0 } };
 const miniBotRnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));       // azar de la CPU: solo en quien dirige la partida
@@ -18040,7 +18365,8 @@ const mg = {
   game: 0, queue: [], step: 0, fiesta: false, points: [0, 0, 0, 0], gid: 0,
   page: 0, S: null, dolls: [], roll: [null, null, null, null], bots: [], at: [], fx: [], seen: new Map(), shake: 0, flash: 0, rank: [0, 0, 0, 0],
   ready: [false, false, false, false], turn: 0, go: 0, drill: false, idle: 0,      // turn: qué previsualización es; drill: practicando antes de empezar
-  touch: new Map(), taps: [0, 0, 0, 0], was: {}, keep: 0
+  touch: new Map(), taps: [0, 0, 0, 0], was: {}, keep: 0,
+  aim: null                  // lo último que se ha tocado en la escena
 };
 const seatOn = i => mg.seats[i].kind !== 'empty';
 const seatCount = () => mg.seats.filter(s => s.kind !== 'empty').length;
@@ -18059,7 +18385,7 @@ function showParty(view) {
   game.screen = 'party'; game.paused = false; game.pausePage = '';
   mg.view = view; mg.t = 0;
   if (view !== 'play') mg.drill = false;
-  mg.touch.clear(); mg.taps.fill(0);
+  mg.touch.clear(); mg.taps.fill(0); mg.aim = null;
   pn.dirty = 3;
 }
 function openMinis() {
@@ -18168,6 +18494,11 @@ function localBits(i) {
     bits |= mg.taps[zone] & 3;                              // un toque más corto que un frame también cuenta
     if (mg.taps[zone] & 4) edge = true;
     mg.taps[zone] = 0;
+  }
+  if (mg.aim && solo) {                                     // ha tocado la escena: se va hasta allí solo, salvo que mueva a mano
+    const go = bits || edge || !mg.S ? -1 : MINIS[mg.game].aim(mg.S, i, mg.aim);
+    if (go < 0 || go > 7) mg.aim = null;
+    if (go > 0) return go;
   }
   return bits | (edge ? 12 : 0);
 }
@@ -18484,6 +18815,12 @@ function updatePlay() {
   if (guest ? pn.hostPaused || !guestReady() : game.paused) return;
   if (drill && pointer.clicked) { const b = drillItems().find(inside); if (b) { b.click(); return; } }
   const S0 = mg.S, own = drill ? localSeats() : [];
+  if (def.tap && pointer.clicked && S0 && localSeats().length === 1) {
+    const deck = touchPlay(), to = def.tap(S0, deck ? (pointer.x - 320) / DECK + 320 : pointer.x, deck ? (pointer.y - 4) / DECK : pointer.y);
+    mg.aim = to < 0 ? null : { to, rd: S0.rd, still: 0 };
+    if (mg.aim) mgRing(deck ? (pointer.x - 320) / DECK + 320 : pointer.x, deck ? (pointer.y - 4) / DECK : pointer.y, 22, '#ffffff', 12);
+    if (guest && mg.aim) { pn.tap = [to, S0.rd, pn.gid, (pn.tap ? pn.tap[3] : 0) + 1]; mg.aim = null; pn.at = 0; tellHost(); }
+  }
   if (guest) guestStep(def);
   else {
     const bits = mg.seats.map((s, i) => {
@@ -18491,7 +18828,7 @@ function updatePlay() {
       if (drill) return own.includes(i) ? localBits(i) : botBits(def, S0, i);
       if (s.kind === 'human' && !s.remote) return localBits(i);
       const peer = s.kind === 'human' && pn.peers.get(s.remote);
-      if (peer && performance.now() - peer.heard < 1500) { const next = peer.queue.shift(); if (next) peer.mask = next.m; return peer.mask & 7 | (next && next.hit ? 12 : 0); }
+      if (peer && performance.now() - peer.heard < 1500) { const next = peer.queue.shift(); if (next) peer.mask = next.m; const go = peer.aim && def.aim && !peer.mask && !next ? def.aim(S0, i, peer.aim) : -1; if (go < 0 || go > 7) peer.aim = null; return go > 0 ? go : peer.mask & 7 | (next && next.hit ? 12 : 0); }
       return botBits(def, S0, i);
     });
     stepMini(S0, def, bits);
@@ -18556,13 +18893,13 @@ const pn = {
   me: '', seat: -1, host: null, mine: null,       // invitado: su clave, su plaza y el enlace con quien dirige
   peers: new Map(),          // quien dirige: clave -> enlace
   dirty: 0, sent: 0, text: '', seq: 0, at: 0,
-  snap: null, snapAt: 0, hist: [], hostPaused: false, gid: 0, press: 0, lastBits: -1, ready: 0, joinAt: 0, heard: 0, viaMail: false      // viaMail: ya se sabe que la directa no va
+  snap: null, snapAt: 0, hist: [], tap: null, hostPaused: false, gid: 0, press: 0, lastBits: -1, ready: 0, joinAt: 0, heard: 0, viaMail: false      // viaMail: ya se sabe que la directa no va
 };
 const roundNum = (k, v) => typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 100) / 100 : v;
 
 function newLink(id) {
   return { id, sid: bridgeId(id), pc: null, ch: null, mail: false, best: -1, rtts: [], offer: '', done: false, born: performance.now(), heard: performance.now(), hello: false,
-           inSeq: -1, outSeq: 0, tag: Math.floor(Math.random() * 1e6), from: -1, mask: 0, queue: [], press: null, echo: 0, echoAt: 0, rtt: 0, seat: -1 };
+           inSeq: -1, outSeq: 0, tag: Math.floor(Math.random() * 1e6), from: -1, mask: 0, queue: [], aim: null, tapped: 0, press: null, echo: 0, echoAt: 0, rtt: 0, seat: -1 };
 }
 const linkOpen = l => !!(l && l.ch && l.ch.readyState === 'open');
 function closeLink(l) { if (!l) return; if (l.pc) { l.pc.onconnectionstatechange = null; l.pc.close(); } l.pc = l.ch = null; l.mail = false; }
@@ -18691,6 +19028,7 @@ function hearLink(l, m) {
   }
   // Los cambios se gastan en orden, uno por frame: si llegan juntos, no se pierde ningún toque corto.
   const last = l.queue.length ? l.queue[l.queue.length - 1].m : l.mask, now = validIndex(m.m, 8) ? m.m : 0;
+  if (Array.isArray(m.tp) && m.tp.length === 4 && m.tp.every(v => Number.isInteger(v) && v >= 0) && m.tp[2] === mg.gid && m.tp[3] !== l.tapped) { l.tapped = m.tp[3]; l.aim = { to: m.tp[0], rd: m.tp[1], still: 0 }; }      // lo que ha tocado en la escena
   let hit = false;
   if (validIndex(m.p, 256)) { hit = l.press !== null && m.p !== l.press; l.press = m.p; }
   if (liveView() === 'intro') setReady(l.seat, m.rd > 0 && m.rd === mg.turn);
@@ -18864,7 +19202,7 @@ function tellHost() {
   if (!l || !(linkOpen(l) || l.mail) || now - pn.at < (liveView() === 'play' ? l.mail && !linkOpen(l) ? 110 : 60 : 350)) return;
   pn.at = now;
   const m = pn.mine;
-  linkSend(l, { k: 'i', c: Math.round(now), m: Math.max(0, pn.lastBits) & 7, p: pn.press, rd: pn.ready, lr: mg.seats[pn.seat] && mg.seats[pn.seat].lr ? 1 : 0, ch: m.char, sk: m.skin, ni: m.nick, b: l.best });
+  linkSend(l, { k: 'i', c: Math.round(now), m: Math.max(0, pn.lastBits) & 7, p: pn.press, tp: pn.tap, rd: pn.ready, lr: mg.seats[pn.seat] && mg.seats[pn.seat].lr ? 1 : 0, ch: m.char, sk: m.skin, ni: m.nick, b: l.best });
 }
 
 /* ---------- Latido de la sala ---------- */
@@ -18968,7 +19306,7 @@ function drawPartyFx(c) {
 const CREAM = ['#fffaf0', '#fbe9d2', '#ef4a44', '#efbf72'], MONEY = ['#3f9a57', '#8fd49a', '#d9f5d6'];
 function partyEvent(e, def) {
   const at = { x: e.x }, col = SEAT_COLOR[e.i];
-  if (lastEvent(e, at, col) || moreEvent(e, at, col)) return;
+  if (nightEvent(e, at, col) || lastEvent(e, at, col) || moreEvent(e, at, col)) return;
   switch (e.k) {
     case 'count': playSound('timeTick', { rate: 1 + (3 - e.v) * 0.1 }); break;
     case 'go': playSound('fight'); playSound('bell'); break;
@@ -19785,7 +20123,8 @@ function drawMiniCard(c, id, x, y, w, h) {
   if (id === 4) { const z = h / 98, u = t % 80 / 80, q = Math.abs(u * 2 - 1), X = lerp(w * 0.44, w * 0.94, q), Y = h * 0.52 - Math.sin(q * Math.PI) * h * 0.3; drawDoll(c, hero, w * 0.27, h - 4, 0.72 * z); drawPala(c, w * 0.27 + 19 * z, h - 4 - 57 * z, 0.35 + (u < 0.14 || u > 0.94 ? 0.9 : 0), hero, 0.78 * z); drawPadelBall(c, X, Y, 4.6 * z, false); }
   if (id > 5 && id < 9) drawNewCard(c, id, w, h, t, hero);
   if (id > 8 && id < 18) drawMoreCard(c, id, w, h, t, hero);
-  if (id > 17) drawLastCard(c, id, w, h, t, hero);
+  if (id > 17 && id < 38) drawLastCard(c, id, w, h, t, hero);
+  if (id > 37) drawNightCard(c, id, w, h, t, hero);
   if (id === 5) { const z = h / 98, k = Math.floor(t / 48) % 4, r = 13 + (48 - t % 48) * 0.5; [0, 1, 2].forEach(q => drawHold(c, (k + q) % 4, w * 0.5 + (q - 1) * 34 * z + 14 * z, h * 0.34, { size: 1.1 * z })); drawDoll(c, hero, w * 0.5 - 1 * z, h * 0.34 + 57 * z, 0.72 * z, { turn: -0.14 }); c.lineWidth = 4 * z; c.strokeStyle = UI.ink; c.beginPath(); c.arc(w * 0.5 + 14 * z, h * 0.34, r * z, 0, 7); c.stroke(); c.lineWidth = 2 * z; c.strokeStyle = HOLDS[(k + 1) % 4].c; c.stroke(); }
   c.restore();
 }
@@ -21072,6 +21411,270 @@ function lastEvent(e, at, col) {
 
 
 /* =====================================================================
+   Dibujo de los minijuegos 39 a 41
+   ===================================================================== */
+
+/* ---------- El faro ---------- */
+const nightSea = () => wideArt('nightSea', t => {
+  paintSky(t, ['#0b1030', '#1d2a5e', '#4a4f8c'], 130);
+  for (let n = 0; n < 90; n++) { const x = hash01(n, 3) * 760 - 60, y = hash01(n, 7) * 110 - 16; bx(t, half(x), half(y), n % 9 ? 1 : 2, n % 9 ? 1 : 2, n % 4 ? '#aebcf0' : '#ffffff'); }
+  oval(t, 540, 46, 21, 21, '#f6efcf'); oval(t, 533, 41, 5, 4, '#ddd2a4'); oval(t, 547, 53, 3.5, 3, '#ddd2a4'); oval(t, 546, 39, 2, 2, '#ddd2a4');
+  bx(t, -60, 128, 760, 260, '#0f2550');
+  for (let r = 0; r < 24; r++) { const y = 130 + r * r * 0.42 + r * 2; bx(t, -60, y, 760, 1 + r * 0.12, r % 2 ? '#1a3a74' : '#143060'); for (let k = 0; k < 9; k++) bx(t, half(hash01(r, k) * 760 - 60), y, 6 + r * 1.1, 1.5, '#2f5aa0'); }
+  for (let k = 0; k < 9; k++) bx(t, 540 - 14 + hash01(k, 1) * 12 - k, 131 + k * 7, 26 + k * 2, 2, 'rgba(246,239,207,0.35)');
+});
+// Barco visto de proa. k: 1 pesquero, 2 yate y 3 piratas.
+function drawShip(c, k, x, y, z, lit = 0, tilt = 0) {
+  const hull = ['', '#c8452f', '#f4f6fb', '#3b2a24'][k], side = ['', '#8a2a1c', '#c3cbe0', '#241814'][k];
+  c.save(); c.translate(half(x), half(y)); c.scale(z, z); if (tilt) c.rotate(tilt);
+  if (k === 3) {
+    bx(c, -1.5, -36, 3, 28, UI.ink); tri(c, [[-13, -31], [13, -31], [10, -13], [-10, -13]], UI.ink); tri(c, [[-11.5, -30], [11.5, -30], [9, -14], [-9, -14]], '#2c2c38');
+    oval(c, 0, -23, 4.6, 4.2, '#eef0f6'); bx(c, -2.5, -20, 5, 3, '#eef0f6'); bx(c, -2.8, -24, 2, 2.2, '#16161e'); bx(c, 0.8, -24, 2, 2.2, '#16161e'); bx(c, -4, -39, 9, 5, UI.ink); bx(c, -3, -38, 7, 3, '#d8202f');
+  } else if (k === 2) { bx(c, -9, -22, 18, 13, UI.ink); bx(c, -8, -21, 16, 12, '#ffffff'); bx(c, -7, -18, 14, 4, '#3a6ea8'); bx(c, -7, -18, 14, 1, '#9fd0ff'); bx(c, -6, -27, 12, 6, UI.ink); bx(c, -5, -26, 10, 5, '#ffd34a'); }
+  else { bx(c, -7, -21, 14, 12, UI.ink); bx(c, -6, -20, 12, 11, '#fff3d6'); bx(c, -4.5, -17, 9, 4.5, '#4c6fa8'); bx(c, -1, -30, 2, 10, UI.ink); bx(c, -8, -23, 16, 3, UI.ink); bx(c, -7, -22.5, 14, 2, '#3f9a57'); }
+  tri(c, [[-15, -11], [15, -11], [9, 3], [-9, 3]], UI.ink); tri(c, [[-13.4, -10], [13.4, -10], [8.2, 2], [-8.2, 2]], hull); tri(c, [[0, -10], [13.4, -10], [8.2, 2], [0, 2]], side); bx(c, -13.4, -10, 26.8, 1.8, k === 2 ? '#ffd34a' : k === 3 ? '#7a5a3a' : '#ffe9c8');
+  if (lit < 1) { c.globalAlpha = 0.62 * (1 - lit); tri(c, [[-13.4, -10], [13.4, -10], [8.2, 2], [-8.2, 2]], '#0a1434'); bx(c, -11, k === 3 ? -30 : -21, 22, k === 3 ? 20 : 11, '#0a1434'); c.globalAlpha = 1; }
+  oval(c, -11, -12, 1.7, 1.7, k === 3 ? '#ff3b46' : '#ffd34a'); oval(c, 11, -12, 1.7, 1.7, k === 3 ? '#ff3b46' : '#6fdc8c');
+  bx(c, -13, 3, 26, 1.5, 'rgba(210,232,255,0.75)');
+  c.restore();
+}
+function drawLighthouse(c, x, y, z, i, on, face = 0) {       // y = base
+  c.save(); c.translate(half(x), half(y)); c.scale(z, z);
+  tri(c, [[-34, 4], [-24, -13], [-10, -17], [12, -16], [26, -11], [35, 4]], UI.ink); tri(c, [[-31, 4], [-22, -11], [-9, -15], [11, -14], [24, -9], [32, 4]], '#4a4560'); tri(c, [[-22, -11], [-9, -15], [11, -14], [2, -8]], '#6f6a8a');
+  tri(c, [[-13, -10], [13, -10], [9.5, -50], [-9.5, -50]], UI.ink); tri(c, [[-11.7, -11], [11.7, -11], [8.4, -50], [-8.4, -50]], '#f6f1e6');
+  for (const a of [0, 2]) { const q = a * 9.6, w0 = 11.4 - a * 0.85, w1 = w0 - 0.85; tri(c, [[-w0, -12 - q], [w0, -12 - q], [w1, -21.6 - q], [-w1, -21.6 - q]], SEAT_COLOR[i]); }
+  tri(c, [[3, -11], [11.7, -11], [8.4, -50], [2.4, -50]], 'rgba(20,16,50,0.22)');
+  bx(c, -3, -20, 6, 9, UI.ink); bx(c, -2, -19, 4, 8, '#7a4523'); bx(c, -2, -39, 4, 5, UI.ink); bx(c, -1, -38, 2, 3, '#ffd34a');
+  bx(c, -13, -53, 26, 5, UI.ink); bx(c, -12, -52, 24, 3, '#8a96c8'); bx(c, -8, -66, 16, 13, UI.ink); bx(c, -7, -65, 14, 12, on ? '#fff3b0' : '#39405e'); if (on) { bx(c, -3.5 + face * 3, -64, 7, 10, '#ffffff'); }
+  tri(c, [[-11, -65], [11, -65], [0, -77]], UI.ink); tri(c, [[-9, -66], [9, -66], [0, -75.5]], '#d8343f'); oval(c, 0, -77.5, 2, 2, UI.ink);
+  c.restore();
+}
+function drawBeam(c, x, y, deg, wide, len, hot) {
+  const a = deg * Math.PI / 180, w = wide * Math.PI / 180, P = (q, r) => [x + Math.sin(q) * r, y - Math.cos(q) * r];
+  c.save(); c.globalCompositeOperation = 'lighter';
+  for (const [k, v] of [[1, 0.16], [0.68, 0.15], [0.34, 0.17]]) { c.globalAlpha = v * (hot ? 1.7 : 1); tri(c, [P(a - Math.PI / 2, 3), P(a - w * k, len), P(a, len * 1.03), P(a + w * k, len), P(a + Math.PI / 2, 3)], hot ? '#fff0a0' : '#ffd97a'); }
+  c.restore();
+}
+const farLane = w => uiArt('farLane' + Math.round(w), w * 2, 560, t => {      // y de 50 a 330
+  t.scale(2, 2); t.translate(0, -50);
+  t.save(); t.beginPath(); t.rect(0, 50, w, 280); t.clip(); t.translate(w / 2 - 320, -60); putWide(t, nightSea()); t.restore();
+  for (const [u, y, k] of [[-0.46, 236, 1.2], [-0.24, 244, 0.8], [0.02, 250, 0.7], [0.25, 243, 0.85], [0.46, 236, 1.2]]) { const x = w / 2 + u * w; tri(t, [[x - 19 * k, y + 9], [x - 9 * k, y - 8 * k], [x - 1 * k, y - 4 * k], [x + 7 * k, y - 11 * k], [x + 19 * k, y + 9]], UI.ink); tri(t, [[x - 16 * k, y + 8], [x - 8.5 * k, y - 6 * k], [x - 1 * k, y - 2 * k], [x + 6.5 * k, y - 8.5 * k], [x + 16 * k, y + 8]], '#544d6e'); tri(t, [[x + 1, y + 8], [x + 6.5 * k, y - 8.5 * k], [x + 16 * k, y + 8]], '#38334e'); bx(t, x - 18 * k, y + 7, 36 * k, 2, '#cfe6ff'); }
+});
+LIGHTHOUSE.draw = (c, S, at) => {
+  putWide(c, nightSea()); bx(c, -60, -20, 760, 400, 'rgba(6,8,28,0.45)');
+  S.p.forEach((p, i) => {
+    if (!p.on) return;
+    const { x, L, W } = lanePanel(c, S, i, 50, 332, '#0f2550'), a = at[i].x, on = !p.st, deep = q => 0.62 + (q.y - FARO.top) / 330;
+    c.save(); c.beginPath(); c.rect(L, 51, W, 280); c.clip();
+    c.drawImage(farLane(W), L, 50, W, 280);
+    if (!REDUCED_MOTION) for (let k = 0; k < 7; k++) { const y = 92 + k * 24, dx = (S.t * (0.12 + k * 0.03) + k * 53) % (W + 30) - 24; bx(c, half(L + dx), y, 10 + k * 1.5, 1.5, 'rgba(150,190,240,0.4)'); }
+    const ships = S.sh.slice(i * FARO.slots, i * FARO.slots + FARO.slots).filter(q => q.k).sort((m, n) => m.y - n.y);
+    for (const q of ships) {
+      const z = deep(q) * 1.15, need = q.k === 3 ? FARO.pirate : FARO.need, bob = REDUCED_MOTION ? 0 : Math.sin(S.t / 14 + q.x) * 1.2, lit = q.s === 1 ? clamp(q.l / need, 0, 1) : 1, X = x + q.x, Y = q.y + bob;
+      if (q.s === 3) { c.globalAlpha = clamp((70 - q.t) / 40, 0, 1); drawShip(c, q.k, X, Y + q.t * 0.16, z, 1, 0.5 + q.t * 0.006); c.globalAlpha = 1; if (!game.paused && S.t % 6 === 0) puff(X, Y, 2, ['#dff0ff', '#8fb8e8'], 1.6, 0.05, 3); continue; }
+      drawShip(c, q.k, X, Y, z, Math.max(lit, 0.12), q.s === 4 ? Math.sin(S.t * 0.6) * 0.06 : 0);
+      if (q.s === 1 && q.l > 1) bar(c, X - 11, Y - 37 * z, 22, 3, q.l / need, q.k === 3 ? '#ff4a55' : '#ffe08a');
+      else if (q.s === 1 && q.k > 1) type(c, q.k === 2 ? '+3' : '!', X, Y - 45 * z, { align: 'center', color: q.k === 2 ? '#ffd34a' : '#ff6a70', outline: UI.ink });
+      if (q.s === 1 && q.k !== 3 && q.y > FARO.rocks - 45 && S.t % 16 < 9) type(c, '!', X, Y - 52 * z, { size: 'm', align: 'center', color: '#ff8a80', outline: UI.ink });
+      if (q.s === 4 && q.t < 24) { const k = q.t / 24; oval(c, lerp(X, x, k), lerp(Y - 10, FARO.lamp, k) - Math.sin(k * Math.PI) * 26, 3.4, 3.4, UI.ink); }
+    }
+    if (on && S.t > -60) drawBeam(c, x, FARO.lamp, a, p.gr ? FARO.slim : FARO.wide, 250, p.gr);
+    drawLighthouse(c, x, 328, 0.9, i, on, a / 62);
+    if (!on) { dizzyStars(c, x, 252, S.t); if (S.t % 5 === 0 && !game.paused) puff(x, 262, 2, ['#6a6480', '#3a3650'], 1.2, -0.03, 4); }
+    drawDoll(c, i, x + (i % 2 ? -1 : 1) * W * 0.34, 329, 0.44);
+    c.restore();
+  });
+  timeBox(c, FARO.time - Math.max(0, S.t), S.n % 2 ? midGap(S) : 320);
+};
+
+/* ---------- El reservado ---------- */
+const ROSE = [['#ff3b5c', '#ffb3c1', '#96112c'], ['#ff7ac0', '#ffd9ee', '#a82a6e'], ['#ffd34a', '#fff3b8', '#b8770c']];
+function drawRose(c, x, y, k = 1, tone = 0, stem = 12) {
+  const [a, b, d] = ROSE[tone % 3];
+  capsule(c, x, y, x, y + stem * k, 1.5 * k, UI.ink); capsule(c, x, y, x, y + stem * k, 0.8 * k, '#3f9a57'); oval(c, x + 2.6 * k, y + stem * 0.6 * k, 2.4 * k, 1.2 * k, '#4fb868', -0.5);
+  oval(c, x, y, 5.2 * k, 4.8 * k, UI.ink); oval(c, x, y, 4.2 * k, 3.8 * k, a); oval(c, x + 1 * k, y + 1.1 * k, 2.8 * k, 2.3 * k, d); oval(c, x - 0.3 * k, y - 0.2 * k, 2.5 * k, 2.1 * k, a); oval(c, x - 1.2 * k, y - 1.3 * k, 1.2 * k, 1 * k, b);
+}
+function drawVase(c, x, y, n, tone, shake = 0) {            // mesita con su jarrón. y = suelo
+  bx(c, x - 11, y - 25, 22, 4, UI.ink); bx(c, x - 10, y - 24, 20, 2, '#c9a24a'); bx(c, x - 2.5, y - 21, 5, 19, UI.ink); bx(c, x - 1.5, y - 21, 3, 19, '#8a6a2a'); bx(c, x - 8, y - 3, 16, 4, UI.ink); bx(c, x - 7, y - 2, 14, 2, '#c9a24a');
+  const X = x + (shake ? Math.sin(shake) * 1.4 : 0);
+  for (let k = 0; k < n; k++) { const u = n < 2 ? 0 : k / (n - 1) - 0.5; drawRose(c, X + u * 15, y - 51 - (1 - Math.abs(u) * 2) * 5, 1, tone, 12); }
+  tri(c, [[X - 6.5, y - 41], [X + 6.5, y - 41], [X + 4.5, y - 25], [X - 4.5, y - 25]], UI.ink); tri(c, [[X - 5.2, y - 40], [X + 5.2, y - 40], [X + 3.5, y - 26], [X - 3.5, y - 26]], '#8fd6ff'); bx(c, X - 4, y - 39, 1.5, 11, '#e2f5ff'); bx(c, X - 7, y - 42, 14, 3, UI.ink); bx(c, X - 6, y - 41.5, 12, 1.5, '#d5efff');
+}
+// La ladrona: vestido de lentejuelas, melena corta negra y un bolso donde caben muchas flores.
+function drawFlowerThief(c, x, y, d, pose, t, k = 1, tone = 0) { // pose: 'walk' | 'dance' | 'grab' | 'flee' | 'scare'
+  const run = pose === 'flee' || pose === 'scare', w = Math.sin(t * (run ? 0.55 : 0.3)), step = pose === 'grab' ? 0.2 : w, bob = pose === 'dance' ? Math.abs(Math.sin(t * 0.22)) * 3 : Math.abs(w) * 1.5, sway = pose === 'dance' ? Math.sin(t * 0.22) * 2.5 : 0;
+  const skin = '#f7d0ac', shade = '#dfa982', dress = '#e0368c', glow = '#ff8fc8', hair = '#1b1624';
+  c.save(); c.translate(half(x), half(y - bob)); c.scale(k * d, k); if (run) c.rotate(0.1);
+  const limb = (x0, y0, x1, y1, r, col) => { capsule(c, x0, y0, x1, y1, r + 1, UI.ink); capsule(c, x0, y0, x1, y1, r, col); };
+  for (const s of [-1, 1]) { const fx = s * step * (run ? 11 : 7) + s * 1.5; limb(s * 2.5, -25, fx * 0.6, -13, 2.3, s < 0 ? shade : skin); limb(fx * 0.6, -13, fx, -3 + bob, 2, s < 0 ? shade : skin); tri(c, [[fx - 3.5, -4 + bob], [fx + 5, -1 + bob], [fx + 5, 1 + bob], [fx - 3.5, 1 + bob]], UI.ink); tri(c, [[fx - 2.5, -3 + bob], [fx + 4, -0.8 + bob], [fx + 4, 0.2 + bob], [fx - 2.5, 0.2 + bob]], '#ffd34a'); }
+  const up = pose === 'scare' ? 1 : pose === 'dance' ? 0.6 + Math.sin(t * 0.22) * 0.4 : 0;
+  limb(-5 + sway, -47, -11 + sway, -40 - up * 16, 2, shade);
+  tri(c, [[-7.5 + sway, -52], [7.5 + sway, -52], [5 + sway, -38], [10, -22], [-10, -22], [-5 + sway, -38]], UI.ink); tri(c, [[-6.3 + sway, -51], [6.3 + sway, -51], [4 + sway, -38], [8.6, -23], [-8.6, -23], [-4 + sway, -38]], dress);
+  for (let n = 0; n < 9; n++) bx(c, -5 + n * 37 % 11 + sway * 0.5, -48 + n * 17 % 24, 1.5, 1.5, (Math.floor(t / 7) + n) % 3 ? glow : '#ffffff');
+  bx(c, -13, -37, 9, 8, UI.ink); bx(c, -12, -36, 7, 6, '#3f2b63'); bx(c, -9.5, -35, 2, 2, '#ffd34a');
+  oval(c, sway, -61, 10.5, 11, UI.ink); oval(c, sway, -61.5, 9.5, 9.8, hair); bx(c, -9.5 + sway, -61, 5.5, 11, hair); oval(c, 1.8 + sway, -59.5, 7, 7.6, skin); bx(c, -5.5 + sway, -69.5, 13.5, 6.5, hair); bx(c, 0.5 + sway, -70, 6, 1.5, '#5a4a7a');
+  bx(c, 2 + sway, -61, 2, 3, UI.ink); bx(c, 6.2 + sway, -61, 1.8, 3, UI.ink); bx(c, 2.4 + sway, -60.8, 0.8, 1, '#ffffff'); bx(c, 0.8 + sway, -57, 2, 1.2, '#ffa9a0');
+  if (pose === 'scare') { oval(c, 4.8 + sway, -54.8, 1.7, 2, '#8a1230'); } else bx(c, 3.4 + sway, -55.2, 3.6, 1.4, '#d3214f');
+  oval(c, -5.5 + sway, -53, 1.5, 1.5, '#ffd34a');
+  if (pose === 'grab') { limb(5, -47, 14, -48 + Math.sin(t * 0.5) * 2, 2, skin); }
+  else if (pose === 'flee') { limb(5, -47, 13, -51, 2, skin); drawRose(c, 14, -62, 1.05, tone, 10); }
+  else limb(5 + sway, -47, 11 + sway, -40 - up * 17, 2, skin);
+  c.restore();
+}
+function drawWaiter(c, x, y, d, t, k = 1, spilled = false) {
+  const w = Math.sin(t * (spilled ? 0.5 : 0.24)), limb = (x0, y0, x1, y1, r, col) => { capsule(c, x0, y0, x1, y1, r + 1, UI.ink); capsule(c, x0, y0, x1, y1, r, col); };
+  c.save(); c.translate(half(x), half(y - Math.abs(w) * 1.2)); c.scale(k * d, k);
+  for (const s of [-1, 1]) { limb(s * 2.5, -26, s * 2 + s * w * 7, -3, 2.8, s < 0 ? '#1d2233' : '#2a3048'); bx(c, s * 2 + s * w * 7 - 3, -4, 9, 5, UI.ink); }
+  bx(c, -8.5, -50, 17, 26, UI.ink); bx(c, -7.5, -49, 15, 24, '#ffffff'); bx(c, -7.5, -49, 5, 24, '#2a3048'); bx(c, 3.5, -49, 4, 24, '#2a3048'); bx(c, -2, -49, 5, 3, '#d8202f');
+  oval(c, 1, -58, 8, 8.5, UI.ink); oval(c, 1, -58, 7, 7.5, '#d99a6c'); bx(c, -6.5, -67, 14, 5.5, '#5a3420'); bx(c, -6.5, -64, 4, 6, '#5a3420'); bx(c, 3, -59, 1.8, 2.6, UI.ink); bx(c, 6.4, -59, 1.6, 2.6, UI.ink); bx(c, 2.5, -54.5, 5, 1.6, '#5a3420');
+  if (spilled) { limb(6, -46, 13, -58, 2.2, '#ffffff'); limb(-6, -46, -13, -58, 2.2, '#ffffff'); }
+  else { limb(6, -45, 13, -52, 2.2, '#ffffff'); bx(c, 4, -57, 22, 3.5, UI.ink); bx(c, 5, -56.5, 20, 2, '#d5def5'); bx(c, 12, -73, 6, 16, UI.ink); bx(c, 13, -72, 4, 15, '#2f8a4f'); bx(c, 13, -66, 4, 4, '#ffd34a'); const f = REDUCED_MOTION ? 0 : t % 6; tri(c, [[13, -74], [17, -74], [15, -80 - f]], '#ffd34a'); oval(c, 15, -75, 1.6, 1.6, '#ffffff'); }
+  c.restore();
+}
+const loungeBack = () => wideArt('lounge', t => {
+  paintSky(t, ['#14092e', '#3b1254', '#6b1a5e'], 270);
+  for (let k = 0; k < 26; k++) { const x = -52 + k * 30, h = 60 + hash01(k, 4) * 26; bx(t, x + 6, 268 - h - 16, 14, 16, '#1c0d38'); bx(t, x, 268 - h, 26, h, '#1c0d38'); if (k % 2) bx(t, x - 3, 268 - h - 26, 5, 34, '#1c0d38'); }
+  bx(t, -60, 266, 760, 130, '#2c0f35'); for (let r = 0; r < 5; r++) for (let k = 0; k < 20; k++) if ((r + k) % 2) bx(t, -60 + k * 38, 278 + r * 18, 38, 18, '#3c1748');
+});
+const boothArt = w => uiArt('booth' + Math.round(w), w * 2, 560, t => {       // y de 50 a 330
+  const W = Math.round(w), m = w / 2; t.scale(2, 2); t.translate(0, -50);
+  t.save(); t.beginPath(); t.rect(0, 50, W, 280); t.clip(); t.translate(m - 320, -26); putWide(t, loungeBack()); t.restore();
+  for (let k = 0; k < 7; k++) { const x = 16 + k * (w - 32) / 6; bx(t, x - 9, 225, 19, 34, UI.ink); }
+  bx(t, 12, 236, w - 24, 72, UI.ink); bx(t, 13, 237, w - 26, 70, '#8f1d45'); for (let r = 0; r < 3; r++) for (let k = 0; k <= 7; k++) { const x = 20 + k * (w - 40) / 7 + (r % 2 ? 7 : 0), y = 247 + r * 14; if (x < w - 16) { oval(t, x, y, 1.6, 1.6, '#5c0d2b'); bx(t, x - 6, y - 7, 9, 1.5, '#c04070'); } }
+  bx(t, 10, 284, w - 20, 30, UI.ink); bx(t, 11, 285, w - 22, 14, '#b52a5c'); bx(t, 11, 285, w - 22, 3, '#e2608f'); bx(t, 11, 299, w - 22, 14, '#6e1535');
+  bx(t, 0, 313, W, 20, '#3a1a44'); bx(t, 0, 313, W, 2, '#6a3a78');
+  for (const s of [0, 1]) for (let k = 0; k < 3; k++) { const x = s ? w - 6 - k * 6 : k * 6; bx(t, x, 50, 6, 280, ['#7c1029', '#b01c3e', '#7c1029'][k]); bx(t, x + 4, 50, 1.5, 280, '#4c0818'); }
+  bx(t, 0, 50, W, 9, UI.ink); bx(t, 0, 50, W, 7, '#c9a24a'); bx(t, 0, 50, W, 2, '#ffe9a8');
+});
+BOOTH.draw = (c, S, at) => {
+  putWide(c, loungeBack()); bx(c, -60, -20, 760, 400, 'rgba(8,4,24,0.5)');
+  S.p.forEach((p, i) => {
+    if (!p.on) return;
+    const { x, L, W } = lanePanel(c, S, i, 50, 332, '#2c0f35'), G = MINI_G + 6, beat = Math.floor(Math.max(0, S.t) / 24), left = BOOTH.left(S, i);
+    c.save(); c.beginPath(); c.rect(L, 51, W, 280); c.clip();
+    c.drawImage(boothArt(W), L, 50, W, 280);
+    if (!REDUCED_MOTION) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.13; for (let k = 0; k < 3; k++) { const a = Math.sin(S.t / 60 + k * 2.1 + i) * 0.5, X = x + (k - 1) * 34; tri(c, [[X, 58], [X + Math.sin(a - 0.13) * 200, 236], [X + Math.sin(a + 0.13) * 200, 236]], ['#ff5fa8', '#4ea1ff', '#ffd34a'][(k + beat) % 3]); } c.restore(); }
+    oval(c, x, 81, 13, 13, UI.ink); oval(c, x, 81, 12, 12, '#9aa6d8'); for (let q = 0; q < 14; q++) { const X = x - 9 + q % 5 * 4.4, Y = 73 + Math.floor(q / 5) * 6; bx(c, X, Y, 3, 4, ['#ffffff', '#c7d2f8', '#ff9ccf', '#8ec2ff'][(q + beat) % 4]); } bx(c, x - 0.75, 57, 1.5, 11, UI.ink);
+    const neon = beat % 2 ? '#ff8fd0' : '#ff5fa8', nw = 44; bx(c, x - nw / 2 - 1, 112, nw + 2, 23, UI.ink); bx(c, x - nw / 2, 113, nw, 21, '#2a0a30'); c.strokeStyle = neon; c.lineWidth = 1.5; c.strokeRect(x - nw / 2 + 2, 115, nw - 4, 17); type(c, 'VIP', x, 117, { size: 'l', align: 'center', color: neon });
+    const list = [S.th[i * 2], S.th[i * 2 + 1]].filter(q => q.k);
+    LOUNGE.vase.forEach((v, n) => drawVase(c, x + v, G - 5, S.fl[i * 3 + n], n, list.some(q => q.s === 3 && q.v === n) ? S.t * 0.9 : 0));
+    const near = q => {
+      const X = x + q.x; groundShadow(c, X, G + 1, 13, 0.4);
+      if (q.k === 2) { drawWaiter(c, X, G, q.d, S.t, 1, q.s === 5); return; }
+      drawFlowerThief(c, X, G, q.d, ['', 'walk', 'dance', 'grab', 'flee', 'scare'][q.s], S.t, 1, q.v);
+      if (q.s === 3 && S.t % 10 < 7) type(c, '!', X, G - 88, { size: 'l', align: 'center', color: '#ffd34a', outline: UI.ink });
+      if (q.s === 4 && S.t % 8 < 6) type(c, '!', X, G - 88, { size: 'l', align: 'center', color: '#ff6a70', outline: UI.ink });
+      if (q.s === 2) drawNote(c, X + 14 * q.d, G - 76 + Math.sin(S.t / 6) * 3, 0.9, '#7de2ff');
+    };
+    list.forEach(near);
+    const X = x + at[i].x; groundShadow(c, X, G + 3, 15, 0.4); seatRing(c, i, X, G + 2, 18);
+    drawDoll(c, i, X, G + 2, 0.66, { alpha: p.st > 14 && S.t % 6 < 3 ? 0.6 : 1 }); if (p.st > 6) dizzyStars(c, X, G - 70, S.t); seatMark(c, i, X, G - 74);
+    if (!left) type(c, T('¡TE HAN PELADO!'), x, 160, { size: 'm', align: 'center', color: '#ff8a80', outline: UI.ink, max: W - 10 });
+    c.restore();
+  });
+  timeBox(c, LOUNGE.time - Math.max(0, S.t), S.n % 2 ? midGap(S) : 320);
+};
+
+/* ---------- Busca a Kevin ---------- */
+const hallBack = () => wideArt('partyHall', t => {
+  paintSky(t, ['#120a30', '#34124f', '#5a1a5c'], 150);
+  bx(t, 214, 84, 212, 46, UI.ink); bx(t, 216, 86, 208, 44, '#241445'); for (let k = 0; k < 18; k++) { const h = 6 + hash01(k, 9) * 28; bx(t, 222 + k * 11.3, 128 - h, 8, h, ['#ff5fa8', '#7de2ff', '#ffd34a'][k % 3]); }
+  for (const x of [120, 470]) { bx(t, x, 58, 50, 78, UI.ink); bx(t, x + 2, 60, 46, 74, '#1d1833'); for (const y of [80, 114]) { oval(t, x + 25, y, 15, 15, UI.ink); oval(t, x + 25, y, 13, 13, '#39325c'); oval(t, x + 25, y, 5, 5, '#8a7fc0'); } }
+  bx(t, -60, 132, 760, 260, '#22103c'); for (let r = 0; r < 9; r++) { const y = 132 + r * r * 2.6 + r * 6, h = 11 + r * 5.2; for (let k = -12; k < 13; k++) if ((r + k) & 1) { const a = 20 + r * 9, b = a + 9; tri(t, [[320 + (k - 0.5) * a, y], [320 + (k + 0.5) * a, y], [320 + (k + 0.5) * b, y + h], [320 + (k - 0.5) * b, y + h]], ['#3a1a66', '#4a1d6a', '#2f2470'][(r + k * 5 + 60) % 3]); } }
+});
+// Una persona de la multitud, ya pequeña y con su copa o su gorrito. Se pinta una vez y se guarda.
+function crowdArt(q) {
+  const { base } = skinArt(ROSTER[q.who], q.skin).sprite, e = spriteCache[base.src];
+  if (!e || !e.ready) return null;
+  return uiArt(['crowd', base.src, q.extra, q.tint].join('/'), 110, 170, t => {      // a escala 0,5 del dibujo y el doble de fino; pies en (55, 160)
+    const z = (base.scale || 0.5) * 1.4; t.imageSmoothingEnabled = true; t.imageSmoothingQuality = 'high';
+    t.save(); t.translate(55, 160); t.scale(z, z); t.drawImage(e.canvas, -e.anchorX, -e.anchorY); t.restore();
+    const top = 160 - e.anchorY * z, x = 57, col = ['#ff5fa8', '#ffd34a', '#7de2ff', '#8bd36b'][q.tint];
+    if (q.extra === 1) { tri(t, [[x - 13, top + 7], [x + 13, top + 7], [x, top - 17]], UI.ink); tri(t, [[x - 10, top + 5], [x + 10, top + 5], [x, top - 13]], col); oval(t, x, top - 14, 4, 4, '#ffffff'); }
+    if (q.extra === 2) { const X = 92, Y = top + 42; bx(t, X - 8, Y - 13, 16, 20, UI.ink); bx(t, X - 6, Y - 11, 12, 16, col); bx(t, X - 6, Y - 11, 12, 4, '#ffffff'); bx(t, X + 2, Y - 21, 3, 12, '#ffffff'); }
+    if (q.extra === 3) { bx(t, x - 11, top + 13, 26, 9, UI.ink); bx(t, x - 9, top + 14, 10, 6, col); bx(t, x + 4, top + 14, 9, 6, col); }
+  });
+}
+function drawPerson(c, q, x, y, k) {
+  const cv = crowdArt(q);
+  if (!cv) return;
+  c.save(); c.translate(half(x), half(y)); c.scale(k * q.f, k); c.drawImage(cv, -39, -114, 78.6, 121.4); c.restore();      // k = 1: tamaño de combate
+}
+function drawPoster(c, S, x, y, z) {                        // cartel con Kevin vestido como va esta ronda
+  const { skin } = kevinCrowd(S), w = 60 * z, h = 82 * z;
+  bx(c, x - w / 2 - 2, y - 2, w + 4, h + 4, UI.ink); bx(c, x - w / 2, y, w, h, '#ffe9a8'); bx(c, x - w / 2 + 2, y + 2, w - 4, h - 4, '#6d3fb0'); bx(c, x - w / 2 + 2, y + h * 0.66, w - 4, h * 0.34 - 2, '#4a2880');
+  c.save(); c.beginPath(); c.rect(x - w / 2 + 2, y + 2, w - 4, h - 4); c.clip(); drawPerson(c, { who: KEVIN_AT, skin, extra: 0, tint: 0, f: 1 }, x - z, y + h - 5 * z, 0.68 * z); c.restore();
+}
+const aimBox = (c, i, q, k, off) => {                       // esquinas de color alrededor de la cabeza
+  const col = SEAT_COLOR[i], x = q.x + 1, y = q.y - 92 * q.k, r = 14 * k + off;
+  for (const [w, color] of [[4, UI.ink], [2, col]]) { c.strokeStyle = color; c.lineWidth = w; for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { c.beginPath(); c.moveTo(x + a * r, y + b * (r - 7)); c.lineTo(x + a * r, y + b * r); c.lineTo(x + a * (r - 7), y + b * r); c.stroke(); } }
+};
+FIND_KEVIN.draw = (c, S) => {
+  const { people, kev } = kevinCrowd(S), t = Math.max(0, S.t), calm = REDUCED_MOTION, end = S.g === 2 || S.ph, K = people[kev], live = S.g > 0 || S.ph;
+  putWide(c, hallBack());
+  if (!calm) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.12; for (let k = 0; k < 6; k++) { const a = Math.sin(t / 70 + k * 1.7) * 0.6, X = 40 + k * 112; tri(c, [[X, -10], [X + Math.sin(a - 0.1) * 330, 330], [X + Math.sin(a + 0.1) * 330, 330]], ['#ff5fa8', '#4ea1ff', '#ffd34a', '#6fdc8c'][(k + Math.floor(t / 48)) % 4]); } c.restore(); }
+  if (live) for (const q of people) {
+    const hop = calm ? 0 : Math.abs(Math.sin(t * 0.13 + q.ph)) * (2 + q.row * 0.4), side = calm ? 0 : Math.sin(t * 0.065 + q.ph) * (S.rd > 2 ? 3 : 1.5);
+    oval(c, q.x, q.y + 1, 14 * q.k, 3.4 * q.k, 'rgba(8,4,24,0.45)');
+    if (!(end && q.kev)) drawPerson(c, q, q.x + side, q.y - hop, q.k);
+  }
+  if (S.rd > 1 && live && !end && !calm) { c.globalAlpha = 0.1 + 0.07 * (S.rd - 1) * (0.6 + 0.4 * Math.sin(t * 0.13)); bx(c, -60, -20, 760, 400, ['#200a50', '#50083a', '#062a5a'][Math.floor(t / 48) % 3]); c.globalAlpha = 1; }      // el club se va quedando a oscuras
+  if (!live) { bx(c, -60, -20, 760, 400, 'rgba(8,4,24,0.62)'); type(c, T('¿DÓNDE ESTÁ KEVIN?'), 320, 74, { size: 'l', align: 'center', color: UI.gold, outline: UI.ink, max: 460 }); drawPoster(c, S, 320, 102, 2); type(c, T('HOY VA ASÍ'), 320, 276, { size: 'm', align: 'center', color: UI.cream, outline: UI.ink }); roundPips(c, S.rd, WHERE.rounds); return; }
+  if (end) {
+    bx(c, -60, -20, 760, 400, 'rgba(8,4,24,0.6)');
+    const r = 40 * K.k + 14 + (calm ? 0 : Math.sin(t / 7) * 3); c.globalAlpha = 0.35; oval(c, K.x, K.y - 60 * K.k, r, r * 1.25, '#ffd34a'); c.globalAlpha = 1;
+    drawPerson(c, K, K.x, K.y - (calm ? 0 : Math.abs(Math.sin(t / 9)) * 6), K.k * 1.12); type(c, T('¡AQUÍ ESTABA!'), clamp(K.x, 80, 560), K.y - 138 * K.k, { size: 'm', align: 'center', color: UI.gold, outline: UI.ink });
+  } else {
+    const n = {};
+    S.p.forEach((p, i) => {
+      if (!p.on || p.ds) return;
+      const q = people[p.bx]; if (!q) return;
+      const k = n[p.bx] = (n[p.bx] || 0) + 1, X = q.x + 1, Y = q.y - 92 * q.k - 15 - (k - 1) * 13;
+      aimBox(c, i, q, 1, (k - 1) * 3); seatMark(c, i, X, Y, false);
+      if (p.cd) { capsule(c, X - 8, q.y - 92 * q.k - 8, X + 8, q.y - 92 * q.k + 8, 2.6, UI.ink); capsule(c, X + 8, q.y - 92 * q.k - 8, X - 8, q.y - 92 * q.k + 8, 2.6, UI.ink); capsule(c, X - 8, q.y - 92 * q.k - 8, X + 8, q.y - 92 * q.k + 8, 1.4, '#ff4a55'); capsule(c, X + 8, q.y - 92 * q.k - 8, X - 8, q.y - 92 * q.k + 8, 1.4, '#ff4a55'); }
+    });
+  }
+  roundPips(c, S.rd, WHERE.rounds, 320);
+  drawPoster(c, S, 34, 40, 0.72);
+  if (!end) { const left = S.tm - S.gt; bar(c, 262, 55, 116, 5, left / WHERE.time, left < 300 ? '#ff5a55' : '#a78bfa'); }
+};
+
+/* ---------- Marcadores, tarjetas y sucesos ---------- */
+for (const m of [LIGHTHOUSE, FIND_KEVIN]) { m.tag = p => p.sc; m.score = p => T(p.sc === 1 ? '1 PUNTO' : '{0} PUNTOS', p.sc); }
+FIND_KEVIN.tag = (p, S) => p.sc + (p.ds && !S.ph ? '  ' + T('¡LO TENGO!') : '');
+BOOTH.tag = (p, S) => BOOTH.left(S, S.p.indexOf(p)); BOOTH.score = (p, S) => T(BOOTH.tag(p, S) === 1 ? '1 FLOR' : '{0} FLORES', BOOTH.tag(p, S));
+Object.assign(CARD_BACK, { faro: nightSea, booth: loungeBack, kevin: hallBack });
+function drawNightCard(c, id, w, h, t, hero) {
+  const z = Math.min(h / 98, w / 180), m = MINIS[id].id, X = u => w / 2 + u * z, Y = v => h - v * z, calm = REDUCED_MOTION;
+  if (m === 'faro') { const a = calm ? 24 : Math.sin(t / 40) * 34 + 14; drawShip(c, 1, X(44), Y(56), 0.95 * z, a > 22 ? 1 : 0.1); drawShip(c, 3, X(-66), Y(64), 0.8 * z, 0.1); c.save(); c.beginPath(); c.rect(0, 0, w, h); c.clip(); drawBeam(c, X(-16), Y(55), a, 12, 150 * z, false); c.restore(); drawLighthouse(c, X(-16), Y(0), 0.92 * z, hero, true, a / 60); drawDoll(c, hero, X(62), Y(-2), 0.5 * z); }
+  if (m === 'booth') { bx(c, 0, Y(38), w, 40 * z, UI.ink); bx(c, 0, Y(37), w, 24 * z, '#8f1d45'); bx(c, 0, Y(37), w, 2 * z, '#e2608f'); bx(c, 0, Y(13), w, 14 * z, '#3a1a44'); c.save(); c.translate(X(6), Y(3)); c.scale(1.12 * z, 1.12 * z); drawVase(c, 0, 0, 3, 0, t % 90 < 50 && !calm ? t * 0.9 : 0); c.restore(); drawFlowerThief(c, X(38), Y(3), -1, 'grab', t, 1.12 * z); drawDoll(c, hero, X(-46), Y(3), 0.76 * z); }
+  if (m === 'kevin') { const S = { s0: 4711, rd: 1 }, { people } = kevinCrowd(S), k = 1.05 * z; for (const [n, q] of people.slice(0, 27).entries()) { const row = Math.floor(n / 9), col = n % 9; if (n === 13) continue; drawPerson(c, q, X(-88 + col * 22 + row % 2 * 9), Y(52 - row * 28) - (calm ? 0 : Math.abs(Math.sin(t * 0.13 + q.ph)) * 3 * z), 0.62 * k); if (n === 17) drawPerson(c, { who: KEVIN_AT, skin: 3, extra: 0, tint: 0, f: 1 }, X(18), Y(24), 0.64 * k); } const x = X(18) + z, y = Y(24) - 59 * k; c.strokeStyle = UI.ink; c.lineWidth = 5 * z; c.beginPath(); c.arc(x, y, 14 * z, 0, 7); c.stroke(); capsule(c, x + 11 * z, y + 11 * z, x + 23 * z, y + 23 * z, 3.4 * z, UI.ink); c.strokeStyle = UI.gold; c.lineWidth = 2.6 * z; c.beginPath(); c.arc(x, y, 14 * z, 0, 7); c.stroke(); capsule(c, x + 12 * z, y + 12 * z, x + 23 * z, y + 23 * z, 2 * z, UI.gold); }
+}
+function nightEvent(e, at, col) {
+  const say = (text, color, size = 'm', life = 50, dy = 0) => sayFx(e.x, e.y + dy, text, color, size, life);
+  switch (e.k) {
+    case 'fsave': playSound('uiPick', at); playSound('bell', { ...at, vol: 0.5, rate: e.v > 1 ? 1.3 : 1 }); mgRing(e.x, e.y, 30, '#ffe08a'); puff(e.x, e.y - 6, 10, ['#ffd34a', '#ffffff'], 2.6); say('+' + e.v, e.v > 1 ? '#ffd34a' : '#a8f0b4', 'l', 46, -30); return true;
+    case 'fcrash': playSound('break', at); playSound('slosh', { ...at, vol: 0.6 }); mg.shake = Math.max(mg.shake, 3); puff(e.x, e.y, 20, ['#a86a3a', '#dff0ff', '#6b4224'], 3.4, 0.12, 4); say('-1', '#ff8a80', 'l', 50, -26); return true;
+    case 'fpirate': playSound('boom', at); mg.shake = Math.max(mg.shake, 5); puff(e.x, e.y - 8, 18, ['#ffd34a', '#ff8f1f', '#4a4460'], 3.4); say(T('¡PIRATAS!'), '#ff8a80', 'm', 60, -44); say('-2', '#ff8a80', 'l', 50, -26); return true;
+    case 'fflag': playSound('deny', { vol: 0.45 }); return true;
+    case 'fgold': playSound('ultReady', { vol: 0.4 }); return true;
+    case 'rmiss': playSound('swingLight', { ...at, vol: 0.5 }); return true;
+    case 'rshoo': case 'rback': playSound('light', at); playSound('uiPick', at); mgRing(e.x, e.y, 28, '#ffffff', 10); puff(e.x, e.y, 9, e.k === 'rback' ? ['#ff5fa8', '#ffd34a', '#ffffff'] : [col, '#ffffff'], 2.8); say(T(e.k === 'rback' ? '¡RECUPERADA!' : '¡FUERA DE AQUÍ!'), e.k === 'rback' ? '#ffd34a' : '#a8f0b4', 's', 44, -30); return true;
+    case 'rwaiter': playSound('break', at); playSound('deny', at); puff(e.x, e.y, 16, ['#8bd36b', '#ffffff', '#ffd34a'], 3.2); say(T('¡ERA EL CAMARERO!'), '#ff8a80', 's', 70, -36); return true;
+    case 'rgrab': playSound('timeTick', { ...at, vol: 0.6, rate: 1.4 }); return true;
+    case 'rsteal': playSound('candleUp', { ...at, vol: 0.5, rate: 0.8 }); puff(e.x, e.y + 14, 5, ['#ff5fa8', '#ffb3c1'], 1.8); return true;
+    case 'rgone': playSound('fall', { ...at, vol: 0.6 }); say(T('-1 FLOR'), '#ff8a80', 'm', 56, -20); return true;
+    case 'kstep': playSound('uiMove', { ...at, vol: mg.seats[e.i].kind === 'human' ? 0.45 : 0.12 }); return true;
+    case 'kgo': playSound('bell'); playSound('crowd', { vol: 0.5 }); return true;
+    case 'kwrong': playSound('deny', at); say(T('¡ESE NO ES!'), '#ff8a80', 'm', 50, -8); return true;
+    case 'kfound': playSound('ultReady', at); playSound('crowd', { vol: 0.5 }); puff(e.x, e.y, 20, [col, '#ffd34a', '#ffffff'], 3.4); say('+' + e.v, '#ffd34a', 'l', 70, 8); return true;
+    case 'kshow': playSound(e.v ? 'uiPick' : 'fall', { vol: 0.8 }); mgRing(e.x, e.y, 70, '#ffd34a', 20); return true;
+  }
+  return false;
+}
+
+
+/* =====================================================================
    10E. PROGRESO, TIENDA Y CUENTA
    ---------------------------------------------------------------------
    prog.data ... lo que se guarda, en este móvil y (con cuenta de Google) en la nube:
@@ -21166,7 +21769,7 @@ const GOALS = [
   { id: 'chars8', name: 'GANA CON 8 PERSONAJES', goal: 8, pay: 150, n: (s, p) => p.sets.chars.length },
   { id: 'cup1', name: 'GANA UN TORNEO', goal: 1, pay: 120, n: s => s.cup },
   { id: 'mini10', name: 'QUEDA PRIMERO EN 10 MINIJUEGOS', goal: 10, pay: 100, n: s => s.mini },
-  { id: 'minis38', name: 'JUEGA A TODOS LOS MINIJUEGOS', goal: 38, pay: 250, n: (s, p) => p.sets.minis.length },
+  { id: 'minis38', name: 'JUEGA A 38 MINIJUEGOS DISTINTOS', goal: 38, pay: 250, n: (s, p) => p.sets.minis.length },
   { id: 'party1', name: 'GANA UNA FIESTA DE 5 RONDAS O MÁS', goal: 1, pay: 80, n: s => s.party }
 ];
 
