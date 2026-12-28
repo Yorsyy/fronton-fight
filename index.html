@@ -235,6 +235,13 @@ let BLOOD_FX = true;
 const LANGUAGES = [{ id: 'es', name: 'ESPAÑOL' }, { id: 'en', name: 'ENGLISH' }, { id: 'hu', name: 'MAGYAR' }];
 const TEXTS = {
   en: {
+    'REPETIDAS': 'DUPLICATES',
+    'QUEMAR 1': 'BURN 1',
+    'QUEMAR {0}': 'BURN {0}',
+    'QUEMAR TODAS': 'BURN ALL',
+    '¿SEGURO? TOCA OTRA VEZ': 'SURE? TAP AGAIN',
+    'NO TIENES CARTAS REPETIDAS': 'YOU HAVE NO DUPLICATE CARDS',
+    'CUANDO TE TOQUE UNA QUE YA TIENES, LA VERÁS AQUÍ': 'WHEN YOU GET ONE YOU ALREADY HAVE, IT WILL SHOW UP HERE',
     'Se guarda solo cada 30 segundos y al salir.': 'It saves itself every 30 seconds and when you leave.',
     'ESTE NAVEGADOR NO DEJA GUARDAR LA PARTIDA': 'THIS BROWSER WON\'T LET THE GAME SAVE',
     'CARTAS': 'CARD ALBUM',
@@ -1561,6 +1568,13 @@ const TEXTS = {
     'SALIR AL MENÚ': 'EXIT TO MENU'
   },
   hu: {
+    'REPETIDAS': 'ISMÉTLŐDŐK',
+    'QUEMAR 1': 'ÉGESS EL 1-ET',
+    'QUEMAR {0}': 'ÉGESS EL: {0}',
+    'QUEMAR TODAS': 'MIND ELÉGETÉSE',
+    '¿SEGURO? TOCA OTRA VEZ': 'BIZTOS? KOPPINTS ÚJRA',
+    'NO TIENES CARTAS REPETIDAS': 'NINCS ISMÉTLŐDŐ KÁRTYÁD',
+    'CUANDO TE TOQUE UNA QUE YA TIENES, LA VERÁS AQUÍ': 'HA OLYAT KAPSZ, AMI MÁR MEGVAN, ITT LÁTOD MAJD',
     'Se guarda solo cada 30 segundos y al salir.': 'Magától ment 30 másodpercenként és kilépéskor.',
     'ESTE NAVEGADOR NO DEJA GUARDAR LA PARTIDA': 'EZ A BÖNGÉSZŐ NEM ENGEDI A MENTÉST',
     'CARTAS': 'KÁRTYAALBUM',
@@ -8001,7 +8015,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 65,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 66,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -23729,6 +23743,7 @@ function nightEvent(e, at, col) {
    10E. PROGRESO, TIENDA Y CUENTA
    ---------------------------------------------------------------------
    prog.data ... lo que se guarda, en este móvil y (con cuenta de Google) en la nube:
+     dup ...... cartas repetidas (sección 10K)
      dev ...... contadores de cada dispositivo: { id: { c: monedas ganadas, win, ... } }
      sets ..... listas sin repetidos: personajes con los que se ha ganado y minijuegos jugados
      own ...... compras: { artículo: lo que costó }
@@ -23880,7 +23895,7 @@ const GOALS = [
 const PAY = { cpu: [6, 10, 16, 25], net: 15, lose: 5, local: 6, mini: [12, 8, 5, 4], cupPlayer: 20, party: [10, 3] };      // combates: por asalto necesario
 const PROFILE_KEY = 'friends-combat-profile', USER_KEY = 'friends-combat-user';
 const newId = () => Math.random().toString(36).slice(2, 10);
-const blankProfile = () => ({ v: 1, dev: {}, sets: { chars: [], minis: [] }, own: {}, look: { au: '', da: '', ti: '', ca: '', nm: '', av: '', at: 0 }, room: blankRoom(), spin: 0 });
+const blankProfile = () => ({ v: 1, dev: {}, dup: {}, sets: { chars: [], minis: [] }, own: {}, look: { au: '', da: '', ti: '', ca: '', nm: '', av: '', at: 0 }, room: blankRoom(), spin: 0 });
 
 /* Lo que llega de fuera (la nube o el almacén del navegador) no se da por bueno. Lo que no se
    conoce, si tiene buena forma, se conserva: puede ser de una versión más nueva. */
@@ -23890,6 +23905,7 @@ function cleanProfile(raw) {
   const p = blankProfile(), obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, r = obj(raw);
   const counts = (from, max) => Object.fromEntries(Object.entries(obj(from)).filter(([k]) => goodKey(k)).slice(0, max).map(([k, v]) => [k, goodCount(v)]));
   for (const [id, list] of Object.entries(obj(r.dev)).slice(0, 60)) if (goodKey(id)) p.dev[id] = counts(list, 80);
+  for (const [id, list] of Object.entries(obj(r.dup)).slice(0, 60)) if (goodKey(id)) p.dup[id] = counts(list, 400);      // cartas repetidas, por dispositivo
   for (const k of ['chars', 'minis']) if (Array.isArray(obj(r.sets)[k])) p.sets[k] = [...new Set(r.sets[k].filter(v => typeof v === 'string' && goodKey(v)))].slice(0, 200);
   p.own = counts(r.own, 1000);
   const look = obj(r.look);
@@ -23904,7 +23920,7 @@ function cleanProfile(raw) {
 // Junta dos partidas de la misma persona. Da igual el orden y repetirlo no cambia nada.
 function joinProfiles(a, b) {
   const p = cleanProfile(a), q = cleanProfile(b), top = (to, from) => { for (const k in from) to[k] = Math.max(to[k] || 0, from[k]); };
-  for (const id in q.dev) top(p.dev[id] = p.dev[id] || {}, q.dev[id]);
+  for (const part of ['dev', 'dup']) for (const id in q[part]) top(p[part][id] = p[part][id] || {}, q[part][id]);
   for (const k of ['chars', 'minis']) p.sets[k] = [...new Set([...p.sets[k], ...q.sets[k]])].sort();
   top(p.own, q.own);
   if (q.look.at > p.look.at) p.look = q.look;
@@ -25114,8 +25130,9 @@ function cromoArt(n) {                                       // null = todavía 
 
 /* ---------- Sobres ----------
    Uno gratis al día (de medianoche a medianoche en España) y, al ganar, a veces cae otro. Cada sobre trae cuatro
-   cartas; la cuarta siempre es rara o mejor. Las repetidas se cambian solas por monedas. */
-const PACK = { n: 4, odds: [62, 27, 9, 2], last: [0, 75, 20, 5], dup: [2, 4, 10, 30], win: { fight: 0.3, mini: 0.2, party: 0.6, cup: 1 }, dry: 0.1, x: 320, y: 186, w: 132, h: 187, cut: 24 };
+   cartas; la cuarta siempre es rara o mejor. Las repetidas se
+   guardan y se queman por monedas en su apartado del álbum. */
+const PACK = { n: 4, odds: [62, 27, 9, 2], last: [0, 75, 20, 5], burn: [2, 5, 12, 40], win: { fight: 0.3, mini: 0.2, party: 0.6, cup: 1 }, dry: 0.1, x: 320, y: 186, w: 132, h: 187, cut: 24 };
 const packFree = () => !!clock.at && lastOf('pkd') < today();
 const packsKept = () => Math.max(0, Object.values(prog.data.dev).reduce((n, d) => n + (d.pkg || 0) - (d.pko || 0), 0));
 const packsLeft = () => packsKept() + +packFree();
@@ -25137,6 +25154,19 @@ function rollCromos() {                                      // sin repetir dent
 // Cartas sin mirar todavía en el álbum: solo en este dispositivo.
 const freshKey = () => 'friends-combat-new-cards' + (prog.user ? '-' + prog.user : '');
 function freshCromos() { const v = readStore(freshKey()); return Array.isArray(v) ? v.filter(n => Number.isInteger(n) && n >= 0 && n < CROMO_ALL && hasCromo(n)) : []; }
+
+/* Repetidas: prog.data.dup = { dispositivo: { carta: conseguidas * 1000 + quemadas } }. Solo suben, así que juntar dos
+   móviles no inventa ni pierde ninguna. Las que quedan son todas las conseguidas menos todas las quemadas. */
+const spareCromo = n => { const k = cromoKey(n); let c = 0; for (const d of Object.values(prog.data.dup)) if (d[k]) c += Math.floor(d[k] / 1000) - d[k] % 1000; return Math.max(0, c); };
+const mySpares = () => prog.data.dup[prog.me] = prog.data.dup[prog.me] || {};
+const spareCromos = () => { const out = []; for (let n = 0; n < CROMO_ALL; n++) { const x = spareCromo(n); if (x) out.push({ n, x, q: cromoQ(n), pay: PACK.burn[cromoQ(n)] }); } return out.sort((a, b) => b.q - a.q || a.n - b.n); };
+function addSpare(n) { const m = mySpares(), k = cromoKey(n); m[k] = (m[k] || 0) + 1000; }
+function burnCromos(list) {                                  // [[carta, cuántas]] -> monedas. La del álbum nunca se toca
+  const m = mySpares(), mine = myCounts(); let pay = 0;
+  for (const [n, want] of list) { const k = cromoKey(n), x = Math.min(want, spareCromo(n), 999 - (m[k] || 0) % 1000); if (x > 0) { m[k] = (m[k] || 0) + x; pay += x * PACK.burn[cromoQ(n)]; } }
+  if (pay) { mine.c = (mine.c || 0) + pay; saveProfile(); }
+  return pay;
+}
 
 /* ---------- Dibujos comunes ---------- */
 const cromoBack = () => uiArt('cromoback', 180, 252, g => {
@@ -25197,7 +25227,7 @@ function takePack() {                                        // gasta el sobre y
   if (!packsLeft()) { playSound('deny'); return false; }
   const mine = myCounts(), fresh = freshCromos();
   if (packFree()) mine.pkd = today(); else mine.pko = (mine.pko || 0) + 1;
-  pack.cards = rollCromos().map(n => { const isNew = !hasCromo(n), q = cromoQ(n), pay = isNew ? 0 : PACK.dup[q]; if (isNew) { prog.data.own[cromoKey(n)] = 0; fresh.push(n); } else mine.c = (mine.c || 0) + pay; return { n, q, isNew, pay }; });
+  pack.cards = rollCromos().map(n => { const isNew = !hasCromo(n), q = cromoQ(n); if (isNew) { prog.data.own[cromoKey(n)] = 0; fresh.push(n); } else addSpare(n); return { n, q, isNew, x: spareCromo(n) + 1 }; });
   writeStore(freshKey(), fresh); saveProfile();
   return true;
 }
@@ -25205,7 +25235,7 @@ const packBest = () => Math.max(...pack.cards.map(k => k.q));
 const packDust = (x, y, n, power, colors, wide = 0) => { const r = Math.random; for (let i = 0; i < n && pack.fx.length < 240; i++) { const a = r() * Math.PI * 2, v = power * (0.25 + r()); pack.fx.push({ x: x + (r() - 0.5) * wide, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, g: 0.08, s: r() < 0.35 ? 3 : 2, life: 20 + r() * 34, color: colors[Math.floor(r() * colors.length)] }); } };
 const packPaper = n => { const r = Math.random; for (let i = 0; i < n; i++) pack.fx.push({ paper: true, x: r() * 640, y: -6 - r() * 40, vx: (r() - 0.5) * 1.2, vy: 1.3 + r() * 1.8, g: 0, s: 3, spin: r() * 6, life: 190, color: CHEST_PARTY[Math.floor(r() * 6)] }); };
 function packShow(i) { Object.assign(pack, { phase: 'show', at: i, step: 'down', s: 0 }); playSound('uiMove', { rate: 0.8 + i * 0.12 }); }
-function packSum() { Object.assign(pack, { phase: 'sum', t: 0, focus: packsLeft() ? 'again' : 'album' }); playSound('uiPick'); if (pack.cards.some(k => k.pay)) playSound('cash'); }
+function packSum() { Object.assign(pack, { phase: 'sum', t: 0, focus: packsLeft() ? 'again' : 'album' }); playSound('uiPick'); }
 function revealCromo() {
   const k = pack.cards[pack.at], col = QUALITY[k.q].color; pack.step = 'up'; pack.s = 0; pack.flash = [0.25, 0.4, 0.7, 1][k.q]; pack.jolt = [0.5, 1, 2, 4][k.q];
   packDust(320, 163, [14, 26, 60, 100][k.q], [2, 2.8, 4, 5.2][k.q], [col, '#ffffff', '#ffd957'], 90); buzz([15, 25, 60, [80, 40, 160]][k.q]);
@@ -25294,14 +25324,14 @@ function renderPack(c) {
     if (pack.step === 'up' && pack.s > 7) {
       const e = still ? 1 : easeOut(clamp((pack.s - 7) / 10, 0, 1)); c.save(); c.globalAlpha = e; type(c, cromoTitle(k.n), 320, 278, { size: 'l', align: 'center', color: Q.color, outline: UI.ink, max: 330 }); type(c, ROSTER[cromoWho(k.n)].name + '  ·  ' + T(Q.name), 320, 299, { size: 'm', align: 'center', outline: UI.ink, max: 330 });
       c.translate(470, 118); c.scale(1 + (1 - e) * 1.4, 1 + (1 - e) * 1.4); c.rotate(-0.1);
-      if (k.isNew) { slab(c, -46, -13, 92, 26, 'red'); type(c, T('¡NUEVA!'), 0, -5, { size: 'm', align: 'center', max: 80 }); } else { slab(c, -54, -13, 108, 26, 'dark'); type(c, T('REPETIDA'), -46, -4, { max: 54 }); type(c, '+' + k.pay, 30, -5, { size: 'm', align: 'right', color: UI.gold }); coin(c, 32, -7, 14); }
+      if (k.isNew) { slab(c, -46, -13, 92, 26, 'red'); type(c, T('¡NUEVA!'), 0, -5, { size: 'm', align: 'center', max: 80 }); } else { slab(c, -54, -13, 108, 26, 'dark'); type(c, T('REPETIDA'), -46, -4, { max: 54 }); type(c, 'X' + k.x, 46, -5, { size: 'm', align: 'right', color: UI.gold, max: 34 }); }
       c.restore();
     }
   } else {
     pack.cards.forEach((k, i) => {
       const e = still ? 1 : easeOut(clamp((t - i * 5) / 14, 0, 1)), w = 118, x = 63 + i * 132, y = 58 + (1 - e) * 60, Q = QUALITY[k.q]; c.globalAlpha = e;
       if (k.q > 1) cromoGlow(c, x + w / 2, y + 82, 200, Q.color, 0.9, 0, 0); frame2(c, x, y, w, w * 1.4, Q.color, 2); drawCromo(c, k.n, x, y, w);
-      type(c, cromoTitle(k.n), x + w / 2, y + 173, { align: 'center', color: Q.color, outline: UI.ink, max: 126 }); if (k.isNew) type(c, T('¡NUEVA!'), x + w / 2, y + 187, { size: 'm', align: 'center', color: '#ff7d74', outline: UI.ink, max: 120 }); else { const text = '+' + k.pay, W = typeWidth(text, 'm') + 18; type(c, text, x + w / 2 - W / 2, y + 187, { size: 'm', color: UI.gold, outline: UI.ink }); coin(c, x + w / 2 + W / 2 - 14, y + 185, 14); }
+      type(c, cromoTitle(k.n), x + w / 2, y + 173, { align: 'center', color: Q.color, outline: UI.ink, max: 126 }); if (k.isNew) type(c, T('¡NUEVA!'), x + w / 2, y + 187, { size: 'm', align: 'center', color: '#ff7d74', outline: UI.ink, max: 120 }); else type(c, T('REPETIDA') + ' X' + k.x, x + w / 2, y + 187, { size: 'm', align: 'center', color: UI.gold, outline: UI.ink, max: 122 });
       c.globalAlpha = 1;
     });
     type(c, T('ÁLBUM: {0}', cromoTotal() + '/' + CROMO_ALL), 320, 278, { size: 'm', align: 'center', color: UI.cream, outline: UI.ink });
@@ -25309,7 +25339,7 @@ function renderPack(c) {
   for (const p of pack.fx) { c.globalAlpha = Math.min(1, p.life / 14); c.fillStyle = p.color; c.fillRect(half(p.x), half(p.y), p.paper ? Math.max(1, Math.abs(Math.cos(p.life / 9 + p.spin)) * 5) : p.s, p.s); } c.globalAlpha = 1;
   c.restore();
   if (pack.flash > 0.03 && !still) { c.globalAlpha = pack.flash * 0.8; c.fillStyle = '#fffaf0'; c.fillRect(0, 0, CONFIG.width, CONFIG.height); c.globalAlpha = 1; }
-  drawHeader(c, T('SOBRE')); if (phase === 'sum') drawWallet(c, 622, 10);
+  drawHeader(c, T('SOBRE'));
   const line = phase === 'wait' ? pack.tear > 0.05 ? '' : T('DESLIZA PARA RASGARLO, O TÓCALO') : phase === 'show' ? pack.step === 'down' && pack.s > 14 ? T('TOCA PARA DARLE LA VUELTA') : pack.step === 'up' && pack.s > 34 ? T('TOCA PARA SEGUIR') : '' : '';
   if (line) type(c, line, 320, phase === 'wait' ? 306 : 326, { size: 'm', align: 'center', color: UI.gold, outline: UI.ink, max: 400 });
   if (phase === 'wait' && pack.tear < 0.05) type(c, T('4 CARTAS. LA ÚLTIMA, SIEMPRE RARA O MEJOR'), 320, 326, { align: 'center', color: UI.cream, outline: UI.ink, max: 420 });
@@ -25317,23 +25347,75 @@ function renderPack(c) {
 }
 
 /* ---------- Álbum ----------
-   view: 'home' (sobres y portadas) | 'who' (las diez de uno) | 'card' (una en grande) */
+   view: 'home' (sobres y portadas) | 'who' (las diez de uno) | 'card' (una en grande) | 'dup' (repetidas) */
 const album = { view: 'home', who: 0, n: 0, focus: '', t: 0, fresh: [] };
 const cromoTotal = () => { let n = 0; for (let i = 0; i < CROMO_ALL; i++) n += hasCromo(i); return n; };
 function openCromos() {
   leaveFight(); game.screen = 'cromos'; game.paused = false;
   Object.assign(album, { view: 'home', t: 0, focus: packsLeft() ? 'open' : 'w' + album.who, fresh: freshCromos() });
 }
+const spares = { page: 0, n: -1, t: 0, burn: null, sure: 0, fx: [], base: 0 }, SPARE_PAGE = 10, SPARE_BIG = { x: 466, y: 60, w: 108 };
+function openSpares() { Object.assign(album, { view: 'dup', t: 0 }); const l = spareCromos(); Object.assign(spares, { page: 0, n: l.length ? l[0].n : -1, burn: null, sure: 0, fx: [] }); album.focus = l.length ? 's' + l[0].n : ''; }
+function burnNow(list, big) {
+  if (spares.burn) return;
+  const base = coins(), cards = list.map(([n, x]) => [n, x]), pay = burnCromos(cards);
+  if (!pay) { playSound('deny'); return; }
+  Object.assign(spares, { burn: { n: big, pay, many: list.length > 1, last: !spareCromo(big) }, t: 0, sure: 0, base });
+  playSound('fire'); playSound('fireOn', { vol: 0.6 }); buzz(40);
+}
+function spareCells() {
+  const l = spareCromos(), pages = Math.max(1, Math.ceil(l.length / SPARE_PAGE)); spares.page = Math.min(spares.page, pages - 1);
+  if (!l.length || spares.burn) return [];
+  const at = l.find(k => k.n === spares.n) || l[0], total = l.reduce((a, k) => a + k.x * k.pay, 0), flip = d => () => { spares.page = (spares.page + d + pages) % pages; spares.n = l[spares.page * SPARE_PAGE].n; spares.sure = 0; album.t = 0; };
+  return [...l.slice(spares.page * SPARE_PAGE, (spares.page + 1) * SPARE_PAGE).map((k, i) => ({ id: 's' + k.n, spare: k, x: 20 + i % 5 * 76, y: 56 + Math.floor(i / 5) * 113, w: 70, h: 98, click: () => { spares.n = k.n; spares.sure = 0; } })),
+    { id: 'one', x: 420, y: 252, w: 200, h: 30, size: 'm', label: T('QUEMAR 1'), pay: at.pay, btn: true, primary: true, click: () => burnNow([[at.n, 1]], at.n) },
+    ...(at.x > 1 ? [{ id: 'same', x: 420, y: 288, w: 200, h: 30, size: 'm', label: T('QUEMAR {0}', at.x), pay: at.x * at.pay, btn: true, click: () => burnNow([[at.n, at.x]], at.n) }] : []),
+    ...(pages > 1 ? [{ id: 'prev', x: 20, y: 288, w: 46, h: 30, label: '←', btn: true, click: flip(-1) }, { id: 'next', x: 72, y: 288, w: 46, h: 30, label: '→', btn: true, click: flip(1) }] : []),
+    { id: 'all', x: pages > 1 ? 126 : 20, y: 288, w: pages > 1 ? 268 : 374, h: 30, size: 'm', label: T(spares.sure ? '¿SEGURO? TOCA OTRA VEZ' : 'QUEMAR TODAS'), pay: total, btn: true, primary: spares.sure > 0, click: () => { if (!spares.sure) { spares.sure = 200; playSound('uiPick'); return; } burnNow(l.map(k => [k.n, k.x]), at.n); } }];
+}
+function stepSpares() {                                      // el fuego sube, y al acabar llegan las monedas
+  if (spares.sure > 0) spares.sure--;
+  for (const p of spares.fx) { p.x += p.vx; p.y += p.vy; p.life--; } spares.fx = spares.fx.filter(p => p.life > 0);
+  const b = spares.burn, r = Math.random; if (!b) return;
+  spares.t++; const B = SPARE_BIG, h = B.w * 1.4, p = spares.t / 52;
+  if (p < 1 && !REDUCED_MOTION) for (let i = 0; i < (b.many ? 5 : 3); i++) spares.fx.push({ x: B.x + r() * B.w, y: B.y + h * (1 - p) + (r() - 0.5) * 14, vx: (r() - 0.5) * 0.9, vy: -0.8 - r() * 2.2, s: 2 + Math.floor(r() * 3), life: 14 + r() * 22, color: ['#fff3b0', '#ffc93c', '#ff8a24', '#e2401a', '#4a3a3a'][Math.floor(r() * 5)] });
+  if (spares.t === 50) { playSound('cash'); buzz(30); }
+  if (spares.t > 50 && spares.t < 76 && spares.t % 5 === 0) playSound('candleUp', { vol: 0.6, rate: 0.9 + (spares.t - 50) / 40 });
+  if (spares.t > 88) { spares.burn = null; const l = spareCromos(); if (!l.some(k => k.n === spares.n)) { const next = l[Math.min(l.length - 1, spares.page * SPARE_PAGE)]; spares.n = next ? next.n : -1; } album.focus = l.length ? 'one' : ''; }
+}
+function drawSpares(c) {
+  const l = spareCromos(), b = spares.burn, cells = spareCells(), still = REDUCED_MOTION, B = SPARE_BIG, h = B.w * 1.4, at = b ? { n: b.n, q: cromoQ(b.n), x: spareCromo(b.n) } : l.find(k => k.n === spares.n) || l[0];
+  drawHeader(c, T('REPETIDAS')); const shown = b ? spares.base + Math.round(b.pay * clamp((spares.t - 50) / 28, 0, 1)) : coins(); drawWallet(c, 622, 10, shown);
+  if (!at) { type(c, T('NO TIENES CARTAS REPETIDAS'), 320, 160, { size: 'l', align: 'center', color: UI.gold, outline: UI.ink, max: 560 }); type(c, T('CUANDO TE TOQUE UNA QUE YA TIENES, LA VERÁS AQUÍ'), 320, 188, { align: 'center', color: UI.cream, max: 560 }); return; }
+  c.fillStyle = 'rgba(7,10,18,0.55)'; c.fillRect(14, 50, 386, 232); c.fillRect(410, 50, 220, 274);
+  l.slice(spares.page * SPARE_PAGE, (spares.page + 1) * SPARE_PAGE).forEach((k, i) => {
+    const x = 20 + i % 5 * 76, y = 56 + Math.floor(i / 5) * 113, on = k.n === at.n; if (b && !b.many) c.globalAlpha = on ? 1 : 0.6;
+    if (on) { c.fillStyle = UI.gold; c.fillRect(x - 2.5, y - 2.5, 75, 103); } else if (album.focus === 's' + k.n && !touchUi.active) { c.fillStyle = '#ffffff'; c.fillRect(x - 1.5, y - 1.5, 73, 101); }
+    drawCromo(c, k.n, x, y, 70, { foil: false }); slab(c, x + 40, y + 84, 34, 17, 'red'); type(c, 'X' + k.x, x + 57, y + 89, { align: 'center', max: 28 }); c.globalAlpha = 1;
+  });
+  const p = b ? spares.t / 52 : 0, cx = B.x + B.w / 2; cromoGlow(c, cx, B.y + h / 2, 150, b ? '#ff8a24' : QUALITY[at.q].color, b ? 0.9 : 0.6, 0, 0);
+  if (!b || !b.last && !b.many) { c.globalAlpha = b ? 0.45 : 1; frame2(c, B.x, B.y, B.w, h, QUALITY[at.q].color, 1.5); drawCromo(c, at.n, B.x, B.y, B.w); c.globalAlpha = 1; }
+  if (b && p < 1) {                                          // se consume de abajo arriba, con el borde irregular al rojo
+    const art = cromoArt(b.n) || cromoBack(), N = 36, w = B.w / N; if (still) { c.globalAlpha = 1 - p; c.drawImage(art, B.x, B.y, B.w, h); c.globalAlpha = 1; }
+    else for (let i = 0; i < N; i++) { const edge = clamp(1.12 - p * 1.3 + Math.sin(i * 0.7 + 2) * 0.05 + (hash01(i, b.n) - 0.5) * 0.09, 0, 1), y = Math.round(h * edge), x = B.x + i * w; if (y < 1) continue; c.drawImage(art, i * 180 / N, 0, 180 / N, 252 * y / h, x, B.y, w + 0.3, y); if (edge < 1) for (const [k, col] of [[9, 'rgba(40,14,8,0.6)'], [5, '#e2401a'], [2.5, '#ffd05a']]) { c.fillStyle = col; c.fillRect(x, B.y + Math.max(0, y - k), w + 0.3, Math.min(y, k)); } }
+  }
+  if (!b) { type(c, cromoTitle(at.n), cx, 220, { size: 'm', align: 'center', color: QUALITY[at.q].color, max: 206 }); type(c, T(QUALITY[at.q].name) + '  ·  ' + ROSTER[cromoWho(at.n)].name, cx, 237, { align: 'center', max: 206 }); }
+  for (const q of spares.fx) { c.globalAlpha = Math.min(1, q.life / 10); c.fillStyle = q.color; c.fillRect(half(q.x), half(q.y), q.s, q.s); } c.globalAlpha = 1;
+  if (b && spares.t > 46) { const k = still ? 1 : easeOut(clamp((spares.t - 46) / 12, 0, 1)), text = '+' + b.pay, W = typeWidth(text, 'l') + 20; c.save(); c.translate(cx, 244 - k * 8); c.scale(1 + k * 0.6, 1 + k * 0.6); c.globalAlpha = k; type(c, text, -W / 2, -6, { size: 'l', color: UI.gold, outline: UI.ink }); coin(c, W / 2 - 16, -8, 16); c.restore(); }
+  cells.filter(q => q.btn).forEach(q => { const on = album.focus === q.id; drawButton(c, q.pay === undefined ? q : { ...q, w: q.w, label: q.label + '   +' + q.pay }, on); });
+}
 function seenCromos() { const rest = freshCromos().filter(n => cromoWho(n) !== album.who); writeStore(freshKey(), rest); album.fresh = rest; }
 function albumWho(who, focus) { if (album.view !== 'home') seenCromos(); Object.assign(album, { view: 'who', who: (who + ROSTER.length) % ROSTER.length, t: 0, focus: focus || 'c0' }); album.fresh = freshCromos(); }
 function albumBack() {
   if (album.view === 'card') { Object.assign(album, { view: 'who', t: 99, focus: 'c' + album.n % 10 }); return; }
+  if (album.view === 'dup') { Object.assign(album, { view: 'home', t: 0, focus: 'dup' }); return; }
   if (album.view === 'who') { seenCromos(); Object.assign(album, { view: 'home', t: 0, focus: 'w' + album.who }); return; }
   goToMenu(); game.menu.row = HOME_ROWS.indexOf('cards');
 }
 function flipCromo(d) { let n = album.n; do n = Math.floor(n / 10) * 10 + (n % 10 + d + 10) % 10; while (!hasCromo(n)); album.n = n; album.t = 0; }
 function albumCells() {
-  if (album.view === 'home') return [{ id: 'open', x: 28, y: 246, w: 160, h: 34, size: 'm', label: T('ABRIR SOBRE'), primary: packsLeft() > 0, btn: true, click: openPack },
+  if (album.view === 'dup') return spareCells();
+  if (album.view === 'home') return [{ id: 'open', x: 28, y: 246, w: 160, h: 34, size: 'm', label: T('ABRIR SOBRE'), primary: packsLeft() > 0, btn: true, click: openPack }, { id: 'dup', x: 352, y: 13, w: 200, h: 27, size: 'm', label: T('REPETIDAS') + ' (' + spareCromos().reduce((a, k) => a + k.x, 0) + ')', btn: true, click: openSpares },
     ...ROSTER.map((d, i) => ({ id: 'w' + i, who: i, x: 206 + i % 4 * 105, y: 54 + Math.floor(i / 4) * 93, w: 99, h: 86, click: () => albumWho(i) }))];
   const prev = d => () => album.view === 'card' ? flipCromo(d) : albumWho(album.who + d, d < 0 ? 'prev' : 'next');
   if (album.view === 'card') return [{ id: 'prev', x: 350, y: 270, w: 84, h: 34, label: '←', btn: true, click: prev(-1) }, { id: 'next', x: 446, y: 270, w: 84, h: 34, label: '→', btn: true, click: prev(1) }];
@@ -25342,8 +25424,10 @@ function albumCells() {
 }
 function updateCromos() {
   album.t++;
+  if (album.view === 'dup') { stepSpares(); if (spares.burn && spares.t < 12) return; }
   if (pointer.clicked && inside(selectBackButton) || anyPressed('Escape', 'Backspace')) { albumBack(); return; }
   const cells = albumCells(), at = cells.find(b => b.id === album.focus) || cells[0];
+  if (!at) return;
   for (const b of cells) { if (!inside(b)) continue; if (pointer.moved && !touchUi.active) album.focus = b.id; if (pointer.clicked) { album.focus = b.id; playSound('uiMove'); b.click(); return; } }
   if (pointer.clicked && album.view === 'home' && inside({ x: 28, y: 54, w: 160, h: 190 })) { openPack(); return; }
   if (pointer.clicked && album.view === 'card') { albumBack(); return; }
@@ -25372,7 +25456,8 @@ function renderCromos(c) {
     type(c, packFree() ? T('EL SOBRE DE HOY ES GRATIS') : clock.at ? T('SOBRE GRATIS EN {0}', dayClock()) : T('LA HORA LLEGA POR INTERNET'), 108, 288, { align: 'center', color: packFree() ? '#8df0a4' : UI.cream, max: 168 });
     type2(c, T('GANA PARTIDAS Y PUEDE CAERTE OTRO'), 108, 303, 168, UI.mute);
     cells.filter(b => b.who !== undefined).forEach(b => drawCover(c, b, album.focus === b.id));
-  } else if (album.view === 'who') {
+  } else if (album.view === 'dup') { drawSpares(c); if (!touchUi.active) drawHints(c, T('{0} ELEGIR     {1} CONFIRMAR     {2} ATRÁS', '↑/↓/←/→', hint(0, 'cross', 'ENTER'), hint(0, 'circle', 'ESC')), footX(), 346); return; }
+  else if (album.view === 'who') {
     const def = ROSTER[album.who], d = cromoData(album.who), n = cromosOf(album.who); drawHeader(c, T('ÁLBUM'));
     type(c, cromoTotal() + '/' + CROMO_ALL, 620, 18, { size: 'l', align: 'right', color: UI.gold, outline: UI.ink });
     c.fillStyle = 'rgba(7,10,18,0.55)'; c.fillRect(14, 52, 136, 257); frame2(c, 40, 62, 84, 84, d.b, 2); drawFace(c, 'o' + def.id, 40, 62, 84);
@@ -25382,6 +25467,7 @@ function renderCromos(c) {
       const got = hasCromo(b.n), q = QUALITY[cromoQ(b.n)], e = still ? 1 : easeOut(clamp((album.t - i * 1.6) / 9, 0, 1)), on = album.focus === b.id && !touchUi.active, y = b.y + (1 - e) * 16 - (on && got ? 2 : 0); c.save(); c.globalAlpha = e;
       if (on) { c.fillStyle = UI.gold; c.fillRect(b.x - 2, y - 2, b.w + 4, b.h + 4); }
       if (got) drawCromo(c, b.n, b.x, y, b.w); else { c.fillStyle = q.color; c.globalAlpha = e * 0.45; c.fillRect(b.x, y, b.w, b.h); c.globalAlpha = e; c.fillStyle = '#0c1226'; c.fillRect(b.x + 1.5, y + 1.5, b.w - 3, b.h - 3); c.save(); c.globalAlpha = e * 0.16; c.drawImage(cromoBack(), b.x + 5, y + 5, b.w - 10, b.h - 10); c.restore(); type(c, '?', b.x + b.w / 2, y + 48, { size: 'l', align: 'center', color: q.color }); type(c, String(b.n + 1).padStart(3, '0'), b.x + b.w / 2, y + 72, { align: 'center', color: UI.mute }); type(c, T(q.name), b.x + b.w / 2, y + 85, { align: 'center', color: q.color, max: 80 }); }
+      const more = got ? spareCromo(b.n) : 0; if (more) { slab(c, b.x + 58, y + 110, 36, 16, 'dark'); type(c, '+' + more, b.x + 76, y + 114, { align: 'center', color: UI.gold, max: 30 }); }
       if (got && album.fresh.includes(b.n)) { slab(c, b.x + 40, y - 5, 54, 15, 'red'); type(c, T('NUEVA'), b.x + 67, y - 1, { align: 'center', max: 44 }); }
       c.restore();
     });
