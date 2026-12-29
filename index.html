@@ -244,6 +244,24 @@ let BLOOD_FX = true;
 const LANGUAGES = [{ id: 'es', name: 'ESPAÑOL' }, { id: 'en', name: 'ENGLISH' }, { id: 'hu', name: 'MAGYAR' }];
 const TEXTS = {
   en: {
+    '{0} ESTÁ VISITANDO TU REFUGIO': '{0} IS VISITING YOUR HIDEOUT',
+    '{0} HA PASADO POR TU REFUGIO': '{0} DROPPED BY YOUR HIDEOUT',
+    'está visitando tu refugio': 'is visiting your hideout',
+    'IR': 'GO',
+    'AHORA NO': 'NOT NOW',
+    '¡{0} ESTÁ EN CASA!': '{0} IS HOME!',
+    '{0} HA ENTRADO EN TU REFUGIO': '{0} CAME INTO YOUR HIDEOUT',
+    '{0} TAMBIÉN ESTÁ DE VISITA': '{0} IS VISITING TOO',
+    '{0} SE HA IDO': '{0} LEFT',
+    'Aún no sé cómo es su refugio. En cuanto abra el juego una vez con la versión nueva podrás visitarlo siempre, aunque esté desconectado.': 'I don\'t know their hideout yet. Once they open the new version of the game one time, you can visit it any time, even when they\'re offline.',
+    'RULETA DE LA PLAZA': 'PLAZA WHEEL',
+    'PERSONAJES': 'FIGHTERS',
+    'HACER FAVORITO': 'MAKE FAVOURITE',
+    'ES TU FAVORITO': 'YOUR FAVOURITE',
+    'VER EN LA TIENDA': 'SEE IN THE SHOP',
+    'ESTILOS: {0} DE {1}': 'STYLES: {0} OF {1}',
+    '¡SOBRE CONSEGUIDO!': 'PACK WON!',
+    'TIENES {0} POR ABRIR EN CARTAS': '{0} TO OPEN IN CARD ALBUM',
     'PUEDE TOCAR CUALQUIER COSA': 'IT COULD BE ANYTHING',
     'GRUPO': 'GROUP',
     'VOLVER CON EL GRUPO': 'BACK TO GROUP',
@@ -1805,6 +1823,24 @@ const TEXTS = {
     'SALIR AL MENÚ': 'EXIT TO MENU'
   },
   hu: {
+    '{0} ESTÁ VISITANDO TU REFUGIO': '{0} A BÚVÓHELYEDEN JÁR',
+    '{0} HA PASADO POR TU REFUGIO': '{0} BENÉZETT A BÚVÓHELYEDRE',
+    'está visitando tu refugio': 'a búvóhelyeden jár',
+    'IR': 'MEGYEK',
+    'AHORA NO': 'MOST NEM',
+    '¡{0} ESTÁ EN CASA!': '{0} ITTHON VAN!',
+    '{0} HA ENTRADO EN TU REFUGIO': '{0} BELÉPETT A BÚVÓHELYEDRE',
+    '{0} TAMBIÉN ESTÁ DE VISITA': '{0} IS LÁTOGATÓBAN VAN',
+    '{0} SE HA IDO': '{0} ELMENT',
+    'Aún no sé cómo es su refugio. En cuanto abra el juego una vez con la versión nueva podrás visitarlo siempre, aunque esté desconectado.': 'Még nem ismerem a búvóhelyét. Amint egyszer megnyitja a játék új verzióját, bármikor meglátogathatod, akkor is, ha nincs fent.',
+    'RULETA DE LA PLAZA': 'TÉRI KERÉK',
+    'PERSONAJES': 'HARCOSOK',
+    'HACER FAVORITO': 'LEGYEN KEDVENC',
+    'ES TU FAVORITO': 'A KEDVENCED',
+    'VER EN LA TIENDA': 'NÉZD A BOLTBAN',
+    'ESTILOS: {0} DE {1}': 'STÍLUSOK: {0} / {1}',
+    '¡SOBRE CONSEGUIDO!': 'CSOMAGOT NYERTÉL!',
+    'TIENES {0} POR ABRIR EN CARTAS': '{0} BONTATLAN A KÁRTYAALBUMBAN',
     'PUEDE TOCAR CUALQUIER COSA': 'BÁRMI LEHET BENNE',
     'GRUPO': 'CSOPORT',
     'VOLVER CON EL GRUPO': 'VISSZA A CSOPORTHOZ',
@@ -8675,8 +8711,8 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 75,                // los dos deben tener la misma: el estado que se comparte ha cambiado
-  iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }],
+  version: 76,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
      de punta a punta; el repetidor no puede leerlos. Se toma del archivo turn.txt, junto a
@@ -8990,7 +9026,7 @@ async function findRoute(pc) {
 
 /* ---------- Conexión ---------- */
 function dropPeer() {
-  if (net.tunnel) { clearInterval(net.tunnel.timer); net.tunnel = null; }
+  if (net.tunnel) { clearInterval(net.tunnel.timer); if (net.tunnel.pc) { const pc = net.tunnel.pc; setTimeout(() => pc.close(), 150); } net.tunnel = null; }
   net.gen++;
   if (net.pc) { net.pc.onconnectionstatechange = null; net.pc.close(); }
   if (net.bridge) { clearInterval(net.bridge.timer); net.bridge = null; }
@@ -9127,10 +9163,17 @@ function closeMail(linger = 0) {
 }
 
 // Cliente MQTT 3.1.1 mínimo: conectar, suscribirse a un tema y publicar sin acuse.
-function openMail(room, side, onLetter) {
-  closeMail();
-  const box = mail = { room, side, up: 0, started: performance.now(), sockets: [], live: [], timer: 0, key: null, topic: '', tick: null };
-  const enc = new TextEncoder(), dec = new TextDecoder(), alive = () => mail === box;
+function openMail(room, side, onLetter) { closeMail(); return makeBox(room, side, onLetter, true); }
+// lone = el de la sala (mail). Los demás van aparte y se cierran con box.close(). side 'd' = todos escriben y escuchan en el mismo.
+function makeBox(room, side, onLetter, lone = false) {
+  const box = { room, side, shut: false, up: 0, started: performance.now(), sockets: [], live: [], timer: 0, key: null, topic: '', tick: null };
+  const enc = new TextEncoder(), dec = new TextDecoder(), alive = () => lone ? mail === box : !box.shut;
+  if (lone) mail = box;
+  box.close = (linger = 0) => {
+    box.shut = true; clearInterval(box.timer); clearInterval(box.keep);
+    const bye = () => box.sockets.forEach(ws => { if (ws) { ws.onclose = ws.onmessage = ws.onopen = null; ws.close(); } });
+    if (linger) setTimeout(bye, linger); else bye();
+  };
   const str = s => { const b = enc.encode(s); return [b.length >> 8, b.length & 255, ...b]; };
   const packet = (type, body) => { const len = []; let n = body.length; do { len.push(n % 128 | (n > 127 ? 128 : 0)); n = Math.floor(n / 128); } while (n); return Uint8Array.from([type, ...len, ...body]); };
   const fails = ROOM.brokers.map(() => 0), again = fails.slice(), tried = fails.slice();
@@ -9140,7 +9183,7 @@ function openMail(room, side, onLetter) {
     box.live[i] = on;
     const before = box.up;
     box.up = box.live.filter(Boolean).length;
-    if (!before !== !box.up) drawPanel();
+    if (lone && !before !== !box.up) drawPanel();
   };
 
   const receive = async (type, body, i) => {
@@ -9194,7 +9237,7 @@ function openMail(room, side, onLetter) {
   box.raw = async (bytes, only = -1) => {
     if (!box.key) return;
     const iv = crypto.getRandomValues(new Uint8Array(12)), data = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, box.key, bytes));
-    const out = packet(0x30, [...str(box.topic + (side === 'h' ? 'g' : 'h')), ...iv, ...data]);
+    const out = packet(0x30, [...str(box.topic + (side === 'd' ? 'd' : side === 'h' ? 'g' : 'h')), ...iv, ...data]);
     box.sockets.forEach((ws, i) => { if (box.live[i] && (only < 0 || only === i) && ws.readyState === 1) ws.send(out); });
   };
   box.send = letter => box.raw(enc.encode(JSON.stringify(letter)));
@@ -9209,6 +9252,7 @@ function openMail(room, side, onLetter) {
     const base = await crypto.subtle.importKey('raw', enc.encode(room), 'PBKDF2', false, ['deriveBits']);
     const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('friends-combat'), iterations: 150000 }, base, 384));
     box.key = await crypto.subtle.importKey('raw', bits.slice(16), 'AES-GCM', false, ['encrypt', 'decrypt']);
+    if (!alive()) return;
     box.topic = 'friends-combat/' + [...bits.slice(0, 16)].map(b => b.toString(16).padStart(2, '0')).join('') + '/';
     ROOM.brokers.forEach((url, i) => connect(i));
     box.keep = setInterval(() => ROOM.brokers.forEach((url, i) => {      // el que falla se reintenta cada vez menos; si no queda ninguno, todos enseguida
@@ -9272,7 +9316,7 @@ function startBridge(box, id) {
   net.fast = {
     readyState: 'connecting', close() {},
     get bufferedAmount() { const ws = box.sockets[b.best]; return ws ? ws.bufferedAmount : 0; },
-    send(data) { post(BRIDGE.fast, new Uint8Array(data instanceof ArrayBuffer ? data.slice(0) : data), b.best); }
+    send(data) { const bytes = new Uint8Array(data instanceof ArrayBuffer ? data.slice(0) : data), two = secondRoute(b.rtt, b.best, box); post(BRIDGE.fast, bytes, b.best); if (two >= 0) post(BRIDGE.fast, bytes, two); }
   };
   b.receive = (bytes, i) => {
     if (!mine() || bytes.length < 5 || sid.some((v, k) => bytes[1 + k] !== v)) return;
@@ -9311,6 +9355,7 @@ function startBridge(box, id) {
   drawPanel();
 }
 
+const secondRoute = (rtt, best, box) => { let two = -1; rtt.forEach((v, i) => { if (v && i !== best && box.live[i] && v < (rtt[best] || 0) * 1.8 && (two < 0 || v < rtt[two])) two = i; }); return two; };
 const roomsWork = () => typeof WebSocket !== 'undefined' && !!(window.crypto && crypto.subtle);
 
 // La oferta se prepara cuando llega el amigo: siempre es reciente, aunque la sala lleve rato abierta.
@@ -9733,10 +9778,40 @@ function beginNetMatch(msg) {
     local: Array(net.delay).fill(0),                // botones por frame (los primeros, vacíos)
     remote: Array(net.delay).fill(0),
     acked: net.delay - 1, received: net.delay - 1,
+    delay: net.delay, first: net.delay, tune: newTune(), stalls: 0, gap: null, theirs: null,
     remoteFrame: 0, stall: 0, skip: 0, wantPause: false,
     states: new Map(), early: null, end: null, fixes: 0, tick: 0
   };
   if (msg.snap) { applySnapshot(msg.snap); game.paused = true; game.focus = 0; }   // se retoma en pausa
+}
+
+/* ---------- Retardo a medida ----------
+   Los botones se aplican unos frames después de pulsarlos (ls.delay) para que al otro le lleguen a tiempo. En vez de dejar un
+   margen fijo, cada móvil mira cuántos frames de sobra le quedan al otro (viene en todos sus paquetes: lo último que tiene
+   menos por dónde va) y ajusta solo SU retardo, de uno en uno. No hace falta acordar nada: el otro usa los botones por número
+   de frame. Bajar es no apuntar botones un frame (lo pulsado espera al siguiente); subir, apuntar dos veces.
+     casi siempre sobra .... baja uno
+     el otro se para de verdad (3 frames o más), o da tironcitos seguidos .... sube uno y no lo vuelve a intentar en un rato */
+const TUNE = { min: 1, max: 16, every: 1800, early: 0.35, tight: 0.04, long: 2, short: 0.08, hold: 12000 };
+const newTune = () => ({ since: performance.now(), n: 0, tight: 0, late: 0, long: 0, bad: -1, twice: false, again: 0, tries: 0 });
+function tuneDelay(ls, got, at, top) {                       // got: lo último mío que tiene; at: el frame por el que va; top: el retardo de siempre
+  const q = ls.tune, now = performance.now(), spare = got - at, reset = () => Object.assign(q, { since: now, n: 0, tight: 0, late: 0, long: 0 });
+  if (net.tuned || game.paused || document.hidden || at < ls.delay + 20) { reset(); return; }
+  if (spare < 0 && q.bad === at) { if (!q.twice) { q.twice = true; q.long++; } }      // sigue parado en el mismo frame
+  else { q.n++; if (spare < 1) q.tight++; if (spare < 0) { q.late++; q.bad = at; q.twice = false; } }
+  if (ls.delay < Math.max(top + 1, ls.first) && (q.long >= TUNE.long || q.n > 40 && q.late / q.n > TUNE.short)) { ls.delay++; q.again = now + TUNE.hold * 2 ** Math.min(3, q.tries++); reset(); return; }
+  if (now - q.since < TUNE.every * (game.match && game.match.phase !== 'fight' ? TUNE.early : 1) || q.n < 20) return;      // en la presentación se prueba más deprisa: aún no se juega
+  if (ls.delay > TUNE.min && now > q.again && !q.long && q.tight / q.n <= TUNE.tight) ls.delay--;
+  reset();
+}
+/* Los dos relojes. gap = cuánto le llevo al otro según lo que me llega (incluye el viaje); el otro me cuenta el suyo. La mitad de
+   la diferencia es lo que de verdad voy por delante, sin tener que adivinar el ping. Quien va delante cede un frame. */
+function giveWay(ls) {
+  if (ls.gap === null || ls.theirs === null) return false;
+  const ahead = (ls.gap - ls.theirs) / 2;
+  if (++ls.tick % (ahead > 2.5 ? 6 : 24) || ahead < 0.7) return false;
+  ls.gap -= 1; ls.theirs += 1;
+  return true;
 }
 
 const INPUT_BITS = ['left', 'right', 'guard', 'jumpHeld', 'jump', 'light', 'heavy', 'special', 'ult'];
@@ -9757,21 +9832,23 @@ const unpackInput = bits => Object.fromEntries(INPUT_BITS.map((k, i) => [k, !!(b
 // Cada paquete repite todo lo que el otro aún no ha confirmado: perder uno no importa.
 function sendInputs() {
   const ls = net.ls, from = ls.acked + 1, count = Math.min(60, ls.local.length - from);
-  const v = new DataView(new ArrayBuffer(15 + count * 2));
+  const v = new DataView(new ArrayBuffer(17 + count * 2));
   v.setUint8(0, 1); v.setUint8(1, net.mid);
-  v.setInt32(2, ls.received); v.setInt32(6, ls.frame); v.setInt32(10, from); v.setUint8(14, count);
-  for (let i = 0; i < count; i++) v.setUint16(15 + i * 2, ls.local[from + i]);
+  v.setInt32(2, ls.received); v.setInt32(6, ls.frame); v.setInt32(10, from); v.setUint8(14, count); v.setInt16(15, clamp(Math.round((ls.gap || 0) * 100), -32000, 32000));
+  for (let i = 0; i < count; i++) v.setUint16(17 + i * 2, ls.local[from + i]);
   sendFast(v.buffer);
 }
 
 function onInputs(v) {
   const ls = net.ls;
-  if (!ls || v.byteLength < 15 || v.getUint8(1) !== net.mid) return;
+  if (!ls || v.byteLength < 17 || v.getUint8(1) !== net.mid) return;
   const count = v.getUint8(14), from = v.getInt32(10);
-  if (v.byteLength < 15 + count * 2 || from < 0 || from > ls.received + 1) return;
+  if (v.byteLength < 17 + count * 2 || from < 0 || from > ls.received + 1) return;
   ls.acked = Math.max(ls.acked, Math.min(v.getInt32(2), ls.local.length - 1));
+  if (v.getInt32(6) >= ls.remoteFrame) tuneDelay(ls, v.getInt32(2), v.getInt32(6), bestDelay());
+  { const gap = ls.frame - v.getInt32(6); ls.gap = ls.gap === null ? gap : lerp(ls.gap, gap, 0.08); ls.theirs = v.getInt16(15) / 100; }
   ls.remoteFrame = Math.max(ls.remoteFrame, v.getInt32(6));
-  for (let i = 0; i < count; i++) if (from + i === ls.received + 1) ls.remote[++ls.received] = v.getUint16(15 + i * 2);
+  for (let i = 0; i < count; i++) if (from + i === ls.received + 1) ls.remote[++ls.received] = v.getUint16(17 + i * 2);
 }
 
 function updateNetMatch() {
@@ -9784,12 +9861,11 @@ function updateNetMatch() {
   pointer.moved = pointer.clicked = false;
 
   // Quien va por delante cede un frame de vez en cuando, en lugar de dar tirones.
-  const ahead = ls.frame - (ls.remoteFrame + net.ping / 2 / STEP);
-  if (++ls.tick % 20 === 0 && ahead > 1.5) return;
+  if (giveWay(ls)) return;
 
-  if (ls.local.length <= ls.frame + net.delay) ls.local.push(sampleLocalInput());
+  while (ls.local.length <= ls.frame + ls.delay) ls.local.push(sampleLocalInput());
   if (ls.received < ls.frame) {                     // aún no han llegado sus botones: esperar
-    ls.stall++;
+    ls.stall++; ls.stalls++;
     if (ls.stall % 2) sendInputs();
     if (ls.end && ls.stall > 45) finishFromAuthority();
     return;
@@ -13790,7 +13866,7 @@ function listenGame() {
   if (game.screen === 'party') listenParty(); else stopLoop('minicar', 0.2);
   if (game.screen === 'party') { /* su música la lleva listenParty */ }
   else if (game.screen === 'pad') setMusic(null);
-  else if (['menu', 'shop', 'wheel', 'chest', 'quests', 'cromos', 'pack'].includes(game.screen)) setMusic('menu');
+  else if (['menu', 'shop', 'wheel', 'chest', 'quests', 'cromos', 'pack', 'chars'].includes(game.screen)) setMusic('menu');
   else if (game.screen === 'den') setMusic(denTune(), 0.7);
   else if (game.screen === 'victory') setMusic(game.victoryFrame > 215 ? 'victory' : null, game.victoryFrame > 215 ? 0.4 : 0.3);      // primero, la fanfarria
   else if (cupCrowned()) setMusic(cup.anim.t >= cup.anim.total ? 'victory' : null, 0.4);
@@ -13833,8 +13909,8 @@ function goToSelect() {
 }
 
 // page: 'home' (principal) | 'play' (modo y rondas) | 'settings' (AJUSTES), y dentro: 'controls' | 'sound' | 'language'
-const HOME_LEFT = 7, SETTINGS_ROWS = ['controls', 'sound', 'language'];      // botones de la izquierda | páginas de AJUSTES
-const HOME_ROWS = ['play', 'practice', 'cup', 'party', 'shop', 'quests', 'settings', 'account', 'pals', 'den', 'cards', 'daily', 'spin', 'app', 'squad'];
+const HOME_LEFT = 6, SETTINGS_ROWS = ['controls', 'sound', 'language'];      // botones de la izquierda | páginas de AJUSTES
+const HOME_ROWS = ['play', 'cup', 'party', 'shop', 'quests', 'settings', 'account', 'pals', 'den', 'cards', 'chars', 'daily', 'spin', 'app', 'squad'];
 function setMenuPage(page) {
   const from = game.menu.page;                       // al volver, el foco queda donde estaba
   game.menu.page = page;
@@ -13847,8 +13923,9 @@ function goToMenu(page = 'home') {
   endTrial();
   if (page === 'home') game.menu.page = 'home';      // desde un combate: foco en JUGAR
   cup.live = null;
-  if (game.menu.practice) { game.menu.practice = false; page = 'home'; game.menu.page = 'practice'; }      // la práctica se abre desde el principal
+  const drilled = game.menu.practice; if (drilled) { game.menu.practice = false; page = 'play'; }      // la práctica se abre desde JUGAR
   setMenuPage(page);
+  if (drilled) game.menu.row = Math.max(0, menuRows().findIndex(r => r.key === 'practice'));
   game.screen = 'menu';
   game.paused = false;
   game.demo = null;
@@ -13869,13 +13946,13 @@ function menuRows() {
   const menu = game.menu, wide = 192, gap = 8, x0 = 24;
   const single = (key, label, y, click, extra = {}) => ({ key, y, move() {}, cells: [{ x: 30, y, w: 226, h: 34, label, click, ...extra }] });
   if (menu.page === 'home') return [
-    ['play', 'JUGAR', () => squadPick('play', () => setMenuPage('play')), 'fist'], ['practice', 'PRÁCTICA', () => squadPick('practice', openPractice), 'retry'], ['cup', 'TORNEO', () => squadPick('cup', openCup), 'cup'], ['party', 'MINIJUEGOS', () => squadPick('party', openMinis), 'party'],
+    ['play', 'JUGAR', () => squadPick('play', () => setMenuPage('play')), 'fist'], ['cup', 'TORNEO', () => squadPick('cup', openCup), 'cup'], ['party', 'MINIJUEGOS', () => squadPick('party', openMinis), 'party'],
     ['shop', 'TIENDA', openShop, 'shop'], ['quests', 'RETOS', () => openQuests(), 'quests'], ['settings', 'AJUSTES', () => setMenuPage('settings'), 'gear'],
-    ['account', 'CUENTA', openAccount, 'user'], ['pals', 'AMIGOS', openPals, 'pals'], ['den', 'REFUGIO', () => squadPick('den', () => openDen()), 'den'], ['cards', 'CARTAS', openCromos, 'cards'], ['daily', 'COFRE', openChest, 'chest'], ['spin', 'RULETA', openWheel, 'wheel'], ...(canInstall() ? [['app', 'INSTALAR', openApp, 'app']] : [])
-  ].map(([key, label, click, icon], i) => key === 'app' ? single(key, T(label), 178, click, { x: 484, w: 144, h: 29, icon, size: 'm' }) : key === 'spin' ? single(key, T(label) + '  ' + (spinLeft() ? spinClock() : T('¡GIRA!')), 316, click, { x: 456, w: 172, h: 32, icon, size: 'm', primary: !spinLeft() })
+    ['account', 'CUENTA', openAccount, 'user'], ['pals', 'AMIGOS', openPals, 'pals'], ['den', 'REFUGIO', () => squadPick('den', () => openDen()), 'den'], ['cards', 'CARTAS', openCromos, 'cards'], ['chars', 'PERSONAJES', openChars, 'fav'], ['daily', 'COFRE', openChest, 'chest'], ['spin', 'RULETA', openWheel, 'wheel'], ...(canInstall() ? [['app', 'INSTALAR', openApp, 'app']] : [])
+  ].map(([key, label, click, icon], i) => key === 'app' ? single(key, T(label), 212, click, { x: 484, w: 144, h: 29, icon, size: 'm' }) : key === 'spin' ? single(key, T(label) + '  ' + (spinLeft() ? spinClock() : T('¡GIRA!')), 316, click, { x: 456, w: 172, h: 32, icon, size: 'm', primary: !spinLeft() })
     : key === 'daily' ? single(key, T(label) + '  ' + (dailyReady() ? T('¡ÁBRELO!') : dayClock()), 278, click, { x: 456, w: 172, h: 32, icon, size: 'm', primary: dailyReady() })
-    : i >= HOME_LEFT ? single(key, key === 'pals' ? palsLabel() : key === 'account' && prog.data.look.nm ? prog.data.look.nm : T(label) + (key === 'cards' && packsLeft() ? '  (' + packsLeft() + ')' : ''), 42 + (i - HOME_LEFT) * 34, click, { x: 484, w: 144, h: 29, icon, size: 'm', primary: key === 'cards' && packsLeft() > 0 || key === 'den' && mineMinutes() >= DEN.box * 60 || key === 'pals' && palAsks().length + giftsWaiting().length > 0 })
-    : single(key, T(label) + (key === 'quests' && questsReady() ? '  ' + T('¡COFRE!') : ''), 134 + i * 28.75, click, { primary: !i || key === 'quests' && questsReady() > 0, icon, h: 26, size: 'l' })).concat(squadRow(single));
+    : i >= HOME_LEFT ? single(key, key === 'pals' ? palsLabel() : key === 'account' && prog.data.look.nm ? prog.data.look.nm : T(label) + (key === 'cards' && packsLeft() ? '  (' + packsLeft() + ')' : key === 'den' && visits.in.length ? '  (' + visits.in.length + ')' : ''), 42 + (i - HOME_LEFT) * 34, click, { x: 484, w: 144, h: 29, icon, size: 'm', primary: key === 'cards' && packsLeft() > 0 || key === 'den' && (mineMinutes() >= DEN.box * 60 || visits.in.length > 0) || key === 'pals' && palAsks().length + giftsWaiting().length > 0 })
+    : single(key, T(label) + (key === 'quests' && questsReady() ? '  ' + T('¡COFRE!') : ''), 136 + i * 33, click, { primary: !i || key === 'quests' && questsReady() > 0, icon, h: 29, size: 'l' })).concat(squadRow(single));
   if (menu.page === 'settings') return [['controls', 'CONTROLES', 'pad', T('MANDO, TECLADO Y TÁCTIL')], ['sound', 'SONIDO', 'sound', T('MÚSICA Y EFECTOS')], ['language', 'IDIOMA', 'globe', LANGUAGES.find(l => l.id === language).name]].map(([key, label, icon, about], i) =>
     single(key, T(label), 92 + i * 68, () => setMenuPage(key), { x: 130, w: 380, h: 54, icon, about }));
   if (menu.page === 'sound') {
@@ -13899,7 +13976,8 @@ function menuRows() {
     segmented('rounds', T('RONDAS  (PRIMERO A {0})', ROUND_OPTIONS[menu.rounds].wins), ROUND_OPTIONS, 192, 30, () => ({})),
     { key: 'net', y: 236, move() {}, cells: [{ x: x0, y: 236, w: 592, h: 34, icon: 'link',
       label: T('CONEXIÓN DIRECTA (P2P)'), about: T('CON OTRO MÓVIL U ORDENADOR'), click: () => openPanel(net.status === 'connected' ? 'lobby' : 'home') }] },
-    { key: 'start', y: 284, move() {}, cells: [{ x: 386, y: 284, w: 230, h: 42, label: T('SIGUIENTE'), primary: true, click: goToSelect }] }
+    { key: 'start', y: 284, move() {}, cells: [{ x: 386, y: 284, w: 230, h: 42, label: T('SIGUIENTE'), primary: true, click: goToSelect }] },
+    { key: 'practice', y: 284, move() {}, cells: [{ x: 24, y: 284, w: 230, h: 42, icon: 'retry', label: T('PRÁCTICA'), click: openPractice }] }
   ];
 }
 
@@ -14370,6 +14448,7 @@ function update() {
   game.tick++;
   watchParty();
   stepToasts();
+  stepVisit(); stepMeet(); wearFav();
   if (['menu', 'wheel', 'chest', 'quests', 'cromos', 'pack', 'den'].includes(game.screen)) watchClock();
   if (game.screen === 'menu') watchSocial();
   if (net.panel) {                                   // panel abierto: el juego espera detrás
@@ -14377,6 +14456,7 @@ function update() {
     pointer.moved = pointer.clicked = false;
     return;
   }
+  if (stepPackWin()) { keys.pressed.clear(); pointer.moved = pointer.clicked = false; }
   if (watch.on) { stepWatch(); keys.pressed.clear(); pointer.moved = pointer.clicked = false; return; }
   if (inNetMatch()) { updateNetMatch(); return; }    // gestiona sus propias pulsaciones
   if (game.screen === 'pad') updatePad();
@@ -14391,6 +14471,7 @@ function update() {
   else if (game.screen === 'chest') updateChest();
   else if (game.screen === 'quests') updateQuests();
   else if (game.screen === 'cromos') updateCromos();
+  else if (game.screen === 'chars') updateChars();
   else if (game.screen === 'pack') updatePack();
   else if (game.screen === 'den') updateDen();
   else if (game.paused && game.pausePage && anyPressed('Escape')) { game.pausePage = ''; game.focus = 0; }      // de una página de la pausa se vuelve a la pausa
@@ -16647,6 +16728,7 @@ function slabShine(c, x, y, w, h, phase) {
 // Icono blanco teñido. Mide 16 px (o 16 x zoom).
 function icon(c, name, x, y, color = UI.cream, zoom = 1) {
   if (name === 'app') { c.fillStyle = color; c.fillRect(x + 3, y, 10, 16); c.fillStyle = 'rgba(0,0,0,0.62)'; c.fillRect(x + 4.5, y + 2, 7, 10.5); c.fillRect(x + 7, y + 13.5, 2, 1); c.fillStyle = color; c.fillRect(x + 7.25, y + 3.5, 1.5, 4); for (let k = 0; k < 3; k++) c.fillRect(x + 5.5 + k, y + 7 + k, 5 - k * 2, 1); return; }      // móvil con flecha
+  if (name === 'fav') { crStar(c, x + 8, y + 8.5, 5, 8.5, 3.7, color, -Math.PI / 2); return; }
   if (name === 'cup') { drawTrophy(c, x + 1, y + 1, zoom); return; }
   if (name === 'party') { drawPartyIcon(c, x, y, zoom); return; }
   if (name === 'coin') { coin(c, x, y, 16 * zoom); return; }
@@ -17367,6 +17449,7 @@ function render() {
   else if (game.screen === 'chest') renderChest(ctx);
   else if (game.screen === 'quests') renderQuests(ctx);
   else if (game.screen === 'cromos') renderCromos(ctx);
+  else if (game.screen === 'chars') renderChars(ctx);
   else if (game.screen === 'pack') renderPack(ctx);
   else if (game.screen === 'den') renderDen(ctx);
   else {
@@ -17385,6 +17468,7 @@ function render() {
   drawNetBadge(ctx);
   drawPadStatus(ctx);
   drawSoundToast(ctx);
+  drawPackWin(ctx);
   drawToasts(ctx);
   warmUi();
 }
@@ -21674,7 +21758,7 @@ const roundNum = (k, v) => typeof v === 'number' && !Number.isInteger(v) ? Math.
 
 function newLink(id) {
   return { id, sid: bridgeId(id), pc: null, ch: null, mail: false, best: -1, rtts: [], offer: '', done: false, born: performance.now(), heard: performance.now(), hello: false,
-           inSeq: -1, outSeq: 0, tag: Math.floor(Math.random() * 1e6), from: -1, mask: 0, queue: [], aim: null, tapped: 0, press: null, echo: 0, echoAt: 0, rtt: 0, seat: -1 };
+           inSeq: -1, outSeq: 0, tag: Math.floor(Math.random() * 1e6), from: -1, mask: 0, two: -1, queue: [], aim: null, tapped: 0, press: null, echo: 0, echoAt: 0, rtt: 0, seat: -1 };
 }
 const linkOpen = l => !!(l && l.ch && l.ch.readyState === 'open');
 function closeLink(l) { if (!l) return; if (l.pc) { l.pc.onconnectionstatechange = null; l.pc.close(); } l.pc = l.ch = null; l.mail = false; }
@@ -21683,7 +21767,7 @@ function linkSend(l, msg) {
   msg.n = ++l.outSeq; msg.z = l.tag;
   const text = JSON.stringify(msg, roundNum);
   if (linkOpen(l)) { if (l.ch.bufferedAmount < 60000) try { l.ch.send(text); } catch (err) { /* el siguiente lo repite */ } return; }
-  if (l.mail) mailSend(l, text, l.best);
+  if (l.mail) { mailSend(l, text, l.best); if (msg.y === 'f') { const two = isGuest() ? pn.box ? secondRoute(l.rtts, l.best, pn.box) : -1 : l.two; if (two >= 0) mailSend(l, text, two); } }
 }
 function mailSend(l, text, broker) {
   if (!pn.box || mail !== pn.box) return;
@@ -21799,6 +21883,7 @@ function hearLink(l, m) {
   if (m.k === 'b') { dropSeat(l, true); return; }
   if (m.k !== 'i') return;
   if (validIndex(m.b, ROOM.brokers.length)) l.best = m.b;
+  l.two = validIndex(m.b2, ROOM.brokers.length) ? m.b2 : -1;
   if (typeof m.c === 'number') { l.echo = m.c; l.echoAt = l.heard; }
   if (!l.hello) seatPeer(l);
   const s = mg.seats[l.seat];
@@ -21996,7 +22081,7 @@ function tellHost() {
   if (!l || !(linkOpen(l) || l.mail) || now - pn.at < (liveView() === 'play' ? l.mail && !linkOpen(l) ? 110 : 60 : mg.view === 'plaza' || squad.view === 'den' ? linkOpen(l) ? PLAZA.every : PLAZA.mailEvery : 350)) return;
   pn.at = now;
   const m = pn.mine;
-  linkSend(l, { k: 'i', c: Math.round(now), m: Math.max(0, pn.lastBits) & 7, p: pn.press, tp: pn.tap, w: mg.view === 'plaza' && pn.seat >= 0 ? tellWalker(pn.seat) : 0, fr: pn.seat >= 0 && plaza.walk[pn.seat].fair || 0, rd: pn.ready, lr: mg.seats[pn.seat] && mg.seats[pn.seat].lr ? 1 : 0, ch: m.char, sk: m.skin, ni: m.nick, b: l.best, ...squadTell() });
+  linkSend(l, { k: 'i', c: Math.round(now), m: Math.max(0, pn.lastBits) & 7, p: pn.press, tp: pn.tap, w: mg.view === 'plaza' && pn.seat >= 0 ? tellWalker(pn.seat) : 0, fr: pn.seat >= 0 && plaza.walk[pn.seat].fair || 0, rd: pn.ready, lr: mg.seats[pn.seat] && mg.seats[pn.seat].lr ? 1 : 0, ch: m.char, sk: m.skin, ni: m.nick, b: l.best, b2: l.mail && pn.box ? secondRoute(l.rtts, l.best, pn.box) : -1, ...squadTell() });
 }
 
 /* ---------- Latido de la sala ---------- */
@@ -24743,7 +24828,7 @@ const GOALS = [
 const PAY = { cpu: [6, 10, 16, 25], net: 15, lose: 5, local: 6, mini: [12, 8, 5, 4], cupPlayer: 20, party: [10, 3] };      // combates: por asalto necesario
 const PROFILE_KEY = 'friends-combat-profile', USER_KEY = 'friends-combat-user';
 const newId = () => Math.random().toString(36).slice(2, 10);
-const blankProfile = () => ({ v: 1, dev: {}, dup: {}, sets: { chars: [], minis: [] }, own: {}, look: { au: '', da: '', ti: '', ca: '', nm: '', av: '', at: 0 }, room: blankRoom(), spin: 0 });
+const blankProfile = () => ({ v: 1, dev: {}, dup: {}, sets: { chars: [], minis: [] }, own: {}, look: { au: '', da: '', ti: '', ca: '', nm: '', av: '', fv: '', at: 0 }, room: blankRoom(), spin: 0 });
 
 /* Lo que llega de fuera (la nube o el almacén del navegador) no se da por bueno. Lo que no se
    conoce, si tiene buena forma, se conserva: puede ser de una versión más nueva. */
@@ -24760,6 +24845,7 @@ function cleanProfile(raw) {
   for (const k of ['au', 'da', 'ti', 'ca']) if (typeof look[k] === 'string' && (look[k] === '' || goodKey(look[k]))) p.look[k] = look[k];
   p.look.nm = cleanNick(typeof look.nm === 'string' ? look.nm : '').trim();
   p.look.av = typeof look.av === 'string' && goodKey(look.av) ? look.av : '';
+  p.look.fv = goodFav(look.fv);
   p.look.at = typeof look.at === 'number' && look.at > 0 && look.at < 1e14 ? look.at : 0;
   p.room = cleanRoom2(r.room);
   p.spin = typeof r.spin === 'number' && r.spin > 0 && r.spin < 1e14 ? Math.floor(r.spin) : 0;
@@ -25210,7 +25296,7 @@ const shop = { tab: 'sk', focus: '', t: 0, who: 0, skin: 0, page: 0, map: 1, dem
 const SHOP_MAPS = STAGES.map((st, i) => i).filter(i => !STAGES[i].fixed), wornMap = o => game.menu.stage === o.st && game.menu.hour === (o.hour || 0);
 const GOAL_PAGE = 12, SHOP_PAGE = 9, byFighter = tab => tab === 'sk' || tab === 'av';      // ESTILOS y FOTOS van por personaje
 const SHOP_TABS = [['sk', 'ESTILOS'], ['av', 'FOTOS'], ['ma', 'MAPAS'], ['ca', 'TARJETAS'], ['au', 'AURAS'], ['da', 'BAILES'], ['ti', 'TÍTULOS']];
-function openShop() { leaveFight(); game.menu.skins = game.menu.skins.map((k, i) => openSkin(game.menu.chars[i], k)); game.screen = 'shop'; game.paused = false; shop.t = 0; shop.who = game.menu.chars[0]; shop.skin = openSkin(shop.who, game.menu.skins[0]); shop.page = Math.floor(shop.skin / SHOP_PAGE); setShopTab(shop.tab); }
+function openShop() { leaveFight(); game.menu.skins = game.menu.skins.map((k, i) => openSkin(game.menu.chars[i], k)); game.screen = 'shop'; game.paused = false; shop.t = 0; { const f = meWho(); shop.who = f.who; shop.skin = f.skin; } shop.page = Math.floor(shop.skin / SHOP_PAGE); setShopTab(shop.tab); }
 function setShopTab(tab) {
   shop.ask = null;
   shop.tab = tab;
@@ -26058,7 +26144,7 @@ const packsLeft = () => packsKept() + +packFree();
 function winPack(kind) {                                     // cada victoria sin sobre sube la probabilidad de la siguiente
   if (Math.random() >= PACK.win[kind] + (prog.dry || 0) * PACK.dry) { prog.dry = (prog.dry || 0) + 1; saveProfile(); return; }
   prog.dry = 0; const mine = myCounts(); mine.pkg = (mine.pkg || 0) + 1;
-  saveProfile(); toast(T('¡HAS GANADO UN SOBRE DE CARTAS!'));
+  saveProfile(); packWin.n++; packWin.t = packWin.wait = 0;
 }
 function rollCromos() {                                      // sin repetir dentro del sobre; la mitad de las veces, solo entre las que faltan
   const out = [];
@@ -27202,7 +27288,7 @@ const palsOn = () => palList().filter(palOn);
 function palsUser(uid) {                                     // cambia la cuenta
   if (uid === pals.uid) return;
   if (pals.stop) pals.stop();
-  gifts.mine.clear(); gifts.told.clear();
+  gifts.mine.clear(); gifts.told.clear(); visits.mine.clear(); visits.id = ''; visits.in = []; hideVisit();
   Object.assign(pals, { uid, links: new Map(), ready: false, error: '', code: '', codeName: null, codeAt: 0, sent: new Map(), inv: new Map(), seen: new Map(), known: null, stop: null, live: false, listAt: performance.now(), found: null, ask: '', drop: '', busy: false, note: '' });
   hideInvite();
   if (uid) watchPals();
@@ -27237,9 +27323,9 @@ const isPlaying = () => net.status === 'connected' || ['match', 'victory', 'sele
 function myHalf(id, extra) {
   const r = openRoom();
   const me = myLook();
-  return { nm: me.nm, av: [me.av, me.ca, me.ti].join('/'), on: Math.round(palNow()), st: isPlaying() ? 1 : 0, rk: r ? r.k : '', rc: r ? r.c : '', inv: r && pals.inv.get(id) || 0, x: { h: homeText(), g: giftOf(id).g, c: giftOf(id).c }, ...extra };
+  return { nm: me.nm, av: [me.av, me.ca, me.ti].join('/'), on: Math.round(palNow()), st: isPlaying() ? 1 : 0, rk: r ? r.k : '', rc: r ? r.c : '', inv: r && pals.inv.get(id) || 0, x: { h: homeText(), g: giftOf(id).g, c: giftOf(id).c, v: visitOf(id) }, ...extra };
 }
-const halfKey = h => JSON.stringify([h.nm, h.av, h.st, h.rk, h.rc, h.inv, h.x && [h.x.g, h.x.c]]);
+const halfKey = h => JSON.stringify([h.nm, h.av, h.st, h.rk, h.rc, h.inv, h.x && [h.x.g, h.x.c, h.x.v]]);
 async function tellPal(id, extra, accept = false) {
   const uid = pals.uid, half = myHalf(id, extra), rec = { key: halfKey(half), at: performance.now(), next: 0, home: homeSign() };
   pals.sent.set(id, rec);
@@ -27264,9 +27350,9 @@ function stepPals() {
     const was = pals.sent.get(l.id), changed = !was || was.key !== halfKey(myHalf(l.id));
     if (was && now < was.next) continue;
     const moved = was && was.home !== homeSign() && now - homeMemo.at > 12000;      // he cambiado el refugio: también a quien no está, para sus visitas
-    if (!was || moved || palOn(l) && (changed || now - was.at > PALS.beatMs)) tellPal(l.id);
+    if (!was || moved || palOn(l) && (changed || now - was.at > PALS.beatMs) || visits.id === l.id && now - was.at > VISIT.beatMs) tellPal(l.id);
   }
-  checkInvite();
+  checkInvite(); watchVisits();
 }
 async function getPalCode(nm) {
   const uid = pals.uid;
@@ -27282,7 +27368,7 @@ const palTyping = () => document.activeElement && document.activeElement.tagName
 async function leavePals() {                                 // al esconder el juego: ya no estoy
   if (!palsWork()) return;
   const sign = homeSign(), late = l => { const q = pals.sent.get(l.id); return q && q.home !== sign; };
-  await Promise.all(palList().filter(l => palOn(l) || l.ok && late(l)).map(l => tellPal(l.id, { on: 0, rk: '', rc: '', inv: 0 })));
+  await Promise.all(palList().filter(l => palOn(l) || l.ok && (late(l) || visits.id === l.id)).map(l => tellPal(l.id, { on: 0, rk: '', rc: '', inv: 0 })));
   pals.sent.clear();
 }
 
@@ -27419,7 +27505,7 @@ function palRow(l) {
       if (giftDay(l)) act.push(panelButton(T('ABRIR SU REGALO'), () => openGift(l)));
       if (r && !(mine && mine.c === r.c)) act.push(panelButton(T('UNIRSE'), () => joinPal(r)));
       if (on && net.status !== 'connected') act.push(panelButton(pals.inv.has(l.id) ? T('INVITADO') : T('INVITAR'), () => { if (openRoom()) invitePal(l.id); else openInvite(l.id, 'g'); }, r || pals.inv.has(l.id) ? 'dark' : ''));
-      if (l.pal && l.pal.x.h) act.push(panelButton(T('REFUGIO'), () => { const home = readHome(l.pal.x.h); if (!home) { playSound('deny'); return; } if (!home.nm) home.nm = palName(l.pal); closePanel(); applyLanguage(); visitDen(home, false, l.id); }, 'dark'));
+      if (l.pal) act.push(panelButton(T('REFUGIO'), () => { const home = readHome(l.pal.x.h); if (!home) { playSound('deny'); pals.noHome = pals.noHome === l.id ? '' : l.id; drawPanel(); return; } if (!home.nm) home.nm = palName(l.pal); closePanel(); applyLanguage(); visitDen(home, false, l.id); }, 'dark'));
       if (canGive(l)) act.push(panelButton(T('REGALAR COFRE'), () => giveGift(l), 'dark'));
       if (pals.open === l.id) act.push(panelButton(T('QUITAR'), () => { pals.drop = l.id; drawPanel(); }, 'dark'));
     }
@@ -27427,7 +27513,7 @@ function palRow(l) {
   if (l.ok && clock.at && !canGive(l)) line += '  ·  ' + T('Regalo de hoy, enviado');
   const state = paragraph(line, 'small');
   if (on) state.classList.add('on');
-  side.append(state); if (act.length) side.append(buttonRow(...act));
+  side.append(state); if (pals.noHome === l.id && l.ok && !l.pal.x.h) side.append(paragraph(T('Aún no sé cómo es su refugio. En cuanto abra el juego una vez con la versión nueva podrás visitarlo siempre, aunque esté desconectado.'), 'small')); if (act.length) side.append(buttonRow(...act));
   let card = visitNode(l.ok || !l.mine ? h : { nm: l.me && l.me.to || '' }, 230);
   if (l.ok) {                                                // tocar su tarjeta enseña u oculta QUITAR
     const tap = document.createElement('button'); tap.type = 'button'; tap.className = 'n-tap';
@@ -27480,7 +27566,7 @@ function addPalPanel() {
 const palsLabel = () => { const n = palAsks().length, on = palsOn().length; if (giftsWaiting().length) return T('¡REGALO!'); return T('AMIGOS') + (n ? ': +' + n : on ? ' (' + on + ')' : ''); };
 function initPals() {
   setInterval(stepPals, 1000);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) leavePals(); else if (palsWork()) { pals.sent.clear(); if (!pals.live) pals.listAt = -1e9; stepPals(); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { closeMeet(); leavePals(); } else if (palsWork()) { pals.sent.clear(); if (!pals.live) pals.listAt = -1e9; stepPals(); } });
 }
 
 
@@ -27934,10 +28020,13 @@ function spinFair(i) {
   const bet = FAIR.bets[fair.bet];
   if (fairBusy(i)) return;
   if (coins() < bet) { playSound('deny'); return; }
+  playFair(i, 1, rollFair(bet), bet);
+}
+function rollFair(bet) {                                     // casilla que sale. Cobra o paga ya; el resto es espectáculo
   let r = Math.random() * 100, mult = 0; for (const [m, p] of FAIR.odds) { mult = m; if ((r -= p) < 0) break; }
   const at = FAIR.slices.map((m, k) => k).filter(k => FAIR.slices[k] === mult), net = Math.round(bet * mult) - bet, mine = myCounts();
-  fair.base = coins(); if (net > 0) mine.c = (mine.c || 0) + net; else if (!isTester()) mine.rul = (mine.rul || 0) - net;      // se cobra ya; el resto es espectáculo
-  saveProfile(); playFair(i, 1, at[Math.floor(Math.random() * at.length)], bet);
+  fair.base = coins(); if (net > 0) mine.c = (mine.c || 0) + net; else if (!isTester()) mine.rul = (mine.rul || 0) - net;
+  saveProfile(); return at[Math.floor(Math.random() * at.length)];
 }
 function hitFair(i) { if (!fairBusy(i)) playFair(i, 2, Math.round(100 * (1 - Math.abs(fairMeter())) ** 0.8), 0); }
 const fairMe = () => { const i = myWardrobe(); return i !== undefined && !plaza.ward && mg.seats[i] ? i : -1; };
@@ -28006,14 +28095,15 @@ const wheelDisc = () => uiArt('fairdisc' + language, 256, 256, t => {
 });
 const spinner = () => { let best = -1; mg.seats.forEach((s, i) => { const a = plaza.walk[i].play; if (seatOn(i) && a && a.k === 1 && (best < 0 || a.t < plaza.walk[best].play.t)) best = i; }); return best; };      // si coinciden dos, el último
 const striker = () => { let best = -1; mg.seats.forEach((s, i) => { const a = plaza.walk[i].play; if (seatOn(i) && a && a.k === 2 && (best < 0 || a.t < plaza.walk[best].play.t)) best = i; }); return best; };
-function drawDisc(c, x, y, r, a) {                           // disco con su flecha
-  c.save(); c.translate(x, y); c.rotate(a ? fairTurn(a) : REDUCED_MOTION ? 0 : plaza.t / 400); c.imageSmoothingEnabled = true; c.drawImage(wheelDisc(), -r, -r, r * 2, r * 2); c.restore();
+function drawDisc(c, x, y, r, a, t = plaza.t) {                           // disco con su flecha
+  c.save(); c.translate(x, y); c.rotate(a ? fairTurn(a) : REDUCED_MOTION ? 0 : t / 400); c.imageSmoothingEnabled = true; c.drawImage(wheelDisc(), -r, -r, r * 2, r * 2); c.restore();
   const kick = a && a.t < FAIR.spin ? Math.sin(fairTurn(a) * 12) * 0.12 * r / 40 : 0; c.save(); c.translate(x, y - r * 1.04); c.rotate(kick); tri(c, [[-r * 0.13, -r * 0.1], [r * 0.13, -r * 0.1], [0, r * 0.17]], UI.ink); tri(c, [[-r * 0.09, -r * 0.08], [r * 0.09, -r * 0.08], [0, r * 0.12]], '#ff3b46'); c.restore();
 }
-function drawWheelStall(c) {
-  const i = spinner(), a = i >= 0 ? plaza.walk[i].play : null; oval(c, 0, 1, 44, 12, 'rgba(20,10,30,0.4)');
-  for (const s of [-1, 1]) { capsule(c, s * 30, 0, s * 12, -66, 4, UI.ink); capsule(c, s * 30, 0, s * 12, -66, 2.8, '#a3202f'); } bx(c, -36, -9, 72, 9, UI.ink); bx(c, -35, -8, 70, 7, '#ffd957'); bx(c, -35, -3, 70, 2, '#d18c1b'); drawDisc(c, 0, -68, 41, a);
-  bx(c, -55, -138, 110, 22, UI.ink); bx(c, -54, -137, 108, 20, '#a3202f'); bx(c, -54, -137, 108, 2, '#ff7d74'); type(c, T('LA RULETA'), 0, -130.5, { align: 'center', color: '#ffe9a8', max: 100 }); for (let k = 0; k < 14; k++) cardDisc(c, (k + (plaza.t >> 3)) % 2 ? '#fff6c0' : '#ff9a3c', -52 + k * 8, -116, 1.5);
+const plazaSpin = () => { const i = spinner(); return i >= 0 ? plaza.walk[i].play : null; };
+function drawWheelStall(c, a = plazaSpin(), t = plaza.t) {
+  oval(c, 0, 1, 44, 12, 'rgba(20,10,30,0.4)');
+  for (const s of [-1, 1]) { capsule(c, s * 30, 0, s * 12, -66, 4, UI.ink); capsule(c, s * 30, 0, s * 12, -66, 2.8, '#a3202f'); } bx(c, -36, -9, 72, 9, UI.ink); bx(c, -35, -8, 70, 7, '#ffd957'); bx(c, -35, -3, 70, 2, '#d18c1b'); drawDisc(c, 0, -68, 41, a, t);
+  bx(c, -55, -138, 110, 22, UI.ink); bx(c, -54, -137, 108, 20, '#a3202f'); bx(c, -54, -137, 108, 2, '#ff7d74'); type(c, T('LA RULETA'), 0, -130.5, { align: 'center', color: '#ffe9a8', max: 100 }); for (let k = 0; k < 14; k++) cardDisc(c, (k + (t >> 3)) % 2 ? '#fff6c0' : '#ff9a3c', -52 + k * 8, -116, 1.5);
 }
 function drawStriker(c) {
   const i = striker(), a = i >= 0 ? plaza.walk[i].play : null, H = 128; oval(c, 0, 1, 30, 9, 'rgba(20,10,30,0.4)'); bx(c, -11, -H - 8, 22, H + 8, UI.ink); bx(c, -9.5, -H - 6, 19, H + 5, '#2f5cc8'); bx(c, -9.5, -H - 6, 5, H + 5, '#5f8bff'); bx(c, -2.5, -H, 5, H - 8, '#101a3a');
@@ -28035,7 +28125,7 @@ function drawBall(c) {
   const b = fair.ball, q = plazaAt(b.x, b.d), r = 9 * q.k, y = q.y - (b.h + 8) * q.k; groundShadow(c, q.x, q.y + 1, r * (1.1 - Math.min(0.5, b.h / 200)), 0.42); c.save(); c.translate(half(q.x), half(y)); c.rotate(b.spin); cardDisc(c, UI.ink, 0, 0, Math.round(r + 1)); cardDisc(c, '#ffffff', 0, 0, Math.round(r)); c.fillStyle = '#22344e'; for (let k = 0; k < 5; k++) { const a = k / 5 * TAU; c.fillRect(Math.cos(a) * r * 0.66 - 1.3, Math.sin(a) * r * 0.66 - 1.3, 2.6, 2.6); } c.fillRect(-1.8, -1.8, 3.6, 3.6); c.restore();
 }
 function fairThings(put, list) {
-  put(FAIR.wheel.x, FAIR.wheel.d, 1, drawWheelStall); put(FAIR.hammer.x, FAIR.hammer.d, 1, drawStriker);
+  put(FAIR.wheel.x, FAIR.wheel.d, 1, c => drawWheelStall(c)); put(FAIR.hammer.x, FAIR.hammer.d, 1, drawStriker);
   list.push({ d: FAIR.tramp.d + FAIR.tramp.z, draw: c => { const q = plazaAt(FAIR.tramp.x, FAIR.tramp.d); if (q.x > -80 && q.x < 720) { c.save(); c.translate(half(q.x), half(q.y)); c.scale(q.k, q.k); drawTramp(c); c.restore(); } } }, { d: FAIR.goal.d + FAIR.goal.z, draw: drawGoal }, { d: fair.ball.d, draw: drawBall });
 }
 function drawFairNews(c) {                                   // lo que saca cada uno, sobre su cabeza: lo ven todos
@@ -28518,7 +28608,7 @@ const DEN_EX = [
 const denGood = new Map([...DEN_SHOP, ...DEN_FLOORS, ...DEN_WALLS].filter(o => o.id).map(o => [o.id, o]));
 const denHas = id => !id || (den.guest ? den.guest.own.has(id) : id in prog.data.own);
 const denLv = set => { const list = DEN_SHOP.filter(o => o.set === set); let n = 0; while (n < list.length && denHas(list[n].id)) n++; return n; };
-const den = { t: 0, x: 540, d: 90, vx: 0, vd: 0, f: 1, mv: 0, cam: 540, go: null, panel: '', tab: 'fl', focus: '', try: null, ex: null, wash: 0, wet: 0, sweat: 0, glow: null, said: '', saidAt: 0, was: {}, hold: false, edit: null, ghost: null, pick: -1, drag: null, eye: 540, cat: 'mu', page: 0, scope: -1, wipe: 0, guest: null, live: false, folk: [], h: 0, vh: 0, hop: 0 };
+const den = { t: 0, x: 540, d: 90, vx: 0, vd: 0, f: 1, mv: 0, cam: 540, go: null, panel: '', tab: 'fl', focus: '', try: null, ex: null, wash: 0, wet: 0, sweat: 0, glow: null, said: '', saidAt: 0, was: {}, hold: false, edit: null, ghost: null, pick: -1, drag: null, eye: 540, cat: 'mu', page: 0, scope: -1, wipe: 0, guest: null, live: false, folk: [], h: 0, vh: 0, hop: 0, da: 0, daAt: 0, spins: {}, rul: [0, 0, 0, 0], rw: 0, log: [] };
 
 /* ---------- Lo elegido ---------- */
 function blankRoom() { return { fl: 0, wa: 0, li: 0, co: 0, who: -1, skin: 0, at: 0, lamp: 0, mood: 0, mus: 0, pet: 0, pc: 0, f0: -1, f1: -1, f2: -1, f3: -1, w0: -1, w1: -1, w2: -1, w3: -1, k0: -1, k1: -1, k2: -1, k3: -1, it: '' }; }
@@ -28535,10 +28625,11 @@ function denLook() {                                        // con lo que se est
   return { fl, wa, li, co, fls: zone('f', fl, i => ok(DEN_FLOORS, i)), was: zone('w', wa, i => ok(DEN_WALLS, i)), cos: zone('k', co, color), tile: r.w3 < 0, lamp: ok(DEN_LAMPS, r.lamp), mood: DEN_MOODS[r.mood] && (DEN_MOODS[r.mood].luz || 0) <= lv ? r.mood : 0, pet: ok(DEN_PETS, r.pet), pc: clamp(r.pc, 0, 3) };
 }
 function denWho() {
-  if (den.guest || den.live) return { who: game.menu.chars[0], skin: openSkin(game.menu.chars[0], game.menu.skins[0]) };      // de visita, con mi luchador
+  if (den.live) return { who: game.menu.chars[0], skin: openSkin(game.menu.chars[0], game.menu.skins[0]) };      // en grupo, como me ven los demás
+  if (den.guest) return meWho();                            // de visita, con mi favorito
   const r = prog.data.room, f = faceOf(myFace());
   if (ROSTER[r.who] && skinsOf(ROSTER[r.who])[r.skin] && skinOpen(r.who, r.skin)) return { who: r.who, skin: r.skin };
-  return f || { who: game.menu.chars[0] || 0, skin: openSkin(game.menu.chars[0] || 0, game.menu.skins[0] || 0) };
+  return favOf() || f || meWho();
 }
 function setRoom(change) { prog.data.room = { ...prog.data.room, ...change, at: Math.max(Date.now(), prog.data.room.at + 1) }; saveProfile(); }
 const zoneOpen = z => !z.buy || denHas(z.buy);
@@ -28640,7 +28731,7 @@ function stepWash() {
 
 /* ---------- Entrar y salir ---------- */
 function openDen(home = null) {
-  den.guest = home; den.live = false; den.pal = ''; den.folk = []; den.h = den.vh = 0;
+  den.guest = home; den.live = false; den.pal = ''; den.folk = []; den.h = den.vh = den.da = 0; den.spins = {}; den.rul = [0, 0, 0, 0]; den.log = [];
   leaveFight();
   game.screen = 'den'; game.paused = false;
   Object.assign(den, { t: 0, x: 540, d: 80, vx: 0, vd: 0, f: 1, cam: 540, go: null, panel: '', try: null, ex: null, wash: 0, wet: 0, glow: null, said: '', saidAt: 0, sweat: worked() && !washed() ? 1 : 0, checked: !!clock.at, edit: null, ghost: null, pick: -1, drag: null });
@@ -28661,7 +28752,7 @@ function changeDenWho(dChar, dSkin) {
 /* ---------- Qué hay cerca ---------- */
 function denSpots() {                                       // { x, d, label, click } en orden de importancia
   const list = [], ends = denEnds(), lv = denLv('L'), put = (x, d, label, click, extra = {}) => list.push({ x, d, label, click, ...extra });
-  if (den.guest) { if (lv && denLook().pet && Math.hypot(pet.x - den.x, pet.d - den.d) < 90) put(pet.x, pet.d, T('ACARICIAR'), strokePet, { soft: 1 }); return list; }      // de visita se mira y poco más
+  if (den.guest) { if (lv && denLook().pet && Math.hypot(pet.x - den.x, pet.d - den.d) < 90) put(pet.x, pet.d, T('ACARICIAR'), strokePet, { soft: 1 }); denWheels().forEach((p, i) => put(p.x, p.d - 26, T('JUGAR'), () => openRul(i), { soft: 1 })); return list; }      // de visita se mira, se acaricia y se juega
   const shop = (x, d, o) => put(x, d, T(o.name), () => denBuy(o), { o });
   const next = set => DEN_SHOP.find(o => o.set === set && !denHas(o.id));
   if (next('L')) shop(392, 176, next('L'));
@@ -28685,9 +28776,10 @@ function denItems() {
     DEN_SHOP.filter(o => o.set === 'D').forEach((o, n) => { if (!denHas(o.id)) list.push(item('b' + o.id, 36 + n * 144, 292, 136, 30, '', () => denBuy(o), { o })); });
     return list;
   }
+  if (den.panel === 'rul') return rulItems(item);
   if (den.panel === 'deco') return decoItems(item);
   if (den.panel) return styleItems(item);
-  if (den.live) list.push(item('hop', 536, 316, 92, 30, T('SALTAR'), hopDen, { size: 's' }));
+  list.push(item('dance', 536, 282, 92, 30, T('BAILAR'), toggleDance, { size: 's', selected: !!den.da }), item('hop', 536, 316, 92, 30, T('SALTAR'), hopDen, { size: 's' }));
   if (den.guest) { const l = den.pal && pals.links.get(den.pal), s = denNear(); if (l && canGive(l)) list.push(item('gift', 14, 44, 124, 26, T('DEJAR UN REGALO'), () => giveGift(l), { size: 's', primary: true })); if (s) list.push(item('act', 262, 326, 116, 26, s.label, s.click, { size: 's' })); return list; }
   list.push(item('up', 14, 44, 104, 24, T('MEJORAS'), () => denPanel('up'), { size: 's', primary: !denLv('L') }), item('deco', 14, 74, 104, 24, T('DECORAR'), () => denPanel('deco'), { size: 's' }), item('style', 14, 104, 104, 24, T('ESTILO'), () => denPanel('style'), { size: 's' }), item('extra', 14, 134, 104, 24, T('MASCOTA Y MÁS'), () => denPanel('extra'), { size: 's' }));
   const s = denNear();
@@ -28711,11 +28803,12 @@ function updateDen() {
   if (den.glow && ++den.glow.t > 60) den.glow = null;
   if (den.wet > 0 && !den.wash) den.wet = Math.max(0, den.wet - 0.0022);
   if (!den.checked && clock.at && !den.guest) { den.checked = true; if (worked() && !washed()) den.sweat = 1; if (mineRate() && !lastOf('mn')) { myCounts().mn = spinMinute(); saveProfile(); } }
-  dressDen(); updatePartyFx(); stepPet(); stepFolk();
+  dressDen(); updatePartyFx(); stepPet(); stepFolk(); stepSpins();
+  if (den.ex || den.wash || den.panel) den.da = 0;
   const ends = denEnds(), lo = ends.x0 + 262, hi = ends.x1 - 262, to = lo > hi ? (ends.x0 + ends.x1) / 2 : clamp(denEye(), lo, hi);
   den.cam = lerp(den.cam, to, 0.1); if (Math.abs(den.cam - to) < 0.25) den.cam = to;
   const pad = pads.list.map(p => pads.state.get(p.index)).find(Boolean), on = b => !!pad && pad.down.has(b), edge = b => { const now = on(b), was = den.was[b]; den.was[b] = now; return now && !was; };
-  const cross = edge('cross'), square = edge('square'), hit = cross || square || confirmPressed() || anyPressed('KeyF') || pointer.clicked && !plaza.finger || den.tapped, held = on('cross') || on('square') || pointer.down || den.hold || ['Space', 'Enter', 'KeyF'].some(k => keys.held.has(k));
+  const cross = edge('cross'), square = edge('square'), jig = edge('triangle'), leap = edge('R1'), hit = cross || square || confirmPressed() || anyPressed('KeyF') || pointer.clicked && !plaza.finger || den.tapped, held = on('cross') || on('square') || pointer.down || den.hold || ['Space', 'Enter', 'KeyF'].some(k => keys.held.has(k));
   den.tapped = false;
   const out = pointer.clicked && inside(selectBackButton) || anyPressed('Escape', 'Backspace');
   if (den.ex) { if (out) { if (!den.ex.over) { den.ex = null; playSound('uiBack'); } } else stepEx(hit, held); poseDen(); return; }
@@ -28740,8 +28833,9 @@ function updateDen() {
     for (const q of plaza.sticks.values()) if (q.moved) { o.x += q.vx; o.d += q.vd; }
     const long = Math.hypot(o.x, o.d); if (long > 1) { o.x /= long; o.d /= long; }
     if (pointer.clicked && !plaza.finger) denGo(pointer.x, pointer.y);
-    if (den.live && anyPressed('KeyE')) hopDen();
-    moveDen(o);
+    if (anyPressed('KeyE') || leap) hopDen();
+    if (anyPressed('KeyG') || jig) toggleDance();
+    moveDen(o); if (den.mv || den.h) den.da = 0;
   }
   poseDen();
 }
@@ -28809,6 +28903,7 @@ const DEN_STUFF = [
   { k: 'th', id: 'hsTh', tab: 'mu', name: 'TRONO', price: 1000, w: 66, h: 118, z: [35, 15], cols: CLOTH },
   { k: 'ar', id: 'hD3', tab: 'oc', name: 'RECREATIVA', w: 48, h: 106, z: [28, 16], live: 2, light: () => ({ h: 72, r: 90, c: [200, 100, 255], a: 0.5, pool: 0.5 }) },
   { k: 'te', id: 'hsTe', tab: 'oc', name: 'TIPI', price: 180, w: 96, h: 120, z: [46, 18], cols: CLOTH }, { k: 'tv', id: 'hsTv', tab: 'oc', name: 'TELE GIGANTE', price: 300, w: 124, h: 100, z: [62, 13], n: 5, live: 1, noflip: 1, use: 'CAMBIAR CANAL', light: v => ({ h: 62, r: 110, c: [[120, 200, 255], [120, 235, 140], [255, 150, 90], [190, 130, 255], [220, 228, 240]][v], a: 0.6, pool: 0.6 }) },
+  { k: 'rw', id: 'hsRw', tab: 'oc', name: 'RULETA DE LA PLAZA', price: 500, w: 112, h: 138, z: [44, 13], live: 2, noflip: 1, use: 'JUGAR', light: () => ({ h: 76, r: 115, c: [255, 214, 120], a: 0.6, pool: 0.6 }) },
   { k: 've', id: 'hsVe', tab: 'oc', name: 'MÁQUINA DE LATAS', price: 320, w: 56, h: 112, z: [30, 14], noflip: 1, cols: ['#d8343f', '#2f6fd8', '#2fa85c', '#7a3fb0'], light: () => ({ h: 66, r: 80, c: [220, 236, 255], a: 0.5, pool: 0.5 }) },
   { k: 'ft', id: 'hsFt', tab: 'oc', name: 'FUTBOLÍN', price: 380, w: 124, h: 52, z: [62, 18], cols: WOODS }, { k: 'dr', id: 'hsDr', tab: 'oc', name: 'BATERÍA', price: 440, w: 124, h: 82, z: [58, 18], cols: CLOTH }, { k: 'pc', id: 'hsPc', tab: 'oc', name: 'PC GAMER', price: 480, w: 116, h: 84, z: [60, 16], n: 4, live: 1, light: v => ({ h: 52, r: 95, c: rgb(['#ff5fa8', '#4ec8ff', '#6fdc8c', '#b98aff'][v]), a: 0.6, pool: 0.6 }) },
   { k: 'po', id: 'hsPo', tab: 'oc', name: 'BILLAR', price: 520, w: 156, h: 50, z: [80, 22], cols: ['#2f8f4e', '#2f6fb8', '#a3283e', '#5a3a9c'] }, { k: 'ju', id: 'hsJu', tab: 'oc', name: 'GRAMOLA', price: 600, w: 62, h: 104, z: [33, 14], n: 4, live: 1, use: 'OTRA CANCIÓN', light: v => ({ h: 56, r: 110, c: rgb(['#ffb03c', '#ff5fa8', '#4ec8ff', '#79f0a0'][v]), a: 0.65, pool: 0.7 }) }, { k: 'pn', id: 'hsPn', tab: 'oc', name: 'PIANO', price: 700, w: 122, h: 84, z: [60, 17], cols: ['#20232e', '#f1ece0', '#7a4526', '#a3283e'] },
@@ -29029,7 +29124,7 @@ function stepPet() {
 /* Lo que se puede usar al acercarse */
 function stuffSpots(put) {
   if (denLook().pet && denHas(DEN_PETS[denLook().pet].id) && Math.hypot(pet.x - den.x, pet.d - den.d) < 90) put(pet.x, pet.d, T('ACARICIAR'), strokePet, { soft: 1 });
-  for (const p of denLayout()) { const o = stuffOf.get(p.k); if (!o.use) continue; put(p.x, p.d - 26, T(o.use), p.k === 'ju' ? nextTune : () => { den.edit = denLayout().map(q => q === p ? { ...q, v: (q.v + 1) % o.count() } : { ...q }); setRoom({ it: packStuff(den.edit) }); den.edit = null; playSound('uiToggle'); }, { soft: 1 }); }
+  for (const p of denLayout()) { const o = stuffOf.get(p.k); if (!o.use) continue; put(p.x, p.d - 26, T(o.use), p.k === 'rw' ? () => openRul(wheelNo(p)) : p.k === 'ju' ? nextTune : () => { den.edit = denLayout().map(q => q === p ? { ...q, v: (q.v + 1) % o.count() } : { ...q }); setRoom({ it: packStuff(den.edit) }); den.edit = null; playSound('uiToggle'); }, { soft: 1 }); }
 }
 
 /* ---------- Refugio: dibujo ----------
@@ -29298,7 +29393,7 @@ function drawDenHero(c, h) {
   const boned = denBoned();
   if (!boned && h.id === 'press' && x.lift > 0.12) for (const s of [-1, 1]) arm(s * 11, -60, s * 15, -58 - x.lift * 46);
   if (!boned && h.id === 'pull') for (const s of [-1, 1]) arm(s * 11, -h.up - 60, s * 15, -148);
-  c.save(); c.translate(0, -h.up); c.drawImage(hero, -80, -140, 160, 160); c.restore();
+  c.save(); c.translate(0, -h.up); if (!(den.da && !h.id && danceDoll(c, DEN.doll, 0, den.da, den.daAt))) { c.imageSmoothingEnabled = true; c.drawImage(hero, -80, -140, 160, 160); } c.restore();
   if (h.id === 'press' && boned) { artBar(c, 0, DEN_PRESS(x.lift)); if (denScene.hands) { c.imageSmoothingEnabled = true; c.drawImage(denScene.hands, -80, -140, 160, 160); } }
   else if (h.id === 'press') { const y = -56 - x.lift * 50; artBar(c, 0, y); for (const s of [-1, 1]) { oval(c, s * 15, y, 4.4, 4, UI.ink); oval(c, s * 15, y, 3.2, 2.8, '#e8ae88'); } }
   if (den.sweat > 0.4 && !REDUCED_MOTION && !den.wash) for (let k = 0; k < 6; k++) { const u = (den.t / 46 + k / 6) % 1, s = k % 2 ? 1 : -1; c.globalAlpha = (1 - u) * den.sweat; bx(c, s * (11 + u * 13), -h.up - 74 - Math.sin(u * 3.1) * 9 + u * u * 26, 2, 3, '#9fdcff'); c.globalAlpha = 1; }
@@ -29509,7 +29604,7 @@ function stuffArt(o, v) {
 }
 function drawStuff(c, p, calm = false) {                     // pies (o borde de abajo) en (0, 0)
   const o = stuffOf.get(p.k); c.save(); if (p.f) c.scale(-1, 1);
-  if (o.live === 2) (o.k === 'ar' ? artArcade : artTank)(c);
+  if (o.live === 2) (o.k === 'rw' ? artRoulette : o.k === 'ar' ? artArcade : artTank)(c, p);
   else { const cv = stuffArt(o, p.v); c.imageSmoothingEnabled = true; if (cv) c.drawImage(cv, -(o.w + 24) / 2, -(o.h + 14), o.w + 24, o.h + 24); if (o.live && !calm) STUFF_LIVE[o.k](c, p.v, REDUCED_MOTION ? 40 : den.t, p); }
   c.restore(); c.globalAlpha = 1;
 }
@@ -29772,6 +29867,7 @@ function renderDen(c) {
   else {
     drawButton(c, selectBackButton, inside(selectBackButton));
     if (den.panel === 'deco') drawDeco(c, items);
+    else if (den.panel === 'rul') drawRul(c, items);
     else if (den.panel) drawDenStyle(c, items);
     else if (den.ex) drawDenEx(c);
     else items.forEach(b => {
@@ -29782,9 +29878,9 @@ function renderDen(c) {
     });
   }
   if (den.guest) type(c, T('REFUGIO DE {0}', homeName() || T('JUGADOR')), 622, 16, { size: 'm', align: 'right', color: UI.gold, outline: UI.ink, max: 380 });
-  else if (den.panel !== 'up') drawWallet(c, 628, 12);
+  else if (den.panel !== 'up') drawWallet(c, 628, 12, denCoins());
   if (mineRate() && !den.guest && !den.panel && !den.ex) { type(c, n + ' / ' + DEN.box * mineRate() + '  ·  ' + T('{0}/HORA', mineRate()), 622, 46, { align: 'right', color: n >= DEN.box * mineRate() ? '#ff8a80' : '#8df0a4', outline: UI.ink }); if (n >= DEN.box * mineRate()) type(c, T('¡CAJA LLENA!'), 622, 58, { align: 'right', color: '#ff8a80', outline: UI.ink }); }
-  if (den.saidAt) { c.globalAlpha = Math.min(1, den.saidAt / 20); type(c, den.said, 320, den.panel === 'up' ? 338 : den.panel ? 200 : 92, { size: 'm', align: 'center', color: UI.gold, outline: UI.ink, max: 560 }); c.globalAlpha = 1; }
+  if (den.saidAt) { c.globalAlpha = Math.min(1, den.saidAt / 20); type(c, den.said, 320, den.panel === 'up' ? 338 : den.panel && den.panel !== 'rul' ? 200 : 92, { size: 'm', align: 'center', color: UI.gold, outline: UI.ink, max: 560 }); c.globalAlpha = 1; }
   else if (!den.guest && !den.panel && !den.ex && !den.wash && !near && !items.some(b => b.id === 'act')) type(c, T(!denLv('L') ? 'ESTÁ TODO A OSCURAS. ACÉRCATE AL GENERADOR' : den.sweat && denHas('hB1') ? 'ESTÁS SUDANDO. DÚCHATE Y GANA {0}' : den.t < 500 ? touchUi.active ? 'ARRASTRA PARA ANDAR O TOCA UN SITIO' : 'WASD O FLECHAS PARA ANDAR  ·  F PARA USAR' : '', DEN.wash), 320, 338, { align: 'center', outline: UI.ink, max: 560 });
 }
 
@@ -29958,7 +30054,7 @@ function hearHome(m) {                                       // invitado: cómo 
   squad.home = m.h;
   if (den.live && den.guest && game.screen === 'den') { den.guest = home; return; }
   if (net.panel) { closePanel(); applyLanguage(); }
-  held(() => visitDen(home, true));
+  favGroup(); held(() => visitDen(home, true));
 }
 
 /* ---------- Una vez por fotograma ---------- */
@@ -30000,6 +30096,7 @@ function squadPlayRows() {                                   // página JUGAR, e
   return [
     { key: 'mode', y: 70, label: T('MODO DE JUEGO'), move() {}, cells: [{ x: 199, y: 70, w: 242, h: 84, label: two ? T('TÚ CONTRA {0}', mateName(mates[0])) : T('SOLO PARA 2'), selected: true, mode: { cpu: [false, false] }, mate: pal.char, click() {} }] },
     { key: 'rounds', y: 192, label: T('RONDAS  (PRIMERO A {0})', ROUND_OPTIONS[game.menu.rounds].wins), cells: ROUND_OPTIONS.map((o, i) => ({ x: 24 + i * 200, y: 192, w: 192, h: 30, label: o.label, selected: game.menu.rounds === i, click: () => { game.menu.rounds = i; } })), move: d => { game.menu.rounds = (game.menu.rounds + d + ROUND_OPTIONS.length) % ROUND_OPTIONS.length; } },
+    { key: 'practice', y: 284, move() {}, cells: [{ x: 24, y: 284, w: 230, h: 42, icon: 'retry', label: T('PRÁCTICA'), click: () => squadPick('practice', openPractice) }] },
     { key: 'start', y: 284, move() {}, cells: [{ x: 386, y: 284, w: 230, h: 42, label: T('A PELEAR'), primary: two, click: () => squadDuel() }] }
   ];
 }
@@ -30018,7 +30115,8 @@ function squadPanel(small, back) {                           // panel de la sala
    ===================================================================== */
 const TUNNEL = { part: 6000, beat: 200, lostMs: 25000 };
 const seatLink = i => isGuest() ? pn.host : [...pn.peers.values()].find(l => l.hello && l.seat === i);
-const tunnelSlow = () => { if (!net.tunnel) return false; const l = seatLink(net.tunnel.seat); return !linkOpen(l); };
+const tunnelDirect = t => !!t && !!t.ch && t.ch.readyState === 'open' && performance.now() - t.heard < 2500;
+const tunnelSlow = () => { if (!net.tunnel || tunnelDirect(net.tunnel)) return false; const l = seatLink(net.tunnel.seat); return !linkOpen(l); };
 const toText = bytes => btoa(String.fromCharCode(...bytes)), toBytes = text => Uint8Array.from(atob(text), ch => ch.charCodeAt(0));
 function openTunnel(seat, id, host, bout = null, drill = false) {
   held(() => { if (net.status !== 'idle') closeNet(); });
@@ -30030,20 +30128,63 @@ function openTunnel(seat, id, host, bout = null, drill = false) {
   const flush = item => { item.at = performance.now(); tunnelPost({ y: 'c', s: item.s, d: item.d, e: item.e }); };
   net.ctl = { readyState: 'open', bufferedAmount: 0, close() {}, send(text) { for (let k = 0; k < text.length; k += TUNNEL.part) { const item = { s: ++t.out, d: text.slice(k, k + TUNNEL.part), e: +(k + TUNNEL.part >= text.length), at: 0 }; t.wait.push(item); flush(item); } } };
   net.fast = { readyState: 'open', bufferedAmount: 0, close() {}, send(data) { tunnelPost({ y: 'f', d: toText(new Uint8Array(data)) }); } };
-  t.timer = setInterval(() => { if (net.tunnel !== t) return; const now = performance.now(), late = Math.max(350, (net.ping || 200) * 2.5); t.wait.slice(0, 12).forEach(item => { if (now - item.at > late) flush(item); }); }, TUNNEL.beat);
+  openShortcut(t);
+  t.timer = setInterval(() => { if (net.tunnel !== t) return; stepShortcut(t); const now = performance.now(), late = Math.max(350, (net.ping || 200) * 2.5); t.wait.slice(0, 12).forEach(item => { if (now - item.at > late) flush(item); }); }, TUNNEL.beat);
   sendHello();
 }
-function tunnelPost(m) { const t = net.tunnel; if (t) linkSend(seatLink(t.seat), { k: 'T', i: t.id, a: mySeat(), b: t.seat, ...m }); }
+function tunnelPost(m) {
+  const t = net.tunnel; if (!t) return;
+  const msg = { k: 'T', i: t.id, a: mySeat(), b: t.seat, ...m };
+  if (tunnelDirect(t) && t.ch.bufferedAmount < 60000) try { t.ch.send(JSON.stringify(msg)); return; } catch (err) { /* por la sala */ }
+  linkSend(seatLink(t.seat), msg);
+}
+/* Atajo entre dos invitados: mientras pelean dando la vuelta por quien dirige, se conectan entre ellos y, en cuanto pueden, siguen por ahí.
+   Todo lleva número, así que cambiar de camino a medias no se nota. Si el atajo se calla, se vuelve al otro. */
+async function tunnelPc(t) {
+  const extra = await relayServers(), pc = t.pc = new RTCPeerConnection({ iceServers: [...NET.iceServers, ...extra] }), ch = pc.createDataChannel('duel', { negotiated: true, id: 9, ordered: false, maxRetransmits: 0 });
+  pc.relay = extra.length > 0;
+  ch.onopen = () => { if (net.tunnel === t) { t.ch = ch; t.heard = performance.now(); } };
+  ch.onmessage = e => { const m = net.tunnel === t && readMsg(e.data); if (m && m.k === 'T') { t.heard = performance.now(); if (m.y !== 'k') tunnelGet(m); } };
+  return pc;
+}
+function openShortcut(t) {
+  if (!isGuest() || t.seat === plazaHost() || net.role !== 'host' || typeof RTCPeerConnection === 'undefined') return;
+  (async () => {
+    const pc = await tunnelPc(t);
+    await pc.setLocalDescription(await pc.createOffer()); await gathered(pc);
+    if (net.tunnel === t) t.offer = encodeCode('offer', pc.localDescription.sdp);
+  })().catch(err => console.warn('Atajo:', err));
+}
+function stepShortcut(t) {
+  const now = performance.now();
+  if (t.ch && t.ch.readyState === 'open' && now - (t.ping || 0) > 600) { t.ping = now; try { t.ch.send(JSON.stringify({ k: 'T', i: t.id, a: mySeat(), b: t.seat, y: 'k' })); } catch (err) { /* cerrado */ } }
+  if (t.offer && !t.done && now - (t.asked || 0) > 900) { t.asked = now; tunnelPost({ y: 'o', d: t.offer }); }
+}
+function hearShortcut(t, m) {
+  if (m.y === 'n') { const a = !t.done && t.offer && decodeCode(m.d); if (a && a.type === 'answer') { t.done = true; t.pc.setRemoteDescription(a).catch(err => console.warn('Atajo:', err)); } return; }
+  if (t.answer) { if (t.answer !== ' ') tunnelPost({ y: 'n', d: t.answer }); return; }
+  const o = net.role === 'guest' && decodeCode(m.d); if (!o || o.type !== 'offer') return;
+  t.answer = ' ';
+  (async () => {
+    const pc = await tunnelPc(t);
+    await pc.setRemoteDescription(o); await pc.setLocalDescription(await pc.createAnswer()); await gathered(pc);
+    if (net.tunnel === t) { t.answer = encodeCode('answer', pc.localDescription.sdp); tunnelPost({ y: 'n', d: t.answer }); }
+  })().catch(err => console.warn('Atajo:', err));
+}
 function hearTunnel(l, m) {
   if (!isGuest()) {
     if (l.seat !== m.a) return;
     if (m.b !== mySeat()) { const to = validIndex(m.b, SEATS) && seatLink(m.b); if (to) linkSend(to, m); return; }
   }
+  tunnelGet(m);
+}
+function tunnelGet(m) {
   const t = net.tunnel;
   if (!t || m.i !== t.id || m.a !== t.seat) return;
   net.lastSeen = performance.now();
   if (m.y === 'a') { t.wait = t.wait.filter(item => item.s > m.s); return; }
   if (typeof m.d !== 'string') return;
+  if (m.y === 'o' || m.y === 'n') { hearShortcut(t, m); return; }
   if (m.y === 'f') { let v; try { v = toBytes(m.d); } catch (err) { return; } onFast(v.buffer); return; }
   if (m.y !== 'c' || !Number.isInteger(m.s)) return;
   if (m.s > t.in && m.s < t.in + 200) t.early.set(m.s, m);
@@ -30338,26 +30479,33 @@ function readHome(text) {
 function visitDen(home, live = false, pal = '') {
   openDen(home);
   den.live = live; den.pal = pal; den.sweat = 0; den.checked = true;
+  if (!live && pal) { const l = pals.links.get(pal); meet.home = l && l.pal ? textSign(l.pal.x.h) : 0; den.x = den.cam = 450; startVisit(pal); }
   if (!live) {                                               // su luchador recibe a la visita
     const doll = mg.dolls[DEN.doll + 1] = new Fighter(ROSTER[home.who], 0, home.skin); doll.side = 0; doll.x = 320; doll.act = '';
     den.folk = []; den.folk[SEATS] = { x: 668, d: 96, f: -1, mv: 0, tx: 668, td: 96, home: true };
   }
   denSay(T('REFUGIO DE {0}', home.nm || T('JUGADOR')), 170);
 }
-function squadDen() { launchSquad('den'); openDen(); den.live = true; den.folk = []; }
-const tellFolk = () => [Math.round(den.x), Math.round(den.d), den.f, den.mv, den.hop | 0];
+const favGroup = () => { const f = favOf(); if (f) { game.menu.chars[0] = f.who; game.menu.skins[0] = f.skin; } };      // al refugio en grupo, con el favorito
+function squadDen() { favGroup(); launchSquad('den'); openDen(); den.live = true; den.folk = []; }
+const tellFolk = () => [Math.round(den.x), Math.round(den.d), den.f, den.mv, den.hop | 0, den.da | 0, ...den.rul];      // dónde, hacia dónde, si ando, saltos, baile y ruleta
 function hearFolk(i, v) {
-  if (!validIndex(i, SEATS) || !Array.isArray(v) || v.length !== 5 || !v.every(Number.isInteger)) return;
+  if (validIndex(i, SEATS)) moveFolk(i, v);
+}
+function moveFolk(i, v) {
+  if (!Array.isArray(v) || v.length < 5 || v.length > 10 || !v.every(Number.isInteger)) return;
   const x = clamp(v[0], 0, DEN.wide), d = clamp(v[1], 0, DEN.deep), w = den.folk[i] || (den.folk[i] = { x, d, h: 0, vh: 0, hop: v[4] });
   Object.assign(w, { tx: x, td: d, f: v[2] < 0 ? -1 : 1, tm: v[3] ? 1 : 0, at: performance.now() });
   if (v[4] !== w.hop) { w.hop = v[4]; if (!w.h) { w.vh = 5; w.h = 0.1; } }
+  const da = validIndex(v[5], DANCE_LIST.length + 1) ? v[5] : 0; if (da !== (w.da | 0)) { w.da = da; w.daAt = den.t; }
+  if (v.length === 10) hearSpin(i, w, v.slice(6));
 }
 function shareFolk() {
   if (pn.role !== 'host' || squad.view !== 'den' || game.screen !== 'den') return;
   const now = performance.now(), links = [...pn.peers.values()].filter(l => l.hello && !l.away);
   if (!links.length || now - squad.sentAt < (links.every(linkOpen) ? PLAZA.every : PLAZA.mailEvery)) return;
   squad.sentAt = now;
-  const w = mg.seats.map((s, i) => i === mySeat() ? tellFolk() : den.folk[i] ? [Math.round(den.folk[i].tx), Math.round(den.folk[i].td), den.folk[i].f, den.folk[i].tm || 0, den.folk[i].hop | 0] : 0);
+  const w = mg.seats.map((s, i) => i === mySeat() ? tellFolk() : den.folk[i] ? [Math.round(den.folk[i].tx), Math.round(den.folk[i].td), den.folk[i].f, den.folk[i].tm || 0, den.folk[i].hop | 0, den.folk[i].da | 0, ...(den.folk[i].sp || [0, 0, 0, 0])] : 0);
   for (const l of links) linkSend(l, withEcho(l, { k: 'dw', w }));
 }
 function hearFolks(m) { if (den.live && Array.isArray(m.w) && m.w.length === SEATS) m.w.forEach((v, i) => { if (i === pn.seat) return; if (v) hearFolk(i, v); else den.folk[i] = null; }); }
@@ -30366,21 +30514,23 @@ function stepFolk() {
   if (den.live) dressDolls();
   den.folk.forEach((w, i) => {
     if (!w) return;
-    if (!w.home && !seatHere(i)) { den.folk[i] = null; return; }
+    if (w.net ? !meet.who.has(w.net) : !w.home && !seatHere(i)) { den.folk[i] = null; return; }
     const far = Math.hypot(w.tx - w.x, w.td - w.d);
     if (far > 260) { w.x = w.tx; w.d = w.td; } else { w.x = lerp(w.x, w.tx, 0.2); w.d = lerp(w.d, w.td, 0.2); }
     w.mv = w.tm || far > 3 ? 1 : 0;
     if (w.vh || w.h) { w.h += w.vh; w.vh -= 0.36; if (w.h <= 0) w.h = w.vh = 0; }
     if (w.home) w.f = den.x < w.x ? -1 : 1;
-    poseDoll(w.home ? DEN.doll + 1 : i, w.h ? 'jump' : w.mv ? 'walk' : 'idle', w.f, 0);
+    poseDoll(folkDoll(w, i), w.h ? 'jump' : w.mv ? 'walk' : 'idle', w.f, 0);
   });
 }
-function folkThings(put) { den.folk.forEach((w, i) => { if (w) put(w.x, w.d, c => drawDoll(c, w.home ? DEN.doll + 1 : i, 0, -(w.h || 0), DEN.size), 60, false, 22); }); }
+function folkThings(put) { const real = ownerHere(); den.folk.forEach((w, i) => { if (w && !(w.home && real)) put(w.x, w.d, c => { if (!(w.da && !w.h && !w.mv && danceDoll(c, folkDoll(w, i), 0, w.da, w.daAt))) drawDoll(c, folkDoll(w, i), 0, -(w.h || 0), DEN.size); }, 60, false, 22); }); }
 function drawFolkNames(c) {
-  if (den.panel || den.ex) return;
-  const tag = (x, d, name, col, h = 0) => { const q = denAt(x, d), wide = Math.min(110, typeWidth(name, 's')) + 10, X = clamp(q.x, 8 + wide / 2, 632 - wide / 2), y = q.y - (96 + h) * q.k * DEN.size - 16; if (q.x < -60 || q.x > 700) return; bx(c, half(X - wide / 2) - 1, half(y) - 1, wide + 2, 14, UI.ink); bx(c, half(X - wide / 2), half(y), wide, 12, '#182238'); bx(c, half(X - wide / 2), half(y) + 11, wide, 1.5, col); type(c, name, X, half(y) + 2.5, { align: 'center', max: 110 }); };
-  den.folk.forEach((w, i) => { if (w) tag(w.x, w.d, w.home ? homeName() || T('JUGADOR') : mateName(i), w.home ? UI.gold : SEAT_COLOR[i], w.h || 0); });
+  if (den.panel && den.panel !== 'rul' || den.ex) return;
+  const real = ownerHere(), tag = (x, d, name, col, h = 0) => { const q = denAt(x, d), wide = Math.min(110, typeWidth(name, 's')) + 10, X = clamp(q.x, 8 + wide / 2, 632 - wide / 2), y = q.y - (96 + h) * q.k * DEN.size - 16; if (q.x < -60 || q.x > 700) return; bx(c, half(X - wide / 2) - 1, half(y) - 1, wide + 2, 14, UI.ink); bx(c, half(X - wide / 2), half(y), wide, 12, '#182238'); bx(c, half(X - wide / 2), half(y) + 11, wide, 1.5, col); type(c, name, X, half(y) + 2.5, { align: 'center', max: 110 }); };
+  den.folk.forEach((w, i) => { if (w && !(w.home && real)) tag(w.x, w.d, folkName(w, i), folkColor(w, i), w.h || 0); });
   if (den.live) tag(den.x, den.d, mateName(mySeat()), SEAT_COLOR[mySeat()] || UI.gold, den.h || 0);
+  else if (meet.who.size) tag(den.x, den.d, prog.data.look.nm || T('JUGADOR'), den.guest ? '#ffffff' : UI.gold, den.h || 0);
+  drawSpinNews(c);
 }
 function hopDen() { if (den.h || den.ex || den.wash || den.panel) return; den.h = 0.1; den.vh = 5; den.hop = ((den.hop | 0) + 1) % 250; playSound('jump', { vol: 0.5 }); }
 
@@ -30394,11 +30544,12 @@ function hopDen() { if (den.h || den.ex || den.wash || den.panel) return; den.h 
 const GIFT = { keep: 7, old: 30, pack: 14, home: 12, key: 'friends-combat-gifts' };
 const gifts = { mine: new Map(), told: new Set() };
 const giftOf = id => { let v = gifts.mine.get(id); if (!v) gifts.mine.set(id, v = { g: [], c: ((readStore(GIFT.key) || {})[id]) | 0 }); return v; };
-const cleanGift = v => ({ g: v && Array.isArray(v.g) ? v.g.filter(d => Number.isInteger(d) && d > 0 && d < 1e6).slice(-GIFT.keep) : [], c: v && Number.isInteger(v.c) && v.c > 0 && v.c < 1e6 ? v.c : 0, h: v && typeof v.h === 'string' ? v.h : '' });
+const cleanGift = v => ({ g: v && Array.isArray(v.g) ? v.g.filter(d => Number.isInteger(d) && d > 0 && d < 1e6).slice(-GIFT.keep) : [], c: v && Number.isInteger(v.c) && v.c > 0 && v.c < 1e6 ? v.c : 0, h: v && typeof v.h === 'string' ? v.h : '', v: cleanVisit(v && v.v) });
 function mergeGifts(l) {                                     // lo que la nube recuerda de mi mitad
   if (!l.me) return;
   const v = giftOf(l.id), x = l.me.x;
   v.g = [...new Set([...x.g, ...v.g])].sort((a, b) => a - b).slice(-GIFT.keep); v.c = Math.max(v.c, x.c);
+  if (x.v[0] && !visits.mine.has(l.id)) visits.mine.set(l.id, x.v);
 }
 const giftDay = l => !clock.at || !l.ok || !l.pal ? 0 : l.pal.x.g.filter(d => d > giftOf(l.id).c && d <= today() + 1 && d > today() - GIFT.old).sort((a, b) => a - b)[0] || 0;
 const giftsWaiting = () => palList().filter(giftDay), canGive = l => l.ok && !!clock.at && !giftOf(l.id).g.includes(today());
@@ -30441,6 +30592,303 @@ function drawGiftPrize(c, o, mid, y, k) {                    // sobres y muebles
 /* Monedas de regalo al abrir un sobre o girar la ruleta. */
 const EXTRA = [5, 50];
 function extraCoins() { const n = randInt(...EXTRA), mine = myCounts(); mine.c = (mine.c || 0) + n; return n; }
+
+/* =====================================================================
+   10P. QUIÉN HAY EN MI REFUGIO
+   ---------------------------------------------------------------------
+   Aviso: al entrar en el refugio de un amigo lo apunto en mi mitad de la amistad (x.v = [cuándo entré, ¿sigo dentro?]).
+   Él lo ve al momento si está jugando y, si no, la próxima vez que abra el juego.
+     visits.id ... amistad en cuyo refugio estoy      visits.in ... los que están ahora en el mío
+     visits.told . { amistad: hora de la última visita ya avisada }, guardado en este móvil
+   ===================================================================== */
+const VISIT = { key: 'friends-combat-visits', keep: 4 * 86400000, long: 3 * 3600000, showMs: 15000, beatMs: 45000 };
+const visits = { id: '', mine: new Map(), in: [], told: null, user: '', box: '', boxAt: 0 };
+const visitOf = id => { const v = visits.mine.get(id) || [0, 0]; return [v[0], visits.id === id ? 1 : 0]; };
+const cleanVisit = v => Array.isArray(v) && Number.isInteger(v[0]) && v[0] > 0 && v[0] < 1e14 ? [v[0], v[1] === 1 ? 1 : 0] : [0, 0];
+function startVisit(id) { visits.mine.set(id, [Math.round(palNow()), 1]); visits.id = id; tellPal(id); }
+function stepVisit() {                                       // he salido, por donde sea
+  if (visits.id && !(game.screen === 'den' && den.guest && den.pal === visits.id)) { const id = visits.id; visits.id = ''; if (palsWork()) tellPal(id); }
+}
+const inMyDen = () => game.screen === 'den' && !den.guest;
+function watchVisits() {                                     // una vez por segundo
+  const user = pals.uid; if (!visits.told || visits.user !== user) { visits.user = user; visits.told = readStore(VISIT.key + '-' + user) || {}; }
+  const now = palNow(), told = visits.told, mark = (l, t) => { told[l.id] = t; writeStore(VISIT.key + '-' + user, told); };
+  visits.in = palList().filter(l => l.ok && l.pal && l.pal.x.v[1] && palOn(l) && now - l.pal.x.v[0] < VISIT.long);
+  for (const l of palList()) {
+    if (!l.ok || !l.pal) continue;
+    const [t] = l.pal.x.v, here = visits.in.includes(l); if (!t || t <= (told[l.id] || 0)) continue;
+    if (now - t > VISIT.keep || here && inMyDen()) { mark(l, t); continue; }
+    if (!here) { mark(l, t); toast(T('{0} HA PASADO POR TU REFUGIO', palName(l.pal))); continue; }
+    if (canGoHome() && pals.invite === null) { mark(l, t); showVisit(l); } else if (!canGoHome() && !visitBusy()) { mark(l, t); toast(T('{0} ESTÁ VISITANDO TU REFUGIO', palName(l.pal))); }
+  }
+  if (visits.box && (pals.invite !== null || !canGoHome() || !visits.in.some(l => l.id === visits.box) || performance.now() - visits.boxAt > VISIT.showMs)) hideVisit();
+}
+const visitBusy = () => net.status === 'connected' || game.screen === 'match' && !game.paused || game.screen === 'party' && ['play', 'intro'].includes(mg.view);      // luchando no se avisa: al acabar
+const canGoHome = () => ['menu', 'shop', 'wheel', 'chest', 'quests', 'cromos', 'chars', 'den'].includes(game.screen) && !inMyDen() && net.status === 'idle' && (!pn.role || squad.view === 'menu') && !['nick', 'photo', 'cards', 'title', 'addfriend'].includes(net.panel) && !watch.on;
+function hideVisit() { if (!visits.box) return; visits.box = ''; if (pals.invite === null) $('invite').hidden = true; }
+function showVisit(l) {
+  const box = $('invite'), text = document.createElement('div'); visits.box = l.id; visits.boxAt = performance.now();
+  text.append(paragraph(T('está visitando tu refugio')));
+  box.replaceChildren(visitNode(l.pal, 210), text, buttonRow(panelButton(T('IR'), () => { hideVisit(); goHome(); }), panelButton(T('AHORA NO'), () => { hideVisit(); canvas.focus(); }, 'dark')));
+  box.hidden = false; playSound('ultReady');
+}
+function goHome() { if (net.panel) { closePanel(); applyLanguage(); } squadPick('den', () => openDen()); }
+
+/* ---------- Verse en el refugio ----------
+   Quien visita desde AMIGOS y el dueño, si entra, se encuentran sin crear ningún grupo: hay un buzón cifrado por refugio, cuya
+   clave sale de la cuenta del dueño (solo la conocen sus amigos). Todos escriben y escuchan en el mismo.
+     cada carta .. { i: quién, n: número, m: nombre, c, s: luchador y ropa, w: dónde y qué hace (tellFolk), o: 1 si es el dueño,
+                     h: qué refugio tengo, q: 1 = me falta el de ahora, x: 1 = me voy }
+     k: 'h' ...... el dueño manda cómo está ahora su refugio
+   En den.folk ocupan los puestos que siguen a los de la sala (MEET.base). */
+const MEET = { every: 120, idle: 1500, goneMs: 7000, max: 6, base: SEATS + 1 }, MEET_COLOR = ['#4fe8d8', '#ff7ab8', '#a6e34a', '#ff9a3c', '#b98aff', '#8fb4ff'];
+const meet = { room: '', box: null, me: '', seq: 0, who: new Map(), sent: 0, key: '', home: 0, need: false, homeAt: 0 };
+const textSign = text => { let h = 5381; for (let i = 0; i < text.length; i++) h = (h * 33 ^ text.charCodeAt(i)) >>> 0; return h; };
+const palUid = id => id.startsWith(pals.uid + '_') ? id.slice(pals.uid.length + 1) : id.slice(0, -pals.uid.length - 1);
+const meetRoom = () => game.screen !== 'den' || document.hidden || !palsWork() ? '' : den.guest ? den.pal && !den.live ? 'refugio/' + palUid(den.pal) : '' : palList().some(l => l.ok) ? 'refugio/' + pals.uid : '';
+function closeMeet() {
+  const box = meet.box; if (box && meet.who.size) box.send({ i: meet.me, x: 1 });
+  if (box) box.close(400);
+  for (const p of meet.who.values()) den.folk[p.at] = null;
+  Object.assign(meet, { room: '', box: null, need: false }); meet.who.clear();
+}
+function stepMeet() {
+  const want = meetRoom(), now = performance.now();
+  if (want !== meet.room) { closeMeet(); if (want) { meet.room = want; meet.me = newId(); meet.seq = 0; meet.sent = 0; meet.box = makeBox(want, 'd', hearMeet); } }
+  if (!meet.box) return;
+  for (const [id, p] of meet.who) if (now - p.heard > MEET.goneMs) dropMeet(id, p);
+  if (!meet.box.up) return;
+  const w = tellFolk(), key = w.join(), mine = !den.guest;
+  if (now - meet.sent < (meet.who.size && key !== meet.key ? MEET.every : MEET.idle) && !meet.hurry) return;
+  const q = denWho(); meet.sent = now; meet.key = key; meet.hurry = false;
+  meet.box.send({ i: meet.me, n: ++meet.seq, m: prog.data.look.nm || '', c: ROSTER[q.who].id, s: q.skin, w, o: +mine, h: mine ? homeSign() : meet.home, ...(meet.need ? { q: 1 } : {}) });
+}
+function dropMeet(id, p) {
+  meet.who.delete(id); den.folk[p.at] = null;
+  if (game.screen === 'den') { denSay(T('{0} SE HA IDO', p.nm || T('JUGADOR')), 150); playSound('uiBack', { vol: 0.6 }); }
+}
+function hearMeet(m) {
+  if (typeof m.i !== 'string' || !goodKey(m.i) || m.i === meet.me || game.screen !== 'den') return;
+  const now = performance.now();
+  if (m.k === 'h') {                                         // cómo está ahora el refugio del dueño
+    if (!den.guest || !den.pal || !Number.isInteger(m.h) || m.h === meet.home) return;
+    const home = readHome(m.b); if (!home) return;
+    if (!home.nm) home.nm = den.guest.nm; meet.home = m.h; meet.need = false; den.guest = home; return;
+  }
+  let p = meet.who.get(m.i);
+  if (m.x === 1) { if (p) dropMeet(m.i, p); return; }
+  if (!Number.isInteger(m.n) || p && m.n <= p.n || !Array.isArray(m.w)) return;
+  const who = ROSTER.findIndex(d => d.id === m.c), skin = who >= 0 && validIndex(m.s, skinsOf(ROSTER[who]).length) ? m.s : 0; if (who < 0) return;
+  if (!p) {
+    const used = new Set([...meet.who.values()].map(v => v.at)); let at = MEET.base; while (used.has(at)) at++;
+    if (at >= MEET.base + MEET.max) return;
+    p = { at, n: 0, heard: 0, nm: '', owner: false, hello: false }; meet.who.set(m.i, p); meet.hurry = true;
+  }
+  Object.assign(p, { n: m.n, heard: now, nm: cleanNick(typeof m.m === 'string' ? m.m : '').trim(), owner: m.o === 1 && !!den.guest });
+  const k = DEN.doll + 2 + p.at - MEET.base, d = mg.dolls[k];
+  if (!d || d.def !== ROSTER[who] || d.skin !== skin) { const doll = mg.dolls[k] = new Fighter(ROSTER[who], 0, skin); doll.side = 0; doll.x = 320; doll.act = ''; }
+  moveFolk(p.at, m.w); const f = den.folk[p.at]; if (f) { f.net = m.i; f.nm = p.nm; f.owner = p.owner; }
+  if (!p.hello) { p.hello = true; denSay(T(p.owner ? '¡{0} ESTÁ EN CASA!' : den.guest ? '{0} TAMBIÉN ESTÁ DE VISITA' : '{0} HA ENTRADO EN TU REFUGIO', p.nm || T('JUGADOR')), 170); playSound('ultReady', { vol: 0.6 }); }
+  if (p.owner) meet.need = Number.isInteger(m.h) && m.h !== meet.home;
+  if (!den.guest && m.q === 1 && now - meet.homeAt > 900) { meet.homeAt = now; meet.box.send({ i: meet.me, k: 'h', h: homeSign(), b: homeText() }); }
+}
+
+/* ---------- Bailar ---------- */
+const denDance = () => 1 + Math.max(0, DANCE_LIST.indexOf(myLook().da));      // el que lleve puesto; si no, el primero
+function toggleDance() {
+  if (den.h || den.ex || den.wash || den.panel) return;
+  den.da = den.da ? 0 : denDance(); den.daAt = den.t; den.go = null; playSound('uiPick');
+}
+function danceDoll(c, k, y, da, at) {                        // false = que se dibuje quieto
+  const d = mg.dolls[k], id = da && DANCE_LIST[da - 1]; if (!d || !id) return false;
+  c.save(); c.translate(0, half(y)); c.scale(DEN.size, DEN.size); const ok = drawDance(c, d, den.t - at, id); c.restore(); return ok;
+}
+const folkDoll = (w, i) => w.home ? DEN.doll + 1 : w.net ? DEN.doll + 2 + i - MEET.base : i;
+const folkName = (w, i) => w.home ? homeName() || T('JUGADOR') : w.net ? w.nm || T('JUGADOR') : mateName(i);
+const folkColor = (w, i) => w.home || w.owner ? UI.gold : w.net ? MEET_COLOR[i - MEET.base] : SEAT_COLOR[i];
+const ownerHere = () => den.folk.some(w => w && w.owner);      // si está el de verdad, su figura no hace falta
+
+/* ---------- La ruleta de la plaza, en casa ----------
+   Mismas reglas y mismas apuestas. Cada ruleta colocada va por libre: den.spins = { cuál: tirada }. den.rul es la última mía
+   [número, casilla, apuesta, cuál] y viaja con mi posición; quien la recibe la ve girar igual. */
+const denWheels = () => denLayout().filter(p => p.k === 'rw'), wheelNo = p => denWheels().indexOf(p);
+function startSpin(i, val, bet, who, n) { den.spins[i] = { k: 1, val, bet, t: 0, from: hash01(n, i), who }; playSound('uiStart', { vol: 0.6 }); }
+function openRul(i) { den.rw = i; den.panel = 'rul'; den.focus = 'spin'; den.go = null; den.da = 0; den.mv = 0; playSound('uiOk'); }
+const spinBusy = i => { const a = den.spins[i]; return !!a && a.t < FAIR.spin + 30; };
+function spinDen() {
+  const i = den.rw, bet = FAIR.bets[fair.bet]; if (spinBusy(i)) return;
+  if (coins() < bet) { playSound('deny'); denSay(T('TE FALTAN {0} MONEDAS', bet - coins())); return; }
+  const val = rollFair(bet), n = den.rul[0] % 250 + 1; den.rul = [n, val, fair.bet, i]; startSpin(i, val, bet, -1, n);
+}
+function hearSpin(i, w, v) {
+  const [n, val, bet, at] = v, was = w.rn; w.rn = n; w.sp = v;
+  if (was === undefined || !n || n === was || !validIndex(val, FAIR.slices.length) || FAIR.slices[val] > 1.25 || !validIndex(bet, FAIR.bets.length) || !validIndex(at, 12)) return;
+  startSpin(at, val, FAIR.bets[bet], i, n);
+}
+const denCoins = () => { const a = Object.values(den.spins).find(q => q.who < 0 && q.t < FAIR.spin); return a && fair.base !== null ? fair.base - a.bet : coins(); };      // hasta que para, no se sabe
+function stepSpins() {
+  const list = denWheels();
+  for (const i in den.spins) {
+    const a = den.spins[i], p = list[i], near = p && Math.abs(p.x - den.x) < 420, turn = () => Math.floor(fairTurn(a) / TAU * 12), was = turn(); a.t++;
+    if (near && a.t <= FAIR.spin && turn() !== was) playSound('uiMove', { vol: 0.5, rate: 1.3 });
+    if (a.t === FAIR.spin) {
+      const m = FAIR.slices[a.val], w = den.folk[a.who], me = a.who < 0;
+      den.log.unshift({ m, col: me ? UI.gold : w ? folkColor(w, a.who) : UI.mute }); den.log.length = Math.min(5, den.log.length);
+      if (near) { const q = denAt(p.x, p.d); if (m > 1) { playSound('cash'); puff(q.x, q.y - 70 * q.k, 22, ['#ffd34a', '#ffffff', '#ff4f5f'], 3, 0.06, 4); } else playSound(m === 1 ? 'uiPick' : 'deny'); }
+    }
+    if (a.t > FAIR.spin + FAIR.show) { delete den.spins[i]; if (a.who < 0) fair.base = null; }
+  }
+}
+function artRoulette(c, p) { const a = den.spins[wheelNo(p)]; drawWheelStall(c, a || null, REDUCED_MOTION ? 40 : den.t); }
+function rulItems(item) {
+  const B = FAIR_BOX, bet = FAIR.bets[fair.bet], step = d => () => { fair.bet = clamp(fair.bet + d, 0, FAIR.bets.length - 1); playSound('uiMove'); };
+  return [item('spin', B.x + 12, B.y + 163, B.w - 24, 28, T('GIRAR'), spinDen, { primary: !spinBusy(den.rw) && coins() >= bet }),
+    item('b-', B.x + 8, B.y + 133, 28, 24, '←', step(-1), { arrow: -1 }), item('b+', B.x + B.w - 36, B.y + 133, 28, 24, '→', step(1), { arrow: 1 }), item('shut', B.x + 12, B.y + B.h + 8, B.w - 24, 26, T('CERRAR'), () => denPanel(''), { size: 'm' })];
+}
+function drawRul(c, items) {
+  const B = FAIR_BOX, mid = B.x + B.w / 2, a = den.spins[den.rw], bet = FAIR.bets[fair.bet], now = denCoins();
+  frame2(c, B.x, B.y, B.w, B.h, '#ffd957', 2); bx(c, B.x, B.y, B.w, B.h, 'rgba(14,18,38,0.95)');
+  type(c, T('LA RULETA'), mid, B.y + 6, { align: 'center', color: UI.gold, max: 150 }); drawDisc(c, mid - 14, B.y + 63, 40, a || null, den.t);
+  if (a) { const w = den.folk[a.who], me = a.who < 0; if (me || w) type(c, me ? prog.data.look.nm || T('JUGADOR') : folkName(w, a.who), mid - 14, B.y + 108, { align: 'center', color: me ? UI.gold : folkColor(w, a.who), outline: UI.ink, max: 100 }); }
+  den.log.forEach((r, j) => { const y = B.y + 26 + j * 17; bx(c, B.x + B.w - 35, y, 31, 14, r.col); bx(c, B.x + B.w - 34, y + 1, 29, 12, '#141a30'); type(c, multText(r.m), B.x + B.w - 19.5, y + 3.5, { align: 'center', max: 27, color: r.m > 1 ? '#6fdc8c' : r.m === 1 ? '#ffffff' : '#ff8a80' }); });
+  const W = typeWidth(String(bet), 'm') + 18; type(c, bet, mid - W / 2, B.y + 140, { size: 'm', color: now >= bet ? UI.gold : '#ff8a80' }); coin(c, mid + W / 2 - 14, B.y + 138, 14);
+  if (den.guest) drawWallet(c, B.x - 8, B.y, now);
+  for (const b of items) {
+    const on = den.focus === b.id && !touchUi.active || inside(b) && pointer.down;
+    if (b.arrow) { bx(c, b.x, b.y, b.w, b.h, on ? UI.gold : UI.p1); type(c, b.label, b.x + b.w / 2, b.y + b.h / 2 - 5, { size: 'm', align: 'center', color: on ? UI.ink : UI.cream }); } else drawButton(c, b, on);
+  }
+}
+function drawSpinNews(c) {                                   // la apuesta y lo que sale, encima de quien juega
+  for (const i in den.spins) {
+    const a = den.spins[i], w = a.who < 0 ? den : den.folk[a.who]; if (!w) continue;
+    const q = denAt(w.x, w.d), y = q.y - ((w.h || 0) + 96 * DEN.size) * q.k - 34, x = clamp(q.x, 40, den.panel === 'rul' ? 420 : 600); if (q.x < -40 || q.x > 680) continue;
+    if (a.t < FAIR.spin) { const W = typeWidth(String(a.bet), 'm') + 18; bx(c, half(x - W / 2) - 4, half(y) - 3, W + 8, 17, UI.ink); type(c, a.bet, x - W / 2, y, { size: 'm', color: UI.gold }); coin(c, x + W / 2 - 14, y - 2, 14); continue; }
+    const u = a.t - FAIR.spin, pop = REDUCED_MOTION ? 1 : 1 + Math.max(0, 1 - u / 12) * 0.8, net2 = Math.round(a.bet * FAIR.slices[a.val]) - a.bet;
+    c.save(); c.globalAlpha = clamp((FAIR.show - u) / 20, 0, 1); c.translate(x, y - Math.min(8, u * 0.4)); c.scale(pop, pop); type(c, multText(FAIR.slices[a.val]) + '  ' + (net2 > 0 ? '+' : '') + net2, 0, -4, { size: 'l', align: 'center', color: net2 > 0 ? '#6fdc8c' : net2 ? '#ff8a80' : '#ffffff', outline: UI.ink }); c.restore();
+  }
+}
+
+/* =====================================================================
+   10Q. PERSONAJES Y FAVORITO
+   ---------------------------------------------------------------------
+   Todos los luchadores con todos sus estilos. El favorito (look.fv = 'luchador/estilo') viaja con la cuenta y es el que sale de
+   primeras al elegir, en la tienda y en el refugio. Lo que se elija después en cada sitio manda.
+   ===================================================================== */
+const CHARS = { cols: 6, wide: 5, page: 10 };
+const chars = { t: 0, who: 0, skin: 0, page: 0, focus: 'act', demo: null, used: '' };
+const goodFav = v => typeof v === 'string' && /^[a-zA-Z0-9_-]{1,30}\/[a-zA-Z0-9_-]{1,40}$/.test(v) ? v : '';
+function favOf() {
+  const [id, skin] = goodFav(prog.data.look.fv).split('/'), who = ROSTER.findIndex(d => d.id === id); if (who < 0) return null;
+  return { who, skin: openSkin(who, Math.max(0, skinsOf(ROSTER[who]).findIndex(s => s.id === skin))) };
+}
+const isFav = (who, skin) => { const f = favOf(); return !!f && f.who === who && f.skin === skin; };
+const meWho = () => favOf() || { who: game.menu.chars[0] || 0, skin: openSkin(game.menu.chars[0] || 0, game.menu.skins[0] || 0) };
+function wearFav() {                                         // al abrir el juego, al cambiar de cuenta y al elegir otro
+  if (game.screen !== 'menu' && game.screen !== 'chars' || net.status !== 'idle') return;
+  const f = favOf(), key = f ? prog.user + '/' + f.who + '/' + f.skin : ''; if (key === chars.used) return;
+  chars.used = key; if (!f) return;
+  game.menu.chars[0] = f.who; game.menu.skins[0] = f.skin;
+  const s = mg.seats[0]; if (!pn.role && s.kind === 'human' && !s.remote) { s.char = f.who; s.skin = f.skin; }
+}
+function setFav(who, skin) {
+  if (!skinOpen(who, skin)) return;
+  setLook({ fv: ROSTER[who].id + '/' + skinsOf(ROSTER[who])[skin].id }); if (prog.data.room.who >= 0) setRoom({ who: -1, skin: 0 });      // en el refugio, también él
+  wearFav(); playSound('ultReady'); playSound('uiSkin');
+}
+function openChars() {
+  leaveFight(); game.screen = 'chars'; game.paused = false;
+  const f = meWho(); Object.assign(chars, { t: 0, who: f.who, focus: 'act' }); pickSkin(f.skin);
+}
+function pickSkin(k) { chars.skin = k; chars.page = Math.floor(skinOrder(chars.who).indexOf(k) / CHARS.page); chars.t = 0; }
+function charsShop() { const { who, skin } = chars; shop.tab = 'sk'; openShop(); shop.who = who; shop.skin = skin; shop.page = Math.floor(skin / SHOP_PAGE); shop.focus = 'skin' + skin; shop.t = 0; }
+function charCells() {
+  const order = skinOrder(chars.who), pages = Math.ceil(order.length / CHARS.page), flip = d => () => { chars.page = (chars.page + d + pages) % pages; };
+  return [
+    ...ROSTER.map((d, i) => ({ id: 'c' + i, who: i, x: 190 + i % CHARS.cols * 72, y: 47 + Math.floor(i / CHARS.cols) * 55, w: 68, h: 50, click: () => { if (chars.who === i) return; chars.who = i; const f = favOf(); pickSkin(f && f.who === i ? f.skin : openSkin(i, 0)); } })),
+    ...order.slice(chars.page * CHARS.page, (chars.page + 1) * CHARS.page).map((k, i) => ({ id: 's' + k, skin: k, x: 190 + i % CHARS.wide * 86.75, y: 162 + Math.floor(i / CHARS.wide) * 81, w: 81, h: 76, click: () => { if (chars.skin !== k) { chars.skin = k; chars.t = 0; } else if (chars.keys) charAct(); } })),
+    ...(pages > 1 ? [{ id: 'prev', x: 330, y: 325, w: 40, h: 21, label: '←', click: flip(-1) }, { id: 'next', x: 438, y: 325, w: 40, h: 21, label: '→', click: flip(1) }] : []),
+    { id: 'act', x: 24, y: 296, w: 152, h: 36, click: charAct }
+  ];
+}
+function charAct() {
+  if (!skinOpen(chars.who, chars.skin)) { playSound('uiOk'); charsShop(); return; }
+  if (!isFav(chars.who, chars.skin)) setFav(chars.who, chars.skin);
+}
+function updateChars() {
+  chars.t++;
+  if (!chars.demo || chars.demo.def !== ROSTER[chars.who] || chars.demo.skin !== chars.skin) chars.demo = new Fighter(ROSTER[chars.who], 0, chars.skin);
+  chars.demo.look = myLook(); chars.demo.stateFrame++; chars.demo.animate();
+  if (pointer.clicked && inside(selectBackButton) || anyPressed('Escape', 'Backspace')) { goToMenu(); game.menu.row = HOME_ROWS.indexOf('chars'); return; }
+  const cells = charCells(), at = cells.find(b => b.id === chars.focus) || cells[cells.length - 1], was = chars.focus; chars.keys = false;
+  for (const b of cells) {
+    if (!inside(b)) continue;
+    if (pointer.moved && !touchUi.active) chars.focus = b.id;
+    if (pointer.clicked) { chars.focus = b.id; b.click(); if (b.id !== 'act') playSound('uiMove'); return; }
+  }
+  const dx = horizontalDir(), dy = verticalDir(), to = (dx || dy) && nearestItem(cells, at, Math.sign(dx), dx ? 0 : Math.sign(dy));
+  if (to) { chars.focus = to.id; if (to.who !== undefined || to.skin !== undefined) to.click(); } else if (confirmPressed()) { chars.keys = true; at.click(); }
+  if (chars.focus !== was) playSound('uiMove');
+}
+const favStar = (c, x, y, r = 7) => { crStar(c, x, y, 5, r + 2, r * 0.42 + 2, UI.ink, -Math.PI / 2); crStar(c, x, y, 5, r, r * 0.42, UI.gold, -Math.PI / 2); };
+function drawCharThumb(c, who, skin, x, y, w, h, mine) {
+  const base = skinArt(ROSTER[who], skin).sprite.base, entry = auraFrame(spriteCache[base.src]), k = (base.scale || 0.5) * 2;
+  c.fillStyle = '#0b1122'; c.fillRect(x, y, w, h); if (!entry || !entry.ready) return;
+  c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+  c.drawImage(mine ? entry.canvas : dimmed(entry.canvas), half(x + w / 2 - entry.anchorX * k), half(y + 4 - Math.max(0, entry.anchorY - (entry.tall || entry.anchorY)) * k * 0.6), entry.canvas.width * k, entry.canvas.height * k); c.restore();
+}
+function renderChars(c) {
+  c.fillStyle = UI.night; c.fillRect(0, 0, CONFIG.width, CONFIG.height);
+  veil(c, 'select', selectVeil); drawSparks(c, 10); drawHeader(c, T('PERSONAJES'));
+  const cells = charCells(), def = ROSTER[chars.who], list = skinsOf(def), open = openSkins(chars.who).length, mine = skinOpen(chars.who, chars.skin), item = skinItem(chars.who, chars.skin), fav = favOf(), now = isFav(chars.who, chars.skin), f = chars.demo;
+  c.fillStyle = 'rgba(7,10,18,0.55)'; c.fillRect(24, 47, 152, 243);
+  type(c, def.name, 100, 55, { size: 'l', align: 'center', outline: UI.ink, max: 142 });
+  type(c, T(list[chars.skin].name), 100, 76, { size: 'm', align: 'center', color: item && item.q !== undefined ? qualityOf(item).color : UI.gold, outline: UI.ink, max: 142 });
+  if (f) { c.save(); c.beginPath(); c.rect(24, 47, 152, 243); c.clip(); c.translate(100, 266); c.scale(1.7, 1.7); c.fillStyle = 'rgba(4,6,14,0.5)'; for (const [w, y] of [[24, -2], [32, -1], [34, 0], [32, 1], [24, 2]]) c.fillRect(-w, y, w * 2, 1); if (!drawSpriteFighter(c, f)) drawNpc(c, f); c.restore(); }
+  if (!mine) drawLock(c, 160, 98, 1.2);
+  if (now) favStar(c, 40, 104, 9);
+  type(c, T('ESTILOS: {0} DE {1}', open, list.length), 100, 277, { align: 'center', color: UI.mute, max: 142 });
+  for (const b of cells) {
+    const on = chars.focus === b.id && !touchUi.active;
+    if (b.who !== undefined) {
+      const at = b.who === chars.who, star = fav && fav.who === b.who;
+      frame2(c, b.x, b.y, b.w, b.h, at || on ? '#ffffff' : star ? UI.gold : UI.line, at ? 2 : 1); c.fillStyle = at ? '#26345a' : '#141c33'; c.fillRect(b.x, b.y, b.w, b.h);
+      drawFace(c, faceKey(b.who, star ? fav.skin : 0), b.x + 15, b.y + 1, 38); type(c, ROSTER[b.who].name, b.x + b.w / 2, b.y + 41, { align: 'center', max: b.w - 4, color: at ? UI.gold : UI.cream });
+      if (star) favStar(c, b.x + b.w - 9, b.y + 9, 6);
+    } else if (b.skin !== undefined) {
+      const o = skinItem(chars.who, b.skin), has2 = skinOpen(chars.who, b.skin), at = b.skin === chars.skin;
+      frame2(c, b.x, b.y, b.w, b.h, at || on ? '#ffffff' : o && o.q !== undefined ? qualityOf(o).color : UI.line, at ? 2 : 1); drawCharThumb(c, chars.who, b.skin, b.x, b.y, b.w, b.h - 14, has2);
+      c.fillStyle = at ? '#26345a' : '#141c33'; c.fillRect(b.x, b.y + b.h - 14, b.w, 14); type(c, T(list[b.skin].name), b.x + b.w / 2, b.y + b.h - 10, { align: 'center', max: b.w - 6, color: has2 ? UI.cream : UI.mute });
+      if (!has2) drawLock(c, b.x + b.w - 12, b.y + 7); if (isFav(chars.who, b.skin)) favStar(c, b.x + 11, b.y + 11, 7);
+    } else if (b.id === 'act') drawButton(c, { ...b, label: T(!mine ? 'VER EN LA TIENDA' : now ? 'ES TU FAVORITO' : 'HACER FAVORITO'), primary: mine && !now, size: 'm' }, on);
+    else { const lit = on || inside(b) && pointer.down; c.fillStyle = lit ? UI.gold : UI.p1; c.fillRect(b.x, b.y, b.w, b.h); type(c, b.label, b.x + b.w / 2, b.y + b.h / 2 - 5, { size: 'm', align: 'center', color: lit ? UI.ink : UI.cream }); }
+  }
+  if (cells.some(b => b.id === 'next')) type(c, chars.page + 1 + ' / ' + Math.ceil(list.length / CHARS.page), 404, 331, { size: 'm', align: 'center', color: UI.gold });
+  if (!touchUi.active) drawHints(c, T('{0} ELEGIR     {1} CONFIRMAR     {2} ATRÁS', '↑/↓/←/→', hint(0, 'cross', 'ENTER'), hint(0, 'circle', 'ESC')), footX(), 346);
+}
+
+/* ---------- ¡Sobre conseguido! ----------
+   Sale al acabar, cuando ya no se está jugando, y se quita tocando o sola. Lo de debajo sigue funcionando: solo se queda el toque. */
+const packWin = { n: 0, t: 0, wait: 0 };
+function stepPackWin() {
+  if (!packWin.n) return false;
+  if (game.screen === 'match' && !game.paused || game.screen === 'party' && ['play', 'intro'].includes(mg.view) || game.screen === 'pack' || watch.on) { packWin.wait = packWin.t = 0; return false; }
+  if (++packWin.wait < (game.screen === 'victory' ? 100 : 50)) return false;
+  if (!packWin.t++) { playSound('ultReady'); playSound('crowd', { vol: 0.4 }); }
+  if (packWin.t > 330 || packWin.t > 26 && (pointer.clicked || confirmPressed() || anyPressed('Escape'))) { packWin.n = packWin.t = packWin.wait = 0; playSound('uiOk'); }
+  return true;
+}
+function drawPackWin(c) {
+  if (!packWin.t) return;
+  const t = packWin.t, still = REDUCED_MOTION, k = still ? 1 : easeOut(clamp(t / 12, 0, 1)), up = still ? 1 : easeOut(clamp((t - 4) / 20, 0, 1)), h = 176 * (0.6 + up * 0.4), cv = packArt(), w = h * 240 / 340, bob = still ? 0 : Math.sin(t / 20) * 3;
+  c.save(); c.globalAlpha = 0.8 * k; c.fillStyle = '#05070f'; c.fillRect(0, 0, 640, 360); c.globalAlpha = k;
+  c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(320, 196, 10, 320, 196, 190); g.addColorStop(0, 'rgba(255,196,70,0.55)'); g.addColorStop(1, 'rgba(255,120,40,0)'); c.fillStyle = g; c.fillRect(100, 0, 440, 360);
+  c.translate(320, 196); c.rotate(still ? 0.2 : t / 160); c.fillStyle = 'rgba(255,214,90,0.13)'; for (let n = 0; n < 12; n++) { c.rotate(TAU / 12); c.beginPath(); c.moveTo(0, 0); c.lineTo(210, -22); c.lineTo(210, 22); c.fill(); } c.restore();
+  if (cv) { c.save(); c.translate(320, 196 + bob + (1 - up) * 40); c.rotate(still ? 0 : Math.sin(t / 34) * 0.05); c.imageSmoothingEnabled = true; c.drawImage(cv, -w / 2, -h / 2, w, h); c.restore(); }
+  c.globalCompositeOperation = 'source-over'; c.save(); c.translate(320, 48); const z = still ? 1.7 : 1.7 + Math.max(0, 1 - t / 14) * 1.2; c.scale(z, z); type(c, T('¡SOBRE CONSEGUIDO!'), 0, 0, { size: 'l', align: 'center', color: UI.gold, outline: UI.ink, max: 350 }); c.restore();
+  type(c, T('TIENES {0} POR ABRIR EN CARTAS', packsLeft()), 320, 303, { size: 'm', align: 'center', color: UI.cream, outline: UI.ink, max: 560 });
+  if (t > 26) { c.globalAlpha = k * (still ? 1 : 0.6 + Math.sin(t / 12) * 0.4); type(c, T('TOCA PARA SEGUIR'), 320, 328, { align: 'center', color: UI.mute, outline: UI.ink }); }
+  c.restore();
+}
 
 /* ---------- Instalar como app ----------
    El juego se puede poner en la pantalla de inicio: icono propio, sin barra del navegador y abre rápido.
