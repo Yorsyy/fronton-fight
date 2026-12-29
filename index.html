@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Friends Combat">
+<meta name="theme-color" content="#070a12">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>FRIENDS COMBAT</title>
 <style>
   html, body { margin: 0; height: 100%; background: #070a12; overflow: hidden; }
@@ -110,6 +115,8 @@
   #net-body { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
   #net p { margin: 0; }
   #net p.small { font-size: 13px; opacity: 0.85; }
+  .n-app { display: flex; gap: 14px; align-items: center; width: 100%; } .n-app img { flex: none; border: 3px solid #ffc93c; border-radius: 18px; }
+  .n-steps { margin: 0; padding-left: 26px; display: flex; flex-direction: column; gap: 8px; } .n-steps li::marker { color: #ffc93c; font-weight: bold; }
   #net textarea {
     width: 100%; box-sizing: border-box; resize: none; padding: 8px; border: 2px solid #3b4d78; border-radius: 0; background: #0a0f1c; color: #fff4dc;
     font: 16px/1.3 ui-monospace, Menlo, Consolas, monospace; word-break: break-all; -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; touch-action: auto;
@@ -237,6 +244,20 @@ let BLOOD_FX = true;
 const LANGUAGES = [{ id: 'es', name: 'ESPAÑOL' }, { id: 'en', name: 'ENGLISH' }, { id: 'hu', name: 'MAGYAR' }];
 const TEXTS = {
   en: {
+    'INSTALAR': 'INSTALL',
+    'INSTALAR AHORA': 'INSTALL NOW',
+    'Pon el juego en tu pantalla de inicio: tendrá su icono, se abrirá a pantalla completa y cargará más rápido. Es gratis.': 'Put the game on your home screen: it gets its own icon, opens full screen and loads faster. It is free.',
+    'Abre esta página en Safari.': 'Open this page in Safari.',
+    'Toca el botón Compartir (un cuadrado con una flecha hacia arriba). Si no lo ves, está dentro de los tres puntos.': 'Tap the Share button (a square with an up arrow). If you can\'t see it, it is inside the three dots.',
+    'Elige «Añadir a pantalla de inicio» y deja activado «Abrir como app web».': 'Choose “Add to Home Screen” and leave “Open as Web App” on.',
+    'Toca Añadir y abre el juego desde su icono.': 'Tap Add and open the game from its icon.',
+    'Abre esta página en Chrome.': 'Open this page in Chrome.',
+    'Toca los tres puntos de arriba a la derecha.': 'Tap the three dots at the top right.',
+    'Elige «Añadir a pantalla de inicio» o «Instalar aplicación».': 'Choose “Add to Home screen” or “Install app”.',
+    'Abre el juego desde su icono.': 'Open the game from its icon.',
+    'Tu progreso ya está en tu cuenta de Google. Entra con la misma cuenta la primera vez que abras el icono.': 'Your progress is already in your Google account. Sign in with the same account the first time you open the icon.',
+    'En iPhone el icono guarda su progreso aparte. Para no empezar de cero, entra con Google aquí antes de instalarlo y otra vez al abrir el icono.': 'On iPhone the icon keeps its own progress. To avoid starting from zero, sign in with Google here before installing and again when you open the icon.',
+    'Desde el icono: cierra el juego del todo y vuelve a abrirlo.': 'From the icon: close the game completely and open it again.',
     'PROBAR': 'TRY IT',
     'VOLVER A LA TIENDA': 'BACK TO SHOP',
     'OTRO RIVAL AL AZAR': 'ANOTHER RANDOM RIVAL',
@@ -1728,6 +1749,20 @@ const TEXTS = {
     'SALIR AL MENÚ': 'EXIT TO MENU'
   },
   hu: {
+    'INSTALAR': 'TELEPÍTÉS',
+    'INSTALAR AHORA': 'TELEPÍTÉS MOST',
+    'Pon el juego en tu pantalla de inicio: tendrá su icono, se abrirá a pantalla completa y cargará más rápido. Es gratis.': 'Tedd a játékot a kezdőképernyőre: saját ikonja lesz, teljes képernyőn nyílik és gyorsabban tölt be. Ingyenes.',
+    'Abre esta página en Safari.': 'Nyisd meg ezt az oldalt Safariban.',
+    'Toca el botón Compartir (un cuadrado con una flecha hacia arriba). Si no lo ves, está dentro de los tres puntos.': 'Koppints a Megosztás gombra (négyzet felfelé mutató nyíllal). Ha nem látod, a három pont alatt van.',
+    'Elige «Añadir a pantalla de inicio» y deja activado «Abrir como app web».': 'Válaszd a „Főképernyőhöz adás” lehetőséget, és hagyd bekapcsolva a „Megnyitás webappként” kapcsolót.',
+    'Toca Añadir y abre el juego desde su icono.': 'Koppints a Hozzáadás gombra, és nyisd meg a játékot az ikonjáról.',
+    'Abre esta página en Chrome.': 'Nyisd meg ezt az oldalt Chrome-ban.',
+    'Toca los tres puntos de arriba a la derecha.': 'Koppints a jobb felső három pontra.',
+    'Elige «Añadir a pantalla de inicio» o «Instalar aplicación».': 'Válaszd a „Hozzáadás a kezdőképernyőhöz” vagy az „Alkalmazás telepítése” lehetőséget.',
+    'Abre el juego desde su icono.': 'Nyisd meg a játékot az ikonjáról.',
+    'Tu progreso ya está en tu cuenta de Google. Entra con la misma cuenta la primera vez que abras el icono.': 'A haladásod már a Google-fiókodban van. Az ikon első megnyitásakor jelentkezz be ugyanazzal a fiókkal.',
+    'En iPhone el icono guarda su progreso aparte. Para no empezar de cero, entra con Google aquí antes de instalarlo y otra vez al abrir el icono.': 'iPhone-on az ikon külön tárolja a haladást. Hogy ne kezdd elölről, jelentkezz be itt a Google-lel telepítés előtt, majd újra az ikon megnyitásakor.',
+    'Desde el icono: cierra el juego del todo y vuelve a abrirlo.': 'Az ikonról: zárd be teljesen a játékot, és nyisd meg újra.',
     'PROBAR': 'KIPRÓBÁLOM',
     'VOLVER A LA TIENDA': 'VISSZA A BOLTBA',
     'OTRO RIVAL AL AZAR': 'MÁSIK VÉLETLEN ELLENFÉL',
@@ -8528,7 +8563,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 73,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 74,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -9319,7 +9354,7 @@ function onHello(peer) {
     closeMail(700);
     dropPeer();
     net.status = 'lost';
-    net.error = T('Tenéis versiones distintas del juego. Recargad la página los dos y cread una sala nueva.');
+    net.error = T('Tenéis versiones distintas del juego. Recargad la página los dos y cread una sala nueva.') + (app.open ? ' ' + T('Desde el icono: cierra el juego del todo y vuelve a abrirlo.') : '');
     openPanel('lost');
     return;
   }
@@ -9886,7 +9921,7 @@ function closePanel() { net.panel = null; $('net').hidden = true; canvas.focus()
 function leavePanel() {
   if (['photo', 'cards', 'title'].includes(net.panel)) { pickBack(); return; }
   if (net.panel === 'addfriend') { openPals(); return; }
-  if (['account', 'friends'].includes(net.panel)) { closeAccount(); return; }
+  if (['account', 'friends', 'app'].includes(net.panel)) { closeAccount(); return; }
   if (net.status === 'connected') { closePanel(); return; }   // la conexión sigue viva en el menú
   const padScreen = isPadScreen();
   closeNet();
@@ -9963,6 +9998,7 @@ function drawPanel() {
   else if (net.panel === 'photo') parts.push(...photoPanel());
   else if (net.panel === 'cards') parts.push(...cardsPanel());
   else if (net.panel === 'title') parts.push(...titlePanel());
+  else if (net.panel === 'app') parts.push(...appPanel());
   else if (net.panel === 'friends') parts.push(...palsPanel());
   else if (net.panel === 'addfriend') parts.push(...addPalPanel());
   else if (net.panel === 'home') {
@@ -10009,7 +10045,7 @@ function drawPanel() {
         ? panelButton(T('SEGUIR SIN MANDO'), () => { closeNet(); closePanel(); }, 'dark')
         : panelButton(T('SALIR AL MENÚ'), leavePanel, 'dark')));
   }
-  $('net-error').textContent = ['nick', 'photo', 'cards', 'title'].includes(net.panel) ? '' : net.panel === 'account' ? T(cloud.error, cloud.code) : ['friends', 'addfriend'].includes(net.panel) ? T(cloud.error, cloud.code) || palErrorText() : net.panel === 'party' ? pn.error : net.error;
+  $('net-error').textContent = ['nick', 'photo', 'cards', 'title', 'app'].includes(net.panel) ? '' : net.panel === 'account' ? T(cloud.error, cloud.code) : ['friends', 'addfriend'].includes(net.panel) ? T(cloud.error, cloud.code) || palErrorText() : net.panel === 'party' ? pn.error : net.error;
   const old = [...body.querySelectorAll('button')], at = drawPanel.page === net.panel ? old.indexOf(document.activeElement) : -1;
   body.replaceChildren(...parts);
   if (pads.list.length && net.panel !== 'nick') {            // con mando siempre hay un botón marcado: ✕ funciona a la primera
@@ -10022,7 +10058,7 @@ function drawPanel() {
 
 function updatePanelStatus() {
   if (!net.panel) return;
-  const el = $('net-status'), text = ['nick', 'account', 'photo', 'cards', 'title', 'friends', 'addfriend', 'party'].includes(net.panel) || net.panel === 'home' && net.status === 'idle' ? '' : netStatusText() +
+  const el = $('net-status'), text = ['nick', 'account', 'photo', 'cards', 'title', 'friends', 'addfriend', 'party', 'app'].includes(net.panel) || net.panel === 'home' && net.status === 'idle' ? '' : netStatusText() +
     (net.status === 'connected' && net.ping ? ' - ' + Math.round(net.ping) + ' MS' : '');
   if (el.dataset.text === text) return;
   el.dataset.text = text;
@@ -13671,7 +13707,7 @@ function goToSelect() {
 
 // page: 'home' (principal) | 'play' (modo y rondas) | 'settings' (AJUSTES), y dentro: 'controls' | 'sound' | 'language'
 const HOME_LEFT = 7, SETTINGS_ROWS = ['controls', 'sound', 'language'];      // botones de la izquierda | páginas de AJUSTES
-const HOME_ROWS = ['play', 'practice', 'cup', 'party', 'shop', 'quests', 'settings', 'account', 'pals', 'den', 'cards', 'daily', 'spin'];
+const HOME_ROWS = ['play', 'practice', 'cup', 'party', 'shop', 'quests', 'settings', 'account', 'pals', 'den', 'cards', 'daily', 'spin', 'app'];
 function setMenuPage(page) {
   const from = game.menu.page;                       // al volver, el foco queda donde estaba
   game.menu.page = page;
@@ -13707,8 +13743,8 @@ function menuRows() {
   if (menu.page === 'home') return [
     ['play', 'JUGAR', () => setMenuPage('play'), 'fist'], ['practice', 'PRÁCTICA', openPractice, 'retry'], ['cup', 'TORNEO', openCup, 'cup'], ['party', 'MINIJUEGOS', openMinis, 'party'],
     ['shop', 'TIENDA', openShop, 'shop'], ['quests', 'RETOS', () => openQuests(), 'quests'], ['settings', 'AJUSTES', () => setMenuPage('settings'), 'gear'],
-    ['account', 'CUENTA', openAccount, 'user'], ['pals', 'AMIGOS', openPals, 'pals'], ['den', 'REFUGIO', openDen, 'den'], ['cards', 'CARTAS', openCromos, 'cards'], ['daily', 'COFRE', openChest, 'chest'], ['spin', 'RULETA', openWheel, 'wheel']
-  ].map(([key, label, click, icon], i) => key === 'spin' ? single(key, T(label) + '  ' + (spinLeft() ? spinClock() : T('¡GIRA!')), 316, click, { x: 456, w: 172, h: 32, icon, size: 'm', primary: !spinLeft() })
+    ['account', 'CUENTA', openAccount, 'user'], ['pals', 'AMIGOS', openPals, 'pals'], ['den', 'REFUGIO', openDen, 'den'], ['cards', 'CARTAS', openCromos, 'cards'], ['daily', 'COFRE', openChest, 'chest'], ['spin', 'RULETA', openWheel, 'wheel'], ...(canInstall() ? [['app', 'INSTALAR', openApp, 'app']] : [])
+  ].map(([key, label, click, icon], i) => key === 'app' ? single(key, T(label), 178, click, { x: 484, w: 144, h: 29, icon, size: 'm' }) : key === 'spin' ? single(key, T(label) + '  ' + (spinLeft() ? spinClock() : T('¡GIRA!')), 316, click, { x: 456, w: 172, h: 32, icon, size: 'm', primary: !spinLeft() })
     : key === 'daily' ? single(key, T(label) + '  ' + (dailyReady() ? T('¡ÁBRELO!') : dayClock()), 278, click, { x: 456, w: 172, h: 32, icon, size: 'm', primary: dailyReady() })
     : i >= HOME_LEFT ? single(key, key === 'pals' ? palsLabel() : key === 'account' && prog.data.look.nm ? prog.data.look.nm : T(label) + (key === 'cards' && packsLeft() ? '  (' + packsLeft() + ')' : ''), 42 + (i - HOME_LEFT) * 34, click, { x: 484, w: 144, h: 29, icon, size: 'm', primary: key === 'cards' && packsLeft() > 0 || key === 'den' && mineMinutes() >= DEN.box * 60 || key === 'pals' && palAsks().length > 0 })
     : single(key, T(label) + (key === 'quests' && questsReady() ? '  ' + T('¡COFRE!') : ''), 134 + i * 28.75, click, { primary: !i || key === 'quests' && questsReady() > 0, icon, h: 26, size: 'l' }));
@@ -16478,6 +16514,7 @@ function slabShine(c, x, y, w, h, phase) {
 
 // Icono blanco teñido. Mide 16 px (o 16 x zoom).
 function icon(c, name, x, y, color = UI.cream, zoom = 1) {
+  if (name === 'app') { c.fillStyle = color; c.fillRect(x + 3, y, 10, 16); c.fillStyle = 'rgba(0,0,0,0.62)'; c.fillRect(x + 4.5, y + 2, 7, 10.5); c.fillRect(x + 7, y + 13.5, 2, 1); c.fillStyle = color; c.fillRect(x + 7.25, y + 3.5, 1.5, 4); for (let k = 0; k < 3; k++) c.fillRect(x + 5.5 + k, y + 7 + k, 5 - k * 2, 1); return; }      // móvil con flecha
   if (name === 'cup') { drawTrophy(c, x + 1, y + 1, zoom); return; }
   if (name === 'party') { drawPartyIcon(c, x, y, zoom); return; }
   if (name === 'coin') { coin(c, x, y, 16 * zoom); return; }
@@ -26464,7 +26501,7 @@ function onUser(user) {
   if (uid) syncCloud(); else cloud.state = 'out';
   palsUser(uid);
   if (uid && net.panel === 'addfriend' && cleanPal(pals.typed)) findPal(cleanPal(pals.typed));
-  if (['account', 'friends', 'addfriend'].includes(net.panel) && !palTyping()) drawPanel();
+  if (['account', 'friends', 'addfriend', 'app'].includes(net.panel) && !palTyping()) drawPanel();
 }
 function cloudSoon(ms = FIREBASE.wait) { cloud.dirty = true; clearTimeout(cloud.timer); cloud.timer = setTimeout(syncCloud, ms); }
 async function syncCloud() {
@@ -26489,7 +26526,7 @@ async function syncCloud() {
   }
   cloud.busy = false;
   if (cloud.dirty && cloud.state !== 'error') cloudSoon();
-  if (['account', 'friends', 'addfriend'].includes(net.panel) && !palTyping()) drawPanel();
+  if (['account', 'friends', 'addfriend', 'app'].includes(net.panel) && !palTyping()) drawPanel();
 }
 const LOGIN_ERRORS = {
   'auth/popup-closed-by-user': '', 'auth/cancelled-popup-request': '', 'auth/user-cancelled': '',
@@ -26506,7 +26543,7 @@ async function signIn() {                                    // se llama directa
     cloud.error = known !== undefined ? known : 'No se ha podido entrar. Prueba en Safari o Chrome, no dentro de otra aplicación. [{0}]';
     cloud.code = err && err.code ? String(err.code).slice(0, 60) : '?';
   }
-  if (['account', 'friends', 'addfriend'].includes(net.panel) && !palTyping()) drawPanel();
+  if (['account', 'friends', 'addfriend', 'app'].includes(net.panel) && !palTyping()) drawPanel();
 }
 async function signOutNow() {
   await Promise.all([syncCloud(), leavePals()]);             // que no quede nada sin subir
@@ -29592,6 +29629,67 @@ function frame(now) {
 }
 
 // Arranca cuando SPRITE_DATA (script siguiente) ya está disponible.
+/* ---------- Instalar como app ----------
+   El juego se puede poner en la pantalla de inicio: icono propio, sin barra del navegador y abre rápido.
+     app.webmanifest ... nombre, icono y pantalla completa
+     sw.js ............. guarda el juego en el móvil y pregunta por version.txt antes de usar lo guardado
+   En Android el navegador ofrece instalar (app.offer); en iPhone hay que hacerlo a mano y se explican los pasos. */
+const app = { offer: null, done: false, hidAt: 0 };
+const APP_REST = 60000;                                      // tras este rato fuera, al volver se mira si hay versión nueva
+const appHosted = () => /^https?:$/.test(location.protocol) && typeof AUDIO_PACK === 'undefined' && (() => { try { return window.top === window; } catch (err) { return false; } })();
+const appOpen = () => navigator.standalone === true || ['standalone', 'fullscreen'].some(m => matchMedia('(display-mode: ' + m + ')').matches) && !document.fullscreenElement;
+const isApple = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+const canInstall = () => app.hosted && !app.done && !app.open && (!!app.offer || isMobileAgent());
+function initApp() {
+  app.hosted = appHosted(); app.open = appOpen();
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); app.offer = e; if (net.panel === 'app') drawPanel(); });
+  window.addEventListener('appinstalled', () => { app.done = true; app.offer = null; if (net.panel === 'app') { closePanel(); applyLanguage(); } });
+  if (!app.hosted) return;
+  document.addEventListener('visibilitychange', () => { if (document.hidden) app.hidAt = Date.now(); else if (app.hidAt && Date.now() - app.hidAt > APP_REST) appFresh(); });
+  if (!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(() => navigator.serviceWorker.ready)
+    .then(r => setTimeout(() => r.active && r.active.postMessage('keep'), 6000)).catch(() => {});
+}
+/* Una app se queda abierta días: al volver al menú con una versión nueva publicada, se recarga sola. Nunca en medio de nada. */
+const appIdle = () => game.screen === 'menu' && game.menu.page === 'home' && !net.panel && net.status !== 'connected' && !openRoom() && !cloud.busy;
+async function appFresh() {
+  if (!appIdle()) return;
+  let v = '';
+  try { const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) v = (await r.text()).trim(); } catch (err) { return; }
+  if (!/^\d+$/.test(v) || +v <= NET.version || !appIdle()) return;
+  try { if (sessionStorage.getItem('fc-fresh') === v) return; sessionStorage.setItem('fc-fresh', v); } catch (err) { return; }      // una sola vez por versión
+  autoSave(); location.reload();
+}
+async function appInstall() {
+  const offer = app.offer; if (!offer) return;
+  app.offer = null; offer.prompt();
+  try { const r = await offer.userChoice; if (r && r.outcome === 'accepted') app.done = true; } catch (err) { /* cerrado */ }
+  if (net.panel === 'app') { if (app.done) { closePanel(); applyLanguage(); } else drawPanel(); }
+}
+function openApp() { startCloud(); openPanel('app'); }
+function appSteps(list) {
+  const ol = document.createElement('ol'); ol.className = 'n-steps';
+  for (const text of list) { const li = document.createElement('li'); li.textContent = T(text); ol.append(li); }
+  return ol;
+}
+function appPanel() {
+  pixelLabel($('net-title'), [T('INSTALAR')], innerWidth < 420 ? 1.5 : 2.5, PAL.cream);
+  const top = document.createElement('div'), img = document.createElement('img'), side = document.createElement('div'), apple = isApple();
+  top.className = 'n-app'; side.className = 'n-side'; img.src = 'icons/icon-192.png'; img.alt = 'FRIENDS COMBAT'; img.width = img.height = 84;
+  side.append(paragraph(T('Pon el juego en tu pantalla de inicio: tendrá su icono, se abrirá a pantalla completa y cargará más rápido. Es gratis.')));
+  if (app.offer) side.append(buttonRow(panelButton(T('INSTALAR AHORA'), appInstall)));
+  top.append(img, side);
+  const parts = [top], login = apple && cloud.kit && !cloud.signed;
+  if (apple) parts.push(paragraph(T(cloud.signed ? 'Tu progreso ya está en tu cuenta de Google. Entra con la misma cuenta la primera vez que abras el icono.' : 'En iPhone el icono guarda su progreso aparte. Para no empezar de cero, entra con Google aquí antes de instalarlo y otra vez al abrir el icono.'), 'note'));
+  if (login) parts.push(buttonRow(panelButton(T('ENTRAR CON GOOGLE'), signIn)));
+  if (login && cloud.error) parts.push(paragraph(T(cloud.error, cloud.code), 'note'));
+  if (!app.offer) parts.push(appSteps(apple
+    ? ['Abre esta página en Safari.', 'Toca el botón Compartir (un cuadrado con una flecha hacia arriba). Si no lo ves, está dentro de los tres puntos.', 'Elige «Añadir a pantalla de inicio» y deja activado «Abrir como app web».', 'Toca Añadir y abre el juego desde su icono.']
+    : ['Abre esta página en Chrome.', 'Toca los tres puntos de arriba a la derecha.', 'Elige «Añadir a pantalla de inicio» o «Instalar aplicación».', 'Abre el juego desde su icono.']));
+  parts.push(buttonRow(panelButton(T('VOLVER'), closeAccount, 'dark')));
+  return parts;
+}
+
 function boot() {
   loadSpritesheets();
   loadStages();
@@ -29601,6 +29699,7 @@ function boot() {
   initTouch();            // detecta el dispositivo y ajusta el tamaño (llama a resize)
   initProgress();
   initNet();
+  initApp();
   preloadAudio();
   canvas.focus();
   requestAnimationFrame(t => { lastTime = t; frame(t); });
