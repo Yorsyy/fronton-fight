@@ -8528,7 +8528,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 72,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 73,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -12979,7 +12979,7 @@ const SOUND_BANK = {
     swingLight: sfx(variants('swing_light', 3), 0.32, { synth: 'swing' }), swingHeavy: sfx(variants('swing_heavy', 2), 0.45, { synth: 'swing' }),
     swingSpecial: sfx('swing_special', 0.6, { synth: 'swing' }), swingAir: sfx(variants('swing_air', 2), 0.42, { synth: 'swing' }),
     // Impactos (los nombres light, heavy, special, ult y tick son los tipos de golpe del combate)
-    gxLight: sfx(variants('gx_light', 2), 0.62, { synth: 'heavy' }), gxHeavy: sfx(variants('gx_heavy', 2), 0.74, { synth: 'special' }), gxSpecial: sfx(variants('gx_special', 2), 0.84, { synth: 'boom' }), gxSwing: sfx('gx_swing', 0.4, { synth: 'power' }), gxWeb: sfx('gx_web', 0.75, { vary: 0.03, synth: 'web' }),      // YORSY GALAXIA
+    gxLight: sfx(variants('gx_light', 2), 0.62, { synth: 'heavy' }), gxHeavy: sfx(variants('gx_heavy', 2), 0.74, { synth: 'special' }), gxSpecial: sfx(variants('gx_special', 2), 0.84, { synth: 'boom' }), gxSwing: sfx('gx_swing', 0.4, { synth: 'power' }), gxWeb: sfx('gx_web2', 0.8, { vary: 0.03, synth: 'web' }),      // YORSY GALAXIA
     light: sfx(variants('hit_light', 3), 0.75), heavy: sfx(variants('hit_heavy', 3), 0.95), special: sfx(variants('hit_special', 2), 1),
     air: sfx(variants('hit_air', 2), 0.9, { synth: 'heavy' }), tick: sfx(variants('hit_tick', 3), 0.45), ult: sfx(variants('hit_ult', 2), 0.9),
     block: sfx(variants('block', 3), 0.65), guard: sfx('guard_up', 0.3, { synth: 'footstep' }), break: sfx('guard_break', 0.9),
@@ -13528,7 +13528,7 @@ function listenFighter(f, i) {
   if (now.jumps < was.jumps && isWild(f)) playSound('swingAir', at);
   else if (now.jumps < was.jumps && f.def.doubleJump) {
     const kind = f.def.doubleJump.kind;
-    if (kind !== 'dog' && kind !== 'sand') playSound(isCosmic(f) ? 'gxWeb' : f.def.doubleJump.web ? 'web' : kind, at);        // el caniche y la arena ya suenan al dibujarse
+    if (kind !== 'dog' && kind !== 'sand') { if (isCosmic(f)) duckMusic(0.3, 0.55); playSound(isCosmic(f) ? 'gxWeb' : f.def.doubleJump.web ? 'web' : kind, at); }        // el caniche y la arena ya suenan al dibujarse
   }
   if (!now.airborne && was.airborne) playSound(f.state === 'ko' || f.state === 'hitstun' ? 'fall' : 'land', { ...at, vol: f.state === 'hitstun' ? 0.6 : 1 });
   if (now.step > was.step) playSound('step', at);
