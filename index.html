@@ -237,6 +237,8 @@ let BLOOD_FX = true;
 const LANGUAGES = [{ id: 'es', name: 'ESPAÑOL' }, { id: 'en', name: 'ENGLISH' }, { id: 'hu', name: 'MAGYAR' }];
 const TEXTS = {
   en: {
+    'MÍTICA': 'MYTHIC',
+    'BIG BANG': 'BIG BANG',
     'DECORAR': 'DECORATE',
     'MASCOTA Y MÁS': 'PET & MORE',
     'MASCOTA': 'PET',
@@ -1720,6 +1722,8 @@ const TEXTS = {
     'SALIR AL MENÚ': 'EXIT TO MENU'
   },
   hu: {
+    'MÍTICA': 'MITIKUS',
+    'BIG BANG': 'ŐSROBBANÁS',
     'DECORAR': 'BERENDEZÉS',
     'MASCOTA Y MÁS': 'KISÁLLAT ÉS MÁS',
     'MASCOTA': 'KISÁLLAT',
@@ -3922,7 +3926,13 @@ const SKINS = {
     { id: 'moraga', name: 'MORAGA', q: 2, ultiOverride: yorsyUlti('moraga', [84, 26]), spriteBase: { src: 'yorsy_moraga', anchorX: 56, scale: 0.5, joints: { ...YORSY_D, tones: [[44, 52, 70], [226, 142, 98]] }, grip: { front: [18, 0.742], back: [-20, 0.735], fist: [42, 57] } }, anchorY: 193 },
     { id: 'usec', name: 'USEC', q: 1, ultiOverride: yorsyUlti('usec', [84, 26]), spriteBase: { src: 'yorsy_usec', anchorX: 57, scale: 0.5, tall: 192, joints: YORSY_F, grip: { front: [18, 0.742], back: [-20, 0.735], fist: [42, 57] } }, anchorY: 193, print: [[40, 58, 36, 42]] },
     { id: 'padel3', name: 'PÁDEL 2', q: 2, ultiOverride: yorsyUlti('padel3', [84, 26]), spriteBase: { src: 'yorsy_padel3', anchorX: 58, scale: 0.5, joints: YORSY_G, grip: { front: [18, 0.742], back: [-20, 0.735], fist: [42, 57] } }, anchorY: 195, print: [[63, 55, 14, 15]] },
-    { id: 'dinero', name: 'DINERO', q: 3, ultiOverride: yorsyUlti('dinero', [84, 26]), spriteBase: { src: 'yorsy_dinero', anchorX: 58, scale: 0.5, joints: YORSY_D, grip: { front: [18, 0.742], back: [-20, 0.735], fist: [42, 57] } }, anchorY: 195 }
+    { id: 'dinero', name: 'DINERO', q: 3, ultiOverride: yorsyUlti('dinero', [84, 26]), spriteBase: { src: 'yorsy_dinero', anchorX: 58, scale: 0.5, joints: YORSY_D, grip: { front: [18, 0.742], back: [-20, 0.735], fist: [42, 57] } }, anchorY: 195 },
+    // Mítica: mismo dibujo que la ORIGINAL, repintado y animado (ver COSMOS)
+    { id: 'cosmos', name: 'GALAXIA', q: 4, ultiOverride: {
+      lazy: true,
+      form: { src: 'yorsy_form_cosmos', from: 'yorsy_form', cosmic: true, eyes: [[81, 27], [72, 27]], toss: { src: 'yorsy_throw_cosmos', from: 'yorsy_throw', eyes: [[88, 33], [105, 34]], anchorX: 95, anchorY: 200 }, anchorX: 78, anchorY: 187, scale: 0.52, grip: { cut: 24, front: [24, 0.73], fist: [50, 56] }, wear: { eye: [81, 27], eye2: [72, 27], mouth: [77, 36] }, aura: { kind: 'electric', frames: 6, hold: 4 } },
+      cast: { src: 'yorsy_cast_cosmos', from: 'yorsy_cast', cosmic: true, eyes: [[95, 36, 4], [104, 37, 2], [287, 39, 4], [294, 40, 2], [660, 30], [670, 29], [848, 30], [865, 30], [1035, 40], [1050, 40]], frameW: 190, frameH: 206, frames: 6, anchorX: 95, anchorY: 200, scale: 0.52 }
+    }, spriteBase: { src: 'yorsy_cosmos', from: 'yorsy', cosmic: true, eyes: [[60, 23, 5], [71, 23, 2]], anchorX: 62, scale: 0.5 }, anchorY: 193 }
   ],
   chrisdg: [
     { id: 'trabajador', name: 'TRABAJADOR', q: 1, spriteBase: { src: 'chris_work', anchorX: 45, scale: 0.5 }, anchorY: 187 },
@@ -4351,7 +4361,7 @@ function loadSprite(src, base) {
       console.warn('No se pudo preparar la imagen ' + src.slice(0, 80) + ':', err.message);
     }
   };
-  img.src = SPRITE_DATA[src] || src;
+  img.src = SPRITE_DATA[base && base.from || src] || src;
 }
 
 function copyCanvas(source) {
@@ -4391,6 +4401,7 @@ function prepareBase(entry, img, base) {
     c.fillRect(0, 0, canvas.width, canvas.height);
   }
   if (base.aura) buildAura(entry, base.aura);
+  if (base.cosmic) cosmicEntry(entry, base);
 }
 
 // Imagen que toca: destello de golpe (blanco o rojo), traje alternativo o normal.
@@ -4851,7 +4862,189 @@ function buildAura(entry, aura) {
   const done = [], step = () => { done.push(frame(done.length)); if (done.length < aura.frames) setTimeout(step, 0); else entry.frames = done; };
   setTimeout(step, 0);
 }
-const auraFrame = entry => entry && entry.frames
+/* ---------- COSMOS: la ropa mítica de Yorsy ----------
+   Es su dibujo de siempre: la tela azul se repinta con una nebulosa que se mueve, estrellas que suben y ribetes de
+   luz; los ojos, azules. No ocupa imágenes nuevas (base.from dice de cuál sale). Cada fotograma se pinta la primera
+   vez que hace falta y se guarda. La inyección (cast) usa un fotograma por viñeta. */
+const COSMIC = { frames: 16, hold: 6, head: 36 };
+const COSMIC_A = ['#0b0726', '#1c1054', '#3c1a8c', '#6d28b8', '#a838cc', '#e858cc', '#ff9ade'].map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
+const COSMIC_B = ['#060a26', '#0c1c56', '#173a96', '#2560cc', '#3a92f2', '#64c8ff', '#b4f0ff'].map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
+const isCosmic = f => !!(f && f.art && f.art.sprite && f.art.sprite.base && f.art.sprite.base.cosmic);
+function cosmicPaint(raw, u, { head = COSMIC.head, eyes = [], cell = 0, dx = 0, dy = 0 } = {}) {
+  const W = raw.width, H = raw.height, cv = document.createElement('canvas'), c = cv.getContext('2d', { willReadFrequently: true });
+  cv.width = W; cv.height = H; c.drawImage(raw, 0, 0);
+  let image; try { image = c.getImageData(0, 0, W, H); } catch (err) { return cv; }
+  const d = image.data, kind = new Uint8Array(W * H), light = new Float32Array(W * H);
+  for (let p = 0, i = 0; p < W * H; p++, i += 4) {
+    if (d[i + 3] < 30) continue;
+    const x = p % W, y = (p / W) | 0, r = d[i], g = d[i + 1], b = d[i + 2], lum = r * 0.3 + g * 0.59 + b * 0.11, w = (cell ? u + ((x / cell) | 0) * 0.19 : u) * TAU, X = x + dx, Y = y + dy;
+    if (b > 150 && b - r > 24 || r > 190 && b > 232) {          // rayos, halo y suero: energía de colores. Los ojos se quedan azules
+      if (eyes.some(e => (e[0] - x) ** 2 + (e[1] - y) ** 2 < 90)) continue;
+      const q = 0.5 + 0.5 * Math.sin(X * 0.05 + Y * 0.045 + w), l = Math.min(1, lum / 225), hot = Math.max(0, l - 0.84) * 2.6, A = [168, 92, 255], B = [255, 96, 214], C = q < 0.5 ? A : B, D = q < 0.5 ? B : [96, 214, 255], k = q < 0.5 ? q : q - 0.5;
+      for (let n = 0; n < 3; n++) { const v = (C[n] + (D[n] - C[n]) * k) * (0.5 + l * 0.62); d[i + n] = v + (255 - v) * Math.min(1, hot); }
+      continue;
+    }
+    if (b > r + 3 && b >= g - 1 && r < 96) {                              // tela
+      if (y < head && !cell) continue;
+      kind[p] = 1;
+      if (lum < 25) { d[i] = 13 + lum * 0.3; d[i + 1] = 7 + lum * 0.2; d[i + 2] = 34 + lum * 0.6; continue; }      // costuras y contorno
+      const s = light[p] = lum < 60 ? 0.42 + (lum - 25) / 35 * 0.72 : Math.min(1.5, 1.14 + (lum - 60) / 110);
+      const n1 = Math.sin(X * 0.062 + Y * 0.034 + w + 1.4 * Math.sin(Y * 0.052 - w)), n2 = Math.sin(X * 0.031 - Y * 0.071 - w + 1.7 * Math.sin(X * 0.045 + w)), n3 = Math.sin((X + Y) * 0.13 + 2 * w);
+      const v = clamp(0.44 + (n1 + n2) * 0.2 + n3 * 0.07, 0, 1) * 6 + (BAYER[(y & 3) * 4 + (x & 3)] - 0.5) * 0.9, at = clamp(Math.round(v), 0, 6), m = Math.sin(X * 0.028 + Y * 0.041 + 2.1 + 0.9 * Math.sin(Y * 0.03 + w)) + (BAYER[(x & 3) * 4 + (y & 3)] - 0.5) * 0.7, P = m > 0.12 ? COSMIC_B[at] : COSMIC_A[at];
+      for (let n = 0; n < 3; n++) d[i + n] = Math.min(255, P[n] * s * 1.14 + 6);
+      continue;
+    }
+    if (r > 74 && y >= head && g > b && (r - g < 27 && r - b < 88 || r < 216 && r - g < 40 && r - b < 92 && g > r * 0.74)) {      // ribetes, cinturón y vendas: luz lila
+      const l = clamp((lum - 55) / 170, 0, 1), q = 0.5 + 0.5 * Math.sin(Y * 0.09 - w * 1 + X * 0.03), A = [74 + 172 * l, 56 + 170 * l, 142 + 113 * l], B = [56 + 170 * l, 84 + 166 * l, 158 + 97 * l];
+      for (let n = 0; n < 3; n++) d[i + n] = A[n] + (B[n] - A[n]) * q;
+    }
+  }
+  // Estrellas: dos capas que suben a distinta velocidad y encajan al dar la vuelta
+  for (const [size, tall, laps, chance, salt] of [[8, 32, 1, 0.5, 3], [15, 60, 1, 0.75, 17]]) {
+    const move = u * tall * laps;
+    for (let cy = -1; cy * size < H + size + tall; cy++) for (let cx = -1; cx * size < W + size; cx++) {
+      const row = ((cy % (tall / size)) + tall / size) % (tall / size), h = hash01(cx * 13 + salt + Math.floor(cy / (tall / size)) * 0, row * 7 + salt); if (h > chance) continue;
+      const x = Math.floor(cx * size + hash01(cx + salt, row + 40) * size - dx), y = Math.floor(cy * size + hash01(cx + 70, row + salt) * size - move - dy), beat = 0.55 + 0.45 * Math.sin((u + h * 5) * TAU), big = salt > 9;
+      const dot = (X, Y, a, col = [255, 255, 255]) => { if (X < 0 || Y < 0 || X >= W || Y >= H) return; const p = Y * W + X; if (!kind[p] || !light[p]) return; for (let n = 0; n < 3; n++) d[p * 4 + n] += (col[n] - d[p * 4 + n]) * a; };
+      if (!big) { dot(x, y, 0.4 + beat * 0.6, h < 0.16 ? [150, 236, 255] : h < 0.3 ? [255, 206, 244] : undefined); continue; }
+      dot(x, y, 1); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { dot(x + a, y + b, 0.35 + beat * 0.6, [214, 226, 255]); dot(x + a * 2, y + b * 2, beat * beat * 0.55, [170, 190, 255]); }
+    }
+  }
+  c.putImageData(image, 0, 0);
+  for (const [x, y, wide] of eyes) if (wide) cosmicEye(c, x, y, wide, u);
+  return cv;
+}
+function cosmicEye(c, x, y, wide, u) {                       // iris azul que brilla y su reflejo en la piel
+  const beat = 0.8 + 0.2 * Math.sin(u * TAU);
+  c.globalAlpha = 0.3 * beat; c.fillStyle = '#3aa0ff'; c.fillRect(x - 1, y - 1, wide + 2, 3); c.globalAlpha = 0.2 * beat; c.fillRect(x - 2, y + 1, wide + 3, 2); c.globalAlpha = 1;
+  ['#1d6cf0', '#5fd2ff', '#e6fdff', '#4fc0ff', '#1b5fe0'].slice(wide > 3 ? 0 : 1, wide > 3 ? 5 : 1 + wide).forEach((col, i) => { c.fillStyle = col; c.fillRect(x + i, y, 1, 1); });
+  if (wide > 3) { c.fillStyle = '#2f8cff'; c.fillRect(x + 1, y + 1, 3, 1); c.fillStyle = '#123c9c'; c.fillRect(x + 1, y - 1, 3, 1); }
+}
+// Prepara la imagen ya cargada. entry.raw = el dibujo sin repintar (con halo, cada uno de sus fotogramas)
+function cosmicEntry(entry, base) {
+  const eyes = base.eyes || [], cell = base.frameW && base.frameW < entry.canvas.width ? base.frameW : 0;
+  entry.raw = entry.canvas; entry.eyes = eyes; entry.u = 0;
+  entry.canvas = cosmicPaint(entry.raw, 0, { eyes, cell, head: base.head });
+  entry.body = entry.body || entry.canvas; entry.mirror = null;
+  entry.head = base.head; if (!cell) entry.cosmic = [];
+}
+function cosmicFrame(entry) {
+  const i = Math.floor(game.tick / (COSMIC.hold * (REDUCED_MOTION ? 5 : 1))) % COSMIC.frames, had = entry.cosmic[i]; if (had && (!had.still || !entry.frames)) return had;
+  const raw = entry.frames ? entry.frames[i % entry.frames.length].canvas : entry.raw, u = i / COSMIC.frames;
+  return entry.cosmic[i] = { ready: true, still: !entry.frames, u, canvas: cosmicPaint(raw, u, { eyes: entry.eyes, head: entry.head }), anchorX: entry.anchorX, anchorY: entry.anchorY, tall: entry.tall, wear: entry.wear, arm: entry.arm, joints: entry.joints, bare: entry.bare, under: entry.under, nudge: entry.nudge, bulge: entry.bulge, cellW: entry.cellW, cellH: entry.cellH, contour: entry.contour, body: entry.body, white: entry.white, red: entry.red, owner: entry };
+}
+
+/* ---------- Lo que gira a su alrededor durante la ulti ---------- */
+const cosmicArt = {};
+function cosmicPic(key, w, h, paint) { if (!cosmicArt[key]) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; paint(cv.getContext('2d'), w, h); cosmicArt[key] = cv; } return cosmicArt[key]; }
+// Planeta a píxeles: iluminado desde arriba a la izquierda. bands: franjas; ring: anillo
+const cosmicPlanet = (key, r, ramp, { bands = 0, spots = 0, ring = null, land = null } = {}) => cosmicPic('p' + key, r * 5, r * 5, (g, W) => {
+  const tone = ramp.map(rgb), C = W / 2, half2 = (front) => { if (!ring) return; for (let a = 0; a < 360; a += 1.5) { const s = Math.sin(a * RAD); if (s > 0 !== front) continue; for (let k = 0; k < 3; k++) { const q = r * (1.55 + k * 0.24), x = Math.cos(a * RAD) * q, y = s * q * 0.28; g.fillStyle = ring[k]; g.fillRect(Math.round(C + x * 0.94 + y * 0.34), Math.round(C + y * 0.94 - x * 0.34), 1, 1); } } };
+  half2(false);
+  for (let y = -r - 1; y <= r + 1; y++) for (let x = -r - 1; x <= r + 1; x++) {
+    const D = Math.hypot(x, y); if (D > r + 0.9) continue; if (D > r - 0.1) { g.fillStyle = '#120a2a'; g.fillRect(C + x, C + y, 1, 1); continue; }
+    let v = 0.62 - (x * 0.6 + y * 0.75) / r * 0.5 + (BAYER[(y & 3) * 4 + (x & 3)] - 0.5) * 0.26; if (bands) v += Math.sin((y + x * 0.3) * bands) * 0.17; if (spots && hash01(x >> 1, (y >> 1) + spots) > 0.8) v -= 0.28;
+    let col = tone[clamp(Math.floor(v * tone.length), 0, tone.length - 1)]; if (land && Math.sin(x * 0.5 + 1) + Math.sin(y * 0.55 + x * 0.2) > 0.55) col = mixRgb(rgb(land), [255, 255, 255], clamp(v - 0.7, 0, 0.5)).map(n => n * clamp(v + 0.35, 0.4, 1));
+    g.fillStyle = 'rgb(' + col.map(Math.round).join() + ')'; g.fillRect(C + x, C + y, 1, 1);
+  }
+  half2(true);
+});
+const COSMIC_BODIES = [
+  { r: 16, orbit: 66, tilt: -0.24, speed: 0.021, y: -58, art: () => cosmicPlanet('ring', 16, ['#5a2410', '#a34a1e', '#e08a3a', '#ffc870', '#fff0c0'], { bands: 0.62, ring: ['#7a5ad0', '#c8a8ff', '#f4e4ff'] }) },
+  { r: 12, orbit: 56, tilt: 0.42, speed: -0.029, y: -46, a: 2, art: () => cosmicPlanet('blue', 12, ['#0c2468', '#1a56b8', '#3a9cf0', '#8fe0ff'], { land: '#3cb46a' }) },
+  { r: 9, orbit: 48, tilt: -0.62, speed: 0.037, y: -70, a: 4, art: () => cosmicPlanet('red', 9, ['#4a0c2c', '#a82448', '#f0586a', '#ffb09a'], { spots: 3 }) },
+  { r: 7, orbit: 74, tilt: 0.12, speed: -0.017, y: -30, a: 1, art: () => cosmicPlanet('moon', 7, ['#3a3a5c', '#74769c', '#b4b8d4', '#f0f2ff'], { spots: 9 }) },
+  { r: 8, orbit: 61, tilt: 0.75, speed: 0.026, y: -56, a: 5.2, art: () => cosmicPlanet('pink', 8, ['#4c1070', '#a030c0', '#f070e0', '#ffd0f8'], { bands: 1.3 }) }
+];
+const cosmicGlow = (key, stops) => cosmicPic(key, 128, 128, g => { const q = g.createRadialGradient(64, 64, 0, 64, 64, 64); stops.forEach(([a, col]) => q.addColorStop(a, col)); g.fillStyle = q; g.fillRect(0, 0, 128, 128); });
+const cosmicSpiral = () => cosmicPic('spiral', 200, 200, g => {      // galaxia espiral vista de frente; al pintarla se tumba
+  for (let k = 0; k < 3600; k++) {
+    const arm = k % 3, q = Math.sqrt(hash01(k, 1)), a = arm * TAU / 3 + q * 4.6 + (hash01(k, 2) - 0.5) * (0.35 + (1 - q) * 1.5), r = q * 96, s = hash01(k, 3) > 0.6 ? 2 : 1;
+    g.globalAlpha = (1 - q * 0.6) * (0.5 + hash01(k, 4) * 0.5); g.fillStyle = q < 0.25 ? '#fff0ff' : ['#ff5ad4', '#8a4aff', '#3ab8ff', '#ff8aa8', '#e8d8ff'][Math.floor(hash01(k, 5) * 4.6)]; g.fillRect(Math.round(100 + Math.cos(a) * r), Math.round(100 + Math.sin(a) * r), s, s);
+  }
+});
+function cosmicStar(c, x, y, s, col, a) { c.globalAlpha = a; c.fillStyle = col; c.fillRect(x - 0.5, y - s, 1, s * 2); c.fillRect(x - s, y - 0.5, s * 2, 1); c.fillStyle = '#ffffff'; c.fillRect(x - 0.75, y - 0.75, 1.5, 1.5); }
+function drawCosmos(c, f, front) {
+  if (f.blink && f.state === 'ko') return;
+  const on = ultShown(f), n = REDUCED_MOTION ? 90 : game.tick + f.side * 37;
+  c.save();
+  if (!on) {                                                // de normal, solo unas estrellas sueltas
+    if (front && f.state !== 'ko' && f.state !== 'finished') for (let i = 0; i < 4; i++) { const T = 74 + i * 13, q = (n + i * 31) % T / T, k = Math.floor((n + i * 31) / T), x = (hash01(k, i + 3) - 0.5) * 56, y = -10 - hash01(i, k + 9) * 84; cosmicStar(c, half(x), half(y - q * 5), Math.sin(q * Math.PI) * (i % 2 ? 3 : 2), i % 2 ? '#ff9ae8' : '#8fdcff', Math.sin(q * Math.PI)); }
+    c.restore(); return;
+  }
+  const cast = f.state === 'ulti', t = cast ? f.stateFrame / f.def.ult.castFrames : 1, k = easeOut(clamp(cast ? (t - 0.25) / 0.75 : 1, 0, 1)) * (cast ? 1 : clamp(f.ultTime / 26, 0, 1)); if (k <= 0) { c.restore(); return; }
+  const born = cast ? 0 : clamp((f.def.ult.duration - f.ultTime) / 26, 0, 1), spread = cast ? 2.4 - 1.4 * k : 1 + (1 - k) * 1.5;
+  c.imageSmoothingEnabled = true;
+  if (!front) {
+    c.globalCompositeOperation = 'lighter';
+    const glow = cosmicGlow('halo', [[0, 'rgba(214,120,255,0.75)'], [0.3, 'rgba(130,60,255,0.42)'], [0.65, 'rgba(50,50,220,0.16)'], [1, 'rgba(20,10,90,0)']]), R = 84 + Math.sin(n / 17) * 4;
+    c.globalAlpha = k * 0.8; c.drawImage(glow, -R, -56 - R, R * 2, R * 2); c.globalAlpha = k * 0.75; c.drawImage(glow, -66, -13, 132, 26);
+    c.globalAlpha = k * 0.95; c.save(); c.translate(0, -56); c.rotate(-0.22); c.scale(0.92 * k + 0.02, 0.4 * k + 0.02); c.rotate(-n / 110); c.drawImage(cosmicSpiral(), -100, -100); c.restore();
+    c.globalCompositeOperation = 'source-over';
+  }
+  c.imageSmoothingEnabled = false;
+  for (let i = 0; i < 26; i++) {                            // cinturón de asteroides y polvo
+    const a = i * 0.2417 * TAU + n * 0.012, z = Math.sin(a); if (z > 0 !== front) continue;
+    const r = (74 + hash01(i, 6) * 12) * spread, x = Math.cos(a) * r, y = -40 + z * 15 + x * 0.1, s = i % 3 ? 1 : 2 + i % 2; c.globalAlpha = k * (front ? 1 : 0.7); c.fillStyle = '#1a1030'; c.fillRect(half(x - s / 2) - 0.5, half(y - s / 2) - 0.5, s + 1, s + 1); c.fillStyle = ['#b49ad8', '#e8d8ff', '#8a78b4'][i % 3]; c.fillRect(half(x - s / 2), half(y - s / 2), s, s);
+  }
+  COSMIC_BODIES.forEach((o, i) => {
+    const a = (o.a || 0) + n * o.speed, z = Math.sin(a); if (z > 0 !== front) return;
+    const X = Math.cos(a) * o.orbit * spread, Z = z * o.orbit * 0.3 * spread, x = X * Math.cos(o.tilt) - Z * Math.sin(o.tilt), y = o.y + X * Math.sin(o.tilt) + Z * Math.cos(o.tilt), art = o.art(), s = (0.5 + z * 0.09) * Math.min(1, k * 1.2);
+    for (let j = 5; j > 0; j--) { const b = a - Math.sign(o.speed) * j * 0.085, X2 = Math.cos(b) * o.orbit * spread, Z2 = Math.sin(b) * o.orbit * 0.3 * spread; c.globalAlpha = k * (0.34 - j * 0.055); c.fillStyle = ['#ffb060', '#6ac8ff', '#ff6a8a', '#c8ccf0', '#f080ff'][i]; c.fillRect(half(X2 * Math.cos(o.tilt) - Z2 * Math.sin(o.tilt)) - 1, half(o.y + X2 * Math.sin(o.tilt) + Z2 * Math.cos(o.tilt)) - 1, 2, 2); }      // estela
+    c.globalAlpha = Math.min(1, k * 1.3); c.drawImage(art, half(x - art.width * s / 2), half(y - art.height * s / 2), art.width * s, art.height * s);
+  });
+  if (front) {
+    for (let i = 0; i < 9; i++) { const T = 44 + i * 5, q = (n + i * 17) % T / T, m = Math.floor((n + i * 17) / T), x = (hash01(m, i + 3) - 0.5) * 150, y = -4 - hash01(i, m + 9) * 122; cosmicStar(c, half(x), half(y), Math.sin(q * Math.PI) * (2 + i % 3), ['#ff9ae8', '#8fdcff', '#c8a4ff'][i % 3], Math.sin(q * Math.PI) * k); }
+    if (!REDUCED_MOTION) for (let i = 0; i < 2; i++) { const T = 96 + i * 41, q = (n + i * 50) % T; if (q > 22) continue; const m = Math.floor((n + i * 50) / T), x0 = -90 + hash01(m, i) * 60, y0 = -138 + hash01(i, m) * 40, u = q / 22; for (let j = 0; j < 9; j++) { const w = u - j * 0.035; if (w < 0) continue; c.globalAlpha = k * (1 - j / 9) * Math.sin(Math.min(1, u * 1.1) * Math.PI); c.fillStyle = j ? '#a8d8ff' : '#ffffff'; c.fillRect(half(x0 + w * 170), half(y0 + w * 74), j < 2 ? 2 : 1, j < 2 ? 2 : 1); } }      // estrella fugaz
+    if (born < 1 && !cast) { const e = easeOut(born); c.globalAlpha = 1 - born; c.lineWidth = 3 * (1 - born) + 0.5; for (const [r, col] of [[24 + e * 96, '#ff9ae8'], [12 + e * 66, '#9fe4ff']]) { c.strokeStyle = col; c.beginPath(); c.ellipse(0, -54, r, r * 0.8, 0, 0, 7); c.stroke(); } }      // el estallido al transformarse
+  }
+  c.restore();
+}
+// Su bola es una galaxia pequeña con el centro negro
+function drawCosmicBall(c, x, y, r, dir, turn) {
+  const a = c.globalAlpha, beat = REDUCED_MOTION ? 0 : Math.sin(turn * 0.7) * 0.06, R = r * (1 + beat), smooth = c.imageSmoothingEnabled; c.save(); c.imageSmoothingEnabled = true;
+  c.globalCompositeOperation = 'lighter'; c.globalAlpha = a * 0.95; const g = cosmicGlow('ball', [[0, 'rgba(255,220,255,1)'], [0.32, 'rgba(226,84,240,0.8)'], [0.6, 'rgba(104,50,255,0.42)'], [1, 'rgba(40,20,160,0)']]); c.drawImage(g, x - R * 2.1, y - R * 2.1, R * 4.2, R * 4.2);
+  c.save(); c.translate(x, y); c.rotate(-0.35 * dir); c.scale(R / 52, R / 88); c.rotate(-dir * turn * 0.16); c.drawImage(cosmicSpiral(), -100, -100); c.restore(); c.restore();
+  c.save(); c.globalAlpha = a; oval(c, x, y, R * 0.62, R * 0.62, '#ffd8ff'); oval(c, x, y, R * 0.5, R * 0.5, '#0a0420');
+  c.strokeStyle = '#ffb0f4'; c.lineWidth = Math.max(0.8, r * 0.12); c.beginPath(); c.ellipse(x, y, R * 1.12, R * 0.3, -0.35 * dir, 0.15, Math.PI - 0.15); c.stroke(); c.fillStyle = '#ffffff'; for (let i = 0; i < 4; i++) { const q = turn * 0.24 + i * 1.571; c.fillRect(half(x + Math.cos(q) * R * 1.35) - 0.5, half(y + Math.sin(q) * R * 0.8) - 0.5, 1.5, 1.5); }
+  c.restore(); c.imageSmoothingEnabled = smooth;
+}
+
+/* ---------- Su telaraña es de luz ----------
+   Mismo balanceo de siempre: solo cambia cómo se ve. Un haz azul con pulsos que suben y destellos que caen. */
+function lightLine(c, pts, k = 1) {                          // haz por capas: resplandor, color y núcleo blanco
+  const a = c.globalAlpha; c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = c.lineJoin = 'round';
+  for (const [w, col, q] of [[11, '#0f4cff', 0.16], [6.5, '#1f7cff', 0.3], [3.4, '#38a8ff', 0.75], [1.5, '#e4faff', 1]]) { c.globalAlpha = a * q; c.strokeStyle = col; c.lineWidth = w * k; c.beginPath(); pts.forEach(p => c.lineTo(p[0], p[1])); c.stroke(); }
+  c.restore();
+}
+function lightWeb(c, x, y, r, turn = 0, alpha = 1, squash = 1) {      // telaraña redonda de luz
+  if (r < 1 || alpha <= 0) return;
+  const p = (i, q) => [x + Math.cos(turn + i * TAU / 10) * r * q * squash, y + Math.sin(turn + i * TAU / 10) * r * q];
+  c.save(); c.globalAlpha *= alpha; c.globalCompositeOperation = 'lighter'; const g = cosmicGlow('azul', [[0, 'rgba(150,226,255,0.85)'], [0.25, 'rgba(50,140,255,0.5)'], [0.6, 'rgba(20,70,255,0.16)'], [1, 'rgba(0,20,160,0)']]), R = r * 1.9;
+  c.imageSmoothingEnabled = true; c.drawImage(g, x - R, y - R, R * 2, R * 2);
+  for (const [w, col, q] of [[3, '#1f7cff', 0.4], [0.9, '#c8f2ff', 1]]) {
+    c.globalAlpha = alpha * q; c.strokeStyle = col; c.lineWidth = w; c.beginPath();
+    for (let i = 0; i < 10; i++) { const e = p(i, 1); c.moveTo(x, y); c.lineTo(e[0], e[1]); }
+    for (const s of r > 9 ? [0.35, 0.65, 0.93] : [0.7]) for (let i = 0; i < 10; i++) { const a = p(i, s), b = p(i + 1, s), m = p(i + 0.5, s * 0.8); c.moveTo(a[0], a[1]); c.quadraticCurveTo(m[0], m[1], b[0], b[1]); }
+    c.stroke();
+  }
+  c.restore();
+}
+function drawLightLine(c, f) {
+  const w = f.swing, t = w.time, calm = REDUCED_MOTION, shot = clamp((t + 1) / 4, 0, 1), x0 = f.x + f.facing * 26, y0 = f.y - 80, x1 = lerp(x0, w.px, shot), y1 = lerp(y0, 0, shot), left = f.rope.maxFrames - t;
+  const n = 16, snap = Math.exp(-t * 0.16) * 12 * (calm ? 0.2 : 1) + (left < 14 ? 2 : 0), nx = -(y1 - y0), ny = x1 - x0, len = Math.hypot(nx, ny) || 1, fade = clamp((left + 4) / 10, 0.35, 1);
+  const at = (q, d = 0) => { const v = Math.sin(q * Math.PI * 3 - t * 0.95) * Math.sin(q * Math.PI) * snap + d * 3.2 * Math.sin(q * 20 - t * (calm ? 0 : 0.3)) * Math.sin(q * Math.PI); return [lerp(x0, x1, q) + nx / len * v, lerp(y0, y1, q) + ny / len * v]; };
+  const path = d => Array.from({ length: n + 1 }, (_, i) => at(i / n, d));
+  c.save(); c.globalAlpha = fade * 0.55; lightLine(c, path(1), 0.42); lightLine(c, path(-1), 0.42); c.globalAlpha = fade; lightLine(c, path(0), 1);
+  if (shot >= 1) {                                           // enganche en el techo: telaraña y destello
+    lightWeb(c, x1, y1 + 2, 20 + 16 * Math.exp(-(t - 3) * 0.16), t * 0.02, fade, 1); if (t < 14) { const e = (t - 3) / 11; c.globalAlpha = 1 - e; c.strokeStyle = '#8fe0ff'; c.lineWidth = 2.4 * (1 - e) + 0.3; c.beginPath(); c.arc(x1, y1, 10 + e * 46, 0, TAU); c.stroke(); }
+    c.fillStyle = '#ffffff'; for (let i = 0; i < 4; i++) { const q = ((calm ? 0 : t * 0.045) + i / 4) % 1, [x, y] = at(q); c.globalAlpha = Math.sin(q * Math.PI) * fade; oval(c, x, y, 3.6, 3.6, 'rgba(90,190,255,0.5)'); oval(c, x, y, 1.7, 1.7, '#ffffff'); }      // pulsos que suben
+    for (let i = 0; i < 12; i++) { const q = hash01(i, 5), u = ((calm ? 20 : t) / 26 + hash01(i, 6)) % 1, [x, y] = at(q); cosmicStar(c, half(x + (hash01(i, 7) - 0.5) * 16), half(y + u * 26), (1 - u) * 2.4, i % 3 ? '#6cc8ff' : '#d0b0ff', (1 - u) * fade); }      // destellos que caen
+  }
+  c.restore(); lightWeb(c, x0, y0, 7 + 6 * Math.exp(-t * 0.2), -t * 0.1, 0.95);
+}
+
+const auraFrame = entry => entry && entry.cosmic && entry.ready ? cosmicFrame(entry) : entry && entry.frames
   ? entry.frames[Math.floor(game.tick / (entry.hold * (REDUCED_MOTION ? 4 : 1))) % entry.frames.length] : entry;
 
 /* ---------- Inercia: squash & stretch y movimiento que se pasa de largo ----------
@@ -4937,7 +5130,7 @@ function emitWear(f) {
   }
 }
 
-const ultColors = f => f.def.ult && f.def.ult.colors || [f.color, PAL.white];
+const ultColors = f => isCosmic(f) ? ['#c77dff', '#ffd0ff'] : f.def.ult && f.def.ult.colors || [f.color, PAL.white];
 
 function emitUltFx(f) {
   const kind = f.def.ult.fx, n = game.tick + f.side * 7, beastly = !!f.def.ult.beast, colors = ultColors(f), casting = f.state === 'ulti';
@@ -4945,7 +5138,7 @@ function emitUltFx(f) {
   if (casting && !beastly && n % 3 === 0) spark(f.x + rand(-26, 26), f.y - rand(0, 12), rand(-0.4, 0.4), -rand(1, 2.6), -0.03, randInt(1, 2), randInt(14, 26), colors[randInt(0, 1)]);
   if (kind === 'electric' && n % (f.attack ? 3 : 7) === 0 && (!casting || f.stateFrame > f.def.ult.castFrames * 0.5)) {
     const side = Math.random() < 0.5 ? -1 : 1;
-    spark(f.x + side * rand(12, 30), f.y - rand(8, 92), side * rand(0.8, 3), -rand(0.5, 2.6), 0.2, randInt(1, 2), randInt(8, 18), Math.random() < 0.5 ? PAL.white : '#7fd4ff');
+    spark(f.x + side * rand(12, 30), f.y - rand(8, 92), side * rand(0.8, 3), -rand(0.5, 2.6), 0.2, randInt(1, 2), randInt(8, 18), Math.random() < 0.5 ? PAL.white : isCosmic(f) ? '#ff8ae8' : '#7fd4ff');
   } else if (kind === 'mech') emitMech(f, casting, n);
   else if (kind === 'auto') emitAuto(f, casting, n);
   else if (kind === 'milk') emitMilk(f, casting, n);
@@ -4985,7 +5178,7 @@ function emitProjectileFx(m) {
   for (const p of m.projectiles) {
     if (p.life % 4) continue;
     if (p.kind === 'missile') fx.push({ type: 'puff', x: p.x - p.dir * 16, y: p.y, vx: -p.dir * 0.4, vy: -0.25, size: 4, alpha: 0.5, life: 26, max: 26, color: p.life % 8 ? '#d9cfd4' : '#ffc4de' });
-    else if (p.kind === 'energy') fx.push({ type: 'dot', x: p.x - p.dir * 12, y: p.y + rand(-8, 8), vx: -p.dir * rand(0.2, 1), vy: rand(-0.5, 0.5), g: 0, size: 2, life: 16, max: 16, color: p.life % 8 ? '#8fdcff' : '#5f8dff' });
+    else if (p.kind === 'energy') fx.push({ type: 'dot', x: p.x - p.dir * 12, y: p.y + rand(-8, 8), vx: -p.dir * rand(0.2, 1), vy: rand(-0.5, 0.5), g: 0, size: 2, life: 16, max: 16, color: isCosmic(p.owner) ? p.life % 8 ? '#ff9ae8' : '#a070ff' : p.life % 8 ? '#8fdcff' : '#5f8dff' });
     else if (p.kind === 'flame') fx.push({ type: 'dot', x: p.x, y: p.y, vx: p.vx * 0.3 + rand(-0.6, 0.6), vy: -rand(0.4, 1.8), g: -0.02, size: 2, life: 16, max: 16, color: p.life % 8 ? '#ffd05a' : '#ff7a2a' });
     else if (p.kind === 'mist') fx.push({ type: 'puff', x: p.x - p.dir * rand(10, 26), y: CONFIG.groundY - rand(2, 16), vx: p.vx * 0.25, vy: -0.25, size: rand(3, 6), alpha: 0.45, life: 26, max: 26, color: '#dcebf8' });
   }
@@ -5040,7 +5233,7 @@ function drawArcs(c, f, power) {
       pts.push([lerp(x0, x1, q) + bulge * Math.sin(q * Math.PI) + (rnd() - 0.5) * 9, lerp(y0, y1, q) + (rnd() - 0.5) * 8]);
     }
     pts.push([x1, y1]);
-    for (const [r, color, alpha] of [[1.7, '#4f8dff', 0.5], [0.7, '#eafcff', 1]]) {
+    for (const [r, color, alpha] of isCosmic(f) ? [[1.7, '#b04dff', 0.55], [0.7, '#fff0ff', 1]] : [[1.7, '#4f8dff', 0.5], [0.7, '#eafcff', 1]]) {
       c.globalAlpha = alpha;
       for (let i = 1; i < pts.length; i++) capsule(c, pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], r, color);
     }
@@ -6539,6 +6732,7 @@ function drawBound(c, f) {
 /* ---------- Balanceo ----------
    Hilo doble que sale de la muñeca, da un latigazo y se tensa. */
 function drawWebLine(c, f) {
+  if (isCosmic(f)) { drawLightLine(c, f); return; }
   const w = f.swing, shot = clamp((w.time + 1) / 4, 0, 1), x0 = f.x + f.facing * 26, y0 = f.y - 80, x1 = lerp(x0, w.px, shot), y1 = lerp(y0, 0, shot), left = f.rope.maxFrames - w.time;
   const n = 14, snap = Math.exp(-w.time * 0.16) * 13 * (REDUCED_MOTION ? 0.2 : 1) + (left < 14 ? 2 : 0), nx = -(y1 - y0), ny = x1 - x0, len = Math.hypot(nx, ny) || 1;
   const at = (i, d) => { const q = i / n, wave = Math.sin(q * Math.PI * 3 - w.time * 0.95) * Math.sin(q * Math.PI) * snap + d * 1.7 * Math.sin(q * 26 + w.time * 0.12); return [lerp(x0, x1, q) + nx / len * wave, lerp(y0, y1, q) + ny / len * wave]; };
@@ -6548,9 +6742,9 @@ function drawWebLine(c, f) {
 }
 
 /* ---------- Partículas ---------- */
-const thread = (x, y, x2, y2, vx, vy, life = 34) => fx.push({ type: 'thread', x, y, dx: x2 - x, dy: y2 - y, vx, vy, g: 0.05, sag: rand(3, 10), life, max: life });
-function spawnThreads(x, y, dir, count, spread = 1) {
-  for (let i = 0; i < count; i++) { const a = rand(-1.2, 1.2) + (dir < 0 ? Math.PI : 0), l = rand(9, 24) * spread, px = x + rand(-8, 8), py = y + rand(-10, 10); thread(px, py, px + Math.cos(a) * l, py + Math.sin(a) * l, Math.cos(a) * rand(0.6, 3) * spread, Math.sin(a) * rand(0.5, 2) - 0.8, randInt(20, 42)); }
+const thread = (x, y, x2, y2, vx, vy, life = 34, lit = false) => fx.push({ type: 'thread', lit, x, y, dx: x2 - x, dy: y2 - y, vx, vy, g: 0.05, sag: rand(3, 10), life, max: life });
+function spawnThreads(x, y, dir, count, spread = 1, lit = false) {
+  for (let i = 0; i < count; i++) { const a = rand(-1.2, 1.2) + (dir < 0 ? Math.PI : 0), l = rand(9, 24) * spread, px = x + rand(-8, 8), py = y + rand(-10, 10); thread(px, py, px + Math.cos(a) * l, py + Math.sin(a) * l, Math.cos(a) * rand(0.6, 3) * spread, Math.sin(a) * rand(0.5, 2) - 0.8, randInt(20, 42), lit); }
 }
 function spawnWebHit(x, y, dir, big) {
   fx.push({ type: 'web', x: x + dir * 4, y, size: big ? 24 : 17, turn: rand(0, 1), life: big ? 30 : 22, max: big ? 30 : 22 });
@@ -6559,6 +6753,7 @@ function spawnWebHit(x, y, dir, big) {
 function drawThreadFx(c, p) {
   c.globalAlpha = Math.min(1, p.life / 14);
   if (p.type === 'web') { const k = 1 - p.life / p.max; drawWeb(c, p.x, p.y, p.size * (0.45 + 0.55 * Math.min(1, k * 5)), p.turn, 1); }
+  else if (p.lit) lightLine(c, [0, 0.25, 0.5, 0.75, 1].map(q => [p.x + p.dx * q, p.y + p.dy * q + Math.sin(q * Math.PI) * p.sag]), 0.6);
   else silk(c, p.x, p.y, p.x + p.dx, p.y + p.dy, p.sag, 0.6);
   c.globalAlpha = 1;
 }
@@ -6680,7 +6875,7 @@ const skeletons = {}, rigArts = {};
 const boneAngle = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]) / RAD, boneLong = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 function skeletonOf(src) {
   if (skeletons[src] !== undefined) return skeletons[src];
-  const data = typeof RIG_DATA !== 'undefined' && RIG_DATA[src];
+  const data = typeof RIG_DATA !== 'undefined' && RIG_DATA[src.replace('_cosmos', '')];
   if (!data) return skeletons[src] = null;
   const s = { src }, j = data[1];
   ['N', 'SB', 'EB', 'HB', 'SF', 'EF', 'HF', 'PB', 'KB', 'AB', 'PF', 'KF', 'AF', 'C'].forEach((k, i) => { s[k] = [j[i * 2], j[i * 2 + 1]]; });
@@ -6764,7 +6959,7 @@ function rigArt(src, entry) {                              // máscaras de cada 
     art.L = L; art.ax = ax; art.ay = ay; art.W = W; art.H = H; art.cuts = new WeakMap(); art.hips = [s.PB, s.PF].map(P => [ax + P[0], ay + P[1]]);
     art.ready = true;
   };
-  img.src = 'data:image/png;base64,' + RIG_DATA[src][0];
+  img.src = 'data:image/png;base64,' + RIG_DATA[src.replace('_cosmos', '')][0];
   return null;
 }
 // Color de la ropa o de la piel junto a cada articulación (sin contar el contorno): con él se rellenan las uniones.
@@ -6809,6 +7004,7 @@ function bonePieces(art, source, entry) {                   // las piezas con es
   let set = art.cuts.get(source);
   if (set) return set;
   let patch = art.patch;
+  if (entry.u !== undefined) patch = cosmicPaint(patch, entry.u, { head: 0 });
   if (source === entry.white || source === entry.red) {
     patch = copyCanvas(patch); const c = patch.getContext('2d'), white = source === entry.white;
     c.globalCompositeOperation = 'source-atop'; c.globalAlpha = white ? 1 : 0.72; c.fillStyle = white ? PAL.white : '#e3121b'; c.fillRect(0, 0, patch.width, patch.height);
@@ -7413,9 +7609,11 @@ function drawSashimi(c, x, y, w = 15, h = 6) {
 function drawSpriteFighter(c, f) {
   if (!f.art.sprite) return false;
   drawAura(c, f, false);
+  if (isCosmic(f)) drawCosmos(c, f, false);
   drawUltBack(c, f);
   if (!paintSprite(c, f)) return false;
   drawUltFront(c, f);
+  if (isCosmic(f)) drawCosmos(c, f, true);
   drawAura(c, f, true);
   drawBound(c, f);
   return true;
@@ -7584,7 +7782,8 @@ function drawFireBreath(c, f, a) {
 }
 
 // Esfera de energía azul: halo, cuerpo, núcleo blanco y chispas que giran. r = radio
-function drawEnergyBall(c, x, y, r, dir, turn) {
+function drawEnergyBall(c, x, y, r, dir, turn, cosmic = false) {
+  if (cosmic) { drawCosmicBall(c, x, y, r, dir, turn); return; }
   const beat = REDUCED_MOTION ? 0 : Math.sin(turn * 0.9) * 0.08, R = r * (1 + beat), a = c.globalAlpha;
   for (const [k, color, alpha] of [[1.55, '#3f7dff', 0.2], [1.25, '#5fb4ff', 0.38], [1, '#3a8dff', 1], [0.8, '#7fd6ff', 1], [0.52, '#f4feff', 1]]) {
     c.globalAlpha = a * alpha;
@@ -7607,10 +7806,10 @@ function drawEnergyShot(c, p) {
   for (let i = 5; i > 0; i--) {
     const q = i / 5, px = p.x - p.dir * tail * q, wob = REDUCED_MOTION ? 0 : Math.sin(age * 0.8 + i) * 1.6 * q;
     c.globalAlpha = a * (0.5 - q * 0.38);
-    capsule(c, px, p.y + wob, px + p.dir * 5, p.y + wob, r * (1 - q * 0.62), i % 2 ? '#4f9bff' : '#8fdcff');
+    capsule(c, px, p.y + wob, px + p.dir * 5, p.y + wob, r * (1 - q * 0.62), isCosmic(p.owner) ? i % 2 ? '#9a4dff' : '#ff8ae0' : i % 2 ? '#4f9bff' : '#8fdcff');
   }
   c.globalAlpha = a;
-  drawEnergyBall(c, p.x, p.y, r, p.dir, age);
+  drawEnergyBall(c, p.x, p.y, r, p.dir, age, isCosmic(p.owner));
   c.restore();
 }
 
@@ -7625,10 +7824,10 @@ function drawEnergyCharge(c, f, a) {
       const q = 1 - ((n * 0.06 + i * 0.37) % 1), ang = i * 2.4, r = 6 + q * 26;
       const px = x + Math.cos(ang) * r, py = y + Math.sin(ang) * r;
       c.globalAlpha = 1 - q * 0.6;
-      capsule(c, px, py, px + Math.cos(ang) * 4 * q, py + Math.sin(ang) * 4 * q, 0.9, i % 2 ? '#9fe6ff' : '#5f9dff');
+      capsule(c, px, py, px + Math.cos(ang) * 4 * q, py + Math.sin(ang) * 4 * q, 0.9, isCosmic(f) ? i % 2 ? '#ffb0f0' : '#a070ff' : i % 2 ? '#9fe6ff' : '#5f9dff');
     }
     c.globalAlpha = 1;
-    drawEnergyBall(c, x, y, 2 + k * 8, 1, n);
+    drawEnergyBall(c, x, y, 2 + k * 8, 1, n, isCosmic(f));
   } else if (t < 8) {
     const q = t / 8;
     c.globalAlpha = 1 - q;
@@ -7644,11 +7843,11 @@ function drawEnergyCharge(c, f, a) {
   c.restore();
 }
 
-function spawnEnergyHit(x, y, dir, big) {
-  fx.push({ type: 'burst', x, y, size: big ? 24 : 14, life: 11, max: 11, color: '#5fb4ff' }, { type: 'ring', x, y, size: big ? 36 : 20, life: 14, max: 14, color: '#d9f6ff' });
+function spawnEnergyHit(x, y, dir, big, cosmic = false) {
+  fx.push({ type: 'burst', x, y, size: big ? 24 : 14, life: 11, max: 11, color: cosmic ? '#c060ff' : '#5fb4ff' }, { type: 'ring', x, y, size: big ? 36 : 20, life: 14, max: 14, color: cosmic ? '#ffd0ff' : '#d9f6ff' });
   for (let i = 0; i < (big ? 14 : 6); i++) {
     const g = rand(0, Math.PI * 2), v = rand(1, big ? 4.6 : 2.6), life = randInt(12, 26);
-    fx.push({ type: 'dot', x, y, vx: Math.cos(g) * v + dir * 0.8, vy: Math.sin(g) * v - 0.4, g: 0.05, size: randInt(1, 3), life, max: life, color: ['#f4feff', '#8fdcff', '#3a8dff'][i % 3] });
+    fx.push({ type: 'dot', x, y, vx: Math.cos(g) * v + dir * 0.8, vy: Math.sin(g) * v - 0.4, g: 0.05, size: randInt(1, 3), life, max: life, color: (cosmic ? ['#ffffff', '#ff9ae8', '#9a5cff'] : ['#f4feff', '#8fdcff', '#3a8dff'])[i % 3] });
   }
 }
 
@@ -8317,7 +8516,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 69,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 71,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -10231,7 +10430,7 @@ class Fighter {
     const w = this.swing, boost = this.rope.boost || 1;
     this.vx = clamp(Math.cos(w.angle) * w.speed * w.length * boost, -5 * boost, 5 * boost);
     this.vy = clamp(-Math.sin(w.angle) * w.speed * w.length * 1.15 * boost, -7, 5) - (boost > 1 ? 1.6 : 0);
-    if (boost > 1 || this.def.doubleJump.web) spawnThreads(this.x + this.facing * 20, this.y - 90, this.facing, 6);       // el hilo se corta
+    if (boost > 1 || this.def.doubleJump.web) spawnThreads(this.x + this.facing * 20, this.y - 90, this.facing, 6, 1, isCosmic(this));       // el hilo se corta
     if (this.attack) this.swing = null; else this.setState('jump');
   }
 
@@ -11150,10 +11349,10 @@ function applyHit(m, { att, def, box, hurt, attack, kind, blocked, projectile })
   if (projectile && WILD_SHOTS.includes(projectile.kind)) spawnWildSplash(projectile, ix, iy);
   if (projectile && projectile.kind === 'heart') spawnBrokenHearts(ix, iy, dir, 5);
   if (projectile && projectile.kind === 'smog') burstSmog(ix, iy, dir, 7);
-  if (projectile && projectile.kind === 'energy') { spawnEnergyHit(ix, iy, dir, !blocked); playSound('energyHit', { x: ix, rate: 1.2 }); }
+  if (projectile && projectile.kind === 'energy') { spawnEnergyHit(ix, iy, dir, !blocked, isCosmic(projectile.owner)); playSound('energyHit', { x: ix, rate: 1.2 }); }
   if (projectile && projectile.kind === 'web') { spawnWebHit(ix, iy, dir, !blocked); playSound('webHit', { x: ix }); }
   if (projectile && projectile.kind === 'milk') { spawnSplat(ix, iy); spawnMilk(ix, iy, dir, 6); }
-  playHit(kind, { x: ix, ko, blocked, air: !!attack.dir || att.airborne && !projectile, low: def.hp / def.def.maxHp <= WEAR.steps[1], bleeds: BLOOD_FX && damage > 0 && (!blocked || ko) });
+  playHit(kind, { x: ix, ko, blocked, power: isCosmic(att) && (att.ultTime > 0 || !!projectile), air: !!attack.dir || att.airborne && !projectile, low: def.hp / def.def.maxHp <= WEAR.steps[1], bleeds: BLOOD_FX && damage > 0 && (!blocked || ko) });
 
   if (!blocked || ko) {
     const low = def.hp / def.def.maxHp <= CONFIG.lowHp;
@@ -11299,7 +11498,7 @@ function updateProjectiles(m) {
     if (p.attack.fire.fall) p.vy += p.attack.fire.fall;
     if (p.kind === 'missile' && p.life === 0) spawnBlast(p.x, p.y);
     if (p.life === 0 && WILD_SHOTS.includes(p.kind)) spawnWildSplash(p);
-    if (p.kind === 'energy' && p.life === 0) spawnEnergyHit(p.x, p.y, p.dir, false);
+    if (p.kind === 'energy' && p.life === 0) spawnEnergyHit(p.x, p.y, p.dir, false, isCosmic(p.owner));
     if (p.kind === 'heart' && p.life === 0) spawnBrokenHearts(p.x, p.y, p.dir, 2, 0.6);
     if (p.kind === 'milk' && p.life === 0) { spawnSplat(p.x, p.y); spawnPuddle(p.x, randInt(12, 20), 80); }
     if (p.x < -20 || p.x > CONFIG.width + 20) p.life = 0;
@@ -11309,7 +11508,7 @@ function updateProjectiles(m) {
 
 /* ---------- Efectos ---------- */
 function showUltBanner(f) {
-  if (game.match) game.match.banner = { text: (language === 'es' ? '¡' : '') + T(f.def.ult.name) + '!', side: f.side, frame: 0 };
+  if (game.match) game.match.banner = { text: (language === 'es' ? '¡' : '') + T(isCosmic(f) ? 'BIG BANG' : f.def.ult.name) + '!', side: f.side, frame: 0 };
 }
 
 function spawnUltBurst(f) {
@@ -12666,6 +12865,7 @@ const SOUND_BANK = {
     swingLight: sfx(variants('swing_light', 3), 0.32, { synth: 'swing' }), swingHeavy: sfx(variants('swing_heavy', 2), 0.45, { synth: 'swing' }),
     swingSpecial: sfx('swing_special', 0.6, { synth: 'swing' }), swingAir: sfx(variants('swing_air', 2), 0.42, { synth: 'swing' }),
     // Impactos (los nombres light, heavy, special, ult y tick son los tipos de golpe del combate)
+    gxLight: sfx(variants('gx_light', 2), 0.62, { synth: 'heavy' }), gxHeavy: sfx(variants('gx_heavy', 2), 0.74, { synth: 'special' }), gxSpecial: sfx(variants('gx_special', 2), 0.84, { synth: 'boom' }), gxSwing: sfx('gx_swing', 0.4, { synth: 'power' }), gxWeb: sfx('gx_web', 0.75, { vary: 0.03, synth: 'web' }),      // YORSY GALAXIA
     light: sfx(variants('hit_light', 3), 0.75), heavy: sfx(variants('hit_heavy', 3), 0.95), special: sfx(variants('hit_special', 2), 1),
     air: sfx(variants('hit_air', 2), 0.9, { synth: 'heavy' }), tick: sfx(variants('hit_tick', 3), 0.45), ult: sfx(variants('hit_ult', 2), 0.9),
     block: sfx(variants('block', 3), 0.65), guard: sfx('guard_up', 0.3, { synth: 'footstep' }), break: sfx('guard_break', 0.9),
@@ -13214,12 +13414,13 @@ function listenFighter(f, i) {
   if (now.jumps < was.jumps && isWild(f)) playSound('swingAir', at);
   else if (now.jumps < was.jumps && f.def.doubleJump) {
     const kind = f.def.doubleJump.kind;
-    if (kind !== 'dog' && kind !== 'sand') playSound(f.def.doubleJump.web ? 'web' : kind, at);        // el caniche y la arena ya suenan al dibujarse
+    if (kind !== 'dog' && kind !== 'sand') playSound(isCosmic(f) ? 'gxWeb' : f.def.doubleJump.web ? 'web' : kind, at);        // el caniche y la arena ya suenan al dibujarse
   }
   if (!now.airborne && was.airborne) playSound(f.state === 'ko' || f.state === 'hitstun' ? 'fall' : 'land', { ...at, vol: f.state === 'hitstun' ? 0.6 : 1 });
   if (now.step > was.step) playSound('step', at);
   if (now.state === 'guard' && was.state !== 'guard' && was.state !== 'hitstun') playSound('guard', at);
   if (now.attack !== was.attack && f.attack && !f.attack.fire && f.stateFrame < f.attack.startupFrames + 2 && !f.connected) {
+    if (f.ultTime > 0 && isCosmic(f)) playSound('gxSwing', { ...at, vol: f.state === 'light' ? 0.7 : 1, rate: f.state === 'light' ? 1.25 : 0.95 });
     playSound(f.beast ? (fx === 'mech' || fx === 'auto' ? 'servo' : fx === 'smoke' ? 'smog' : fx === 'milk' || fx === 'love' ? 'slosh' : f.state === 'special' ? 'bite' : 'claw') : f.state === 'special' ? 'swingSpecial' : f.airborne ? 'swingAir' : f.state === 'heavy' ? 'swingHeavy' : 'swingLight', at);
   }
   if (now.attack !== was.attack && f.state === 'special' && isWild(f) && f.stateFrame < 6) playSound(ult.wild.voice[0], { ...at, vol: 0.8, rate: ult.wild.voice[1] * 1.08 });
@@ -13254,6 +13455,7 @@ function listenMatch(m) {
     if (heard.shots.has(p)) continue;
     heard.shots.add(p);
     const name = { bullet: 'shot', mist: 'wave', missile: 'missile', web: 'webShot', energy: 'energyShot' }[p.kind];     // llamas y velas suenan desde updateFire
+    if (p.kind === 'energy' && p.life > p.max - 4 && isCosmic(p.owner)) playSound('gxSwing', { x: p.x, rate: 0.7 });
     if (name && p.life > p.max - 4) playSound(name, { x: p.x, rate: p.kind === 'energy' ? 1.55 : 1 });
   }
   const second = Math.ceil(m.timeLeft / 60);
@@ -13264,9 +13466,13 @@ function listenMatch(m) {
 const inDanger = m => !m.practice && (m.phase === 'fight' || m.phase === 'finish' && m.finish.move < 0) && m.fighters.some(f => f.hp > 0 && f.hp / f.def.maxHp < DANGER.hp);
 
 // Golpe: impacto, sangre y hueco en la música según lo fuerte que sea.
-function playHit(kind, { x, ko, blocked, air, low, bleeds }) {
+function playHit(kind, { x, ko, blocked, air, low, bleeds, power = false }) {
   const at = { x };
-  playSound(ko ? 'ko' : blocked ? 'block' : air && (kind === 'light' || kind === 'heavy') ? 'air' : kind, { ...at, vol: air && kind === 'light' ? 0.85 : 1 });
+  if (power) {                                               // ulti de YORSY GALAXIA: golpes graves y saturados, y la música se aparta
+    playSound(ko || kind === 'special' || kind === 'ult' ? 'gxSpecial' : kind === 'heavy' ? 'gxHeavy' : 'gxLight', { ...at, vol: blocked && !ko ? 0.5 : kind === 'tick' ? 0.4 : 1 });
+    if (!blocked) duckMusic(kind === 'light' ? 0.6 : 0.35, kind === 'light' ? 0.16 : 0.34);
+  }
+  if (!power || ko || blocked) playSound(ko ? 'ko' : blocked ? 'block' : air && (kind === 'light' || kind === 'heavy') ? 'air' : kind, { ...at, vol: air && kind === 'light' ? 0.85 : 1 });
   if (bleeds && !ko && kind !== 'tick') {
     if (kind === 'special' || kind === 'ult' || low && kind === 'heavy') playSound('goreBig', at);
     else if (kind === 'heavy' || low) playSound('gore', at);
@@ -14441,7 +14647,7 @@ function outdoorLight(x) {
    de donde vienen y echan sombras hacia el lado contrario, mientras lo demás se oscurece un poco.
    Solo cambia el dibujo. Se calcula al pintar, a partir de lo que ya hay en el combate. */
 const power = { list: [], dim: 0, match: null, white: null, blue: null, veil: null, glow: null };
-const POWER_RGB = [0.42, 0.8, 1.3];
+const POWER_RGB = [0.42, 0.8, 1.3], POWER_VIO = [1.02, 0.5, 1.3];
 function powerGlow(stops) {
   const l = newLayer(128, 128), g = l.c.createRadialGradient(64, 64, 0, 64, 64, 64);
   stops.forEach(([at, color]) => g.addColorStop(at, color));
@@ -14453,20 +14659,21 @@ function powerSources(m) {                                  // { x, y, k: fuerza
   for (const f of m.fighters) {
     const u = f.def.ult;
     if (!u || u.fx !== 'electric') continue;
+    if (f.swing && isCosmic(f)) list.push({ x: f.x + f.facing * 26, y: f.y - 84, k: 0.34 * wave, r: 150 });      // su telaraña de luz también alumbra
     const casting = f.state === 'ulti', on = f.ultTime > 0;
     if (!casting && !on || f.state === 'finished' || f.bones > 0) continue;
     const grow = casting ? Math.min(1, f.stateFrame / u.castFrames) ** 2 : 1, burst = on ? clamp((f.ultTime - u.duration + 16) / 16, 0, 1) : 0;
-    list.push({ x: f.x, y: f.y - 52, k: (0.62 * grow * (on ? Math.min(1, f.ultTime / 40) : 1) + burst * 0.7) * wave, r: 150 + burst * 90, own: f });
+    list.push({ x: f.x, y: f.y - 52, k: (0.62 * grow * (on ? Math.min(1, f.ultTime / 40) : 1) + burst * 0.7) * wave, r: 150 + burst * 90, own: f, vio: isCosmic(f) });
     const a = f.attack;
     if (!a || !on) continue;
     const t = f.stateFrame - a.startupFrames;
     if (a.fire && a.fire.kind === 'energy') {
-      if (t < 0) { const q = 1 + t / a.startupFrames; list.push({ x: f.x + f.facing * 34, y: f.y + a.fire.y + 2, k: 0.2 + 0.95 * q * q, r: 90 + 110 * q }); }
-      else if (t < 8) list.push({ x: f.x + f.facing * a.fire.x, y: f.y + a.fire.y + 2, k: 1.2 * (1 - t / 8), r: 220 });
-    } else if (t >= 0 && t < a.activeFrames + 3) list.push({ x: f.x + f.facing * 44, y: f.y - 58, k: 0.45 * wave, r: 120 });
+      if (t < 0) { const q = 1 + t / a.startupFrames; list.push({ x: f.x + f.facing * 34, y: f.y + a.fire.y + 2, k: 0.2 + 0.95 * q * q, r: 90 + 110 * q, vio: isCosmic(f) }); }
+      else if (t < 8) list.push({ x: f.x + f.facing * a.fire.x, y: f.y + a.fire.y + 2, k: 1.2 * (1 - t / 8), r: 220, vio: isCosmic(f) });
+    } else if (t >= 0 && t < a.activeFrames + 3) list.push({ x: f.x + f.facing * 44, y: f.y - 58, k: 0.45 * wave, r: 120, vio: isCosmic(f) });
   }
-  for (const p of m.projectiles) if (p.kind === 'energy') list.push({ x: p.x, y: p.y, k: 1.15 * Math.min(1, p.life / 5), r: 210 });
-  for (const p of fx) if (p.type === 'burst' && p.color === '#5fb4ff') list.push({ x: p.x, y: p.y, k: (p.size > 20 ? 1.3 : 0.7) * p.life / p.max, r: 240 });      // al estallar
+  for (const p of m.projectiles) if (p.kind === 'energy') list.push({ x: p.x, y: p.y, k: 1.15 * Math.min(1, p.life / 5), r: 210, vio: isCosmic(p.owner) });
+  for (const p of fx) if (p.type === 'burst' && (p.color === '#5fb4ff' || p.color === '#c060ff')) list.push({ x: p.x, y: p.y, k: (p.size > 20 ? 1.3 : 0.7) * p.life / p.max, r: 240, vio: p.color === '#c060ff' });      // al estallar
   return list;
 }
 // Va entre el escenario y los luchadores.
@@ -14477,6 +14684,7 @@ function drawPowerLight(c, m) {
   power.dim += clamp(want - power.dim, -0.045, 0.07);
   if (power.dim <= 0.01) return;
   power.white = power.white || powerGlow([[0, 'rgba(255,255,255,1)'], [0.35, 'rgba(255,255,255,0.72)'], [0.7, 'rgba(255,255,255,0.2)'], [1, 'rgba(255,255,255,0)']]);
+  power.violet = power.violet || powerGlow([[0, 'rgba(236,190,255,0.8)'], [0.22, 'rgba(196,90,255,0.52)'], [0.55, 'rgba(120,46,255,0.22)'], [1, 'rgba(60,20,200,0)']]);
   power.blue = power.blue || powerGlow([[0, 'rgba(190,236,255,1)'], [0.22, 'rgba(96,178,255,0.62)'], [0.55, 'rgba(46,104,255,0.2)'], [1, 'rgba(20,50,220,0)']]);
   if (!power.veil) { power.veil = newLayer(172, 100); power.glow = newLayer(172, 100); }
   // Todo se compone en dos capas pequeñas (un cuarto de tamaño) y se estira una sola vez
@@ -14495,8 +14703,8 @@ function drawPowerLight(c, m) {
     g.setTransform(0.25, 0, 0, 0.25, 6, 5);
     for (const s of list) {
       const G = CONFIG.groundY + 8, low = clamp(1 - (G - s.y) / 230, 0, 1), w = s.r * 1.05;
-      g.globalAlpha = Math.min(1, s.k * 0.5 * soft); g.drawImage(power.blue, s.x - s.r, s.y - s.r, s.r * 2, s.r * 2);
-      g.globalAlpha = Math.min(1, s.k * 0.8 * low * soft); g.drawImage(power.blue, s.x - w, G - w * 0.17, w * 2, w * 0.34);      // charco de luz en el suelo
+      g.globalAlpha = Math.min(1, s.k * 0.5 * soft); g.drawImage(s.vio ? power.violet : power.blue, s.x - s.r, s.y - s.r, s.r * 2, s.r * 2);
+      g.globalAlpha = Math.min(1, s.k * 0.8 * low * soft); g.drawImage(s.vio ? power.violet : power.blue, s.x - w, G - w * 0.17, w * 2, w * 0.34);      // charco de luz en el suelo
       x0 = Math.min(x0, (s.x - w) / 4 + 6); x1 = Math.max(x1, (s.x + w) / 4 + 6); y0 = Math.min(y0, (s.y - s.r) / 4 + 5); y1 = Math.max(y1, (Math.max(s.y + s.r, G + w * 0.17)) / 4 + 5);
     }
     x0 = clamp(Math.floor(x0), 0, 171); y0 = clamp(Math.floor(y0), 0, 99); x1 = clamp(Math.ceil(x1), x0 + 1, 172); y1 = clamp(Math.ceil(y1), y0 + 1, 100);
@@ -14511,7 +14719,7 @@ function drawPowerBloom(c) {
   if (power.blue && power.list.length && litSlow() < 2) {
     c.save();
     c.imageSmoothingEnabled = true; c.globalCompositeOperation = 'lighter';
-    for (const s of power.list) { const r = s.r * (s.own ? 0.42 : 0.36); c.globalAlpha = Math.min(0.75, s.k * (s.own ? 0.24 : 0.5)); c.drawImage(power.blue, s.x - r, s.y - r, r * 2, r * 2); }
+    for (const s of power.list) { const r = s.r * (s.own ? 0.42 : 0.36); c.globalAlpha = Math.min(0.75, s.k * (s.own ? 0.24 : 0.5)); c.drawImage(s.vio ? power.violet : power.blue, s.x - r, s.y - r, r * 2, r * 2); }
     c.restore();
   }
   power.list = [];
@@ -14524,7 +14732,7 @@ function powerLit(base, x) {
     const dx = s.x - x, q = s.k * Math.exp(-((dx / (s.r * 0.7)) ** 2)), side = clamp(dx / 34, -1, 1);
     [0.62 - 0.58 * side, 0.5, 0.62 + 0.58 * side, 1 - 0.9 * side, 1 + 0.9 * side, 0.2].forEach((v, i) => { sum[i] += v * q; });
   }
-  const dark = power.list.length ? 1 - power.dim * (outdoor ? 0.3 : 0.12) : 1, mix = (v, i, k = dark) => v.map((n, q) => n * k + POWER_RGB[q] * Math.min(1.5, sum[i]));
+  const dark = power.list.length ? 1 - power.dim * (outdoor ? 0.3 : 0.12) : 1, tone = power.list.some(q => q.vio) ? POWER_VIO : POWER_RGB, mix = (v, i, k = dark) => v.map((n, q) => n * k + tone[q] * Math.min(1.5, sum[i]));
   return { left: mix(base.left, 0), mid: mix(base.mid, 1), right: mix(base.right, 2), rimL: mix(base.rimL, 3), rimR: mix(base.rimR, 4), floor: mix(base.floor, 5, 1) };
 }
 // Sombras que echa: hacia el lado contrario de cada fuente.
@@ -15675,7 +15883,7 @@ function drawHud(c, m) {
     for (let e = cost; cost > 0 && e < CONFIG.energyMax; e += cost) {
       rect(24 + Math.round(enW * e / CONFIG.energyMax), 37, 1, 5, PAL.ink);
     }
-    if (ready) drawText(c, T(ultMove ? f.def.ult.moveName : 'ESPECIAL'), flip ? CONFIG.width - 154 : 154, 36, { align: flip ? 'right' : 'left', ...ink });
+    if (ready) drawText(c, T(ultMove ? isCosmic(f) ? 'AGUJERO NEGRO' : f.def.ult.moveName : 'ESPECIAL'), flip ? CONFIG.width - 154 : 154, 36, { align: flip ? 'right' : 'left', ...ink });
 
     // Ulti: carga -> lista -> tiempo restante -> recarga
     if (f.def.ult) {
@@ -23968,7 +24176,8 @@ function drawWasp(c, x, y, t, z = 1) {
 function drawSwinger(c, i, x, y, web, k = 0.56, opt = {}) {  // (x, y) = la mano; web = [x, y, frames] o null
   if (web) {
     const shot = clamp((web[2] + 1) / 4, 0, 1), wx = lerp(x, web[0], shot), wy = lerp(y, web[1], shot);
-    silk(c, x, y, wx, wy, Math.exp(-web[2] * 0.2) * 14, 0.9, 3); if (shot >= 1) drawWeb(c, web[0], web[1], 8 + 5 * Math.exp(-web[2] * 0.25), 0.2, 0.95);
+    if (isCosmic(mg.dolls[i])) { const sag = Math.exp(-web[2] * 0.2) * 14; lightLine(c, [0, 0.2, 0.4, 0.6, 0.8, 1].map(q => [lerp(x, wx, q), lerp(y, wy, q) + Math.sin(q * Math.PI) * sag]), 0.8); if (shot >= 1) lightWeb(c, web[0], web[1], 12 + 6 * Math.exp(-web[2] * 0.25), 0.2, 1); }
+    else silk(c, x, y, wx, wy, Math.exp(-web[2] * 0.2) * 14, 0.9, 3); if (shot >= 1 && !isCosmic(mg.dolls[i])) drawWeb(c, web[0], web[1], 8 + 5 * Math.exp(-web[2] * 0.25), 0.2, 0.95);
   }
   drawDoll(c, i, x - (web ? 8 : 24) * k, y + (web ? 88 : 82) * k, k, opt);      // la mano, en el extremo del hilo
 }
@@ -24062,10 +24271,10 @@ function nightEvent(e, at, col) {
 // Ropas (sk): las de SKINS, una por una. ORIGINAL es de todos. Clave corta y fija a partir de sus nombres.
 const skinKey = (char, id) => { let h = 2166136261; for (const ch of char + '/' + id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return 'k' + h.toString(36); };
 /* ---------- Calidades ----------
-   Todo lo que se compra tiene una: q = 0 común, 1 rara, 2 épica, 3 legendaria. De ella salen el color,
+   Todo lo que se compra tiene una: q = 0 común, 1 rara, 2 épica, 3 legendaria, 4 mítica. De ella salen el color,
    el precio (QUALITY_PRICE, según lo que sea) y lo fácil que es que toque en la ruleta (odds). */
-const QUALITY = [{ name: 'COMÚN', color: '#62d67c', odds: 60 }, { name: 'RARA', color: '#4fa6ff', odds: 28 }, { name: 'ÉPICA', color: '#bd7bff', odds: 10 }, { name: 'LEGENDARIA', color: '#ffb52e', odds: 2 }];
-const QUALITY_PRICE = { sk: [50, 100, 200, 400], av: [15, 25, 40, 70], ca: [50, 110, 220, 450], au: [80, 160, 300, 600], da: [80, 150, 280, 500], ti: [40, 90, 180, 350], ma: [100, 150, 250, 400] };
+const QUALITY = [{ name: 'COMÚN', color: '#62d67c', odds: 59.5 }, { name: 'RARA', color: '#4fa6ff', odds: 28 }, { name: 'ÉPICA', color: '#bd7bff', odds: 10 }, { name: 'LEGENDARIA', color: '#ffb52e', odds: 2 }, { name: 'MÍTICA', color: '#ff4fb8', odds: 0.5 }];
+const QUALITY_PRICE = { sk: [50, 100, 200, 400, 1000], av: [15, 25, 40, 70, 150], ca: [50, 110, 220, 450], au: [80, 160, 300, 600], da: [80, 150, 280, 500], ti: [40, 90, 180, 350], ma: [100, 150, 250, 400] };
 const qualityOf = o => QUALITY[o && o.q || 0];
 const drawQuality = (c, o, x, y, extra = {}) => { if (o && !o.none && o.q !== undefined) type(c, T(qualityOf(o).name), x, y, { color: qualityOf(o).color, ...extra }); };
 const SHOP = [
@@ -24829,7 +25038,7 @@ function drawShopCard(c, b) {
       drawFace(c, o.face, b.x + 4, b.y + (b.h - 48) / 2, 48);
       if (!mine) { c.fillStyle = 'rgba(8,12,28,0.62)'; c.fillRect(b.x + 4, b.y + 4, 48, b.h - 8); drawLock(c, b.x + 28, b.y + b.h - 25); }
     } else if (sk) {
-      const base = skinArt(ROSTER[o.who], o.skin).sprite.base, entry = spriteCache[base.src], k = (base.scale || 0.5) * 2;
+      const base = skinArt(ROSTER[o.who], o.skin).sprite.base, entry = auraFrame(spriteCache[base.src]), k = (base.scale || 0.5) * 2;
       if (entry && entry.ready) c.drawImage(mine ? entry.canvas : dimmed(entry.canvas), half(b.x + 26 - entry.anchorX * k), half(b.y + 8 - Math.max(0, entry.anchorY - (entry.tall || entry.anchorY)) * k * 0.6), entry.canvas.width * k, entry.canvas.height * k);
       if (!mine) drawLock(c, b.x + 28, b.y + b.h - 25);
     } else if (!o.none) { c.translate(b.x + 28, b.y + b.h - 9); c.scale(0.8, 0.8); const f = { look: { au: o.id }, state: 'idle', body: { h: 62 } }; drawAura(c, f, false); drawAura(c, f, true); }
@@ -25090,7 +25299,7 @@ function questHit(e) {
 
 /* Premio de un cofre: primero sale la calidad (las mismas probabilidades de siempre) y luego qué es, de lo que falte
    por tener. Las monedas también tienen calidad; si de una calidad ya se tiene todo, salen monedas. */
-const LOOT = { coins: [40, 80, 160, 400], odds: { coin: 25, sk: 24, av: 14, ca: 12, ma: 30, da: 5, au: 4, ti: 3 } };
+const LOOT = { coins: [40, 80, 160, 400, 1000], odds: { coin: 25, sk: 24, av: 14, ca: 12, ma: 30, da: 5, au: 4, ti: 3 } };
 function rollLoot() {
   let r = Math.random() * QUALITY.reduce((n, k) => n + k.odds, 0), q = 0;
   while (q < QUALITY.length - 1 && (r -= QUALITY[q].odds) >= 0) q++;
@@ -25262,7 +25471,7 @@ const cromoData = who => CROMO_WHO[ROSTER[who].id];
 function cromoSkin(n) {                                      // si faltara la ropa, reparte las que haya
   const def = ROSTER[cromoWho(n)], id = cromoData(cromoWho(n)).skins[n % 10], list = skinsOf(def);
   if (id !== undefined) return Math.max(0, id ? list.findIndex(s => s.id === id) : 0);
-  if (n % 10 === 9) return list.reduce((b, s, i) => (s.q || 0) > (list[b].q || 0) ? i : b, 0);
+  if (n % 10 === 9) return list.reduce((b, s, i) => (s.q || 0) > (list[b].q || 0) && s.q < 4 ? i : b, 0);
   return n % 10 % list.length;
 }
 function cromoTitle(n) {
@@ -25831,7 +26040,7 @@ function renderCromos(c) {
     type(c, cromoTotal() + '/' + CROMO_ALL, 620, 18, { size: 'l', align: 'right', color: UI.gold, outline: UI.ink });
     c.fillStyle = 'rgba(7,10,18,0.55)'; c.fillRect(14, 52, 136, 257); frame2(c, 40, 62, 84, 84, d.b, 2); drawFace(c, 'o' + def.id, 40, 62, 84);
     type(c, def.name, 82, 156, { size: 'l', align: 'center', color: '#ffffff', outline: UI.ink, max: 128 }); type(c, n === 10 ? T('¡COMPLETO!') : n + '/10', 82, 177, { size: 'm', align: 'center', color: n === 10 ? '#ffb52e' : UI.gold, max: 128 });
-    QUALITY.forEach((q, i) => { let a = 0, b = 0; for (let k = 0; k < 10; k++) if (CROMO_STYLE[k].q === i) { b++; a += hasCromo(album.who * 10 + k); } type(c, T(q.name), 22, 200 + i * 16, { color: q.color, max: 92 }); type(c, a + '/' + b, 142, 200 + i * 16, { align: 'right', color: a === b ? q.color : UI.mute }); });
+    QUALITY.slice(0, 4).forEach((q, i) => { let a = 0, b = 0; for (let k = 0; k < 10; k++) if (CROMO_STYLE[k].q === i) { b++; a += hasCromo(album.who * 10 + k); } type(c, T(q.name), 22, 200 + i * 16, { color: q.color, max: 92 }); type(c, a + '/' + b, 142, 200 + i * 16, { align: 'right', color: a === b ? q.color : UI.mute }); });
     cells.filter(b => b.n !== undefined).forEach((b, i) => {
       const got = hasCromo(b.n), q = QUALITY[cromoQ(b.n)], e = still ? 1 : easeOut(clamp((album.t - i * 1.6) / 9, 0, 1)), on = album.focus === b.id && !touchUi.active, y = b.y + (1 - e) * 16 - (on && got ? 2 : 0); c.save(); c.globalAlpha = e;
       if (on) { c.fillStyle = UI.gold; c.fillRect(b.x - 2, y - 2, b.w + 4, b.h + 4); }
@@ -26059,7 +26268,7 @@ function renderChest(c) {
       const q = qualityOf(prize), k = still ? 1 : easeOut(clamp((t - 22) / 12, 0, 1)); c.save(); c.globalAlpha = k; c.translate(0, half((1 - k) * 14));
       frame2(c, 130, 262, 380, 46, q.color, 2); c.fillStyle = '#0f1630'; c.fillRect(130, 262, 380, 46); c.fillStyle = q.color; c.fillRect(130, 262, 5, 46); c.fillRect(505, 262, 5, 46);
       type(c, prize.kind === 'coin' ? T('{0} MONEDAS', prize.coins) : T(prize.name), 320, 270, { size: 'l', align: 'center', max: 350, color: q.color }); type(c, T(q.name) + (prize.kind === 'coin' ? '' : '  ·  ' + prizeKind(prize)), 320, 292, { align: 'center', color: UI.cream, max: 350 }); c.restore();
-    } else if (!open) QUALITY.forEach((q, i) => { const x = 100 + i * 112, y = 270; frame2(c, x, y, 104, 36, q.color, 1); c.fillStyle = '#121a33'; c.fillRect(x, y, 104, 36); type(c, T(q.name), x + 52, y + 7, { align: 'center', color: q.color, max: 98 }); type(c, q.odds + ' %', x + 52, y + 19, { size: 'm', align: 'center', color: UI.cream }); });
+    } else if (!open) QUALITY.forEach((q, i) => { const x = 44 + i * 112, y = 270; frame2(c, x, y, 104, 36, q.color, 1); c.fillStyle = '#121a33'; c.fillRect(x, y, 104, 36); type(c, T(q.name), x + 52, y + 7, { align: 'center', color: q.color, max: 98 }); type(c, q.odds + ' %', x + 52, y + 19, { size: 'm', align: 'center', color: UI.cream }); });
     chestCells().forEach(b => drawButton(c, b, chest.focus === b.id));
     return;
   }
@@ -26435,7 +26644,7 @@ const BONE_DANCES = {
 };
 const danceBones = [];
 function drawBoneDance(c, f, t, id) {                       // false: esa ropa no tiene esqueleto (o aún se está abriendo)
-  const look = f.art.sprite && f.art.sprite.base, s = look && BONE_DANCES[id] && skeletonOf(look.src), entry = s && spriteCache[look.src];
+  const look = f.art.sprite && f.art.sprite.base, s = look && BONE_DANCES[id] && skeletonOf(look.src), entry = s && auraFrame(spriteCache[look.src]);
   if (!entry || !entry.ready) return false;
   const p = BONE_DANCES[id](REDUCED_MOTION ? 30 : Math.max(0, t));
   if (!drawBones(tinted(entry, f), entry, s, boneValues(s, p, danceBones))) return false;

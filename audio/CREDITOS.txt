@@ -22,3 +22,6 @@ sintesis para este juego, sin grabaciones ni muestras de terceros.
 
 Mateo (dj_smoke, auto_cast, auto_rev, auto_shift, auto_on, auto_ram y loop_auto): hechos por
 sintesis para este juego, sin grabaciones ni muestras de terceros.
+
+Yorsy GALAXIA (gx_light, gx_heavy, gx_special, gx_swing y gx_web): sintesis propia; los impactos llevan
+debajo, muy saturados, los golpes del juego (CC0) citados arriba.
