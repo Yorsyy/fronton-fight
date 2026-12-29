@@ -8989,7 +8989,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 81,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 82,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -9443,7 +9443,7 @@ function closeMail(linger = 0) {
 // Cliente MQTT 3.1.1 mínimo: conectar, suscribirse a un tema y publicar sin acuse.
 function openMail(room, side, onLetter) { closeMail(); return makeBox(room, side, onLetter, true); }
 // lone = el de la sala (mail). Los demás van aparte y se cierran con box.close(). side 'd' = todos escriben y escuchan en el mismo.
-function makeBox(room, side, onLetter, lone = false) {
+function makeBox(room, side, onLetter, lone = false, most = 9) {      // most: con cuántos servicios, como mucho
   const box = { room, side, shut: false, up: 0, started: performance.now(), sockets: [], live: [], timer: 0, key: null, topic: '', tick: null };
   const enc = new TextEncoder(), dec = new TextDecoder(), alive = () => lone ? mail === box : !box.shut;
   if (lone) mail = box;
@@ -9532,8 +9532,8 @@ function makeBox(room, side, onLetter, lone = false) {
     box.key = await crypto.subtle.importKey('raw', bits.slice(16), 'AES-GCM', false, ['encrypt', 'decrypt']);
     if (!alive()) return;
     box.topic = 'friends-combat/' + [...bits.slice(0, 16)].map(b => b.toString(16).padStart(2, '0')).join('') + '/';
-    ROOM.brokers.forEach((url, i) => connect(i));
-    box.keep = setInterval(() => ROOM.brokers.forEach((url, i) => {      // el que falla se reintenta cada vez menos; si no queda ninguno, todos enseguida
+    ROOM.brokers.slice(0, most).forEach((url, i) => connect(i));
+    box.keep = setInterval(() => ROOM.brokers.slice(0, most).forEach((url, i) => {      // el que falla se reintenta cada vez menos; si no queda ninguno, todos enseguida
       const now = performance.now(), ws = box.sockets[i];
       if (!ws) { if (now > again[i] || !box.up && now - tried[i] > 1500) connect(i); }
       else if (!box.live[i] && now - tried[i] > 4000) { ws.onclose = null; ws.close(); box.sockets[i] = null; again[i] = 0; }      // atascado
@@ -31250,6 +31250,7 @@ function hearVoice(key, v) {
   if (!v || typeof v !== 'object') return;
   const c = vox.calls.get(key); if (!c) return;
   if (v.y === 't' || v.y === 'k') { hearSay(key, c, v); return; }
+  if (v.y === 'w' || v.y === 'b') { hearFarLetter(c, v); return; }
   if (!voiceOk()) return;
   if (v.y === 'm') { const on = v.on === 1; if (on && !c.mic && !c.hello) { c.hello = true; if (game.screen !== 'match') toast(T('{0} HA ENCENDIDO EL MICRO', c.nm)); } c.mic = on; c.heard = performance.now(); return; }
   if (!Number.isInteger(v.g) || typeof v.d !== 'string' || v.d.length > VOICE.size || !/^v=0/.test(v.d)) return;
@@ -31268,20 +31269,21 @@ const tellMic = c => { c.told2 = performance.now(); c.send({ y: 'm', on: +vox.on
 function stepVoice() {                                       // en cada paso, esté donde esté
   if (!vox.box) return; vox.n++;
   const now = performance.now(), list = voicePeers(), keys = new Set(list.map(p => p.key));
-  for (const [key, c] of vox.calls) if (!keys.has(key)) { c.gone = true; endCall(c); vox.calls.delete(key); }
+  for (const [key, c] of vox.calls) if (!keys.has(key)) { c.gone = true; endCall(c); dropFar(c); vox.calls.delete(key); }
   for (const p of list) {
-    let c = vox.calls.get(p.key); if (!c || c.lead !== p.lead) { if (c) { c.gone = true; endCall(c); } c = { mic: false, tries: 0, g: 0, told2: 0, pc: null, out: null, heard: 0, lost: 0, bad: false }; vox.calls.set(p.key, c); }
+    let c = vox.calls.get(p.key); if (!c || c.lead !== p.lead) { if (c) { c.gone = true; endCall(c); dropFar(c); } c = { mic: false, tries: 0, g: 0, told2: 0, pc: null, out: null, heard: 0, lost: 0, bad: false }; vox.calls.set(p.key, c); }
     Object.assign(c, { nm: p.nm, lead: p.lead, send: p.send });
     if (vox.on ? now - c.told2 > VOICE.beat : c.told2 === 0) tellMic(c);
     if (c.mic && now - c.heard > VOICE.beat * 4) c.mic = false;
     if (c.pc && c.pc !== 'espera' && c.pc.connectionState === 'disconnected' && now - c.lost > 5000 || c.pc && !c.up && now - c.from > VOICE.slowMs) c.bad = true;
-    if (c.bad) { c.bad = false; endCall(c); c.wait = now + 1200; if (!c.lead) c.g = 0; if (c.lead && c.tries >= VOICE.tries || !c.lead && ++c.tries >= VOICE.tries) { c.wait = now + 60000; c.tries = 0; if (!c.told && vox.on) { c.told = true; toast(T('NO SE PUEDE ABRIR LA VOZ CON {0} EN ESTA RED', c.nm)); } } }
+    if (c.bad) { c.bad = false; endCall(c); c.wait = now + 1200; if (!c.lead) c.g = 0; if (c.lead && c.tries >= VOICE.tries || !c.lead && ++c.tries >= VOICE.tries) { c.wait = now + 60000; c.tries = 0; } }
     if (!c.lead) { /* espera la propuesta */ }
     else if (voiceOk() && !c.pc && (vox.on || c.mic) && now > (c.wait || 0)) startCall(c);
     else if (c.offer && now - (c.asked || 0) > VOICE.again) { c.asked = now; c.send({ y: 'o', g: c.g, d: c.offer }); }
-    if (c.up && vox.n % 6 === 0) { const s = c.pc.getReceivers()[0], q = s && s.getSynchronizationSources ? s.getSynchronizationSources()[0] : null; c.level = c.mic && q && q.audioLevel > VOICE.loud ? 14 : Math.max(0, (c.level || 0) - 6); }
+    if (direct(c) && vox.n % 6 === 0) { const s = c.pc.getReceivers()[0], q = s && s.getSynchronizationSources ? s.getSynchronizationSources()[0] : null; c.level = c.mic && q && q.audioLevel > VOICE.loud ? 14 : Math.max(0, (c.level || 0) - 6); }
   }
   if (list.length) vox.since = now; else if (vox.on && now - vox.since > VOICE.alone) micOff();
+  stepFar();
   if (vox.n % 6 === 0) drawVoice(list.length > 0);
   if (!canTune && vox.n % 30 === 0) tuneVoices();
 }
@@ -31303,7 +31305,7 @@ const session = type => { try { if (navigator.audioSession) navigator.audioSessi
 function shareTrack() { for (const c of vox.calls.values()) { if (c.tx) c.tx.sender.replaceTrack(vox.track).catch(() => {}); if (!vox.on || !c.up) { c.wait = 0; } tellMic(c); } }
 function micOff() {
   if (!vox.on) return;
-  vox.on = false; closeEar(vox.ear);
+  vox.on = false; stopFar(); closeEar(vox.ear);
   vox.stream.getTracks().forEach(t => t.stop()); Object.assign(vox, { stream: null, track: null, ear: null });
   shareTrack(); session('auto'); if (audio.ctx && !document.hidden) audio.ctx.resume().catch(() => {}); drawVoice(vox.calls.size > 0);
 }
@@ -31323,7 +31325,7 @@ function tuneVoices() { if (vox.box) for (const c of vox.calls.values()) tuneVoi
 const myLevel = () => vox.ear && vox.ear.loud > 0.016 ? 1 : 0;
 /* Botón y nombres. En un móvil van en la franja que queda a la derecha del dibujo; si no hay franja, dentro, donde estorban menos. */
 function drawVoice(show) {
-  const box = vox.box, talk = vox.on && myLevel(), names = show ? [...vox.calls.values()].filter(c => c.mic).map(c => [c.nm, c.up && c.level > 0 && audio.set.talk > 0, !c.up]) : [];
+  const box = vox.box, talk = vox.on && myLevel(), names = show ? [...vox.calls.values()].filter(c => c.mic).map(c => [c.nm, (c.up || farOk(c)) && c.level > 0 && audio.set.talk > 0, !direct(c) && !farOk(c)]) : [];
   if (show) {
     const r = canvas.getBoundingClientRect(), k = r.width / 640, side = innerWidth - r.right, plazaOn = game.screen === 'party' && mg.view === 'plaza';
     vox.lane = side >= 52 ? 'side' : r.top >= 60 ? 'top' : innerHeight - r.bottom >= 60 ? 'under' : 'in';
@@ -31398,8 +31400,8 @@ function stepLips() {
   lips.n++; if (lips.n % 2) return; lips.now.clear();
   if (vox.on && vox.ear) { const v = moveLips(vox.ear, Math.max(0, hearShape(vox.ear))); if (v) lips.now.set('me', v); }
   for (const [key, c] of vox.calls) {
-    if (!c.up || !c.mic) { if (c.ear) c.ear = closeEar(c.ear); continue; }
-    const ear = earOf(c) || (c.flat = c.flat || { n: 0, at: 0, shut: 0 }); let v = ear.an ? hearShape(ear) : -1;
+    if (!direct(c) && !farOk(c) || !c.mic) { if (c.ear) c.ear = closeEar(c.ear); continue; }
+    const ear = !direct(c) ? c.far.ear : earOf(c) || (c.flat = c.flat || { n: 0, at: 0, shut: 0 }); let v = ear.an ? hearShape(ear) : -1;
     if (v < 0) v = c.level > 0 ? 1 + Math.floor(hash01(Math.floor(lips.n / 10) * 7 + key.length) * 4) : 0;      // sin análisis: al menos, a la vez que habla
     if (v = moveLips(ear, v)) lips.now.set(key, v);
   }
@@ -31670,6 +31672,123 @@ function drawSteam(c, out) {                                 // out: el que se e
     for (let k = 0; k < 14; k++) { const u = (n / 300 + k / 14) % 1, side = k % 3 ? -1 : 1; steamPuff(c, side * (18 + u * 78), -2 - u * 16, 12 + u * 22, s * 0.75 * Math.sin(u * Math.PI)); }
   }
   c.restore(); c.globalAlpha = 1;
+}
+
+/* =====================================================================
+   10V. LA VOZ POR EL BUZÓN
+   ---------------------------------------------------------------------
+   Hay redes (casi siempre datos del móvil) que no dejan que dos teléfonos se hablen directamente. Entonces la voz va por los mismos
+   servicios gratuitos que ya usa la partida: cifrada, comprimida a unos 6 KB por segundo y solo mientras se habla.
+   Lo pide quien no oye: cada carta va por c.send, como las demás de la voz
+     w .. "tienes el micro abierto y no te oigo directo"      b .. "mi voz está en este buzón" (id: clave al azar, solo para quien la pide)
+   Quien habla publica una vez y lo oyen todos los que lo han pedido. La conexión directa se sigue intentando: si sale, esto se cierra.
+   Paquete: [1, número (2), principio de frase, muestra (2), paso, sonido de 4 bits...]      [2] = sigo aquí, callado */
+const FAR = { hz: 12000, size: 960, ms: 80, wait: 3000, asked: 9000, beat: 2500, delay: 0.24, tail: 5, gate: 0.006, brokers: 3, copies: 2 };
+const far = { box: null, id: '', seq: 0, tail: 0, first: true, node: null, src: null, buf: new Float32Array(FAR.size), n: 0, pos: 0, last: 0, sent: 0, code: { v: 0, k: 0 }, head: [] };
+
+/* ---------- Compresión: IMA ADPCM, 4 bits por muestra; cada paquete se entiende solo ---------- */
+const ADP_STEP = [], ADP_MOVE = [-1, -1, -1, -1, 2, 4, 6, 8];
+for (let i = 0, v = 7; i < 89; i++) { ADP_STEP[i] = Math.min(32767, Math.round(v)); v = Math.max(v * 1.1, v + 1); }
+function adpNext(s, code) {                                  // s: { v: muestra, k: paso }
+  const step = ADP_STEP[s.k]; let d = step >> 3; if (code & 4) d += step; if (code & 2) d += step >> 1; if (code & 1) d += step >> 2;
+  s.v = clamp(s.v + (code & 8 ? -d : d), -32768, 32767); s.k = clamp(s.k + ADP_MOVE[code & 7], 0, 88);
+}
+function packVoice(wave, s, seq, first) {
+  const out = new Uint8Array(7 + (wave.length >> 1)); out.set([1, seq >> 8 & 255, seq & 255, +first, s.v >> 8 & 255, s.v & 255, s.k]);
+  for (let i = 0; i < wave.length; i++) {
+    let d = Math.round(clamp(wave[i], -1, 1) * 32767) - s.v, code = 0, step = ADP_STEP[s.k]; if (d < 0) { code = 8; d = -d; }
+    if (d >= step) { code |= 4; d -= step; } if (d >= step >> 1) { code |= 2; d -= step >> 1; } if (d >= step >> 2) code |= 1;
+    adpNext(s, code); out[7 + (i >> 1)] |= i & 1 ? code << 4 : code;
+  }
+  return out;
+}
+function openVoicePack(b) {
+  const v = b[4] << 8 | b[5], s = { v: v > 32767 ? v - 65536 : v, k: Math.min(88, b[6]) }, out = new Float32Array((b.length - 7) * 2);
+  for (let i = 0; i < out.length; i++) { adpNext(s, i & 1 ? b[7 + (i >> 1)] >> 4 : b[7 + (i >> 1)] & 15); out[i] = s.v / 32768; }
+  return out;
+}
+
+/* ---------- Quien habla ---------- */
+const FAR_TAP = "registerProcessor('fc-tap',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(1024);this.n=0}process(i){const c=i[0][0];if(c)for(const v of c){this.b[this.n++]=v;if(this.n===1024){this.port.postMessage(this.b.slice());this.n=0}}return true}})";
+async function tapMic() {                                    // el micro, sin agudos, hacia feedFar
+  if (far.node || far.tapping || !vox.ear || !audio.ctx) return; far.tapping = true;
+  const a = audio.ctx, src = vox.ear.src, low = [0, 1].map(() => { const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 5000; return f; }), mute = a.createGain(); mute.gain.value = 0; let node;
+  try {
+    if (!a.audioWorklet) throw 0;
+    if (!far.ready) { const url = URL.createObjectURL(new Blob([FAR_TAP], { type: 'text/javascript' })); await a.audioWorklet.addModule(url); far.ready = true; URL.revokeObjectURL(url); }
+    node = new AudioWorkletNode(a, 'fc-tap', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1, channelCountMode: 'explicit' }); node.port.onmessage = e => feedFar(e.data, a.sampleRate);
+  } catch (err) { node = a.createScriptProcessor(2048, 1, 1); node.onaudioprocess = e => feedFar(e.inputBuffer.getChannelData(0), a.sampleRate); }
+  far.tapping = false; if (!vox.ear || vox.ear.src !== src) return;
+  src.connect(low[0]); low[0].connect(low[1]); low[1].connect(node); node.connect(mute); mute.connect(a.destination);
+  Object.assign(far, { node, src, chain: [low[0], low[1], node, mute], n: 0, pos: 0, last: 0, first: true, tail: 0, code: { v: 0, k: 0 } });
+}
+function untapMic() { if (!far.node) return; try { far.src.disconnect(far.chain[0]); } catch (err) { /* ya */ } far.chain.forEach(n => n.disconnect()); if (far.node.port) far.node.port.onmessage = null; far.node.onaudioprocess = null; far.node = far.src = null; far.head = []; }
+function feedFar(wave, rate) {
+  const step = rate / FAR.hz; let p = far.pos;               // a 12 000 muestras por segundo
+  while (p < wave.length) { const i = Math.floor(p), k = p - i, a = i ? wave[i - 1] : far.last; far.buf[far.n++] = a + (wave[i] - a) * k; if (far.n === FAR.size) { far.n = 0; sayFar(far.buf); } p += step; }
+  far.pos = p - wave.length; far.last = wave[wave.length - 1];
+}
+function sayFar(wave) {
+  if (!far.box || !far.box.up || !vox.on) return;
+  let sum = 0; for (const v of wave) sum += v * v; const loud = Math.sqrt(sum / wave.length); if (loud > FAR.gate) far.tail = FAR.tail; else far.tail--;
+  const bytes = packVoice(wave, far.code, far.seq = far.seq + 1 & 65535, far.first && far.tail > 0);
+  if (far.tail > 0) { if (far.first && far.head.length) far.head.forEach((b, i) => { b[3] = +!i; putFar(b); }); if (far.head.length) bytes[3] = 0; far.head = []; far.first = false; putFar(bytes); }
+  else { far.first = true; bytes[3] = 0; far.head = [...far.head, bytes].slice(-2); if (performance.now() - far.sent > 1000) putFar(Uint8Array.of(2)); }      // lo de justo antes de hablar también va: no se come la primera letra
+}
+function putFar(bytes) { far.sent = performance.now(); let left = FAR.copies; far.box.live.forEach((on, i) => { if (on && left > 0) { left--; far.box.raw(bytes, i); } }); }
+function stopFar() { untapMic(); if (far.box) { far.box.close(300); far.box = null; } }
+const farName = () => [...crypto.getRandomValues(new Uint8Array(20))].map(v => 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'[v % 56]).join('');
+
+/* ---------- Quien escucha ---------- */
+function dropFar(c) { if (!c.far) return; c.far.box.close(); if (c.far.ear) closeEar(c.far.ear); try { c.far.gain.disconnect(); } catch (err) { /* ya */ } c.far = null; }
+function openFar(c, id) {
+  if (c.far && c.far.id === id || !audio.ctx) return; dropFar(c);
+  const a = audio.ctx, gain = a.createGain(), an = a.createAnalyser(), src = a.createGain(); an.fftSize = 1024; an.smoothingTimeConstant = 0.35; src.connect(an); src.connect(gain); gain.connect(a.destination); gain.gain.value = volumeOf('talk');
+  const f = c.far = { id, gain, src, ear: { an, src, wave: new Float32Array(1024), tone: new Float32Array(512), top: 0.03, n: 0, at: 0, shut: 0 }, at: 0, seen: [], zero: null, play: 0, delay: FAR.delay };
+  f.box = makeBox('voz/' + id, 'g', () => {}, false, FAR.brokers); f.box.onRaw = b => { if (c.far === f) hearFar(c, f, b); };
+}
+function hearFar(c, f, b) {
+  f.at = performance.now(); if (b[0] !== 1 || b.length < 20 || b.length > 1100 || direct(c)) return;
+  const seq = b[1] << 8 | b[2]; if (f.seen.includes(seq)) return; f.seen.push(seq); if (f.seen.length > 60) f.seen.shift();
+  const a = audio.ctx; if (!a || a.state !== 'running') return;
+  const wave = openVoicePack(b), now = a.currentTime, dur = wave.length / FAR.hz;
+  let k = f.zero ? (seq - f.zero.seq + 98304) % 65536 - 32768 : 0;
+  if (!f.zero || b[3] || now > f.play + 0.8 || Math.abs(k) > 3000) { f.zero = { seq, t: Math.max(now + f.delay, b[3] ? f.play : 0) }; k = 0; }      // empieza una frase
+  let t = f.zero.t + k * dur;
+  if (t < now + 0.01) { const more = now + 0.08 - t; f.zero.t += more; t += more; f.delay = Math.min(0.6, f.delay + 0.05); }       // la red va a tirones: más margen
+  if (t > now + 1.6) { f.zero.t -= t - now - f.delay; t = now + f.delay; }
+  const rate = a.sampleRate, n = Math.floor(dur * rate), buf = a.createBuffer(1, n, rate), d = buf.getChannelData(0), s = FAR.hz / rate;
+  for (let i = 0; i < n; i++) { const p = i * s, j = Math.floor(p), q = p - j; d[i] = wave[j] + ((j + 1 < wave.length ? wave[j + 1] : wave[j]) - wave[j]) * q; }
+  const play = a.createBufferSource(); play.buffer = buf; play.connect(f.src); play.start(t); f.play = Math.max(f.play, t + dur);
+}
+const direct = c => c.up && !c.dry;                          // la conexión directa funciona y trae sonido
+const farOk = c => !!c.far && performance.now() - c.far.at < 4000;
+function watchDry(c, now) {                                  // conectados, pero ¿llega algo?
+  if (!c.up || !c.mic) { c.dry = false; c.got = -1; c.gotAt = now; return; }
+  if (now - (c.dryAt || 0) < 1500) return; c.dryAt = now; const pc = c.pc;
+  pc.getReceivers()[0].getStats().then(all => { let n = 0; all.forEach(s => { if (s.type === 'inbound-rtp') n += s.packetsReceived || 0; }); if (c.pc !== pc) return; const t = performance.now(); if (n !== c.got) { c.got = n; c.gotAt = t; c.dry = false; } else if (t - c.gotAt > 5000) c.dry = true; }).catch(() => {});
+}
+function stepFar() {
+  if (vox.n % 10) return; const now = performance.now(); let wanted = false;
+  for (const c of vox.calls.values()) {
+    watchDry(c, now);
+    if (!c.mic) c.since = 0; else if (!c.since) c.since = now;
+    // escuchar
+    if (c.mic && !direct(c)) {
+      c.fine = 0;
+      if (now - c.since > FAR.wait && now - (c.askedFar || 0) > FAR.beat) { c.askedFar = now; c.send({ y: 'w' }); }
+      if (now - c.since > 25000 && !farOk(c) && !c.told) { c.told = true; toast(T('NO SE PUEDE ABRIR LA VOZ CON {0} EN ESTA RED', c.nm)); }
+    } else if (c.far) { c.fine = c.fine || now; if (now - c.fine > (c.mic ? 3000 : 20000)) dropFar(c); }
+    if (c.far) { c.far.gain.gain.value = volumeOf('talk'); if (!direct(c)) c.level = c.far.ear.loud > 0.012 && farOk(c) ? 14 : 0; if (farOk(c)) c.told = false; }
+    // hablar
+    if (vox.on && now - (c.wantAt || -1e9) < FAR.asked) wanted = true;
+  }
+  if (wanted) { if (!far.box) { far.id = farName(); far.box = makeBox('voz/' + far.id, 'h', () => {}, false, FAR.brokers); } far.idle = 0; tapMic(); tellFar(now); }
+  else if (far.box) { far.idle = far.idle || now; if (!vox.on || now - far.idle > 5000) stopFar(); }
+}
+function tellFar(now) { for (const c of vox.calls.values()) if (now - (c.wantAt || -1e9) < FAR.asked && now - (c.toldFar || 0) > FAR.beat) { c.toldFar = now; c.send({ y: 'b', id: far.id }); } }
+function hearFarLetter(c, v) {
+  if (v.y === 'w') { c.wantAt = performance.now(); c.toldFar = 0; } else if (typeof v.id === 'string' && goodKey(v.id) && v.id.length === 20 && !direct(c)) openFar(c, v.id);
 }
 
 /* ---------- Instalar como app ----------
