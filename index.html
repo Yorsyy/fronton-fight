@@ -8989,7 +8989,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 80,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 81,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -29028,7 +29028,7 @@ function openDen(home = null) {
   den.guest = home; den.live = false; den.pal = ''; den.folk = []; den.h = den.vh = den.da = 0; den.spins = {}; den.rul = [0, 0, 0, 0]; den.log = [];
   leaveFight();
   game.screen = 'den'; game.paused = false;
-  Object.assign(den, { t: 0, x: 540, d: 80, vx: 0, vd: 0, f: 1, cam: 540, go: null, panel: '', try: null, ex: null, re: 0, wash: 0, wet: 0, glow: null, said: '', saidAt: 0, sweat: worked() && !washed() ? 1 : 0, checked: !!clock.at, edit: null, ghost: null, pick: -1, drag: null });
+  Object.assign(den, { t: 0, x: 540, d: 80, vx: 0, vd: 0, f: 1, cam: 540, go: null, panel: '', try: null, ex: null, re: 0, wash: 0, steam: 0, wet: 0, glow: null, said: '', saidAt: 0, sweat: worked() && !washed() ? 1 : 0, checked: !!clock.at, edit: null, ghost: null, pick: -1, drag: null });
   placePet(); plaza.sticks.clear(); mg.fx = []; syncClock(); dressDen();
 }
 function leaveDen() { if (den.rePaid && den.re) saveProfile(); den.re = den.wash = 0; const pal = den.guest && !den.live; closeDeco(); mg.fx = []; goToMenu(); game.menu.row = HOME_ROWS.indexOf(pal ? 'pals' : 'den'); if (pal) openPals(); }
@@ -29096,6 +29096,7 @@ function updateDen() {
   den.t++;
   if (den.saidAt > 0) den.saidAt--;
   if (den.glow && ++den.glow.t > 60) den.glow = null;
+  den.steam = showering() ? Math.min(1, (den.steam || 0) + 0.05) : Math.max(0, (den.steam || 0) - 0.012);
   if (den.wet > 0 && !den.wash) den.wet = Math.max(0, den.wet - 0.0022);
   if (!den.checked && clock.at && !den.guest) { den.checked = true; if (worked() && !washed()) den.sweat = 1; if (mineRate() && !lastOf('mn')) { myCounts().mn = spinMinute(); saveProfile(); } }
   dressDen(); updatePartyFx(); stepPet(); stepFolk(); stepSpins();
@@ -29618,8 +29619,9 @@ function artToilet(c) { boxy(c, -14, -44, 28, 22, '#f4f8fa'); bx(c, -3, -47, 6, 
 function artSink(c) { boxy(c, -24, -40, 48, 10, '#f4f8fa'); bx(c, -6, -30, 12, 31, UI.ink); bx(c, -5, -30, 10, 30, '#dfe9ee'); bx(c, -2, -50, 4, 10, '#aab4c6'); bx(c, -2, -50, 9, 3, '#aab4c6'); bx(c, -24, -122, 48, 58, UI.ink); bx(c, -22, -120, 44, 54, '#bfe0ea'); poly(c, [[-22, -84], [6, -120], [16, -120], [-22, -70]], 'rgba(255,255,255,0.55)'); }
 function artShowerBack(c) { bx(c, -48, -164, 96, 164, UI.ink); bx(c, -46, -162, 92, 160, '#8fc3d4'); for (let r = 0; r < 14; r++) for (let k = 0; k < 8; k++) bx(c, -45.5 + k * 11.5, -161 + r * 11.4, 10.6, 10.6, (r + k) % 5 ? '#b9e0ea' : '#7ab8cc'); bx(c, 18, -150, 4, 100, UI.ink); bx(c, 19, -150, 2, 100, '#eef2f8'); bx(c, -6, -152, 28, 4, UI.ink); bx(c, -5, -151, 26, 2, '#eef2f8'); poly(c, [[-14, -144], [4, -144], [0, -150], [-10, -150]], UI.ink); boxy(c, 14, -92, 12, 8, '#d8ad55'); boxy(c, -50, -8, 100, 9, '#eef4f6'); }
 function artShowerFront(c) {
-  if (den.wash || den.folk.some(w => w && w.re === WASH)) { const n = den.t; for (let k = 0; k < 46; k++) { const u = (n * 0.05 + hash01(k, 41)) % 1, x = -14 + hash01(k, 42) * 18 + (hash01(k, 43) - 0.5) * 34 * u; bx(c, x, -142 + u * 134, 1.4, 7, k % 3 ? 'rgba(210,240,255,0.85)' : 'rgba(140,205,240,0.85)'); } for (let k = 0; k < 10; k++) { const u = (n / 120 + k / 10) % 1; c.globalAlpha = 0.24 * Math.sin(u * Math.PI); oval(c, -36 + hash01(k, 7) * 72, -10 - u * 150, 15 + u * 13, 10 + u * 9, '#ffffff'); } c.globalAlpha = 1; }
+  drawSteam(c, false);
   bx(c, -48, -164, 3, 160, UI.ink); bx(c, 45, -164, 3, 160, UI.ink); bx(c, -48, -166, 96, 5, UI.ink); bx(c, -47, -165, 94, 3, '#d5dbe8'); c.globalAlpha = 0.2; bx(c, -45, -161, 90, 153, '#c8f2ff'); c.globalAlpha = 0.42; poly(c, [[-40, -60], [8, -161], [24, -161], [-40, -28]], '#ffffff'); poly(c, [[-40, -14], [34, -161], [38, -161], [-36, -8]], '#ffffff'); c.globalAlpha = 1; bx(c, -6, -90, 4, 22, UI.ink); bx(c, -5, -89, 2, 20, '#eef2f8');
+  drawSteam(c, true);
 }
 function artPlan(c, w, h, name) {                           // lo que falta por montar: su hueco pintado en el suelo
   c.globalAlpha = 0.5 + (REDUCED_MOTION ? 0 : Math.sin(den.t / 18) * 0.15); c.strokeStyle = '#7de2ff'; c.lineWidth = 1.6; c.setLineDash([6, 4]); c.strokeRect(-w / 2, -h, w, h); c.beginPath(); c.ellipse(0, 0, w / 2 + 6, 9, 0, 0, 7); c.stroke(); c.setLineDash([]); c.globalAlpha = 0.09; bx(c, -w / 2, -h, w, h, '#7de2ff'); c.globalAlpha = 0.95; bx(c, -8, -h / 2 - 2, 16, 4, '#7de2ff'); bx(c, -2, -h / 2 - 8, 4, 16, '#7de2ff'); c.globalAlpha = 1;
@@ -31563,9 +31565,9 @@ function drawChatIcon(cv) {
      REST ... sitios. kind: 'lie' | 'sit' | 'wash'; up: altura del asiento o del colchón; pay: segundos por moneda (0 = nada)
      den.re . en cuál estoy (0 = de pie)      w.re . en cuál está otro: viaja con mi posición, en el tamaño de f (±(1 + re)) */
 const REST = [null,
-  { k: 'be', kind: 'lie', say: 'TUMBARSE', up: 39, pay: 60 }, { k: 'mt', kind: 'lie', say: 'TUMBARSE', up: 24, pay: 60 },
+  { k: 'be', kind: 'lie', say: 'TUMBARSE', up: 39, pay: 30 }, { k: 'mt', kind: 'lie', say: 'TUMBARSE', up: 24, pay: 30 },
   { k: 'so', kind: 'sit', say: 'SENTARSE', up: 25, seats: [-29, 29] }, { k: 'ac', kind: 'sit', say: 'SENTARSE', up: 25 }, { k: 'pf', kind: 'sit', say: 'SENTARSE', up: 19 }, { k: 'th', kind: 'sit', say: 'SENTARSE', up: 36 },
-  { k: 'váter', kind: 'sit', say: 'SENTARSE', up: 21, x: 1186, d: 214, own: 'hB1' }, { k: 'ducha', kind: 'wash', say: 'DUCHARSE', pay: 1, x: 1364, d: 192, own: 'hB1' }];
+  { k: 'váter', kind: 'sit', say: 'SENTARSE', up: 21, x: 1186, d: 214, own: 'hB1' }, { k: 'ducha', kind: 'wash', say: 'DUCHARSE', pay: 30, x: 1364, d: 192, own: 'hB1' }];
 const WASH = 8, restKind = re => re ? REST[re].kind : '';
 const restPose = (re, n) => {
   const s = Math.sin(n / 40), o = REST[re];
@@ -31648,6 +31650,27 @@ function hearPet(v) {
   if (v[4] && pet.love < 20) { pet.love = 60; if (!pet.go) pet.rest = Math.max(pet.rest, 90); }
 }
 const petLed = () => !!den.guest && performance.now() - (pet.heard || -1e9) < 5000;
+/* Vapor: con alguien duchándose, la mampara se llena de humo blanco y dentro no se ve nada. den.steam: cuánto hay (0 a 1) */
+let puffArt = null;
+function steamPuff(c, x, y, r, a) {
+  if (!puffArt) { puffArt = document.createElement('canvas'); puffArt.width = puffArt.height = 64; const t = puffArt.getContext('2d'), g = t.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.45, 'rgba(250,253,255,0.85)'); g.addColorStop(1, 'rgba(240,248,255,0)'); t.fillStyle = g; t.fillRect(0, 0, 64, 64); }
+  c.globalAlpha = clamp(a, 0, 1); c.drawImage(puffArt, x - r, y - r, r * 2, r * 2);
+}
+const showering = () => den.re === WASH || den.folk.some(w => w && w.re === WASH);
+function drawSteam(c, out) {                                 // out: el que se escapa por arriba y por abajo, delante del cristal
+  const s = den.steam || 0, n = REDUCED_MOTION ? 40 : den.t; if (s < 0.01) return;
+  c.save(); c.imageSmoothingEnabled = true;
+  if (!out) {
+    c.beginPath(); c.rect(-46, -162, 92, 164); c.clip();
+    c.globalAlpha = clamp(s * 1.15, 0, 1); bx(c, -46, -150, 92, 152, '#c9d9e3'); const g = c.createLinearGradient(0, -162, 0, -138); g.addColorStop(0, 'rgba(201,217,227,0.55)'); g.addColorStop(1, 'rgba(201,217,227,1)'); c.fillStyle = g; c.fillRect(-46, -162, 92, 24);
+    for (let k = 0; k < 9; k++) { const u = (n / 260 + k / 9) % 1; c.globalAlpha = s * 0.35 * Math.sin(u * Math.PI); oval(c, -38 + hash01(k, 61) * 76 + Math.sin(u * 5 + k) * 6, 4 - u * 160, 17 + u * 9, 10 + u * 6, '#93adbd'); }
+    for (let k = 0; k < 18; k++) { const u = (n / 210 + k / 18) % 1; steamPuff(c, -42 + hash01(k, 62) * 84 + Math.sin(u * 6 + k) * 7, 6 - u * 168, 12 + hash01(k, 64) * 9 + u * 9, s * 0.95 * Math.sin(u * Math.PI)); }
+  } else {
+    for (let k = 0; k < 14; k++) { const u = (n / 260 + k / 14) % 1; steamPuff(c, -40 + hash01(k, 63) * 80 + Math.sin(u * 4 + k) * 18 * u - u * 26, -154 - u * 62, 14 + u * 26, s * 0.8 * Math.sin(u * Math.PI)); }
+    for (let k = 0; k < 14; k++) { const u = (n / 300 + k / 14) % 1, side = k % 3 ? -1 : 1; steamPuff(c, side * (18 + u * 78), -2 - u * 16, 12 + u * 22, s * 0.75 * Math.sin(u * Math.PI)); }
+  }
+  c.restore(); c.globalAlpha = 1;
+}
 
 /* ---------- Instalar como app ----------
    El juego se puede poner en la pantalla de inicio: icono propio, sin barra del navegador y abre rápido.
