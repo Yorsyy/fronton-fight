@@ -309,13 +309,19 @@ const TEXTS = {
     'El tiempo de juego y el porcentaje de victorias se cuentan desde el 30 de diciembre de 2026.': 'Play time and win rate are counted from 30 December 2026.',
     'PROBABILIDAD': 'CHANCES',
     '¡{0} HA SACADO {1}!': '{0} HIT {1}!',
-    'LAVAR AL PERRO': 'WASH THE DOG',
+    'LAVAR A LA MASCOTA': 'WASH YOUR PET',
     'ENJABONAR': 'SOAP',
     'ACLARAR': 'RINSE',
     'SECAR': 'DRY',
     'DAR UN HUESO': 'GIVE A BONE',
-    '¡LIMPIO Y CONTENTO! +{0}': 'CLEAN AND HAPPY! +{0}',
-    'TU PERRO ESTÁ SUCIO. LÁVALO Y GANA {0}': 'YOUR DOG IS DIRTY. WASH IT AND EARN {0}',
+    '¡QUÉ LIMPIEZA! +{0}': 'SPARKLING CLEAN! +{0}',
+    'TU MASCOTA ESTÁ SUCIA. LÁVALA Y GANA {0}': 'YOUR PET IS DIRTY. WASH IT AND EARN {0}',
+    'DAR UN PESCADO': 'GIVE A FISH',
+    'DAR UNA ZANAHORIA': 'GIVE A CARROT',
+    'DAR LECHUGA': 'GIVE LETTUCE',
+    'DAR UN CARAMELO': 'GIVE A SWEET',
+    'DAR UNA PILA': 'GIVE A BATTERY',
+    'DAR UNA GUINDILLA': 'GIVE A CHILLI',
     'COMBATE EN VERTICAL': 'UPRIGHT PLAY',
     'SÍ: CON EL MÓVIL DE PIE, BOTONES DEBAJO': 'ON: PHONE UPRIGHT, BUTTONS BELOW',
     'NO: SIEMPRE EN HORIZONTAL': 'OFF: ALWAYS SIDEWAYS',
@@ -2318,13 +2324,19 @@ const TEXTS = {
     'El tiempo de juego y el porcentaje de victorias se cuentan desde el 30 de diciembre de 2026.': 'A játékidőt és a győzelmi arányt 2026. december 30-tól számoljuk.',
     'PROBABILIDAD': 'ESÉLYEK',
     '¡{0} HA SACADO {1}!': '{0}: {1}!',
-    'LAVAR AL PERRO': 'KUTYAMOSÁS',
+    'LAVAR A LA MASCOTA': 'ÁLLATMOSÁS',
     'ENJABONAR': 'SZAPPANOZÁS',
     'ACLARAR': 'ÖBLÍTÉS',
     'SECAR': 'SZÁRÍTÁS',
     'DAR UN HUESO': 'CSONT ADÁSA',
-    '¡LIMPIO Y CONTENTO! +{0}': 'TISZTA ÉS BOLDOG! +{0}',
-    'TU PERRO ESTÁ SUCIO. LÁVALO Y GANA {0}': 'PISZKOS A KUTYÁD. MOSD MEG: {0} ÉRME',
+    '¡QUÉ LIMPIEZA! +{0}': 'RAGYOGÓ TISZTA! +{0}',
+    'TU MASCOTA ESTÁ SUCIA. LÁVALA Y GANA {0}': 'PISZKOS AZ ÁLLATOD. MOSD MEG: {0} ÉRME',
+    'DAR UN PESCADO': 'HAL ADÁSA',
+    'DAR UNA ZANAHORIA': 'RÉPA ADÁSA',
+    'DAR LECHUGA': 'SALÁTA ADÁSA',
+    'DAR UN CARAMELO': 'CUKORKA ADÁSA',
+    'DAR UNA PILA': 'ELEM ADÁSA',
+    'DAR UNA GUINDILLA': 'CSILI ADÁSA',
     'COMBATE EN VERTICAL': 'ÁLLÓ JÁTÉK',
     'SÍ: CON EL MÓVIL DE PIE, BOTONES DEBAJO': 'BE: ÁLLÓ TELEFON, GOMBOK ALUL',
     'NO: SIEMPRE EN HORIZONTAL': 'KI: MINDIG FEKVŐ',
@@ -9854,7 +9866,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 93,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 94,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -33247,7 +33259,7 @@ function paintDen(c) {
   else if (den.panel !== 'up' && den.panel !== 'tro') drawWallet(c, 628, 12, denCoins());
   if (mineRate() && !den.guest && !den.panel && !den.ex) { type(c, n + ' / ' + DEN.box * mineRate() + '  ·  ' + T('{0}/HORA', mineRate()), 622, 46, { align: 'right', color: n >= DEN.box * mineRate() ? '#ff8a80' : '#8df0a4', outline: UI.ink }); if (n >= DEN.box * mineRate()) type(c, T('¡CAJA LLENA!'), 622, 58, { align: 'right', color: '#ff8a80', outline: UI.ink }); }
   if (den.saidAt) { c.globalAlpha = Math.min(1, den.saidAt / 20); type(c, den.said, 320, den.panel === 'up' ? 338 : den.panel && den.panel !== 'rul' ? 200 : 92, { size: 'm', align: 'center', color: UI.gold, outline: UI.ink, max: 560 }); c.globalAlpha = 1; }
-  else if (!den.guest && !den.panel && !den.ex && !den.re && !near && !items.some(b => b.id === 'act')) type(c, T(!denLv('L') ? 'ESTÁ TODO A OSCURAS. ACÉRCATE AL GENERADOR' : den.sweat && denHas('hB1') ? 'ESTÁS SUDANDO. DÚCHATE Y GANA {0}' : petDirty() ? 'TU PERRO ESTÁ SUCIO. LÁVALO Y GANA {0}' : den.t < 500 ? touchUi.active ? 'ARRASTRA PARA ANDAR O TOCA UN SITIO' : padOn() ? 'ANDA CON EL STICK O LA CRUCETA' : 'WASD O FLECHAS PARA ANDAR  ·  F PARA USAR' : '', den.sweat && denHas('hB1') ? DEN.wash : CARE.pay), 320, 338, { align: 'center', outline: UI.ink, max: 560 });
+  else if (!den.guest && !den.panel && !den.ex && !den.re && !near && !items.some(b => b.id === 'act')) type(c, T(!denLv('L') ? 'ESTÁ TODO A OSCURAS. ACÉRCATE AL GENERADOR' : den.sweat && denHas('hB1') ? 'ESTÁS SUDANDO. DÚCHATE Y GANA {0}' : petDirty() ? 'TU MASCOTA ESTÁ SUCIA. LÁVALA Y GANA {0}' : den.t < 500 ? touchUi.active ? 'ARRASTRA PARA ANDAR O TOCA UN SITIO' : padOn() ? 'ANDA CON EL STICK O LA CRUCETA' : 'WASD O FLECHAS PARA ANDAR  ·  F PARA USAR' : '', den.sweat && denHas('hB1') ? DEN.wash : CARE.pay), 320, 338, { align: 'center', outline: UI.ink, max: 560 });
 }
 
 
@@ -34789,23 +34801,43 @@ function seePat(w, i) {                                      // otro la ha acari
   denSay(T(denLook().pet === YOGUI ? '{0} ACARICIA A YOGUI' : '{0} ACARICIA A LA MASCOTA', folkName(w, i)));
 }
 
-/* ---------- El perro se ensucia ----------
+/* ---------- Las mascotas se ensucian ----------
    Cada 5 horas (hora de internet, no la del móvil). room.pw: minuto del último baño; viaja con el refugio y las visitas
    también lo ven sucio. Lavarlo son cuatro cuidados a base de toques y da monedas. */
-const CARE = { dogs: [2, YOGUI], every: 5 * 60, pay: 20, taps: [4, 4, 4, 1], say: ['ENJABONAR', 'ACLARAR', 'SECAR', 'DAR UN HUESO'], total: 13 };
-const petDirty = () => CARE.dogs.includes(denLook().pet) && !!clock.at && spinMinute() - homeRoom().pw >= CARE.every;
+const CARE = { every: 5 * 60, pay: 20, taps: [4, 4, 4, 1], say: ['ENJABONAR', 'ACLARAR', 'SECAR'], total: 13 };
+const TREATS = ['', 'DAR UN PESCADO', 'DAR UN HUESO', 'DAR UNA ZANAHORIA', 'DAR LECHUGA', 'DAR UN PESCADO', 'DAR UN CARAMELO', 'DAR UNA PILA', 'DAR UNA GUINDILLA', 'DAR UN HUESO'];      // por mascota, como DEN_PETS
+// Manchas de barro: [x, y, radio] sobre el cuerpo de cada una. Las tres que se sientan tienen otras al sentarse.
+const MUD = {
+  1: [[-8, -14, 3.6], [-1, -12, 3], [5, -15, 2.4], [15, -25, 2.4], [-10, -4, 2]], 2: [[-9, -14, 4], [-2, -12, 3.2], [4, -16, 2.6], [12, -26, 2.8], [-11, -4, 2.2], [7, -4, 2.2]],
+  3: [[-7, -10, 3.4], [0, -7, 3], [3, -13, 2.2], [4, -21, 2], [-3, -3, 2]], 4: [[-8, -10, 3.4], [1, -15, 3], [7, -9, 2.8], [19, -11, 1.8], [-9, -3, 2]], 5: [[-5, -17, 3.4], [4, -9, 3], [-6, -7, 2.6], [-4, -32, 2.4], [5, -18, 2]],
+  6: [[-5, -14, 3.4], [5, -11, 2.8], [-6, -24, 2.4], [2, -28, 2], [0, -18, 2]], 7: [[-6, -16, 3], [6, -9, 2.8], [-6, -30, 2.6], [7, -23, 2], [7, -4, 2.2]], 8: [[-4, -21, 3.2], [3, -15, 3], [5, -31, 2.4], [-5, -14, 2.2], [12, -26, 1.8]],
+  9: [[-9, -14, 4], [-2, -12, 3.2], [4, -16, 2.6], [12, -31, 2.8], [-11, -4, 2.2], [7, -4, 2.2]]
+};
+const mudOf = (id, sit) => sit && [1, 2, YOGUI].includes(id) ? [[-8, -9, 4], [-1, -6, 3], [4, -13, 2.4], [6, id === YOGUI ? -34 : -27, 2.8], [-11, -4, 2.6]] : MUD[id] || MUD[2];
+const mudLift = id => REDUCED_MOTION ? 0 : id === 6 ? Math.sin(pet.t / 20) * 3 : id === 8 ? Math.sin(pet.t / 14) * 3 : 0;      // el fantasma y el dragón flotan
+function drawTreat(c, id, x, y) {                            // lo que se le da al terminar
+  const P = (pts, col) => inkPoly(c, pts.map(([a, b]) => [x + a, y + b]), col, 1.1), O = (a, b, rx, ry, col) => { oval(c, x + a, y + b, rx + 1.1, ry + 1.1, UI.ink); oval(c, x + a, y + b, rx, ry, col); };
+  if (id === 1 || id === 5) { P([[5, 0], [11, -5], [11, 5]], '#4f9ad0'); O(-1, 0, 7, 3.8, '#7cc4ee'); oval(c, x - 5, y - 1, 1, 1, UI.ink); return; }
+  if (id === 3) { P([[-9, 0], [6, -4], [7, 4]], '#ff8a2e'); for (const v of [-4, 0, 4]) ln(c, x + 7, y, x + 12, y + v, 1.6, '#4fb04a'); return; }
+  if (id === 4) { O(0, 0, 8, 5, '#6fc24a'); ln(c, x - 6, y + 1, x + 6, y - 1, 0.9, '#c8f0a0', false); return; }
+  if (id === 6) { P([[-6, 0], [-11, -4], [-11, 4]], '#ffd34a'); P([[6, 0], [11, -4], [11, 4]], '#ffd34a'); O(0, 0, 5.4, 5, '#ff5a8a'); oval(c, x - 1.6, y - 1.6, 1.6, 1.2, '#ffffff'); return; }
+  if (id === 7) { bx(c, x - 9, y - 5, 18, 10, UI.ink); bx(c, x + 9, y - 2, 3, 4, UI.ink); bx(c, x - 8, y - 4, 10, 8, '#6fdc8c'); bx(c, x + 2, y - 4, 6, 8, '#3a4258'); return; }
+  if (id === 8) { P([[-10, 3], [-3, -3], [6, -4], [6, 2], [-1, 4]], '#e5273c'); ln(c, x + 6, y - 1, x + 10, y - 4, 1.6, '#4fb04a'); return; }
+  for (const [g, col] of [[1.2, UI.ink], [0, '#fff4dc']]) { for (const h of [-1, 1]) for (const v of [-1, 1]) oval(c, x + h * 6, y + v * 2, 2.6 + g, 2.4 + g, col); bx(c, x - 6 - g, y - 1.6 - g, 12 + g * 2, 3.2 + g * 2, col); }
+}
+const petDirty = () => !!denLook().pet && !!clock.at && spinMinute() - homeRoom().pw >= CARE.every;
 const careDone = () => den.care ? CARE.taps.slice(0, den.care.s).reduce((a, b) => a + b, 0) + den.care.n : 0;
-const careLabel = () => T(den.care ? CARE.say[den.care.s] : 'LAVAR AL PERRO');
+const careLabel = () => T(den.care ? CARE.say[den.care.s] || TREATS[denLook().pet] || TREATS[2] : 'LAVAR A LA MASCOTA');
 function careTap() {
   if (den.guest || !petDirty()) return;
   if (!den.care) { den.care = { s: 0, n: 0, t: 0, idle: 0 }; den.st = ((den.st | 0) + 1) % 60; }
   const q = den.care; q.n++; q.t = q.idle = 0;
   lovePet(den.x); den.f = den.x < pet.x ? 1 : -1; Object.assign(den, { pat: PAT, go: null, da: 0 });
-  playSound(['slosh', 'splat', 'swingAir', 'bark'][q.s], { vol: 0.45, rate: [1.3, 1.5, 0.8, 1.4][q.s] + q.n * 0.05 });
+  if (q.s === 3) petVoice(0.45); else playSound(['slosh', 'splat', 'swingAir'][q.s], { vol: 0.45, rate: [1.3, 1.5, 0.8][q.s] + q.n * 0.05 });
   if (q.n < CARE.taps[q.s]) return;
   q.s++; q.n = 0; if (q.s < CARE.taps.length) { playSound('uiPick', { vol: 0.6 }); return; }
   den.care = null; den.clean = 150; setRoom({ pw: spinMinute() }); earn({ c: CARE.pay }); saveProfile();
-  playSound('ultReady', { vol: 0.6 }); petVoice(0.6); denSay(T('¡LIMPIO Y CONTENTO! +{0}', CARE.pay), 170);
+  playSound('ultReady', { vol: 0.6 }); petVoice(0.6); denSay(T('¡QUÉ LIMPIEZA! +{0}', CARE.pay), 170);
 }
 function stepCare() {
   if (den.clean > 0) den.clean--;
@@ -34814,12 +34846,13 @@ function stepCare() {
   if (++q.idle > 900 || !sameFloor(pet) || !petDirty() || Math.hypot(pet.x - den.x, pet.d - den.d) > 130) den.care = null;      // si te vas, a empezar de nuevo
 }
 function drawCare(c) {                                       // encima de la mascota, pies en (0, 0)
-  const t = REDUCED_MOTION ? 0 : den.t, q = den.care, p = careDone() / CARE.total, sit = !pet.go && pet.rest > 60, yo = denLook().pet === YOGUI;
+  const t = REDUCED_MOTION ? 0 : den.t, q = den.care, p = careDone() / CARE.total, sit = !pet.go && pet.rest > 60, id = denLook().pet, lift = mudLift(id);
   if (petDirty()) {
     const mud = q ? q.s === 0 ? 1 - q.n * 0.12 : q.s === 1 ? 0.5 - q.n * 0.12 : 0 : 1;
     if (mud > 0.02) {
       c.save(); c.scale(pet.f, 1); c.globalAlpha = 0.85 * mud;
-      for (const [x, y, r] of sit ? [[-8, -9, 4], [-1, -6, 3], [4, -13, 2.4], [6, yo ? -34 : -27, 2.8], [-11, -4, 2.6]] : [[-9, -14, 4], [-2, -12, 3.2], [4, -16, 2.6], [12, yo ? -31 : -26, 2.8], [-11, -4, 2.2], [7, -4, 2.2]]) { oval(c, x, y, r, r * 0.75, '#4a3018'); oval(c, x + r * 0.7, y + r * 0.6, r * 0.45, r * 0.4, '#5c3d20'); oval(c, x - r * 0.3, y - r * 0.2, r * 0.4, r * 0.25, '#76532e'); }
+      c.translate(0, lift);
+      for (const [x, y, r] of mudOf(id, sit)) { oval(c, x, y, r, r * 0.75, '#4a3018'); oval(c, x + r * 0.7, y + r * 0.6, r * 0.45, r * 0.4, '#5c3d20'); oval(c, x - r * 0.3, y - r * 0.2, r * 0.4, r * 0.25, '#76532e'); }
       c.restore(); c.globalAlpha = 1;
     }
     if (!q) {                                                // moscas y mal olor
@@ -34833,7 +34866,7 @@ function drawCare(c) {                                       // encima de la mas
     if (q.s === 1) for (let k = 0; k < 16; k++) { const u = (t / 26 + hash01(k, 31)) % 1, x = -18 + hash01(k, 32) * 38; c.globalAlpha = 0.85; bx(c, x, -58 + u * 56, 1.6, 6, k % 2 ? '#8fd4ff' : '#d8f2ff'); } 
     if (q.s === 2) { c.strokeStyle = '#ffffff'; c.lineWidth = 1.5; c.lineCap = 'round'; for (let k = 0; k < 5; k++) { const u = (t / 34 + k / 5) % 1; c.globalAlpha = Math.sin(u * Math.PI) * 0.9; const x = -30 + u * 52, y = -8 - k * 7; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 6, y - 3, x + 12, y); c.stroke(); } }
     c.globalAlpha = 1;
-    if (q.s === 3) { const x = pet.f * 24, y = -16 + Math.sin(t / 9) * 2; for (const [g, col] of [[1.2, UI.ink], [0, '#fff4dc']]) { for (const s of [-1, 1]) for (const v of [-1, 1]) oval(c, x + s * 6, y + v * 2, 2.6 + g, 2.4 + g, col); bx(c, x - 6 - g, y - 1.6 - g, 12 + g * 2, 3.2 + g * 2, col); } }
+    if (q.s === 3) drawTreat(c, id, pet.f * (id === 4 ? 36 : 28), -16 + Math.sin(t / 9) * 2);
     bx(c, -23, -62, 46, 7, UI.ink); bx(c, -22, -61, 44, 5, '#24304f'); bx(c, -22, -61, 44 * p, 5, ['#ffffff', '#5fc8ff', '#ffd98a', '#6fdc8c'][q.s]);
   }
   if (den.clean > 0) for (let k = 0; k < 7; k++) { const u = (t / 40 + hash01(k, 41)) % 1, r = 4 * Math.sin(u * Math.PI); c.globalAlpha = Math.min(1, den.clean / 30); poly(c, starPts(-20 + hash01(k, 42) * 42, -4 - hash01(k, 43) * 36, r, r * 0.3, 4), k % 2 ? '#ffffff' : '#ffe27a'); } c.globalAlpha = 1;
