@@ -298,6 +298,9 @@ let BLOOD_FX = true;
 const LANGUAGES = [{ id: 'es', name: 'ESPAÑOL' }, { id: 'en', name: 'ENGLISH' }, { id: 'hu', name: 'MAGYAR' }];
 const TEXTS = {
   en: {
+    'ACARICIAR A {0}': 'STROKE {0}',
+    '{0} ACARICIA A {1}': '{0} IS STROKING {1}',
+    'COLOR DEL COLLAR': 'COLLAR COLOUR',
     'OBSERVAR': 'WATCH',
     'OBSERVANDO A {0}': 'WATCHING {0}',
     '{0} HA DEJADO DE EMITIR': '{0} STOPPED SHARING',
@@ -2472,6 +2475,9 @@ const TEXTS = {
     'SALIR AL MENÚ': 'EXIT TO MENU'
   },
   hu: {
+    'ACARICIAR A {0}': '{0} SIMOGATÁSA',
+    '{0} ACARICIA A {1}': '{0} MEGSIMOGATTA: {1}',
+    'COLOR DEL COLLAR': 'NYAKÖRV SZÍNE',
     'OBSERVAR': 'NÉZEM',
     'OBSERVANDO A {0}': '{0} MECCSÉT NÉZED',
     '{0} HA DEJADO DE EMITIR': '{0} LEÁLLÍTOTTA A KÖZVETÍTÉST',
@@ -10552,7 +10558,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 101,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 102,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -32854,7 +32860,7 @@ function changeDenWho(dChar, dSkin) {
 function denSpots() {                                       // { x, d, label, click } en orden de importancia
   const list = [], ends = denEnds(), lv = denLv('L'), put = (x, d, label, click, extra = {}) => list.push({ x, d, label, click, ...extra });
   if (den.guest) { if (lv && denHas('hU1')) { put(LIFT.x, LIFT.d - 38, T(den.floor ? 'IR A LA PRIMERA PLANTA' : 'IR A LA SEGUNDA PLANTA'), useLift); if (den.floor) put(505, 176, T('VER TROFEOS'), () => denPanel('tro'), { soft: 1 }); }
-    if (lv && denLook().pet && sameFloor(pet) && Math.hypot(pet.x - den.x, pet.d - den.d) < 90) put(pet.x, pet.d, T(denLook().pet === YOGUI ? 'ACARICIAR A YOGUI' : 'ACARICIAR'), strokePet, { soft: 1 }); denWheels().forEach((p, i) => put(p.x, p.d - 26, T('JUGAR'), () => openRul(i), { soft: 1 })); if (lv) restSpots(put); return list; }      // de visita se mira, se acaricia y se juega
+    if (lv && denLook().pet && sameFloor(pet) && Math.hypot(pet.x - den.x, pet.d - den.d) < 90) put(pet.x, pet.d, strokeLabel(), strokePet, { soft: 1 }); denWheels().forEach((p, i) => put(p.x, p.d - 26, T('JUGAR'), () => openRul(i), { soft: 1 })); if (lv) restSpots(put); return list; }      // de visita se mira, se acaricia y se juega
   const shop = (x, d, o) => put(x, d, T(o.name), () => denBuy(o), { o }), filthy = lv && sameFloor(pet) && petDirty() && Math.hypot(pet.x - den.x, pet.d - den.d) < 90;
   if (filthy) { put(pet.x, pet.d, careLabel() + (den.care ? '' : '  +' + CARE.pay), careTap); if (den.care) return list; }
   const next = set => DEN_SHOP.find(o => o.set === set && !denHas(o.id));
@@ -33002,7 +33008,8 @@ DEN_COLORS.push({ name: 'ROJA', c: [255, 84, 72] }, { name: 'DORADA', c: [255, 1
 const DEN_LAMPS = [{ name: 'LA DE SIEMPRE' }, { id: 'hT1', name: 'JAULA', price: 90 }, { id: 'hT2', name: 'GLOBO', price: 120 }, { id: 'hT3', name: 'FAROLILLO', price: 160 }, { id: 'hT4', name: 'MIMBRE', price: 180 }, { id: 'hT5', name: 'PLATILLO', price: 340 }, { id: 'hT6', name: 'ARAÑA DE CRISTAL', price: 620 }];
 const DEN_MOODS = [{ name: 'NORMAL' }, { name: 'ÍNTIMO', luz: 1 }, { name: 'DE CINE', luz: 1 }, { name: 'LUZ NEGRA', luz: 3 }, { name: 'ONDAS', luz: 3 }, { name: 'FIESTA', luz: 3 }];
 const DEN_TUNES = [['select', 'LA DE SIEMPRE'], [null, 'SILENCIO'], ['menu', 'PRINCIPAL'], ['fronton', 'Frontón'], ['calle', 'Santa Isabel'], ['villa', 'Villa Cuelebre'], ['pino', 'La parcela'], ['playa', 'Playa'], ['zurich', 'Zurich'], ['club', 'Club'], ['guadaiza', 'Guadaiza'], ['fuente', 'Fuentenueva'], ['tresb', '3B'], ['victory', 'VICTORIA']];
-const DEN_PETS = [{ name: 'NINGUNA' }, { id: 'hP1', name: 'GATO', price: 150, cols: ['#e8963e', '#3a3d4a', '#f2ede2', '#9a9fae'] }, { id: 'hP2', name: 'PERRO', price: 150, cols: ['#b8763e', '#f0e2c4', '#3b3632', '#d9a860'] }, { id: 'hP3', name: 'CONEJO', price: 120, cols: ['#f4efe6', '#a57a58', '#8b8f9d', '#f7c8d8'] }, { id: 'hP4', name: 'TORTUGA', price: 120, cols: ['#4f9a4a', '#3a86a8', '#a8663a', '#8a4fd0'] }, { id: 'hP5', name: 'PINGÜINO', price: 240, cols: ['#2b3448', '#3a6fd0', '#7a3fb0', '#c23a52'] }, { id: 'hP6', name: 'FANTASMA', price: 350, cols: ['#f1f5ff', '#b9f5d0', '#ffc4e0', '#c9b8ff'] }, { id: 'hP7', name: 'ROBOT', price: 420, cols: ['#c3cbdc', '#ffc93c', '#e5573c', '#46d1c4'] }, { id: 'hP8', name: 'DRAGONCITO', price: 850, cols: ['#d8343f', '#2fa85c', '#7a4fd8', '#e8b53a'] }, { id: 'hP9', name: 'YOGUI', price: 500, cols: ['#2f8f8c', '#e5273c', '#ffc93c', '#8a4fd0'] }];
+const DEN_PETS = [{ name: 'NINGUNA' }, { id: 'hP1', name: 'GATO', price: 150, cols: ['#e8963e', '#3a3d4a', '#f2ede2', '#9a9fae'] }, { id: 'hP2', name: 'PERRO', price: 150, cols: ['#b8763e', '#f0e2c4', '#3b3632', '#d9a860'] }, { id: 'hP3', name: 'CONEJO', price: 120, cols: ['#f4efe6', '#a57a58', '#8b8f9d', '#f7c8d8'] }, { id: 'hP4', name: 'TORTUGA', price: 120, cols: ['#4f9a4a', '#3a86a8', '#a8663a', '#8a4fd0'] }, { id: 'hP5', name: 'PINGÜINO', price: 240, cols: ['#2b3448', '#3a6fd0', '#7a3fb0', '#c23a52'] }, { id: 'hP6', name: 'FANTASMA', price: 350, cols: ['#f1f5ff', '#b9f5d0', '#ffc4e0', '#c9b8ff'] }, { id: 'hP7', name: 'ROBOT', price: 420, cols: ['#c3cbdc', '#ffc93c', '#e5573c', '#46d1c4'] }, { id: 'hP8', name: 'DRAGONCITO', price: 850, cols: ['#d8343f', '#2fa85c', '#7a4fd8', '#e8b53a'] }, { id: 'hP9', name: 'YOGUI', price: 500, cols: ['#2f8f8c', '#e5273c', '#ffc93c', '#8a4fd0'] },
+  { id: 'hPa', name: 'MINI', price: 500, cols: ['#e5273c', '#2f8f8c', '#ffc93c', '#ff7ab8'] }, { id: 'hPb', name: 'DAMA', price: 500, cols: ['#d3cfc6', '#e5273c', '#3a6fd0', '#ff7ab8'] }, { id: 'hPc', name: 'EREN', price: 500, cols: ['#3a6fd0', '#e5273c', '#2f9a5c', '#343947'] }];
 const YOGUI = 9;
 const CLOTH = ['#c23a52', '#3a6fd0', '#2f9a5c', '#8a4fd0', '#e0a02e', '#ff7ab8', '#343947', '#e9e4d8'], WOODS = ['#8a5a34', '#4d2c18', '#d9b27a', '#e9e4d8', '#343947'], GLOW = ['#ffd9a0', '#ff6ab4', '#5fb4ff', '#79f0a0', '#b98aff', '#ff6a5a', '#4fe8d8', '#ffffff'];
 const STUFF_TABS = [['mu', 'MUEBLES'], ['oc', 'OCIO'], ['lu', 'LUCES'], ['de', 'ADORNOS'], ['al', 'ALFOMBRAS'], ['pa', 'PARED'], ['by', 'BAÑO']];
@@ -33225,7 +33232,7 @@ function styleItems(item) {
   const tiles = denTiles(den.tab), now = tiles.find(q => q.now && !q.own && q.o.id), z = denScope();
   pageTiles(item, list, tiles, denTry);
   if (DEN_FIELD[den.tab] && den.panel === 'style') list.push(item('zone', 12, 322, 200, 30, T(z < 0 ? 'EN TODO EL REFUGIO' : 'SOLO: {0}', z < 0 ? '' : T(DEN_ZONES[z].name)), () => { let n = z; do n = n > 2 ? -1 : n + 1; while (n >= 0 && !zoneOpen(DEN_ZONES[n])); den.scope = n; den.try = null; playSound('uiMove'); }, { size: 's' }));
-  const L = denLook(); if (den.tab === 'pet' && L.pet) list.push(item('pc', 12, 322, 200, 30, T(L.pet === YOGUI ? 'COLOR DEL ARNÉS' : 'CAMBIAR COLOR'), () => { const pc = (L.pc + 1) % 4; if (den.try) den.try = { ...den.try, pc }; else setRoom({ pc }); playSound('uiMove'); }, { size: 's' }));
+  const L = denLook(); if (den.tab === 'pet' && L.pet) list.push(item('pc', 12, 322, 200, 30, T(L.pet === YOGUI ? 'COLOR DEL ARNÉS' : L.pet > YOGUI ? 'COLOR DEL COLLAR' : 'CAMBIAR COLOR'), () => { const pc = (L.pc + 1) % 4; if (den.try) den.try = { ...den.try, pc }; else setRoom({ pc }); playSound('uiMove'); }, { size: 's' }));
   if (now) list.push(item('buy', 224, 322, 200, 30, '', () => { if (denBuy(now.o)) { setRoom({ ...denSet(den.tab, now.i), ...(den.tab === 'pet' ? { pc: L.pc } : {}) }); den.try = null; } }, { o: now.o, primary: true }));
   return list;
 }
@@ -33246,7 +33253,7 @@ function stepPet() {
     if (far <= 170 || !pet.go || pet.t % 30 === 0) pet.go = { x: clamp((near ? boss.x : pet.x) + Math.cos(a) * r, e.x0 + 24, e.x1 - 24), d: clamp((near ? boss.d : pet.d) + Math.sin(a) * r * 0.6, 8, DEN.deep - 26), t: 0 };
   }
   if (pet.go) {
-    const dx = pet.go.x - pet.x, dd = pet.go.d - pet.d, long = Math.hypot(dx, dd), v = [0, 1.7, 1.9, 2.2, 0.55, 1, 1.1, 1.1, 1.4, 2][denLook().pet] * (far > 170 ? 1.7 : 1);
+    const dx = pet.go.x - pet.x, dd = pet.go.d - pet.d, long = Math.hypot(dx, dd), v = [0, 1.7, 1.9, 2.2, 0.55, 1, 1.1, 1.1, 1.4, 2, 1.8, 2, 1.9][denLook().pet] * (far > 170 ? 1.7 : 1);
     if (long < 4 || ++pet.go.t > 260) { pet.go = null; pet.rest = 90 + Math.random() * 260; }
     else { pet.x += dx / long * Math.min(v, long); pet.d += dd / long * Math.min(v, long) * 0.8; if (Math.abs(dx) > 3) pet.f = dx < 0 ? -1 : 1; }
     if (!petFly()) for (const s of denSolids()) { const a = (pet.x - s.x) / (s.w || 1), b = (pet.d - s.d) / (s.z || 1), q = Math.hypot(a, b); if (s.w && q < 1 && q > 0.01) { pet.x = s.x + a / q * s.w; pet.d = s.d + b / q * s.z; } }
@@ -33257,7 +33264,7 @@ function stepPet() {
 
 /* Lo que se puede usar al acercarse */
 function stuffSpots(put) {
-  if (!petDirty() && denLook().pet && sameFloor(pet) && denHas(DEN_PETS[denLook().pet].id) && Math.hypot(pet.x - den.x, pet.d - den.d) < 90) put(pet.x, pet.d, T(denLook().pet === YOGUI ? 'ACARICIAR A YOGUI' : 'ACARICIAR'), strokePet, { soft: 1 });
+  if (!petDirty() && denLook().pet && sameFloor(pet) && denHas(DEN_PETS[denLook().pet].id) && Math.hypot(pet.x - den.x, pet.d - den.d) < 90) put(pet.x, pet.d, strokeLabel(), strokePet, { soft: 1 });
   for (const p of denLayout()) { const o = stuffOf.get(p.k); if (!o.use) continue; put(p.x, p.d - 26, T(o.use), p.k === 'rw' ? () => openRul(wheelNo(p)) : p.k === 'ju' ? nextTune : () => { den.edit = denLayout().map(q => q === p ? { ...q, v: (q.v + 1) % o.count() } : { ...q }); setRoom({ [itKey()]: packStuff(den.edit) }); den.edit = null; playSound('uiToggle'); }, { soft: 1 }); }
 }
 
@@ -33986,6 +33993,92 @@ function drawYogui(c, rim, t, w, sit, joy, eye) {
   eye(hx + 0.4, hy - 1.6, 1.8); eye(hx + 6, hy - 1.8, 1.8);
 }
 
+/* Mini, Dama y Eren: tres mascotas de verdad, como Yogui. El pelo es siempre el suyo; lo que cambia de color es el collar.
+   NAMED: nombre propio de cada una por su número en DEN_PETS; KIN: a cuál de las de siempre se parece (premio, barro y voz) */
+const MINI = 10, DAMA = 11, EREN = 12, NAMED = { [YOGUI]: 'YOGUI', [MINI]: 'MINI', [DAMA]: 'DAMA', [EREN]: 'EREN' }, KIN = { [YOGUI]: 2, [MINI]: 1, [DAMA]: 2, [EREN]: 1 };
+const petName = () => NAMED[denLook().pet] || '', petKin = (id = denLook().pet) => KIN[id] || id;
+const strokeLabel = () => petName() ? T('ACARICIAR A {0}', petName()) : T('ACARICIAR');
+const inBlob = (c, x, y, rx, ry, paint) => { c.save(); c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, TAU); c.clip(); paint(); c.restore(); };
+const curve = (c, pts, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(pts[0], pts[1]); c.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]); c.stroke(); };
+const CAT_FUR = {
+  [MINI]: { b: '#8d7355', l: '#b8966a', d: '#5f4a36', s: '#2f2620', belly: '#c79a62', face: '#f0e2cc', nose: '#c8705c', ear: '#e0a596', iris: '#a9b06a', paw: '#a88a66', toe: '#3a2c26' },
+  [EREN]: { b: '#e0903e', l: '#f4b468', d: '#c06f26', s: '#b9621e', belly: '#ffffff', face: '#ffffff', nose: '#f29a94', ear: '#f8c8b8', iris: '#b9c47c', paw: '#ffffff', toe: '#f29a94' }
+};
+function drawCat(c, id, rim, t, w, sit, joy, wink) {
+  const F = CAT_FUR[id], mini = id === MINI, near = Math.max(0, w), far = Math.max(0, -w), wag = Math.sin(t / (joy ? 7 : 24)) * 4;
+  // cola: anillada y con la punta negra (Mini) o naranja con aros suaves (Eren)
+  const T0 = sit ? [-11, -4, -26, -2, -24 + wag * 0.5, -15] : [-12, -15, -25, -15, -22 + wag * 0.7, -33 + wag * 0.3], at = u => [0, 1].map(k => (1 - u) ** 2 * T0[k] + 2 * u * (1 - u) * T0[k + 2] + u * u * T0[k + 4]);
+  curve(c, T0, 6.6, UI.ink); curve(c, T0, 4.2, F.b);
+  for (let k = 0; k < 6; k++) { const [x, y] = at(0.2 + k * 0.13), [X, Y] = at(0.26 + k * 0.13); ln(c, x, y, X, Y, k % 2 ? 4.2 : 0.01, k % 2 ? F.s : F.b, false); }
+  { const [x, y] = at(0.93); oval(c, x, y, 2.2, 2.6, mini ? F.s : F.l); }
+  const paw = (x, y, back) => { blob(c, x + 0.8, y - 1.8, 3.2, 2.1, back ? dye(F.paw, -0.2) : F.paw, 0.15); if (!back) for (const q of [-0.4, 1.4]) bx(c, x + q, y - 1.8, 0.6, 1.4, 'rgba(40,24,20,0.45)'); };
+  const leg = (x, y, X, Y, back) => { ln(c, x, y, X, Y - 2.4, 3.7, back ? F.d : F.b); if (mini || !back) for (const u of [0.42, 0.72]) { const px = lerp(x, X, u), py = lerp(y, Y - 2.4, u); ln(c, px - 1.6, py, px + 1.6, py + 0.5, 1.1, mini ? F.s : F.d, false); } paw(X, Y, back); };
+  const coat = (x, y, rx, ry, n) => inBlob(c, x, y, rx, ry, () => {      // lomo claro, vientre y rayas
+    oval(c, x, y - ry * 0.75, rx * 0.8, ry * 0.36, F.l); oval(c, x + (mini ? 0 : 5), y + ry * 0.92, rx * 0.9, ry * (mini ? 0.42 : 0.5), F.belly);
+    for (let k = 0; k < n; k++) { const X = x - rx * 0.8 + k * rx * 1.6 / (n - 1), h = ry * (0.5 + hash01(k, 71) * 0.45); curve(c, [X, y - ry, X + 2.4, y - ry + h * 0.6, X + 0.4, y - ry + h * 1.35], mini ? 1.9 : 1.3, mini ? F.s : F.d); }
+    if (mini) for (let k = 0; k < 9; k++) oval(c, x - rx * 0.8 + hash01(k, 72) * rx * 1.6, y + hash01(k, 73) * ry * 0.75, 1.3, 0.9, F.s);
+  });
+  let hx = 12, hy = -24;
+  if (sit) {
+    inkPoly(c, [[-8, -12], [-3, -23], [8, -23], [11, -10], [9, -2], [-9, -2]], F.b, 1.2); blob(c, -4, -8, 9.6, 8, F.b); coat(-4, -8, 9.6, 8, mini ? 6 : 5);
+    inBlob(c, 5.6, -13, 5.8, 10.4, () => { oval(c, 6.6, -12, 5, 10.4, mini ? F.l : '#ffffff'); if (mini) for (const y of [-17, -13, -9]) curve(c, [1, y, 6, y + 2, 11.4, y - 0.6], 1.3, F.s); });
+    paw(-6, 0); leg(4, -10, 4.4, 0); leg(9, -10, 9.4, 0); hx = 6.6; hy = -28;
+  } else {
+    leg(-7, -11, -8 + w * 3.2, -near * 2, true); leg(9, -11, 9 - w * 3.2, -far * 2, true);
+    blob(c, 0, -14.4, 14, 7, F.b); blob(c, -8.6, -13.4, 6.4, 6.6, F.b); oval(c, -6.8, -14, 7, 6, F.b); coat(-0.6, -14.4, 13.8, 6.8, mini ? 9 : 7);
+    if (!mini) inBlob(c, 0, -14.4, 14, 7, () => oval(c, 13, -10.6, 6, 7, '#ffffff'));
+    leg(-10.6, -11, -11.4 - w * 3.2, -far * 2); leg(6, -11, 6 + w * 3.2, -near * 2);
+  }
+  hy += Math.abs(w) * 0.6 + (joy ? Math.sin(t / 5) * 0.7 : 0);
+  ln(c, hx - 6.4, hy + 7.6, hx + 5.4, hy + 8, 3.2, rim); oval(c, hx + 1, hy + 10.4, 1.8, 1.9, UI.ink); oval(c, hx + 1, hy + 10.2, 1.1, 1.2, '#ffd34a');      // collar y cascabel
+  const tip = mini ? 13.6 : 15, tw = Math.sin(t / 60) > 0.96 ? 1.2 : 0;
+  for (const [a, b, m, q] of [[-8.6, -1.4, -7.4 - tw, -5.2], [2.6, 9.6, 9 + tw, 6.2]]) { inkPoly(c, [[hx + a, hy - 2.6], [hx + m, hy - tip], [hx + b, hy - 5.6]], F.b, 1.1); tri(c, [[hx + a + 1.5, hy - 4.6], [hx + m + 0.2, hy - tip + 3], [hx + (a < 0 ? b - 1.6 : b - 1.9), hy - 6.2]], F.ear); }
+  blob(c, hx, hy, 9.4, 7.8, F.b);
+  inBlob(c, hx, hy, 9.4, 7.8, () => {
+    oval(c, hx + 0.8, hy - 7, 6, 2.4, F.l);
+    if (mini) { oval(c, hx + 2, hy + 5.6, 6.6, 4.4, F.face); for (const s of [-1, 1]) oval(c, hx + 1.2 + s * 4, hy + 1.8, 2.6, 1.4, F.l); } else { poly(c, [[hx + 0.4, hy - 6], [hx + 2.8, hy - 6], [hx + 5.6, hy + 2], [hx - 2, hy + 2]], '#ffffff'); oval(c, hx + 1.8, hy + 5.4, 7.6, 5, '#ffffff'); }
+    for (const x of [-2.6, 0, 2.6, 5]) curve(c, [hx + x, hy - 8, hx + x + 0.3, hy - 6, hx + x * 0.8 + 0.4, hy - 4], 1.1, mini ? F.s : F.d);      // la "M" de la frente
+    for (const [s, x] of [[-1, -9], [1, 9.4]]) for (const y of [0.4, 3]) curve(c, [hx + x, hy + y - 0.8, hx + x - s * 1.6, hy + y, hx + x - s * 3.4, hy + y + 0.2], 1.1, mini ? F.s : F.d);
+  });
+  for (const x of [-2.4, 5.2]) {                              // ojos claros de pupila fina
+    if (joy || wink) { curve(c, [hx + x - 1.9, hy + 0.2, hx + x, hy - 2.2, hx + x + 1.9, hy + 0.2], 1.2, UI.ink); continue; }
+    oval(c, hx + x, hy - 0.4, 2.5, mini ? 2.4 : 2.7, UI.ink); oval(c, hx + x, hy - 0.4, 1.8, mini ? 1.8 : 2, F.iris); oval(c, hx + x + 0.3, hy - 0.4, mini ? 1 : 0.7, 1.7, UI.ink); oval(c, hx + x + 0.9, hy - 1.2, 0.6, 0.6, '#ffffff');
+    if (mini) curve(c, [hx + x - 2.3, hy - 0.9, hx + x, hy - 3.4, hx + x + 2.3, hy - 0.9], 1, F.s);
+  }
+  tri(c, [[hx + 0.4, hy + 2.6], [hx + 3.4, hy + 2.6], [hx + 1.9, hy + 4.2]], F.nose); curve(c, [hx - 0.2, hy + 5, hx + 1.3, hy + 6.4, hx + 1.9, hy + 4.4], 0.7, '#7a4a42'); curve(c, [hx + 1.9, hy + 4.4, hx + 2.5, hy + 6.4, hx + 4, hy + 5], 0.7, '#7a4a42');
+  for (const s of [-1, 1]) for (const k of [0, 1]) ln(c, hx + 1.9 + s * 4, hy + 4 + k * 1.3, hx + 1.9 + s * 11, hy + 3.2 + k * 2.6, 0.45, '#ffffff', false);
+}
+function drawDama(c, rim, t, w, sit, joy, eye, wink) {
+  const B = '#56524f', Bl = '#77716c', Bd = '#3b3836', G = '#8f8a84', K = '#cdbfa6', near = Math.max(0, w), far = Math.max(0, -w), wag = Math.sin(t / (joy ? 3 : 9)) * (joy ? 6 : 3), ty = sit ? -7 : -16;
+  const T0 = [-12, ty, -20, ty - 2, -21 + wag * 0.5, ty - 12]; curve(c, T0, 5.6, UI.ink); curve(c, T0, 3.2, B); for (let k = 0; k < 4; k++) ln(c, -20.6 + wag * 0.5 * k / 4, ty - 6 - k * 2, -23 + wag * 0.5, ty - 8 - k * 2.4, 0.9, k % 2 ? Bl : Bd, false);
+  const hairs = (x, y, rx, ry, n, seed, cols, l = 2.6, lean = 0.6) => { for (let k = 0; k < n; k++) { const a = hash01(k, seed) * TAU, q = Math.sqrt(hash01(k, seed + 1)) * 0.86, X = x + Math.cos(a) * rx * q, Y = y + Math.sin(a) * ry * q; ln(c, X, Y, X - l * lean, Y + l * 0.7, 0.75, cols[k % cols.length], false); } };
+  const shag = (x, y, rx, ry, n, out, col, seed, from = 0, to = TAU) => { const P = []; for (let k = 0; k <= n * 2; k++) { const a = from + (to - from) * k / (n * 2), q = k % 2 ? out * (0.6 + hash01(k, seed) * 0.7) : 0; P.push([x + Math.cos(a) * (rx + q), y + Math.sin(a) * (ry + q)]); } inkPoly(c, P, col, 1.1); };      // borde de pelo revuelto
+  const foot = (x, y, back) => { blob(c, x + 0.9, y - 2, 3.4, 2.3, back ? Bd : B, 0.2); if (!back) for (const q of [0.4, 2.2, 3.6]) bx(c, x + q, y - 0.9, 0.7, 0.9, '#d8cfc2'); };
+  let hx = 12.6, hy = -26;
+  if (sit) {
+    inkPoly(c, [[-6, -12], [-3, -22], [8, -22], [10.6, -10], [8, -2], [-8, -2]], B, 1.2); blob(c, -4.6, -8.6, 9.8, 8.4, B); oval(c, -5.6, -12.4, 6, 2.4, Bl); hairs(-3, -10, 9, 8, 34, 41, [Bl, Bd, G]); inBlob(c, 6, -13, 5, 8, () => oval(c, 7, -13, 3.6, 8, Bl)); foot(-5, 0); ln(c, 3.6, -10, 4, -3, 3.4, B); foot(4, 0); ln(c, 8, -10, 8.6, -3, 3.4, B); foot(8.6, 0); hx = 8; hy = -29;
+  } else {
+    ln(c, -7, -11, -8 + w * 3, -3 - near * 2, 3.5, Bd); foot(-8 + w * 3, -near * 2, true); ln(c, 9, -11, 9 - w * 3, -3 - far * 2, 3.3, Bd); foot(9 - w * 3, -far * 2, true);
+    blob(c, 0, -15.4, 14, 6.6, B); blob(c, -9, -14, 6, 6.6, B); oval(c, -7.4, -14.6, 7, 5.8, B); oval(c, -1, -19.4, 10.4, 1.9, Bl); oval(c, 1, -10.6, 7.6, 1.5, Bd); hairs(-1, -15, 13, 5.6, 46, 45, [Bl, Bd, G]);
+    ln(c, -10.6, -11, -11.6 - w * 3, -3 - far * 2, 3.7, B); foot(-11.6 - w * 3, -far * 2); ln(c, 6, -12, 6 + w * 3, -3 - near * 2, 3.6, B); foot(6 + w * 3, -near * 2);
+  }
+  hy += Math.abs(w) * 0.7 + (joy ? Math.sin(t / 5) * 0.8 : 0);
+  // collar claro con su huesito y la chapa roja
+  const nx = hx - 4.6, ny = hy + 8.4; ln(c, nx - 4.4, ny - 1.4, nx + 6.6, ny + 2.2, 3.4, rim); ln(c, nx - 4.2, ny - 2, nx + 6.4, ny + 1.4, 0.8, dye(rim, 0.4), false); ln(c, nx - 0.6, ny + 0.1, nx + 1.8, ny + 0.9, 0.9, '#6f6a62', false); for (const [x, y] of [[-0.9, -0.5], [-1.1, 0.6], [2.1, 0.4], [1.9, 1.5]]) oval(c, nx + x, ny + y, 0.7, 0.7, '#6f6a62');
+  oval(c, nx + 5, ny + 5.4, 2.5, 2.7, UI.ink); oval(c, nx + 5, ny + 5.2, 1.8, 2, '#c8283a'); oval(c, nx + 4.4, ny + 4.6, 0.6, 0.6, '#ff9aa4');
+  // oreja levantada (con su rosa) y la otra, caída
+  const up = joy ? Math.sin(t / 4) * 0.8 : 0; inkPoly(c, [[hx - 8, hy - 2], [hx - 11.4, hy - 15 + up], [hx - 5.4, hy - 13.4 + up], [hx - 0.6, hy - 6]], Bd, 1.2); poly(c, [[hx - 6.8, hy - 4.6], [hx - 9.8, hy - 13 + up], [hx - 5.8, hy - 11.4 + up], [hx - 3, hy - 6.4]], '#c98a8c'); for (const k of [0, 1, 2]) ln(c, hx - 4 - k * 1.2, hy - 6 - k, hx - 6 - k * 1.1, hy - 9 - k * 1.2, 0.7, G, false);
+  shag(hx, hy, 7.8, 7, 15, 1.5, B, 51);
+  inkPoly(c, [[hx + 1.6, hy - 7], [hx + 5, hy - 10.6 + up], [hx + 8.6, hy - 9.6 + up], [hx + 10.4, hy - 6.4 + up], [hx + 9.8, hy - 2.6 + up], [hx + 7.6, hy - 5]], Bd, 1.1); ln(c, hx + 4.6, hy - 9 + up, hx + 8, hy - 8.2 + up, 0.8, Bl, false);
+  oval(c, hx - 0.6, hy - 4, 5.6, 2.6, Bl); hairs(hx - 1, hy - 1, 7.4, 6, 40, 53, [G, Bl, '#a8a49e', Bd], 3.2, 0.5);
+  { const P = [[-1.6, 1.2], [-3, 4.4], [-1.8, 7.4], [-0.4, 6.8], [0.4, 10], [2, 8.4], [3.2, 11.4], [4.8, 9.2], [6.4, 10.8], [7.4, 7.8], [9.4, 7.4], [9.6, 3.4], [7, 0.4]].map(([x, y]) => [hx + x, hy + y]); inkPoly(c, P, '#a79b88', 1.1); }      // hocico con barba clara
+  oval(c, hx + 4.4, hy + 2.6, 5, 2.8, G); for (let k = 0; k < 12; k++) { const x = hx - 0.6 + k * 0.78; curve(c, [x, hy + 4 + hash01(k, 58) * 0.8, x - 0.8, hy + 6, x - 0.2 + hash01(k, 59) * 0.8, hy + 7 + hash01(k, 60) * 2], 0.7, k % 3 ? K : '#7c7264'); }
+  oval(c, hx + 9, hy + 1.6, 2.5, 2, UI.ink); oval(c, hx + 8.4, hy + 0.9, 0.8, 0.5, '#8a8f9c');
+  if (joy || t % 340 > 230) { oval(c, hx + 6, hy + 8, 2, 3, UI.ink); oval(c, hx + 6, hy + 7.8, 1.5, 2.5, '#ff7a90'); }
+  for (const x of [-0.6, 5.2]) { oval(c, hx + x, hy - 1.5, 2.9, 2.9, '#a8a29a'); eye(hx + x, hy - 1.5, 1.9); if (!joy && !wink) { oval(c, hx + x - 0.1, hy - 1, 1, 1.1, '#6e4426'); oval(c, hx + x + 0.8, hy - 2.4, 0.8, 0.8, '#ffffff'); } }
+  for (const [x, y, X, Y] of [[-3, -4, -0.6, -3.2], [-1.6, -4.6, 0.8, -3.6], [4, -5, 6, -4.4]]) ln(c, hx + x, hy + y, hx + X, hy + Y, 0.9, G, false);      // cejas
+}
+
 /* ---------- Mascotas: miran a la derecha, pies en (0, 0) ---------- */
 function drawPet(c, id = denLook().pet, v = denLook().pc, still = false) {
   const col = DEN_PETS[id].cols[v % 4], t = still || REDUCED_MOTION ? 0 : pet.t, mv = still ? 0 : pet.mv, s = still ? 1 : pet.f, sit = !still && !pet.go && pet.rest > 60, w = Math.sin(t / 4) * mv, d = dye(col, -0.28), l = dye(col, 0.3), wink = !still && t % 190 < 6, joy = !still && pet.love > 0;
@@ -33997,6 +34090,8 @@ function drawPet(c, id = denLook().pet, v = denLook().pc, still = false) {
     const y = (sit ? -23 : -22) + Math.abs(w) * 0.6, x = sit ? 7 : 12; if (dog) { blob(c, x, y, 8.4, 7.6, col); blob(c, x + 6, y + 2.6, 4.6, 3.6, l); oval(c, x + 9.6, y + 1, 1.9, 1.5, UI.ink); inkPoly(c, [[x - 7, y - 6], [x - 3, y - 7], [x - 4, y + 4], [x - 9, y + 3]], d, 1); if (joy || t % 300 > 200) { oval(c, x + 7, y + 7, 2, 3, '#ff7a90'); } eye(x + 2, y - 1.4); bx(c, x - 6, y + 6.4, 11, 2.4, '#e5273c'); } else { inkPoly(c, [[x - 7, y - 3], [x - 6, y - 12], [x, y - 7]], col, 1.1); inkPoly(c, [[x + 1, y - 7], [x + 6, y - 12], [x + 7, y - 3]], col, 1.1); tri(c, [[x - 5.4, y - 6], [x - 5, y - 9.6], [x - 2.4, y - 7]], '#ff9ab0'); tri(c, [[x + 3, y - 7], [x + 5.3, y - 9.6], [x + 5.6, y - 6]], '#ff9ab0'); blob(c, x, y, 8.4, 7.2, col); oval(c, x + 2.4, y + 3, 4.6, 2.8, l); eye(x - 1, y - 0.8); eye(x + 5, y - 0.8); oval(c, x + 2.4, y + 1.6, 1.2, 0.9, '#ff7a90'); for (const q of [-1, 1]) { ln(c, x + 2 + q * 4, y + 2.6, x + 2 + q * 10, y + 2 + q * 0.4, 0.5, '#ffffff', false); } }
   }
   if (id === YOGUI) drawYogui(c, col, t, w, sit, joy, eye);
+  if (id === DAMA) drawDama(c, col, t, w, sit, joy, eye, wink);
+  if (CAT_FUR[id]) drawCat(c, id, col, t, w, sit, joy, wink);
   if (id === 3) { const hop = Math.abs(Math.sin(t / 7)) * mv * 9; c.translate(0, -hop); blob(c, -11, -8, 4, 4, '#ffffff'); blob(c, -2, -9, 11, 8.5, col); blob(c, -5, -2.4, 7, 2.6, l); ln(c, 6, -7, 8, -2, 3.2, col); for (const [x, a] of [[4, -0.25], [9, 0.05]]) { c.save(); c.translate(x, -20); c.rotate(a - hop * 0.03 + (joy ? Math.sin(t / 5) * 0.12 : 0)); blob(c, 0, -9, 2.9, 9, col); oval(c, 0.3, -9, 1.3, 6.4, '#ffb0c0'); c.restore(); } blob(c, 7, -17, 7.4, 6.6, col); oval(c, 9, -13.6, 4, 2.6, l); eye(8.6, -18.4); oval(c, 13.4, -16, 1.4, 1, '#ff7a90'); }
   if (id === 4) { legs([-9, 8], 4, 4.4, '#8fc46a'); const y = Math.sin(t / 30) * 0.7; ln(c, 11, -9, 16, -13 + y, 5, '#8fc46a'); blob(c, 18, -14 + y, 5.4, 4.8, '#a4d67c'); eye(19.6, -15 + y, 1.2); c.beginPath(); c.ellipse(0, -5, 14.5, 14, 0, Math.PI, 0); c.closePath(); c.strokeStyle = UI.ink; c.lineWidth = 2.6; c.stroke(); c.fillStyle = col; c.fill(); for (const [x, q, r] of [[-7, -9, 3.6], [0, -13, 4.4], [7, -9, 3.6]]) { poly(c, starPts(x, q, r, r * 0.88, 3), d); poly(c, starPts(x, q - 0.4, r * 0.66, r * 0.58, 3), l); } boxy(c, -14, -7, 28, 3, dye(col, 0.45)); }
   if (id === 5) { const tilt = w * 0.13; c.rotate(tilt); for (const x of [-5, 4]) blob(c, x, -1.6, 4.4, 1.8, '#ffb03c'); blob(c, 0, -15, 11, 14, col); oval(c, 2, -12, 7.6, 10.4, '#ffffff'); for (const q of [-1, 1]) { c.save(); c.translate(q * 9.5, -20); c.rotate(q * (-0.25 - (joy ? 0.8 + Math.sin(t / 4) * 0.4 : Math.abs(w) * 0.4))); blob(c, 0, 6, 2.8, 7.6, d); c.restore(); } blob(c, 1, -28, 8.8, 7.8, col); oval(c, 0.4, -26.6, 3.8, 4, '#ffffff'); oval(c, 6, -26.6, 3, 3.8, '#ffffff'); eye(0.6, -28); eye(6, -28); inkPoly(c, [[2, -25.6], [9.4, -24.4], [2.6, -22.8]], '#ffb03c', 0.9); bx(c, -7, -21.4, 15, 2.6, '#e5273c'); }
@@ -36127,7 +36222,7 @@ function drawGas(c, w) {                                     // la nubecilla
 
 /* ---------- Acariciar a la mascota lo ven todos ----------
    den.st cuenta las caricias de cada uno y viaja con el contador de saltos (saltos + 1000 x caricias). */
-const PAT = 110, petVoice = vol => { const n = denLook().pet; playSound(['', 'meow', 'bark', 'plop', 'plop', 'peach', 'wave', 'mechOn', 'caw', 'bark'][n] || 'plop', { vol, rate: n === YOGUI ? 1.4 : n === 8 ? 1.3 : n === 7 ? 1.5 : 1.1 }); };
+const PAT = 110, petVoice = vol => { const id = denLook().pet, n = id > YOGUI ? petKin(id) : id; playSound(['', 'meow', 'bark', 'plop', 'plop', 'peach', 'wave', 'mechOn', 'caw', 'bark'][n] || 'plop', { vol, rate: id === MINI ? 1.35 : id === EREN ? 0.95 : id === DAMA ? 1.2 : n === YOGUI ? 1.4 : n === 8 ? 1.3 : n === 7 ? 1.5 : 1.1 }); };
 const patPose = n => { const s = Math.sin(n / 6); return { y: 30, t: 38, h: -16 + s, ub: -18, fb: 24, uf: 30 + s * 9, ff: 52 + s * 13, b: [-34, 0, 0], f: [44, 0, 0], kb: 1, kf: 1 }; };
 function lovePet(from) { pet.love = 130; pet.rest = 130; pet.go = null; pet.f = from < pet.x ? -1 : 1; }
 function strokePet() {
@@ -36142,7 +36237,7 @@ function stepPat() {                                         // se agacha a su l
 function seePat(w, i) {                                      // otro la ha acariciado
   w.pat = PAT; w.da = 0; if (!denLook().pet || !sameFloor(w) || !sameFloor(pet)) return;
   lovePet(w.tx); w.f = w.tx < pet.x ? 1 : -1; petVoice(clamp(0.5 - Math.abs(den.x - pet.x) / 2400, 0.12, 0.5));
-  denSay(T(denLook().pet === YOGUI ? '{0} ACARICIA A YOGUI' : '{0} ACARICIA A LA MASCOTA', folkName(w, i)));
+  denSay(petName() ? T('{0} ACARICIA A {1}', folkName(w, i), petName()) : T('{0} ACARICIA A LA MASCOTA', folkName(w, i)));
 }
 
 /* ---------- Las mascotas se ensucian ----------
@@ -36157,7 +36252,7 @@ const MUD = {
   6: [[-5, -14, 3.4], [5, -11, 2.8], [-6, -24, 2.4], [2, -28, 2], [0, -18, 2]], 7: [[-6, -16, 3], [6, -9, 2.8], [-6, -30, 2.6], [7, -23, 2], [7, -4, 2.2]], 8: [[-4, -21, 3.2], [3, -15, 3], [5, -31, 2.4], [-5, -14, 2.2], [12, -26, 1.8]],
   9: [[-9, -14, 4], [-2, -12, 3.2], [4, -16, 2.6], [12, -31, 2.8], [-11, -4, 2.2], [7, -4, 2.2]]
 };
-const mudOf = (id, sit) => sit && [1, 2, YOGUI].includes(id) ? [[-8, -9, 4], [-1, -6, 3], [4, -13, 2.4], [6, id === YOGUI ? -34 : -27, 2.8], [-11, -4, 2.6]] : MUD[id] || MUD[2];
+const mudOf = (id, sit) => sit && [1, 2].includes(petKin(id)) ? [[-8, -9, 4], [-1, -6, 3], [4, -13, 2.4], [6, NAMED[id] ? -34 : -27, 2.8], [-11, -4, 2.6]] : MUD[id] || MUD[petKin(id)] || MUD[2];
 const mudLift = id => REDUCED_MOTION ? 0 : id === 6 ? Math.sin(pet.t / 20) * 3 : id === 8 ? Math.sin(pet.t / 14) * 3 : 0;      // el fantasma y el dragón flotan
 function drawTreat(c, id, x, y) {                            // lo que se le da al terminar
   const P = (pts, col) => inkPoly(c, pts.map(([a, b]) => [x + a, y + b]), col, 1.1), O = (a, b, rx, ry, col) => { oval(c, x + a, y + b, rx + 1.1, ry + 1.1, UI.ink); oval(c, x + a, y + b, rx, ry, col); };
@@ -36171,7 +36266,7 @@ function drawTreat(c, id, x, y) {                            // lo que se le da 
 }
 const petDirty = () => !!denLook().pet && !!clock.at && spinMinute() - homeRoom().pw >= CARE.every;
 const careDone = () => den.care ? CARE.taps.slice(0, den.care.s).reduce((a, b) => a + b, 0) + den.care.n : 0;
-const careLabel = () => T(den.care ? CARE.say[den.care.s] || TREATS[denLook().pet] || TREATS[2] : 'LAVAR A LA MASCOTA');
+const careLabel = () => T(den.care ? CARE.say[den.care.s] || TREATS[petKin()] || TREATS[2] : 'LAVAR A LA MASCOTA');
 function careTap() {
   if (den.guest || !petDirty()) return;
   if (!den.care) { den.care = { s: 0, n: 0, t: 0, idle: 0 }; den.st = ((den.st | 0) + 1) % 60; }
@@ -36210,7 +36305,7 @@ function drawCare(c) {                                       // encima de la mas
     if (q.s === 1) for (let k = 0; k < 16; k++) { const u = (t / 26 + hash01(k, 31)) % 1, x = -18 + hash01(k, 32) * 38; c.globalAlpha = 0.85; bx(c, x, -58 + u * 56, 1.6, 6, k % 2 ? '#8fd4ff' : '#d8f2ff'); } 
     if (q.s === 2) { c.strokeStyle = '#ffffff'; c.lineWidth = 1.5; c.lineCap = 'round'; for (let k = 0; k < 5; k++) { const u = (t / 34 + k / 5) % 1; c.globalAlpha = Math.sin(u * Math.PI) * 0.9; const x = -30 + u * 52, y = -8 - k * 7; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 6, y - 3, x + 12, y); c.stroke(); } }
     c.globalAlpha = 1;
-    if (q.s === 3) drawTreat(c, id, pet.f * (id === 4 ? 36 : 28), -16 + Math.sin(t / 9) * 2);
+    if (q.s === 3) drawTreat(c, petKin(id), pet.f * (id === 4 ? 36 : 28), -16 + Math.sin(t / 9) * 2);
     bx(c, -23, -62, 46, 7, UI.ink); bx(c, -22, -61, 44, 5, '#24304f'); bx(c, -22, -61, 44 * p, 5, ['#ffffff', '#5fc8ff', '#ffd98a', '#6fdc8c'][q.s]);
   }
   if (den.clean > 0) for (let k = 0; k < 7; k++) { const u = (t / 40 + hash01(k, 41)) % 1, r = 4 * Math.sin(u * Math.PI); c.globalAlpha = Math.min(1, den.clean / 30); poly(c, starPts(-20 + hash01(k, 42) * 42, -4 - hash01(k, 43) * 36, r, r * 0.3, 4), k % 2 ? '#ffffff' : '#ffe27a'); } c.globalAlpha = 1;
