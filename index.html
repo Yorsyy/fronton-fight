@@ -298,6 +298,24 @@ let BLOOD_FX = true;
 const LANGUAGES = [{ id: 'es', name: 'ESPAÑOL' }, { id: 'en', name: 'ENGLISH' }, { id: 'hu', name: 'MAGYAR' }];
 const TEXTS = {
   en: {
+    'OBSERVAR': 'WATCH',
+    'OBSERVANDO A {0}': 'WATCHING {0}',
+    '{0} HA DEJADO DE EMITIR': '{0} STOPPED SHARING',
+    'NO SE PUEDE VER ESTA PARTIDA': 'THIS GAME CAN\'T BE WATCHED',
+    'ESPERANDO A QUE RESPONDA SU MÓVIL...': 'WAITING FOR THEIR PHONE TO ANSWER...',
+    'CONECTANDO CON SU PARTIDA...': 'CONNECTING TO THEIR GAME...',
+    'SIN SEÑAL. ESPERANDO...': 'NO SIGNAL. WAITING...',
+    'VA JUSTO: SU PARTIDA ES LO PRIMERO. SIGO ENSEGUIDA': 'THEIR PHONE IS STRUGGLING: THEIR GAME COMES FIRST. BACK SOON',
+    'EN PAUSA': 'PAUSED',
+    'CARGANDO LA PARTIDA...': 'LOADING THE GAME...',
+    'ESTÁ PRACTICANDO': 'PRACTISING RIGHT NOW',
+    'HA TERMINADO. ESPERANDO LA SIGUIENTE...': 'FINISHED. WAITING FOR THE NEXT ONE...',
+    'ESTÁ ELIGIENDO...': 'CHOOSING...',
+    'ESTÁ EN EL MENÚ. ESPERANDO...': 'IN THE MENU. WAITING...',
+    'Está jugando. Para observar su partida, sal antes del grupo.': 'Playing now. To watch, leave the group first.',
+    'QUE ME OBSERVEN': 'LET FRIENDS WATCH ME',
+    'SÍ: MIS AMIGOS PUEDEN VER MIS PARTIDAS': 'YES: MY FRIENDS CAN WATCH MY GAMES',
+    'NO: NADIE PUEDE VER MIS PARTIDAS': 'NO: NOBODY CAN WATCH MY GAMES',
     'CUARTO': 'BEDROOM',
     'LITERA': 'BUNK BED',
     'CAMA CON DOSEL': 'CANOPY BED',
@@ -2454,6 +2472,24 @@ const TEXTS = {
     'SALIR AL MENÚ': 'EXIT TO MENU'
   },
   hu: {
+    'OBSERVAR': 'NÉZEM',
+    'OBSERVANDO A {0}': '{0} MECCSÉT NÉZED',
+    '{0} HA DEJADO DE EMITIR': '{0} LEÁLLÍTOTTA A KÖZVETÍTÉST',
+    'NO SE PUEDE VER ESTA PARTIDA': 'EZ A JÁTSZMA NEM NÉZHETŐ',
+    'ESPERANDO A QUE RESPONDA SU MÓVIL...': 'VÁRJUK, HOGY VÁLASZOLJON A TELEFONJA...',
+    'CONECTANDO CON SU PARTIDA...': 'CSATLAKOZÁS A JÁTSZMÁHOZ...',
+    'SIN SEÑAL. ESPERANDO...': 'NINCS JEL. VÁRAKOZÁS...',
+    'VA JUSTO: SU PARTIDA ES LO PRIMERO. SIGO ENSEGUIDA': 'AKADOZIK NÁLA: AZ Ő JÁTÉKA AZ ELSŐ. MINDJÁRT FOLYTATJUK',
+    'EN PAUSA': 'SZÜNET',
+    'CARGANDO LA PARTIDA...': 'JÁTSZMA BETÖLTÉSE...',
+    'ESTÁ PRACTICANDO': 'ÉPPEN GYAKOROL',
+    'HA TERMINADO. ESPERANDO LA SIGUIENTE...': 'VÉGE. VÁRJUK A KÖVETKEZŐT...',
+    'ESTÁ ELIGIENDO...': 'ÉPPEN VÁLASZT...',
+    'ESTÁ EN EL MENÚ. ESPERANDO...': 'A MENÜBEN VAN. VÁRAKOZÁS...',
+    'Está jugando. Para observar su partida, sal antes del grupo.': 'Éppen játszik. Ha nézni szeretnéd, előbb lépj ki a csoportból.',
+    'QUE ME OBSERVEN': 'NÉZHETNEK A BARÁTAIM',
+    'SÍ: MIS AMIGOS PUEDEN VER MIS PARTIDAS': 'IGEN: A BARÁTAIM NÉZHETIK A JÁTSZMÁIMAT',
+    'NO: NADIE PUEDE VER MIS PARTIDAS': 'NEM: SENKI SEM NÉZHETI',
     'CUARTO': 'HÁLÓ',
     'LITERA': 'EMELETES ÁGY',
     'CAMA CON DOSEL': 'BALDACHINOS ÁGY',
@@ -10258,9 +10294,9 @@ function syncTouch() {
   const mini = game.screen === 'party' && mg.view === 'play' && !game.paused && !net.panel;
   const playing = pad || mini || (game.screen === 'match' && !game.paused && !net.panel);
   const rotate = t.portrait && !t.keepPortrait && Math.min(seenW(), seenH()) < 900;
-  if (rotate && playing && !pad && !inNetMatch() && !(mini && pn.role)) { setPaused(true); return syncTouch(); }
+  if (rotate && playing && !pad && !watch.obs && !inNetMatch() && !(mini && pn.role)) { setPaused(true); return syncTouch(); }
   const buttons = t.active && playing && !mini && side !== null && !watch.on && !(game.screen === 'match' && showSide(game.match) >= 0);      // en la presentación, sin botones: un toque la salta
-  const pause = playing && (t.active || t.detected) && !padTakesOver();         // siempre hay forma de pausar en móvil; con mando, OPTIONS
+  const pause = playing && !watch.obs && (t.active || t.detected) && !padTakesOver();         // siempre hay forma de pausar en móvil; con mando, OPTIONS
   const info = net.pad.info || {};
   const f = !buttons ? null : pad ? { ultReady: info.ult, ultTime: info.active ? 1 : 0, canUse: () => info.sp !== false }
     : game.match.fighters[netOn('p2p') ? net.side : side];
@@ -10516,7 +10552,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 100,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 101,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -13326,6 +13362,7 @@ function updateMatch() {
      guardando en el buffer para que no se pierda ninguna pulsación. */
   const inputs = readInputs(m);
   if (cup.online && !watch.on) tapStream(inputs);
+  if (cast.on) tapCast(packFight(inputs));
   if (m.hitstop > 0) {
     m.hitstop--;
     m.fighters.forEach((f, i) => f.bufferInput(inputs[i]));
@@ -15885,8 +15922,8 @@ function menuRows() {
     : key === 'daily' ? single(key, T(label) + '  ' + (dailyReady() ? T('¡ÁBRELO!') : dayClock()), 278, click, { x: 456, w: 172, h: 32, icon, size: 'm', primary: dailyReady() })
     : i >= HOME_LEFT ? single(key, key === 'pals' ? palsLabel() : key === 'account' && prog.data.look.nm ? prog.data.look.nm : T(label) + (key === 'cards' && packsLeft() ? '  (' + packsLeft() + ')' : key === 'den' && visits.in.length ? '  (' + visits.in.length + ')' : key === 'den' && mineBroken() ? '  ' + T(mineBroken() === 1 ? '1 ROTA' : '{0} ROTAS', mineBroken()) : ''), 42 + (i - HOME_LEFT) * 34, click, { x: 484, w: 144, h: 29, icon, size: 'm', primary: key === 'cards' && packsLeft() > 0 || key === 'den' && (mineBroken() > 0 || mined() > 0 && mined() >= mineCap() || visits.in.length > 0) || key === 'pals' && palAsks().length + giftsWaiting().length > 0 })
     : single(key, T(label) + (key === 'quests' ? questsReady() ? '  ' + T('¡COFRE!') : goalsReady().length ? '  ' + T('¡PREMIO!') : '' : ''), 137 + i * 40, click, { primary: !i || key === 'quests' && (questsReady() > 0 || goalsReady().length > 0), icon, h: 34, size: 'l' })).concat(squadRow(single));
-  if (menu.page === 'settings') return [['controls', 'CONTROLES', 'pad', T('MANDO, TECLADO Y TÁCTIL')], ['sound', 'SONIDO', 'sound', T('MÚSICA, EFECTOS Y VOCES')], ['language', 'IDIOMA', 'globe', LANGUAGES.find(l => l.id === language).name], ...(touchUi.capable ? [['tall', 'COMBATE EN VERTICAL', 'pad', T(tall.on ? 'SÍ: CON EL MÓVIL DE PIE, BOTONES DEBAJO' : 'NO: SIEMPRE EN HORIZONTAL')]] : [])].map(([key, label, icon, about], i) =>
-    single(key, T(label), touchUi.capable ? 82 + i * 58 : 92 + i * 68, () => key === 'tall' ? flipTall() : setMenuPage(key), { x: 130, w: 380, h: touchUi.capable ? 48 : 54, icon, about }));
+  if (menu.page === 'settings') return [['controls', 'CONTROLES', 'pad', T('MANDO, TECLADO Y TÁCTIL')], ['sound', 'SONIDO', 'sound', T('MÚSICA, EFECTOS Y VOCES')], ['language', 'IDIOMA', 'globe', LANGUAGES.find(l => l.id === language).name], ...(touchUi.capable ? [['tall', 'COMBATE EN VERTICAL', 'pad', T(tall.on ? 'SÍ: CON EL MÓVIL DE PIE, BOTONES DEBAJO' : 'NO: SIEMPRE EN HORIZONTAL')]] : []), ['watch', 'QUE ME OBSERVEN', 'pals', T(cast.shut ? 'NO: NADIE PUEDE VER MIS PARTIDAS' : 'SÍ: MIS AMIGOS PUEDEN VER MIS PARTIDAS')]].map(([key, label, icon, about], i) =>
+    single(key, T(label), touchUi.capable ? 70 + i * 50 : 82 + i * 58, () => key === 'tall' ? flipTall() : key === 'watch' ? flipShut() : setMenuPage(key), { x: 130, w: 380, h: touchUi.capable ? 43 : 48, icon, about }));
   if (menu.page === 'sound') {
     const levels = (bus, label, y) => { const cell = { x: x0, y, w: 592, h: 56, slider: bus, label, click() {} }; return { key: bus, y, cells: [cell], move() {}, cell }; };
     return [levels('bgm', T('MÚSICA'), 66), levels('sfx', T('EFECTOS'), 132), levels('talk', T('VOCES DEL CHAT'), 198),
@@ -19454,6 +19491,7 @@ function render() {
   else if (game.screen === 'chars') renderChars(ctx);
   else if (game.screen === 'pack') renderPack(ctx);
   else if (game.screen === 'den') renderDen(ctx);
+  else if (game.screen === 'mirar') renderObs(ctx);
   else {
     renderWorld(ctx, m);
     const cine = showOn(m), slide = cine ? 1 - easeOut(clamp((m.phaseFrame - SHOW.out - 14) / 26, 0, 1)) : 0;      // en la presentación, el marcador espera fuera
@@ -19463,10 +19501,11 @@ function render() {
     if (m.finish && !game.paused) drawFinishHud(ctx, m);
     if (m.banner && !game.paused) drawUltBanner(ctx, m.banner);
     if (m.message && !game.paused) drawMessage(ctx, m.message);
-    if (watch.on) drawWatch(ctx);
+    if (watch.on && !watch.obs) drawWatch(ctx);
     if (game.paused) renderPause(ctx);
   }
   drawReveal(ctx);
+  if (watch.obs) drawObs(ctx); else if (cast.box) drawCastEye(ctx);
   drawNetBadge(ctx);
   drawPadStatus(ctx);
   drawSoundToast(ctx);
@@ -24138,9 +24177,9 @@ const KEYSETS = [
   { l: ['Numpad4'], r: ['Numpad6'], a: ['Numpad5', 'Numpad8'], b: ['Numpad0', 'Numpad9'], name: ['NUM 4', '6', '5', '0'] }
 ];
 const PAD_ACT = ['cross', 'circle', 'square', 'triangle', 'R1', 'R2', 'up'], PAD_TWO = [['cross', 'circle', 'R1', 'R2'], ['square', 'triangle', 'L1', 'L2', 'up']];      // con segundo botón se reparten
-const localSeats = () => isGuest() ? (pn.seat < 0 ? [] : [pn.seat]) : mg.seats.map((s, i) => i).filter(i => mg.seats[i].kind === 'human' && !mg.seats[i].remote);
+const localSeats = () => watch.obs ? [obs.seat || 0] : isGuest() ? (pn.seat < 0 ? [] : [pn.seat]) : mg.seats.map((s, i) => i).filter(i => mg.seats[i].kind === 'human' && !mg.seats[i].remote);
 const touchSeats = () => { const l = localSeats(); return l.length === 1 ? l : l.slice(pads.list.length); };
-const touchPlay = () => touchUi.capable && touchUi.mode !== 'off' && touchSeats().length > 0 && !(localSeats().length === 1 && padTakesOver());
+const touchPlay = () => !watch.on && touchUi.capable && touchUi.mode !== 'off' && touchSeats().length > 0 && !(localSeats().length === 1 && padTakesOver());
 
 function deviceName(i) {
   const list = localSeats(), n = list.indexOf(i);
@@ -24524,9 +24563,19 @@ function updatePlay() {
       if (peer && performance.now() - peer.heard < 1500) { const next = peer.queue.shift(); if (next) peer.mask = next.m; const go = peer.aim && def.aim && !peer.mask && !next ? def.aim(S0, i, peer.aim) : -1; if (go < 0 || go > 7) peer.aim = null; return go > 0 ? go : peer.mask & 23 | (next && next.hit ? 12 : 0); }
       return botBits(def, S0, i);
     });
+    if (cast.on && !drill) tapCast(packSeats(bits));
     stepMini(S0, def, bits);
     if (!drill) shareState();
   }
+  const S = mg.S;
+  seePlay(def);
+  if (drill) {                                              // vuelve a empezar al acabar o si ya no queda nadie de aquí
+    const mine = own.filter(i => S.p[i].on);
+    mg.idle = mine.length && mine.every(i => !S.p[i].al) ? mg.idle + 1 : 0;
+    if (S.ph > 80 || mg.idle > 70) startDrill();
+  } else if (!guest && S.ph > 130) finishMini();
+}
+function seePlay(def) {                                       // lo que se ve y se oye de un paso, juegue quien juegue
   const S = mg.S;
   S.p.forEach((p, i) => {                                   // lo que se ve persigue a lo que es: en línea, sin saltos
     const a = mg.at[i];
@@ -24539,11 +24588,6 @@ function updatePlay() {
   hearEvents(S);
   if (def.mute) danceBeat(S);
   updatePartyFx();
-  if (drill) {                                              // vuelve a empezar al acabar o si ya no queda nadie de aquí
-    const mine = own.filter(i => S.p[i].on);
-    mg.idle = mine.length && mine.every(i => !S.p[i].al) ? mg.idle + 1 : 0;
-    if (S.ph > 80 || mg.idle > 70) startDrill();
-  } else if (!guest && S.ph > 130) finishMini();
 }
 function botBits(def, S, i) {
   if (S.t < 0 || !S.p[i].al) return 0;
@@ -24560,7 +24604,7 @@ function dollFor(S, p, i) {
 }
 // Cada suceso suena y salta una sola vez, aunque la partida se corrija y vuelva a pasar por él.
 function hearEvents(S) {
-  const slack = isGuest() && !mg.drill ? 9 : 0;
+  const slack = isGuest() && !mg.drill || watch.obs ? 9 : 0;
   for (const e of S.ev) {
     const key = e.k + e.i, was = mg.seen.get(key);
     if (was !== undefined && e.t <= was + slack) continue;
@@ -31146,7 +31190,7 @@ function cleanHalf(v) {
   if (!v || typeof v !== 'object') return null;
   const rc = cleanRoom(typeof v.rc === 'string' ? v.rc : ''), rk = rc && ['d', 'm'].includes(v.rk) ? v.rk : '';
   const [av, ca, ti] = String(typeof v.av === 'string' ? v.av : '').slice(0, 80).split('/');      // foto/tarjeta/título
-  return { ...cleanLook({ nm: v.nm, av, ca, ti }), on: cleanTime(v.on), st: v.st === 1 ? 1 : 0, rk, rc: rk ? rc : '', inv: cleanTime(v.inv), to: cleanNick(typeof v.to === 'string' ? v.to : '').trim(), x: { ...cleanGift(v.x), s: readStats(v.x), ve: v.x && Number.isInteger(v.x.ve) && v.x.ve > 0 && v.x.ve < 1e5 ? v.x.ve : 0 } };
+  return { ...cleanLook({ nm: v.nm, av, ca, ti }), on: cleanTime(v.on), st: v.st === 1 ? 1 : 0, rk, rc: rk ? rc : '', inv: cleanTime(v.inv), to: cleanNick(typeof v.to === 'string' ? v.to : '').trim(), x: { ...cleanGift(v.x), s: readStats(v.x), w: cleanWatch(v.x && v.x.w), no: !!v.x && v.x.no === 1, ve: v.x && Number.isInteger(v.x.ve) && v.x.ve > 0 && v.x.ve < 1e5 ? v.x.ve : 0 } };
 }
 function readPals(list) {
   if (!pals.uid) return;
@@ -31216,13 +31260,13 @@ function openRoom() {
   if (net.role === 'host' && net.status === 'connecting' && mail && !net.long && !net.sub && cleanRoom(net.short)) return { k: 'd', c: net.short };
   return null;
 }
-const isPlaying = () => net.status === 'connected' || ['match', 'victory', 'select', 'stage', 'pad'].includes(game.screen) || game.screen === 'party' && !isResting();
+const isPlaying = () => !watch.obs && (net.status === 'connected' || ['match', 'victory', 'select', 'stage', 'pad'].includes(game.screen) || game.screen === 'party' && !isResting());
 function myHalf(id, extra) {
   const r = openRoom();
   const me = myLook();
-  return { nm: me.nm, av: [me.av, me.ca, me.ti].join('/'), on: Math.round(palNow()), st: isPlaying() ? 1 : 0, rk: r ? r.k : '', rc: r ? r.c : '', inv: r && pals.inv.get(id) || 0, x: { h: homeText(), g: giftOf(id).g, c: giftOf(id).c, v: visitOf(id), s: statText(), ve: NET.version }, ...extra };
+  return { nm: me.nm, av: [me.av, me.ca, me.ti].join('/'), on: Math.round(palNow()), st: isPlaying() ? 1 : 0, rk: r ? r.k : '', rc: r ? r.c : '', inv: r && pals.inv.get(id) || 0, x: { h: homeText(), g: giftOf(id).g, c: giftOf(id).c, v: visitOf(id), s: statText(), ve: NET.version, w: watchAsk(id), no: +cast.shut }, ...extra };
 }
-const halfKey = h => JSON.stringify([h.nm, h.av, h.st, h.rk, h.rc, h.inv, h.x && [h.x.g, h.x.c, h.x.v]]);
+const halfKey = h => JSON.stringify([h.nm, h.av, h.st, h.rk, h.rc, h.inv, h.x && [h.x.g, h.x.c, h.x.v, h.x.w, h.x.no]]);
 async function tellPal(id, extra, accept = false) {
   const uid = pals.uid, half = myHalf(id, extra), rec = { key: halfKey(half), at: performance.now(), next: 0, home: homeSign() };
   pals.sent.set(id, rec);
@@ -31249,7 +31293,7 @@ function stepPals() {
     const moved = was && was.home !== homeSign() && now - homeMemo.at > 12000;      // he cambiado el refugio: también a quien no está, para sus visitas
     if (!was || moved || palOn(l) && (changed || now - was.at > PALS.beatMs) || visits.id === l.id && now - was.at > VISIT.beatMs) tellPal(l.id);
   }
-  checkInvite(); watchVisits();
+  checkInvite(); watchVisits(); watchCast();
 }
 async function getPalCode(nm) {
   const uid = pals.uid;
@@ -31293,6 +31337,7 @@ function showInvite(l, r, key) {
   playSound('ultReady');
 }
 function joinPal(r, l) {                                        // r: { k, c } sala de un amigo
+  if (watch.obs) { stopObs(false); goToMenu(); }
   if (pn.role) closeRoom();
   if (net.status !== 'idle') closeNet();
   applyLanguage();                                           // el título del panel
@@ -31438,6 +31483,7 @@ function palRow(l) {
       const mine = openRoom();
       if (giftDay(l)) act.push(panelButton(T('ABRIR SU REGALO'), () => openGift(l)));
       if (r && !(mine && mine.c === r.c)) act.push(panelButton(T('UNIRSE'), () => joinPal(r, l)));
+      if (canWatch(l) && !pn.role && net.status === 'idle') act.push(panelButton(T('OBSERVAR'), () => startObs(l)));
       if (on && net.status !== 'connected') act.push(panelButton(pals.inv.has(l.id) ? T('INVITADO') : T('INVITAR'), () => { if (openRoom()) invitePal(l.id); else openInvite(l.id, 'g'); }, r || pals.inv.has(l.id) ? 'dark' : ''));
       if (l.pal) act.push(panelButton(T('REFUGIO'), () => { const home = readHome(l.pal.x.h); if (!home) { playSound('deny'); pals.noHome = pals.noHome === l.id ? '' : l.id; drawPanel(); return; } if (!home.nm) home.nm = palName(l.pal); closePanel(); applyLanguage(); visitDen(home, false, l.id); }, 'dark'));
       if (l.pal) act.push(panelButton(T('ESTADÍSTICAS'), () => { pals.stat = l.id; drawPanel(); $('net').scrollTop = 0; }, 'dark'));
@@ -31448,7 +31494,7 @@ function palRow(l) {
   if (l.ok && clock.at && !canGive(l)) line += '  ·  ' + T('Regalo de hoy, enviado');
   const state = paragraph(line, 'small');
   if (on) state.classList.add('on');
-  side.append(state); if (on && h.x.ve && h.x.ve !== NET.version) side.append(paragraph(T('Tiene la versión {0} y tú la {1}: para jugar juntos hace falta la misma.', h.x.ve, NET.version), 'small odd')); if (pals.noHome === l.id && l.ok && !l.pal.x.h) side.append(paragraph(T('Aún no sé cómo es su refugio. En cuanto abra el juego una vez con la versión nueva podrás visitarlo siempre, aunque esté desconectado.'), 'small')); if (act.length) side.append(buttonRow(...act));
+  side.append(state); if (on && h.x.ve && h.x.ve !== NET.version) side.append(paragraph(T('Tiene la versión {0} y tú la {1}: para jugar juntos hace falta la misma.', h.x.ve, NET.version), 'small odd')); if (l.ok && canWatch(l) && pn.role) side.append(paragraph(T('Está jugando. Para observar su partida, sal antes del grupo.'), 'small')); if (pals.noHome === l.id && l.ok && !l.pal.x.h) side.append(paragraph(T('Aún no sé cómo es su refugio. En cuanto abra el juego una vez con la versión nueva podrás visitarlo siempre, aunque esté desconectado.'), 'small')); if (act.length) side.append(buttonRow(...act));
   let card = visitNode(l.ok || !l.mine ? h : { nm: l.me && l.me.to || '' }, 230);
   if (l.ok) {                                                // tocar su tarjeta enseña u oculta QUITAR
     const tap = document.createElement('button'); tap.type = 'button'; tap.className = 'n-tap';
@@ -31502,7 +31548,7 @@ function addPalPanel() {
 const palsLabel = () => { const n = palAsks().length, on = palsOn().length; if (giftsWaiting().length) return T('¡REGALO!'); return T('AMIGOS') + (n ? ': +' + n : on ? ' (' + on + ')' : ''); };
 function initPals() {
   setInterval(stepPals, 1000);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { closeMeet(); leavePals(); } else if (palsWork()) { pals.sent.clear(); if (!pals.live) pals.listAt = -1e9; stepPals(); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { closeMeet(); shutCast(); leavePals(); } else if (palsWork()) { if (obs.box) obs.box.refresh(); pals.sent.clear(); if (!pals.live) pals.listAt = -1e9; stepPals(); } });
 }
 
 
@@ -34180,6 +34226,7 @@ function frame(now) {
   pumpParty();
   listenGame();
   render();
+  castFrame(delta);
   syncTouch();
   syncPartyTouch();
   syncPlazaTouch();
@@ -34273,7 +34320,7 @@ function hearSquad(m) {
   squad.fresh = false; squad.view = m.v; squad.id = id;
   if (m.v === 'menu') {
     squad.skip = 0;
-    if (net.tunnel || cup.online || den.guest && den.live || watch.on || game.screen === 'party') quitLocal();
+    if (net.tunnel || cup.online || den.guest && den.live || watch.on && !watch.obs || game.screen === 'party') quitLocal();
     return;
   }
   if (squad.skip === id) return;
@@ -34669,8 +34716,9 @@ function startWatch(b) {
   m.winsNeeded = ROUND_OPTIONS[cup.run.rounds].wins; m.paid = m.watch = true; m.again = true; m.netInputs = [emptyInput(), emptyInput()];
   game.screen = 'match'; game.paused = false; startRound(true); m.message = null;
 }
-function stopWatch(back = true) { if (!watch.on) return; watch.on = false; watch.key = ''; leaveFight(); game.paused = false; if (back) openBracket(cup.run ? cup.run.events.length - 1 : -1); }
+function stopWatch(back = true) { if (!watch.on) return; if (watch.obs) { stopObs(back); return; } watch.on = false; watch.key = ''; leaveFight(); game.paused = false; if (back) openBracket(cup.run ? cup.run.events.length - 1 : -1); }
 function stepWatch() {
+  if (watch.obs) { stepObs(); return; }
   const w = watch, o = cup.online;
   if (pointer.clicked || anyPressed('Escape', 'Backspace', 'KeyP', 'Enter')) { stopWatch(); return; }
   if (!o || !cup.run) { stopWatch(); return; }
@@ -34695,6 +34743,225 @@ function drawWatch(c) {
   const wait = watch.cur < 0;
   slab(c, 236, 334, 168, 17, 'glass'); type(c, T(touchUi.active ? 'MIRANDO  ·  TOCA PARA VOLVER' : 'MIRANDO  ·  ESC PARA VOLVER'), 320, 338.75, { align: 'center', color: UI.gold, max: 160 });
   if (wait) drawText(c, T('CONECTANDO CON EL COMBATE...'), 320, 120, { scale: 2, align: 'center', color: PAL.cream, outline: PAL.ink });
+}
+
+/* =====================================================================
+   10Q. OBSERVAR LA PARTIDA DE UN AMIGO
+   ---------------------------------------------------------------------
+   Quien mira lo pide en su mitad de la amistad (x.w = [cuándo, ¿sigo mirando?]). Solo entonces quien juega abre un buzón
+   aparte (el mismo tipo que el del refugio) y va dejando en él, cuatro veces por segundo, los botones de los dos y, cada par
+   de segundos, el estado entero. Quien mira repite la partida con un segundo largo de margen.
+     - Si nadie mira no se abre, no se apunta ni se manda nada.
+     - Se manda una vez para todos los que miren, y nunca por la conexión de la partida: quien juega no espera a nadie.
+     - Si a quien juega le va justo (frames o conexión), deja de mandar un rato (cast.rest).
+     cast ... lo que cuento yo de mi partida        obs ... la partida que estoy mirando (watch.on y watch.obs)
+     cartas de quien mira ... { i, k: 'hi', u: servicios que le funcionan, q: 1 = me falta el estado }   { i, k: 'x' }
+     cartas de quien juega .. { k: 'd', g: qué partida, f: frame, h: botones, s: estado, m: ficha }   { k: 'b', g, sc, pa }   { k: 'no' }
+   ===================================================================== */
+const OBS = { every: 15, snap: 120, finish: 30, guest: 15, beat: 1400, hi: 2200, goneMs: 7500, warm: 42, boxes: 3, max: 8, choke: 6000, rest: 20000, lostMs: 25000, key: 'friends-combat-mirar' };
+const cast = { room: '', box: null, who: new Map(), on: false, ref: null, id: 0, n: 0, log: [], sent: 0, snap: 0, force: false, beat: 0, rest: 0, tries: 0, frames: 0, slow: 0, stalls: 0, shut: readStore(OBS.key) === 'no' };
+const obs = { id: '', nm: '', me: '', box: null, at: 0, hi: 0, heard: 0, born: 0, sc: '', pa: false, cur: null, next: null, last: 0, keep: null, off: 0 };
+const cleanWatch = v => Array.isArray(v) && Number.isInteger(v[0]) && v[0] > 0 && v[0] < 1e14 && v[1] === 1 ? [v[0], 1] : [0, 0];
+const watchAsk = id => watch.obs && obs.id === id ? [obs.at, 1] : [0, 0];
+function flipShut() { cast.shut = !cast.shut; writeStore(OBS.key, cast.shut ? 'no' : 'si'); watchCast(); playSound('uiPick'); if (palsWork()) for (const l of palsOn()) tellPal(l.id); }
+
+/* ---------- Quien juega ---------- */
+function castScene() {                                       // [qué partida es, cómo la cuento]
+  const m = game.match, s = game.screen;
+  if (watch.on || document.hidden) return [null, ''];
+  if (s === 'match' && m && !m.attract) return m.practice ? [null, 'pr'] : [m, 'f'];
+  if (s === 'party' && mg.view === 'play' && mg.S) return mg.drill ? [null, 'pr'] : ['m' + (isGuest() ? pn.gid : mg.gid) + '.' + mg.game, 'm'];
+  return [null, s === 'victory' || s === 'party' && ['result', 'final'].includes(mg.view) ? 'fin' : ['select', 'stage'].includes(s) || s === 'party' ? 'sel' : 'menu'];
+}
+function tapCast(v) { if (replaying) return; cast.n++; cast.log.push(v); if (cast.log.length > 45) cast.log.shift(); }
+const packFight = q => packInput(q[0]) | packInput(q[1]) << 10, packSeats = bits => bits.reduce((v, b, i) => v | (b & 31) << i * 5, 0);
+function castHead(kind) {
+  if (kind === 'f') { const m = game.match; return { k: 'f', c: m.fighters.map(f => (f.baseDef || f.def).id), sk: m.fighters.map(f => f.skin | 0), st: m.stage, h: m.hour, r: m.winsNeeded, a: +!!m.again, t: [0, 1].map(i => String(userTag(m, i))), l: m.fighters.map(f => f.look || 0) }; }
+  const seat = localSeats().find(seatOn);
+  return { k: 'm', m: mg.game, s: mg.seats.map((s, i) => ({ k: PARTY_KINDS.indexOf(s.kind), c: ROSTER[s.char].id, sk: s.skin, ni: s.kind === 'human' ? s.nick : '' })), y: seat === undefined ? 0 : seat, l: mg.level };
+}
+function shutCast() {
+  const box = cast.box; if (box) { if (cast.who.size && cast.shut) box.send({ k: 'no' }); box.close(400); }
+  Object.assign(cast, { room: '', box: null, on: false, ref: null, log: [] }); cast.who.clear();
+}
+function hearCast(m) {                                       // cartas de quien mira
+  if (typeof m.i !== 'string' || !goodKey(m.i)) return;
+  if (m.k === 'x') { cast.who.delete(m.i); return; }
+  if (m.k !== 'hi' || !cast.who.has(m.i) && cast.who.size >= OBS.max) return;
+  const was = cast.who.get(m.i), now = performance.now();
+  cast.who.set(m.i, { at: now, u: Array.isArray(m.u) ? m.u.filter(n => validIndex(n, OBS.boxes)) : [], q: was ? was.q : 0 });
+  if (!was) cast.beat = 0;
+  const w = cast.who.get(m.i); if (m.q === 1 && now - w.q > 1500) { w.q = now; cast.force = true; }
+}
+function castSend(msg) {
+  const box = cast.box, all = [...cast.who.values()], one = box.live.findIndex((on, i) => on && all.every(w => w.u.includes(i)));      // basta con un servicio que tengan todos
+  box.raw(new TextEncoder().encode(JSON.stringify(msg, roundNum)), one);
+}
+function watchCast() {                                       // una vez por segundo: ¿alguien quiere mirar?
+  const want = !cast.shut && !document.hidden && palsWork() && !watch.on && palList().some(l => l.ok && l.pal && l.pal.x.w[1] && palOn(l)) ? 'mirar/' + pals.uid : '';
+  if (want === cast.room) return;
+  shutCast(); if (want) { cast.room = want; cast.box = makeBox(want, 'd', hearCast, false, OBS.boxes); }
+}
+function castFrame(delta) {                                  // después de cada frame ya jugado
+  const box = cast.box; if (!box) return;
+  const now = performance.now(), [ref, sc] = castScene(), ls = net.ls;
+  for (const [id, w] of cast.who) if (now - w.at > OBS.goneMs) cast.who.delete(id);
+  if (ref !== cast.ref) { cast.ref = ref; cast.id = cast.id % 9999 + 1; cast.beat = 0; cast.on = false; }
+  const on = !!ref && cast.who.size > 0 && box.up > 0 && now > cast.rest;
+  if (on && !cast.on) { cast.n = 0; cast.log = []; cast.sent = 0; cast.force = true; cast.frames = cast.slow = 0; cast.stalls = ls ? ls.stalls : 0; }
+  cast.on = on;
+  if (!cast.who.size) return;
+  if (on) {                                                  // lo primero, quien juega: si va justo, se deja de mandar
+    if (!game.paused) { cast.frames++; if (delta > 30) cast.slow++; }
+    if (cast.frames >= 180) {
+      const late = ls ? ls.stalls - cast.stalls : 0;
+      if (cast.slow > 36 || late > 14) { cast.rest = now + OBS.rest * 2 ** Math.min(3, cast.tries++); cast.on = false; cast.beat = 0; }
+      cast.frames = cast.slow = 0; cast.stalls = ls ? ls.stalls : 0;
+    }
+  }
+  if (now - cast.beat > OBS.beat) { cast.beat = now; castSend({ k: 'b', g: cast.id, sc: ref && now < cast.rest ? 'slow' : sc, pa: +!!(game.paused || sc === 'm' && isGuest() && pn.hostPaused) }); return; }
+  if (!cast.on || box.sockets.some((ws, i) => box.live[i] && ws && ws.bufferedAmount > OBS.choke)) return;
+  const guest = sc === 'm' && isGuest(), f = guest ? mg.S.t + 1000 : cast.n;
+  if (guest && f < cast.sent) cast.sent = f;
+  if (!cast.force && f - cast.sent < OBS.every) return;
+  const full = cast.force || guest || f - cast.snap >= (sc === 'f' && game.match.phase === 'finish' ? OBS.finish : OBS.snap);
+  cast.sent = f; if (full) cast.snap = f;
+  castSend({ k: 'd', g: cast.id, f, h: guest ? [] : cast.log, ...(full ? { m: castHead(sc), s: sc === 'f' ? serializeMatch() : mg.S } : {}) });
+  cast.force = false;
+}
+function drawCastEye(c) {                                    // a quien juega: cuántos le miran
+  const n = cast.who.size; if (!n || !cast.ref || game.paused) return;
+  const w = 25 + typeWidth(String(n), 's'), x = half(320 - w / 2), y = game.screen === 'match' ? 62 : 344;
+  c.save(); c.globalAlpha = 0.85; slab(c, x, y, w, 12, 'glass'); drawEye(c, x + 12, y + 6); type(c, String(n), x + 20, y + 2.25, { color: '#cfe4ff' }); c.restore();
+}
+function drawEye(c, x, y) { for (const [dx, dy, w] of [[-3, -2.5, 6], [-5, -1.5, 10], [-6, -0.5, 12], [-5, 0.5, 10], [-3, 1.5, 6]]) bx(c, x + dx, y + dy, w, 1, '#cfe4ff'); bx(c, x - 1.5, y - 1.5, 3, 3, '#16223f'); }
+
+/* ---------- Quien mira ---------- */
+const canWatch = l => palOn(l) && l.pal.st === 1 && !l.pal.x.no && l.pal.x.ve === NET.version;
+const obsLeave = () => ({ x: 10, y: 326, w: 104, h: 28, label: T('SALIR'), icon: 'back' });
+function startObs(l) {
+  if (pn.role || net.status !== 'idle' || watch.on) { playSound('deny'); return; }
+  if (net.panel) { closePanel(); applyLanguage(); }
+  leaveFight();
+  const now = performance.now();
+  Object.assign(obs, { id: l.id, nm: palName(l.pal), me: newId(), at: Math.round(palNow()), hi: 0, heard: 0, born: now, sc: '', pa: false, cur: null, next: null, last: 0, off: 0,
+    keep: Object.fromEntries(['seats', 'game', 'level', 'points', 'rank', 'view', 'S', 'drill', 'fiesta', 'plaza', 'ready', 'page'].map(k => [k, mg[k]])) });
+  Object.assign(watch, { on: true, obs: true, key: '' });
+  shutCast(); obs.box = makeBox('mirar/' + palUid(l.id), 'd', hearObs, false, OBS.boxes);
+  game.screen = 'mirar'; game.paused = false; playSound('uiOk'); tellPal(l.id);
+}
+function stopObs(back = true) {
+  if (!watch.obs) return;
+  const id = obs.id, box = obs.box;
+  if (box) { box.send({ i: obs.me, k: 'x' }); box.close(500); }
+  watch.on = watch.obs = false; Object.assign(mg, obs.keep); mg.seen.clear(); mg.fx = [];
+  Object.assign(obs, { id: '', box: null, cur: null, next: null, keep: null }); game.paused = false;
+  if (palsWork()) tellPal(id);
+  leaveFight(); dressDolls();
+  if (back) { goToMenu(); openPals(); }
+}
+function hearObs(m) {
+  if (m.k === 'no') { stopObs(); toast(T('{0} HA DEJADO DE EMITIR', obs.nm)); return; }
+  if (!Number.isInteger(m.g) || m.k !== 'd' && m.k !== 'b') return;
+  obs.heard = performance.now();
+  if (m.k === 'b') { obs.sc = typeof m.sc === 'string' ? m.sc.slice(0, 5) : ''; obs.pa = m.pa === 1; return; }
+  if (!Number.isInteger(m.f) || m.f < 0 || !Array.isArray(m.h)) return;
+  let q = [obs.cur, obs.next].find(v => v && v.g === m.g);
+  if (!q) { q = { g: m.g, head: null, bits: new Map(), snaps: new Map(), top: 0, at: -1, hold: true, tries: 0, born: obs.heard }; if (obs.cur) obs.next = q; else obs.cur = q; }
+  m.h.slice(-45).forEach((v, k, h) => { if (Number.isInteger(v) && m.f - h.length + k >= q.at) q.bits.set(m.f - h.length + k, v); });
+  if (m.s && typeof m.s === 'object') { q.snaps.set(m.f, m.s); if (!q.head) q.head = readHead(m.m); if (q.snaps.size > 40) q.snaps.delete(q.snaps.keys().next().value); }
+  q.top = Math.max(q.top, m.f); if (q.head) { obs.sc = q.head.k; obs.pa = false; }
+}
+function readHead(h) {                                       // ficha de la partida, comprobada
+  if (!h || typeof h !== 'object') return null;
+  const who = id => ROSTER.findIndex(d => d.id === id), dress = (n, k) => validIndex(k, skinsOf(ROSTER[n]).length) ? k : 0;
+  if (h.k === 'f') {
+    if (![h.c, h.sk, h.t, h.l].every(v => Array.isArray(v) && v.length === 2)) return null;
+    const c = h.c.map(who); if (c.includes(-1) || !validIndex(h.st, STAGES.length) || !validIndex(h.h, HOURS.length) || !validIndex(h.r, 10)) return null;
+    return { k: 'f', c, sk: c.map((n, i) => dress(n, h.sk[i])), st: h.st, h: h.h, r: Math.max(1, h.r), a: h.a === 1, t: h.t.map(t => cleanNick(String(t)).trim() || T('JUGADOR')), l: h.l.map(v => v ? cleanLook(v) : null) };
+  }
+  if (h.k !== 'm' || !validIndex(h.m, MINIS.length) || !validIndex(h.y, SEATS) || !Array.isArray(h.s) || h.s.length !== SEATS || !h.s.every(s => s && validIndex(s.k, PARTY_KINDS.length) && who(s.c) >= 0)) return null;
+  return { k: 'm', m: h.m, y: h.y, l: validIndex(h.l, CPU_LEVELS.length) ? h.l : 1, s: h.s.map(s => ({ kind: PARTY_KINDS[s.k], nick: cleanNick(typeof s.ni === 'string' ? s.ni : '').trim(), char: who(s.c), skin: dress(who(s.c), s.sk), remote: 'x', held: '', lr: false })) };
+}
+function openScene(q) {                                      // monta la escena con el estado del que se parte
+  const h = q.head;
+  leaveFight(); game.paused = false; pointer.moved = pointer.clicked = false;
+  if (h.k === 'f') {
+    const m = game.match = createMatch({ id: 'net', label: T('COMBATE'), cpu: [false, false], tags: h.t, nicks: true, levels: [1, 1] }, h.c, h.st, h.sk, h.h);
+    m.winsNeeded = h.r; m.paid = m.watch = true; m.netInputs = [emptyInput(), emptyInput()]; m.fighters.forEach((f, i) => { f.look = h.l[i]; });
+    startRound(h.a); m.message = null; game.screen = 'match'; return true;
+  }
+  Object.assign(mg, { seats: h.s, game: h.m, level: h.l, points: [0, 0, 0, 0], rank: [0, 0, 0, 0], fiesta: false, ready: [false, false, false, false] });
+  obs.seat = h.y; freshPlay(newMini(h.m, 1, h.s.map(s => s.kind !== 'empty'))); return true;
+}
+function setScene(q, f) {                                    // copia el estado entero del frame f
+  const s = q.snaps.get(f); for (const k of q.snaps.keys()) if (k <= f) q.snaps.delete(k);
+  if (q.head.k === 'f') { if (game.match && applySnapshot(s)) { game.paused = false; q.at = f; return true; } return false; }
+  const shape = newMini(q.head.m, 1, [1, 1, 1, 1]), S = sameShape(shape, s), def = MINIS[q.head.m];
+  if (!S || def.ok && !def.ok(S) || Math.abs(S.t) > 1e6 || !S.p.every(p => !p.on || p.lv >= 0) || S.hold !== undefined && S.hold >= SEATS || S.bl && !(S.bl.length > 0 && S.bl.every(b => validIndex(b.to, SEATS) && validIndex(b.nx, SEATS) && b.T > 0))) return false;
+  const old = mg.S;
+  S.p.forEach((p, i) => { const a = mg.at[i], o = old.p[i], dx = o.x + a.ox - p.x, dy = o.y + a.oy - p.y; if (q.at >= 0 && Math.abs(dx) + Math.abs(dy) < 90) { a.ox = dx; a.oy = dy; } else a.ox = a.oy = 0; });
+  mg.S = S; q.at = f; return true;
+}
+function playScene(q) {                                      // un frame; false = no hay con qué
+  const v = q.bits.get(q.at), loose = q.head.k === 'm' && v === undefined;
+  if (v === undefined && !(loose && !q.bits.size)) return false;
+  q.bits.delete(q.at);
+  if (q.head.k === 'f') {
+    game.match.netInputs = [unpackInput(v & 1023), unpackInput(v >> 10)]; updateMatch(); if (game.screen !== 'match') game.screen = 'match';
+  } else { const def = MINIS[mg.game]; stepMini(mg.S, def, loose ? mg.S.in : mg.seats.map((s, i) => v >> i * 5 & 31)); seePlay(def); }
+  q.at++;
+  if (q.snaps.has(q.at)) setScene(q, q.at);
+  return true;
+}
+function stepObs() {
+  const now = performance.now(), leave = obsLeave(), click = pointer.clicked && inside({ x: leave.x - 6, y: leave.y - 8, w: leave.w + 12, h: leave.h + 14 });
+  if (click || anyPressed('Escape', 'Backspace')) { playSound('uiBack'); stopObs(); return; }
+  pointer.moved = pointer.clicked = false; keys.pressed.clear();
+  const l = pals.links.get(obs.id), here = !!l && l.ok && palOn(l);
+  if (here) obs.off = 0; else if (!obs.off) obs.off = now;
+  if (l && l.pal && l.pal.x.no || obs.off && now - obs.off > OBS.lostMs) { const nm = obs.nm; stopObs(); toast(T(l && l.pal && l.pal.x.no ? '{0} HA DEJADO DE EMITIR' : '{0} SE HA DESCONECTADO', nm)); return; }
+  let q = obs.cur; const box = obs.box;
+  if (box.up && now - obs.hi > (q && q.at < 0 && !q.snaps.size || !obs.heard ? 900 : OBS.hi)) { obs.hi = now; box.send({ i: obs.me, k: 'hi', u: box.live.map((on, i) => on ? i : -1).filter(i => i >= 0), q: +!(q && (q.at >= 0 || q.snaps.size)) }); }
+  if (q && obs.next && (q.at < 0 || q.top - q.at < 1 || now - obs.next.born > 2500)) { q = obs.cur = obs.next; obs.next = null; }
+  if (!q || !q.head) { if (game.screen === 'mirar') updateEffects(); return; }
+  const over = !!obs.next || !!obs.sc && !['f', 'm', 'slow'].includes(obs.sc);
+  if (q.at < 0) {                                            // empezar, o reengancharse, en el último estado que ya tenga margen
+    const list = [...q.snaps.keys()], f = Math.max(-1, ...list.filter(k => q.top - k >= OBS.warm || over)); if (f < 0) return;
+    if (!q.open) q.open = openScene(q);
+    if (!setScene(q, f)) { q.at = -1; if (++q.tries > 3) { stopObs(); toast(T('NO SE PUEDE VER ESTA PARTIDA')); } return; }
+    q.hold = false;
+  }
+  const left = q.top - q.at;
+  if (left < 1) q.hold = true; else if (left >= OBS.warm || over || obs.pa) q.hold = false;
+  const steps = q.hold ? 0 : left > 180 ? 3 : left > 80 && game.tick % 4 === 0 ? 2 : left > 0 ? 1 : 0;
+  for (let k = 0; k < steps && q.at < q.top; k++) {
+    if (playScene(q)) { obs.last = now; continue; }
+    const f = Math.min(...[...q.snaps.keys()].filter(k => k > q.at)); if (Number.isFinite(f)) setScene(q, f); else q.at = q.top; break;      // falta un trozo: al siguiente estado
+  }
+  if (over && !obs.next && left < 1 && now - obs.last > 2600) { leaveFight(); game.screen = 'mirar'; obs.cur = null; }      // se ha acabado: a esperar la siguiente
+}
+function obsLine() {
+  const now = performance.now();
+  if (!obs.heard) return T(now - obs.born > 12000 ? 'ESPERANDO A QUE RESPONDA SU MÓVIL...' : 'CONECTANDO CON SU PARTIDA...');
+  if (now - obs.heard > 6000) return T('SIN SEÑAL. ESPERANDO...');
+  if (obs.sc === 'slow') return T('VA JUSTO: SU PARTIDA ES LO PRIMERO. SIGO ENSEGUIDA');
+  if (obs.pa && (!obs.cur || obs.cur.hold)) return T('EN PAUSA');
+  if (['f', 'm'].includes(obs.sc)) return obs.cur && obs.cur.at >= 0 && !obs.cur.hold ? '' : T('CARGANDO LA PARTIDA...');
+  return T({ pr: 'ESTÁ PRACTICANDO', fin: 'HA TERMINADO. ESPERANDO LA SIGUIENTE...', sel: 'ESTÁ ELIGIENDO...' }[obs.sc] || 'ESTÁ EN EL MENÚ. ESPERANDO...');
+}
+function renderObs(c) {                                      // sala de espera
+  drawStage(c); veil(c, 'page', pageVeil);
+  slab(c, 130, 118, 380, 112, 'glass'); c.save(); c.translate(320, 146); c.scale(2.6, 2.6); drawEye(c, 0, 0); c.restore();
+  type(c, T('OBSERVANDO A {0}', obs.nm), 320, 172, { size: 'l', align: 'center', color: UI.gold, outline: UI.ink, max: 360 });
+  type(c, obsLine(), 320, 202, { size: 'm', align: 'center', max: 360 });
+}
+function drawObs(c) {
+  drawButton(c, obsLeave(), false);
+  if (game.screen === 'mirar') return;
+  const text = T('OBSERVANDO A {0}', obs.nm), w = typeWidth(text, 's') + 30, line = obsLine();
+  slab(c, 630 - w, 338, w, 14, 'glass'); drawEye(c, 642 - w, 345); type(c, text, 652 - w, 341.25, { color: UI.gold });
+  if (line && (!obs.cur || obs.cur.hold)) { const v = Math.min(560, typeWidth(line, 'm') + 28); slab(c, 320 - v / 2, 156, v, 24, 'glass'); type(c, line, 320, 163, { size: 'm', align: 'center', max: 540 }); }
 }
 
 /* =====================================================================
