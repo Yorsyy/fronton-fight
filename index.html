@@ -79,6 +79,12 @@
   .solo .pt-b { flex: none; width: min(calc(22 * var(--vh)), calc(10 * var(--vw)), 96px); height: min(calc(20 * var(--vh)), calc(10 * var(--vw)), 92px); opacity: 0.78; }
   .solo .pt-b.act { margin-left: auto; width: min(calc(38 * var(--vh)), calc(18 * var(--vw)), 160px); height: min(calc(22 * var(--vh)), calc(11 * var(--vw)), 100px); }
   .pt-b.itm { flex-grow: 1.1; } .solo .pt-b.itm { flex: none; width: min(calc(30 * var(--vh)), calc(14 * var(--vw)), 128px); } .solo .pt-b.itm + .act { margin-left: 0; }
+  #tl { position: fixed; inset: 0; z-index: 1; touch-action: none; user-select: none; -webkit-user-select: none; } #tl[hidden] { display: none; }
+  .tl-s { position: absolute; left: calc(var(--sl, 0px) + 15 * var(--vw)); top: calc(70 * var(--vh)); width: calc(30 * var(--vh)); height: calc(30 * var(--vh)); max-width: 140px; max-height: 140px; transform: translate(-50%, -50%); border-radius: 50%; border: 3px solid rgba(255, 246, 226, 0.45); background: rgba(16, 23, 42, 0.22); opacity: 0.7; pointer-events: none; }
+  .tl-s.on { opacity: 1; } .tl-k { position: absolute; left: 29%; top: 29%; width: 42%; height: 42%; border-radius: 50%; background: rgba(255, 246, 226, 0.62); }
+  .tl-b { position: absolute; border-radius: 50%; border: 3px solid rgba(255, 246, 226, 0.75); display: flex; align-items: center; justify-content: center; opacity: 0.72; box-sizing: border-box; } .tl-b canvas { pointer-events: none; image-rendering: pixelated; max-width: 84%; } .tl-b.down { opacity: 1; filter: brightness(1.25); }
+  .tl-b.fire { right: calc(var(--sr, 0px) + 5 * var(--vw)); bottom: calc(16 * var(--vh)); width: calc(27 * var(--vh)); height: calc(27 * var(--vh)); max-width: 130px; max-height: 130px; background: rgba(255, 90, 60, 0.75); }
+  .tl-b.hop { right: calc(var(--sr, 0px) + 3 * var(--vw)); bottom: calc(49 * var(--vh)); width: calc(19 * var(--vh)); height: calc(19 * var(--vh)); max-width: 92px; max-height: 92px; background: rgba(90, 200, 255, 0.7); }
   .touch-portrait #pt { bottom: calc(8 * var(--vh)); }
   /* La plaza: palanca donde se apoya el pulgar, y saltar y bailar */
   #pz { position: fixed; z-index: 2; width: 108px; height: 108px; margin: -54px 0 0 -54px; border-radius: 50%; border: 3px solid rgba(255, 246, 226, 0.6); background: rgba(16, 23, 42, 0.32); pointer-events: none; box-sizing: border-box; }
@@ -266,7 +272,7 @@
   10. RENDER ............ todo el dibujo (nunca cambia la lógica)
   10B. INTERFAZ ......... letra, rótulos, paneles y pantallas de menú
   10C. TORNEO ........... plazas, apodos, cuadro animado y sus combates
-  10D. MINIJUEGOS ....... salas de hasta 4 (también en línea) y sus 53 juegos
+  10D. MINIJUEGOS ....... salas de hasta 4 (también en línea) y sus 54 juegos
   10E. PROGRESO ......... monedas, retos, tienda, estilos y auras, cuenta de Google
   10F. BAILES ........... coreografías de la pantalla de victoria
   10G. AMIGOS ........... lista de amigos, invitaciones y entrar en su sala
@@ -298,6 +304,27 @@ let BLOOD_FX = true;
 const LANGUAGES = [{ id: 'es', name: 'ESPAÑOL' }, { id: 'en', name: 'ENGLISH' }, { id: 'hu', name: 'MAGYAR' }];
 const TEXTS = {
   en: {
+    'TIROTEO': 'SHOOTOUT',
+    'MOVERSE, APUNTAR, SALTAR Y DISPARAR': 'MOVE, AIM, JUMP AND SHOOT',
+    'EN PRIMERA PERSONA, TODOS CONTRA TODOS': 'FIRST PERSON, FREE FOR ALL',
+    'MUÉVETE CON LA PARTE IZQUIERDA DE LA PANTALLA, APUNTA ARRASTRANDO EN LA DERECHA Y PULSA FUEGO.': 'MOVE WITH THE LEFT SIDE OF THE SCREEN, AIM BY DRAGGING ON THE RIGHT AND PRESS FIRE.',
+    'COGE ARMAS Y BOTIQUINES POR EL MAPA. LA PISTOLA NO SE ACABA NUNCA.': 'PICK UP WEAPONS AND MEDKITS AROUND THE MAP. THE PISTOL NEVER RUNS OUT.',
+    'GANA QUIEN LLEGUE ANTES A 15 ELIMINACIONES O LLEVE MÁS AL ACABAR EL TIEMPO.': 'FIRST TO 15 KILLS WINS, OR WHOEVER HAS THE MOST WHEN TIME RUNS OUT.',
+    'PISTOLA': 'PISTOL',
+    'ESCOPETA': 'SHOTGUN',
+    'METRALLETA': 'SMG',
+    'BAZUCA': 'BAZOOKA',
+    '+50 DE VIDA': '+50 HEALTH',
+    'HAS ELIMINADO A {0}': 'YOU TOOK OUT {0}',
+    'TE HA ELIMINADO {0}': '{0} TOOK YOU OUT',
+    'TE HAS ELIMINADO': 'YOU TOOK YOURSELF OUT',
+    'VUELVES EN {0}': 'BACK IN {0}',
+    'ELIMINACIONES: {0}': 'KILLS: {0}',
+    'EL FRONTÓN': 'THE COURT',
+    'EL PUEBLO': 'THE VILLAGE',
+    'LA AZOTEA': 'THE ROOFTOP',
+    'MAPA: AL AZAR': 'MAP: RANDOM',
+    'WASD + RATÓN': 'WASD + MOUSE',
     'ACARICIAR A {0}': 'STROKE {0}',
     '{0} ACARICIA A {1}': '{0} IS STROKING {1}',
     'COLOR DEL COLLAR': 'COLLAR COLOUR',
@@ -2475,6 +2502,27 @@ const TEXTS = {
     'SALIR AL MENÚ': 'EXIT TO MENU'
   },
   hu: {
+    'TIROTEO': 'LÖVÖLDÖZÉS',
+    'MOVERSE, APUNTAR, SALTAR Y DISPARAR': 'MOZGÁS, CÉLZÁS, UGRÁS ÉS LÖVÉS',
+    'EN PRIMERA PERSONA, TODOS CONTRA TODOS': 'BELSŐ NÉZET, MINDENKI MINDENKI ELLEN',
+    'MUÉVETE CON LA PARTE IZQUIERDA DE LA PANTALLA, APUNTA ARRASTRANDO EN LA DERECHA Y PULSA FUEGO.': 'MOZOGJ A KÉPERNYŐ BAL OLDALÁN, CÉLOZZ A JOBB OLDALON HÚZVA, ÉS NYOMD MEG A TÜZET.',
+    'COGE ARMAS Y BOTIQUINES POR EL MAPA. LA PISTOLA NO SE ACABA NUNCA.': 'SZEDJ FEL FEGYVEREKET ÉS ELSŐSEGÉLYT A PÁLYÁN. A PISZTOLY SOSEM FOGY KI.',
+    'GANA QUIEN LLEGUE ANTES A 15 ELIMINACIONES O LLEVE MÁS AL ACABAR EL TIEMPO.': 'AZ NYER, AKI ELŐBB ELÉRI A 15 KIÜTÉST, VAGY A LEGTÖBBET GYŰJTI AZ IDŐ LEJÁRTÁIG.',
+    'PISTOLA': 'PISZTOLY',
+    'ESCOPETA': 'SÖRÉTES',
+    'METRALLETA': 'GÉPPISZTOLY',
+    'BAZUCA': 'BAZOOKA',
+    '+50 DE VIDA': '+50 ÉLET',
+    'HAS ELIMINADO A {0}': 'KIÜTÖTTED: {0}',
+    'TE HA ELIMINADO {0}': '{0} KIÜTÖTT',
+    'TE HAS ELIMINADO': 'KIÜTÖTTED MAGAD',
+    'VUELVES EN {0}': 'VISSZATÉRÉS: {0}',
+    'ELIMINACIONES: {0}': 'KIÜTÉS: {0}',
+    'EL FRONTÓN': 'A FRONTONPÁLYA',
+    'EL PUEBLO': 'A FALU',
+    'LA AZOTEA': 'A TETŐ',
+    'MAPA: AL AZAR': 'PÁLYA: VÉLETLEN',
+    'WASD + RATÓN': 'WASD + EGÉR',
     'ACARICIAR A {0}': '{0} SIMOGATÁSA',
     '{0} ACARICIA A {1}': '{0} MEGSIMOGATTA: {1}',
     'COLOR DEL COLLAR': 'NYAKÖRV SZÍNE',
@@ -10558,7 +10606,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 102,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 103,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -15206,6 +15254,7 @@ const SOUND_BANK = {
     missile: sfx('missile', 0.7), boom: sfx(variants('boom', 2), 0.9),
     // Cheka
     cake: sfx('dj_cake', 0.75, { synth: 'gore' }), jab: sfx('jab', 0.7, { synth: 'gore' }), milkCast: sfx('milk_cast', 0.6, { synth: 'footstep' }), milkBoil: sfx('milk_boil', 0.7), milkOn: sfx('milk_on', 0.55, { synth: 'splat' }), lechoso: sfx('lechoso', 1, { vary: 0, gap: 0.5 }),
+    tirPistol: sfx('tir_pistol', 0.62, { synth: 'shot', gap: 0.03 }), tirShotgun: sfx('tir_shotgun', 0.85, { synth: 'boom' }), tirSmg: sfx('tir_smg', 0.5, { synth: 'shot', gap: 0.03 }), tirRocket: sfx('tir_rocket', 0.8, { synth: 'missile' }), tirPick: sfx('tir_pick', 0.7, { synth: 'clank' }), tirHit: sfx('tir_hit', 0.5, { gap: 0.05 }),
     xmasBells: sfx('navidad', 0.8, { vary: 0, synth: 'power' }),
     // Liza
     osoCast: sfx('oso_cast', 0.95, { vary: 0, synth: 'growl' }), osoOn: sfx('oso_on', 1, { vary: 0, synth: 'growl' }), dollThrow: sfx('matrioska_throw', 0.8, { synth: 'swing' }), dollPop: sfx('matrioska_pop', 0.7, { synth: 'clank' }),
@@ -20344,6 +20393,7 @@ function renderCup(c) { (cup.view === 'setup' ? renderCupSetup : cup.view === 's
      draw(c, S, at) ..... dibujo. at[i] = posición suavizada de cada jugador
      ok(S) .............. (opcional) ¿es válido un estado que llega por la red?
      act(S, p, i) ....... (opcional) [pose, hacia dónde mira]; si falta, la de dollFor
+     look ............... (opcional) true = botones anchos: moverse en ocho direcciones y hacia dónde se mira (ver TIROTEO)
      item ............... (opcional) nombre de un segundo botón: llega a step como o[i].b mientras se mantiene
      count(S, bits) ..... (opcional) lo que haga falta mirar durante la cuenta atrás
      tap, aim ........... (opcional) tocar la escena: a qué apunta el dedo y qué botones llevan hasta allí
@@ -20378,7 +20428,7 @@ function endMini(S, value) {
 }
 function stepMini(S, def, bits) {
   S.t++;
-  S.in = bits.map(b => b & 23);
+  S.in = bits.map(b => def.look ? b & TIR_WIDE : b & 23);
   while (S.ev.length && S.t - S.ev[0].t > 70) S.ev.shift();
   for (const p of S.p) p.an++;
   if (S.t < 0) { if (S.t % 60 === 0) miniTell(S, 'count', 0, 320, 150, -S.t / 60); if (def.count) def.count(S, bits); return; }
@@ -24056,11 +24106,253 @@ const GRAND_PRIX = {
   act: () => ['idle', 1]
 };
 
+/* =====================================================================
+   TIROTEO: todos contra todos en primera persona
+   ---------------------------------------------------------------------
+   El mapa es una rejilla de 24 x 24 casillas de 64 unidades, cada una con su altura (0 = suelo). Se sube solo lo que
+   levante hasta TIR.step y saltando, un poco más. No se mira arriba ni abajo: la puntería vertical es automática.
+   Botones de este juego (def.look = true), en un solo entero:
+     1 izquierda  2 derecha  4 disparar  16 saltar  32 adelante  64 atrás  y, desde el bit 7, hacia dónde miro (0 a 4095)
+   S.k[i] ... luchador i (0 a 3 las plazas; 4 y 5, dos de relleno cuando juega la CPU)
+     a mirada, o desfase entre mi mando y mi mirada (cambia al reaparecer), fs = calcular ese desfase con el próximo botón
+     w arma, am balas, cd lo que falta para poder disparar, sn cuántos disparos lleva (lo que se ve y suena sale de ahí)
+     ko frames que faltan para volver, iv protegido, ki eliminaciones, de veces eliminado, by quién fue, hb recién herido
+     tg, se ... solo CPU: a quién ve y desde cuándo
+   ===================================================================== */
+const TIR = { u: 64, g: 24, n: 6, r: 17, eye: 46, top: 4.7, cap: 150 * 60, goal: 15, back: 140, safe: 85, step: 18, leap: 36, hop: 4.5, grav: 0.27, items: 20 };
+const TIR_GUNS = [
+  { name: 'PISTOLA', dmg: 20, cd: 15, am: 0, sp: 0.7, n: 1, far: 1600 },
+  { name: 'ESCOPETA', dmg: 11, cd: 46, am: 10, sp: 6, n: 8, far: 640 },
+  { name: 'METRALLETA', dmg: 9, cd: 5, am: 60, sp: 2.2, n: 1, far: 1600 },
+  { name: 'BAZUCA', dmg: 105, cd: 56, am: 5, sp: 0, n: 0, far: 1600 }
+];
+const TIR_WAIT = [0, 720, 720, 1300, 840];                  // por objeto: 1 a 3 armas, 4 botiquín
+/* # muro de fuera   W muro alto   H muro a media altura (tapa, no se sube)   c caja (se sube saltando)   C caja doble
+   1 2 P escalón, escalón, plataforma   s m b h escopeta, metralleta, bazuca, botiquín   B bazuca sobre la plataforma
+   x salida   , otro suelo   L foco. Solo la mitad: la otra es la misma dada la vuelta. */
+const TIR_MAPS = [
+  { id: 'fronton', name: 'EL FRONTÓN', rows: [
+    '########################',
+    '#x.....W.....h....W...x#',
+    '#......W..........W....#',
+    '#..cC..W..c...Lc.......#',
+    '#..c..........c...cc...#',
+    '#.....c..WW..WW....C...#',
+    '#WWW..s..W,,,,W........#',
+    '#........W,,,,W..WWW...#',
+    '#....C.....,,......W.m.#',
+    '#.h.......1111.....W...#',
+    '#....WWW.12PP21..c.W.c.#',
+    '#x..L..W.12PB21....C...#'] },
+  { id: 'playa', name: 'EL PUEBLO', rows: [
+    '########################',
+    '#x....W....x...W......h#',
+    '#.....W........W..c....#',
+    '#.m............W..C.c..#',
+    '#WW..WWWW..c...W.......#',
+    '#....W,,W......1..WW.WW#',
+    '#.c..W,h....WW12P......#',
+    '#.C.....W...W.12PP.....#',
+    '#....W,,W...W..WWWW..s.#',
+    '#..WWWWWW.........W....#',
+    '#.........cc..H.H.W..c.#',
+    '#x..s.L...C...H,,,..b..#'] },
+  { id: 'neon', name: 'LA AZOTEA', rows: [
+    '########################',
+    '#x...H........H......x.#',
+    '#....H..WWWW..H..cc....#',
+    '#.s..H..W..L......C..h.#',
+    '#..........W..,,.......#',
+    '#HHH...W...W..,,..WWW..#',
+    '#......W.......1..W....#',
+    '#..C.c.WW..H..12..W.m..#',
+    '#..C.......H.12P..W....#',
+    '#.h....,,..H.12P..WW.HH#',
+    '#...L..,,..1...........#',
+    '#x...W....PPB....c..W..#'] }
+];
+const TIR_H = { '#': 112, W: 104, H: 74, c: 32, C: 64, 1: 16, 2: 32, P: 48, B: 48 };
+const tirMemo = new Map();
+function tirMap(n) {
+  let T = tirMemo.get(n); if (T) return T;
+  const def = TIR_MAPS[n], G = TIR.g, half2 = def.rows, rows = [...half2, ...half2.slice().reverse().map(r => [...r].reverse().join(''))];
+  T = { n, id: def.id, name: def.name, h: new Int16Array(G * G), ch: rows.join(''), items: [], spawns: [], lamps: [], nav: new Map() };
+  for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+    const q = rows[y][x], c = y * G + x, at = { x: (x + 0.5) * TIR.u, y: (y + 0.5) * TIR.u, z: TIR_H[q] || 0, c }; T.h[c] = at.z;
+    const kind = { s: 1, m: 2, b: 3, B: 3, h: 4 }[q]; if (kind) T.items.push({ ...at, k: kind });
+    if (q === 'x') T.spawns.push({ ...at, a: Math.round(Math.atan2(G / 2 - y, G / 2 - x) / TAU * 4096) & 4095 });
+    if (q === 'L') T.lamps.push(at);
+  }
+  tirMemo.set(n, T); return T;
+}
+const tirCell = (x, y) => { const X = Math.floor(x / TIR.u), Y = Math.floor(y / TIR.u); return X < 0 || Y < 0 || X >= TIR.g || Y >= TIR.g ? -1 : Y * TIR.g + X; };
+const tirRad = a => a / 4096 * TAU, tirTurn = d => ((d + 2048) % 4096 + 4096) % 4096 - 2048;
+// ¿Se ve (o pasa una bala) de un punto a otro? Recorre las casillas del camino.
+function tirSee(T, x0, y0, z0, x1, y1, z1) {
+  const U = TIR.u, dx = x1 - x0, dy = y1 - y0, sx = dx > 0 ? 1 : -1, sy = dy > 0 ? 1 : -1; let X = Math.floor(x0 / U), Y = Math.floor(y0 / U), t = 0;
+  const ax = dx ? U / Math.abs(dx) : 1e9, ay = dy ? U / Math.abs(dy) : 1e9; let nx = dx ? ((dx > 0 ? X + 1 : X) * U - x0) / dx : 1e9, ny = dy ? ((dy > 0 ? Y + 1 : Y) * U - y0) / dy : 1e9;
+  for (let k = 0; k < 60; k++) {
+    const e = Math.min(nx, ny, 1); if (X < 0 || Y < 0 || X >= TIR.g || Y >= TIR.g) return false;
+    if (k && Math.min(z0 + (z1 - z0) * t, z0 + (z1 - z0) * e) < T.h[Y * TIR.g + X]) return false;
+    if (e >= 1) return true;
+    t = e; if (nx < ny) { nx += ax; X += sx; } else { ny += ay; Y += sy; }
+  }
+  return false;
+}
+function tirWall(T, x0, y0, z, c, s, far) {                  // hasta dónde llega una bala recta a esa altura
+  const U = TIR.u; let X = Math.floor(x0 / U), Y = Math.floor(y0 / U), t = 0; const sx = c > 0 ? 1 : -1, sy = s > 0 ? 1 : -1, ax = c ? U / Math.abs(c) : 1e9, ay = s ? U / Math.abs(s) : 1e9; let nx = c ? ((c > 0 ? X + 1 : X) * U - x0) / c : 1e9, ny = s ? ((s > 0 ? Y + 1 : Y) * U - y0) / s : 1e9;
+  for (let k = 0; k < 60 && t < far; k++) { if (nx < ny) { t = nx; nx += ax; X += sx; } else { t = ny; ny += ay; Y += sy; } if (X < 0 || Y < 0 || X >= TIR.g || Y >= TIR.g || T.h[Y * TIR.g + X] > z) return Math.min(t, far); }
+  return far;
+}
+const tirBlocked = (T, x, y, z) => { const r = TIR.r; for (const [a, b] of [[-r, -r], [r, -r], [-r, r], [r, r]]) { const c = tirCell(x + a, y + b); if (c < 0 || T.h[c] - z > TIR.step) return true; } return false; };
+const tirFloor = (T, x, y, z) => { const r = 10; let top = 0; for (const [a, b] of [[-r, -r], [r, -r], [-r, r], [r, r]]) { const c = tirCell(x + a, y + b), h = c < 0 ? 0 : T.h[c]; if (h <= z + TIR.step && h > top) top = h; } return top; };
+const newGunner = () => ({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, a: 0, o: 0, fs: 1, gr: 1, hp: 100, w: 0, am: 0, cd: 0, sn: 0, ko: 0, iv: 0, ki: 0, de: 0, by: 0, bw: 0, hb: 0, ha: 0, ht: 0, kt: 0, jb: 0, tg: -1, se: 0, wk: 0 });
+const TIR_ROCKET = { x: 0, y: 0, z: 0, a: 0, s: 0, i: 0, t: 0 };
+const tirOut = (S, i) => S.cp[i] > 1, tirLive = (S, i) => !tirOut(S, i) && !S.k[i].ko;
+const tirPlace = (S, i) => { const v = q => q.ki * 1000 - q.de; let n = 1; for (let j = 0; j < TIR.n; j++) if (j !== i && !tirOut(S, j) && v(S.k[j]) > v(S.k[i])) n++; return n; };
+const tirTell = (S, k, i, x, y, v = 0) => miniTell(S, k, i < SEATS ? i : 0, x, y, v);
+function tirSpawn(S, T, i, first = -1) {                     // en la salida más lejos de los demás
+  const k = S.k[i]; let best = T.spawns[0], top = -1e9;
+  T.spawns.forEach((q, n) => { let v = first >= 0 ? (n === first % T.spawns.length ? 1e6 : 0) : hash01(S.s0 + i, S.t + n) * 160; if (first < 0) { let near = 1e9; S.k.forEach((e, j) => { if (j !== i && tirLive(S, j)) near = Math.min(near, Math.hypot(e.x - q.x, e.y - q.y) + (tirSee(T, q.x, q.y, 46, e.x, e.y, e.z + 46) ? 0 : 260)); }); v += Math.min(near, 1100); } if (v > top) { top = v; best = q; } });
+  Object.assign(k, { x: best.x, y: best.y, z: best.z, vx: 0, vy: 0, vz: 0, a: best.a, fs: 1, gr: 1, hp: 100, w: 0, am: 0, cd: 12, ko: 0, iv: first >= 0 ? 0 : TIR.safe, hb: 0, ht: 0, tg: -1, se: 0 });
+}
+function tirHurt(S, j, by, dmg, w) {
+  const k = S.k[j], q = S.k[by]; if (!tirLive(S, j) || k.iv > 0 || S.ph) return;
+  k.hp -= dmg; k.hb = 16; k.ha = Math.round(Math.atan2(q.y - k.y, q.x - k.x) / TAU * 4096) & 4095; if (by !== j) q.ht = 9;
+  if (k.hp > 0) return;
+  k.hp = 0; k.ko = TIR.back; k.de++; k.by = by; k.bw = w; if (by !== j) { q.ki++; q.kt = 50; } else k.ki = Math.max(0, k.ki - 1);
+  tirTell(S, 'tk' + by, by, k.x, k.y, by + j * 8 + w * 64);
+}
+function tirAimAt(S, T, i, ang, far) {                       // a quién le da una bala: el más cercano que se vea. Algo de ayuda, que se juega con el dedo
+  const k = S.k[i], c = Math.cos(ang), s = Math.sin(ang), z = k.z + TIR.eye - 4; let hit = -1, top = far;
+  for (let j = 0; j < TIR.n; j++) {
+    if (j === i || !tirLive(S, j)) continue; const q = S.k[j], dx = q.x - k.x, dy = q.y - k.y, f = dx * c + dy * s; if (f < 4 || f > top || Math.abs(-dx * s + dy * c) > 21 + f * 0.016) continue;
+    if (tirSee(T, k.x, k.y, z, q.x, q.y, q.z + 34) || tirSee(T, k.x, k.y, z, q.x, q.y, q.z + 56)) { top = f; hit = j; }
+  }
+  return hit;
+}
+function tirFire(S, T, i) {
+  const k = S.k[i], g = TIR_GUNS[k.w], w = k.w; k.cd = g.cd; k.sn = (k.sn + 1) % 10000; k.iv = 0;
+  if (w === 3) {
+    const to = tirAimAt(S, T, i, tirRad(k.a), 1500), q = to < 0 ? null : S.k[to], d = q ? Math.max(60, Math.hypot(q.x - k.x, q.y - k.y)) : 1, a = tirRad(k.a);
+    S.rx.push({ ...TIR_ROCKET, x: k.x + Math.cos(a) * 16, y: k.y + Math.sin(a) * 16, z: k.z + 38, a: k.a, s: q ? clamp((q.z + 24 - k.z - 38) / d, -0.6, 0.6) : 0, i }); if (S.rx.length > 12) S.rx.shift();
+  } else {
+    const sum = Array(TIR.n).fill(0);
+    for (let n = 0; n < g.n; n++) { const off = (miniRnd(S) + miniRnd(S) - 1) * g.sp / 360 * TAU, j = tirAimAt(S, T, i, tirRad(k.a) + off, g.far); if (j >= 0) sum[j] += w === 1 ? g.dmg * clamp(1.25 - Math.hypot(S.k[j].x - k.x, S.k[j].y - k.y) / 640, 0.25, 1) : g.dmg; }
+    sum.forEach((v, j) => { if (v) tirHurt(S, j, i, Math.round(v), w); });
+  }
+  if (w && --k.am <= 0) { k.w = 0; k.am = 0; k.cd = Math.max(k.cd, 24); }
+}
+function tirBoom(S, T, q) {
+  tirTell(S, 'tb' + q.i, q.i, q.x, q.y, Math.round(q.z));
+  for (let j = 0; j < TIR.n; j++) {
+    if (!tirLive(S, j)) continue; const k = S.k[j], dx = k.x - q.x, dy = k.y - q.y, dz = k.z + 28 - q.z, d = Math.hypot(dx, dy, dz); if (d > 135 || !tirSee(T, q.x, q.y, Math.max(q.z, 6), k.x, k.y, k.z + 44)) continue;
+    const u = 1 - Math.max(0, d - 26) / 120, h = Math.hypot(dx, dy) || 1; k.vx += dx / h * 9 * u; k.vy += dy / h * 9 * u; k.vz = Math.max(k.vz, 3.6 * u); k.gr = 0; tirHurt(S, j, q.i, Math.round(TIR_GUNS[3].dmg * u * (j === q.i ? 0.45 : 1)), 3);
+  }
+}
+/* ---------- CPU: camina por un mapa de distancias y apunta con error ---------- */
+function tirNav(T, goal) {
+  let D = T.nav.get(goal); if (D) return D;
+  const G = TIR.g, list = [goal]; D = new Uint16Array(G * G).fill(9999); D[goal] = 0;
+  for (let n = 0; n < list.length; n++) { const c = list[n]; for (const d of [1, -1, G, -G]) { const b = c + d; if (b < 0 || b >= G * G || D[b] < 9999 || T.h[b] > 70 || T.h[c] - T.h[b] > TIR.leap) continue; D[b] = D[c] + 1; list.push(b); } }
+  T.nav.set(goal, D); return D;
+}
+function tirLook(S, T, i) {                                  // de vez en cuando mira a quién tiene delante
+  const k = S.k[i]; let to = -1, top = 1500;
+  for (let j = 0; j < TIR.n; j++) { if (j === i || !tirLive(S, j) || S.k[j].iv > 40) continue; const q = S.k[j], dx = q.x - k.x, dy = q.y - k.y, d = Math.hypot(dx, dy) * (j === k.tg ? 0.8 : 1); if (d > top) continue; const off = Math.abs(tirTurn(Math.atan2(dy, dx) / TAU * 4096 - k.a)); if (off > 680 && d > 170 && !(k.hb && k.by === j) && !k.hb) continue; if (tirSee(T, k.x, k.y, k.z + 44, q.x, q.y, q.z + 44)) { top = d; to = j; } }
+  if (to !== k.tg) { k.tg = to; k.se = 0; }
+}
+function tirBrain(S, T, i) {
+  const k = S.k[i], lv = S.lv, G = TIR.g, keep = b => (b | ((k.a - k.o & 4095) << 7)); if (k.ko || S.ph) return keep(0);
+  const me = tirCell(k.x, k.y), foe = k.tg >= 0 && tirLive(S, k.tg) ? S.k[k.tg] : null, mood = Math.floor((S.t + i * 37) / 70), dice = hash01(S.s0 + i * 7, mood); let goal = -1, D = null, near = 9999;
+  const want = (kinds, max) => T.items.forEach((q, n) => { if (S.gi[n] || !kinds.includes(q.k)) return; const F = tirNav(T, q.c); if (F[me] < near && F[me] < max) { near = F[me]; goal = q.c; D = F; } });
+  if (k.hp < 55) want([4], foe ? 7 : 40); if (goal < 0 && !k.w) want([1, 2, 3], foe ? 5 : 40);
+  if (goal < 0) { let top = 1e9; for (let j = 0; j < TIR.n; j++) if (j !== i && tirLive(S, j)) { const c = tirCell(S.k[j].x, S.k[j].y), F = c < 0 ? null : tirNav(T, c); if (F && F[me] + hash01(S.s0 + j, i + (mood >> 3)) * 8 < top) { top = F[me] + hash01(S.s0 + j, i + (mood >> 3)) * 8; goal = c; D = F; } } }
+  let head = null, jump = false;
+  if (D && me !== goal && D[me] < 9999) {                    // casilla siguiente; en diagonal si las dos de al lado están libres
+    const x = me % G, y = (me / G) | 0; let to = -1, v = D[me];
+    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const c = (y + b) * G + x + a; if (c < 0 || c >= G * G || D[c] >= v || T.h[c] - k.z > TIR.leap + 2) continue; if (a && b && (T.h[y * G + x + a] - k.z > TIR.step || T.h[(y + b) * G + x] - k.z > TIR.step || T.h[c] - k.z > TIR.step)) continue; v = D[c]; to = c; }
+    if (to >= 0) { const X = (to % G + 0.5) * TIR.u, Y = (((to / G) | 0) + 0.5) * TIR.u; head = Math.atan2(Y - k.y, X - k.x); jump = T.h[to] - k.z > TIR.step; }
+  }
+  let aim = head === null ? tirRad(k.a) : head, fire = false;
+  if (foe) {
+    const dx = foe.x - k.x, dy = foe.y - k.y, d = Math.hypot(dx, dy), lead = k.w === 3 ? d / 12 : 0, side = dice > 0.5 ? 1 : -1; aim = Math.atan2(dy + foe.vy * lead, dx + foe.vx * lead);
+    if (near > 6) { const far = k.w === 1 ? 150 : k.w === 3 ? 420 : 300, turn = d > far + 120 ? 0.6 : d < far - 90 ? 2.3 : 1.5, h = aim + side * turn; const X = k.x + Math.cos(h) * 44, Y = k.y + Math.sin(h) * 44; head = tirBlocked(T, X, Y, k.z) ? tirBlocked(T, k.x + Math.cos(aim - side * turn) * 44, k.y + Math.sin(aim - side * turn) * 44, k.z) ? head : aim - side * turn : h; if (lv > 1 && hash01(S.s0 + i, S.t >> 5) > 0.93) jump = true; }
+    aim += Math.sin(S.t / 21 + i * 2.1) * [10, 6.2, 3.4, 1.7][lv] / 57.3 + Math.sin(S.t / 8.3 + i) * [3, 2, 1.1, 0.6][lv] / 57.3;
+    const off = Math.abs(tirTurn(aim / TAU * 4096 - k.a)) / 11.38, wide = Math.atan2(24, d) * 57.3; fire = k.se > [46, 30, 17, 9][lv] && off < wide + [7, 5, 3, 2][lv] && hash01(S.s0 + i * 3, S.t / [30, 26, 24, 22][lv] | 0) < [0.42, 0.62, 0.82, 0.96][lv] && !(k.w === 3 && d < 150) && !(k.w === 1 && d > 460 && dice < 0.7);
+  }
+  const max = [2.6, 3.8, 5.4, 7.5][lv] * 11.38, dif = tirTurn(aim / TAU * 4096 - k.a), view = Math.round(k.a + clamp(dif * 0.3, -max, max)) & 4095; let b = fire ? 4 : 0;
+  if (head !== null) { const u = tirTurn(head / TAU * 4096 - view) / 4096 * 8, n = (Math.round(u) + 8) % 8; b |= [32, 34, 2, 66, 64, 65, 1, 33][n]; if (jump || k.gr && S.t % 40 === i * 6 && Math.hypot(k.vx, k.vy) < 0.6) b |= 16; }
+  return b | ((view - k.o & 4095) << 7);
+}
+function tirMove(S, T, i, b) {
+  const k = S.k[i], iy = b >> 7 & 4095; if (k.fs) { k.o = k.a - iy & 4095; k.fs = 0; }
+  if (!k.ko) k.a = iy + k.o & 4095;
+  for (const q of ['hb', 'ht', 'kt', 'cd', 'iv']) if (k[q] > 0) k[q]--;
+  if (k.ko > 0) { if (--k.ko === 0 && !S.ph) tirSpawn(S, T, i); else if (S.ph) k.ko = Math.max(1, k.ko); else { k.vx *= 0.9; k.vy *= 0.9; } if (k.ko) { k.z = Math.max(tirFloor(T, k.x, k.y, k.z), k.z - 4); return; } }
+  const go = S.ph ? 0 : b, f = (go & 32 ? 1 : 0) - (go & 64 ? 1 : 0), r = (go & 2 ? 1 : 0) - (go & 1 ? 1 : 0), a = tirRad(k.a), c = Math.cos(a), s = Math.sin(a), l = f && r ? 0.7071 : 1, top = TIR.top * (f < 0 ? 0.85 : 1) * (S.cp[i] ? [0.72, 0.82, 0.92, 1][S.lv] : 1), wx = (c * f - s * r) * l * top, wy = (s * f + c * r) * l * top, grip = k.gr ? 0.22 : 0.06;
+  k.vx += (wx - k.vx) * grip; k.vy += (wy - k.vy) * grip; if (!f && !r && Math.abs(k.vx) + Math.abs(k.vy) < 0.08) k.vx = k.vy = 0;
+  if (go & 16 && !k.jb && k.gr) { k.vz = TIR.hop; k.gr = 0; k.jb = 1; } if (!(go & 16)) k.jb = 0;
+  const nx = k.x + k.vx, ny = k.y + k.vy; if (!tirBlocked(T, nx, k.y, k.z)) k.x = nx; else k.vx = 0; if (!tirBlocked(T, k.x, ny, k.z)) k.y = ny; else k.vy = 0;
+  const fl = tirFloor(T, k.x, k.y, k.z);
+  if (k.gr) { if (fl > k.z) k.z = Math.min(fl, k.z + 5); else if (k.z - fl <= TIR.step) k.z = Math.max(fl, k.z - 5); else { k.gr = 0; k.vz = 0; } }
+  else { k.vz -= TIR.grav; k.z += k.vz; if (k.z <= fl && k.vz <= 0) { k.z = fl; k.vz = 0; k.gr = 1; } }
+  const sp = Math.hypot(k.vx, k.vy); k.wk = sp > 0.5 && k.gr ? (k.wk + sp * 0.019) % 4 : 0;
+  if (go & 4 && !k.cd) tirFire(S, T, i);
+}
+const SHOOTOUT = {
+  id: 'tiro', name: 'TIROTEO', stage: 9, moves: true, look: true, button: 'FUEGO', item: 'SALTAR', hint: 'MOVERSE, APUNTAR, SALTAR Y DISPARAR', color: '#ff7a2e', ownHud: true,
+  about: 'EN PRIMERA PERSONA, TODOS CONTRA TODOS',
+  how: ['MUÉVETE CON LA PARTE IZQUIERDA DE LA PANTALLA, APUNTA ARRASTRANDO EN LA DERECHA Y PULSA FUEGO.', 'COGE ARMAS Y BOTIQUINES POR EL MAPA. LA PISTOLA NO SE ACABA NUNCA.', 'GANA QUIEN LLEGUE ANTES A 15 ELIMINACIONES O LLEVE MÁS AL ACABAR EL TIEMPO.'],
+  init(S) {
+    S.s0 = S.seed % 1000000; S.tk = mg.arena >= 0 && mg.arena < TIR_MAPS.length ? mg.arena : S.s0 % TIR_MAPS.length; S.lv = clamp(mg.level | 0, 0, 3); S.tm = TIR.cap; S.rx = []; S.gi = Array(TIR.items).fill(0);
+    const full = cpuSeats() > 0 || S.n < 2, T = tirMap(S.tk);
+    S.cp = Array.from({ length: TIR.n }, (_, i) => i < SEATS && S.p[i].on ? mg.seats[i].kind === 'human' ? 0 : 1 : i >= SEATS && full ? 1 : 2);
+    S.k = S.cp.map(newGunner); const line = S.cp.map((_, i) => i).filter(i => S.cp[i] < 2).sort((a, b) => hash01(S.s0, a) - hash01(S.s0, b)), N = T.spawns.length;
+    line.forEach((i, n) => tirSpawn(S, T, i, Math.floor(n * N / Math.max(line.length, 1)) + S.s0 % N));
+    S.k.forEach((k, i) => { if (S.cp[i] > 1) k.x = k.y = -6000; }); S.p.forEach((p, i) => { p.x = S.k[i].x; p.y = S.k[i].y; });
+  },
+  count(S, bits) { for (let i = 0; i < SEATS; i++) { const k = S.k[i], iy = bits[i] >> 7 & 4095; if (tirOut(S, i)) continue; if (k.fs) { k.o = k.a - iy & 4095; k.fs = 0; } k.a = iy + k.o & 4095; } },      // mirar sí se puede
+  step(S) {
+    const T = tirMap(S.tk);
+    for (let n = 0; n < TIR.items; n++) if (S.gi[n]) S.gi[n]--;
+    for (let i = 0; i < TIR.n; i++) {
+      if (tirOut(S, i)) continue;
+      if (S.cp[i] || i < SEATS) { if ((S.t + i) % 7 === 0) tirLook(S, T, i); if (S.k[i].tg >= 0) S.k[i].se = Math.min(999, S.k[i].se + 1); }
+      tirMove(S, T, i, i < SEATS ? S.in[i] : tirBrain(S, T, i));
+    }
+    for (let i = 0; i < TIR.n; i++) for (let j = i + 1; j < TIR.n; j++) {      // no se atraviesan
+      if (!tirLive(S, i) || !tirLive(S, j)) continue; const a = S.k[i], b = S.k[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1; if (d > 38 || Math.abs(a.z - b.z) > 40) continue;
+      const g = (38 - d) / 2; if (!tirBlocked(T, a.x - dx / d * g, a.y - dy / d * g, a.z)) { a.x -= dx / d * g; a.y -= dy / d * g; } if (!tirBlocked(T, b.x + dx / d * g, b.y + dy / d * g, b.z)) { b.x += dx / d * g; b.y += dy / d * g; }
+    }
+    for (const q of S.rx) {
+      q.t++; for (let n = 0; n < 2 && q.t < 900; n++) {
+        q.x += Math.cos(tirRad(q.a)) * 6; q.y += Math.sin(tirRad(q.a)) * 6; q.z += q.s * 6; const c = tirCell(q.x, q.y);
+        if (c < 0 || T.h[c] > q.z || q.z < 1 || q.t > 160 || S.k.some((k, j) => j !== q.i && tirLive(S, j) && Math.hypot(k.x - q.x, k.y - q.y) < 24 && q.z > k.z - 6 && q.z < k.z + 68)) { q.x -= Math.cos(tirRad(q.a)) * 6; q.y -= Math.sin(tirRad(q.a)) * 6; tirBoom(S, T, q); q.t = 999; }
+      }
+    }
+    S.rx = S.rx.filter(q => q.t < 900);
+    T.items.forEach((q, n) => {
+      if (S.gi[n] || S.ph) return;
+      for (let i = 0; i < TIR.n; i++) {
+        const k = S.k[i]; if (!tirLive(S, i) || Math.hypot(k.x - q.x, k.y - q.y) > 34 || Math.abs(k.z - q.z) > 40) continue;
+        if (q.k === 4) { if (k.hp >= 100) continue; k.hp = Math.min(100, k.hp + 50); } else { if (k.w && k.w > q.k) continue; const g = TIR_GUNS[q.k]; if (k.w === q.k) { if (k.am >= g.am * 2) continue; k.am = Math.min(g.am * 2, k.am + g.am); } else { k.w = q.k; k.am = g.am; k.cd = Math.max(k.cd, 14); } }
+        S.gi[n] = TIR_WAIT[q.k]; tirTell(S, 'tg' + i, i, q.x, q.y, i * 8 + q.k); break;
+      }
+    });
+    S.p.forEach((p, i) => { p.x = S.k[i].x; p.y = S.k[i].y; p.sc = S.k[i].ki; });
+    if (!S.ph && (S.t >= S.tm || S.k.some((k, i) => !tirOut(S, i) && k.ki >= TIR.goal))) endMini(S, (p, i) => S.k[i].ki * 1000 - S.k[i].de);
+  },
+  bot(S, i) { return tirBrain(S, tirMap(S.tk), i); },
+  ok: S => S.s0 >= 0 && validIndex(S.tk, TIR_MAPS.length) && validIndex(S.lv, 4) && S.cp.every(v => validIndex(v, 3)) && S.k.every(k => validIndex(k.w, 4) && validIndex(k.a, 4096) && validIndex(k.o, 4096) && validIndex(k.by, TIR.n) && validIndex(k.bw, 4) && k.tg >= -1 && k.tg < TIR.n && Math.abs(k.x) < 9000 && Math.abs(k.y) < 9000) && S.rx.every(q => validIndex(q.i, TIR.n) && Math.abs(q.x) < 3000 && Math.abs(q.y) < 3000),
+  act: () => ['idle', 1]
+};
+
 const MINIS = [CAKE_BOMB, BLUE_CAR, CASH_RAIN, CRAZY_WALL, PADEL, CLIMB, RAFT_FIGHT, STATUES, BOX_TOWER, ROPE_JUMP, DANCE_FLOOR, NEON_BIKES, FISHING, BALLOONS, REMEMBER, LAVA_FLOOR, SNOW_WAR, PAINTERS,
   CHAIRS, SUN_DUEL, MOLES, SACKS, HOOPS, JETPACK, BUMPERS, BOWLING, CROSSING, TIGHTROPE, CLOUDS, BRICKS, CROCODILE, CROWN, FEASTING, SIMON, COUNT_CATS, LASERS, MINER, CHESTS, LIGHTHOUSE, BOOTH, FIND_KEVIN, WEB_SWING,
-  LUMBER, GALLERY, SLALOM, PARACHUTE, CLAW_GAME, LUGGAGE, CANNON, PAIRS, DUNES, ON_TIME, GRAND_PRIX];
+  LUMBER, GALLERY, SLALOM, PARACHUTE, CLAW_GAME, LUGGAGE, CANNON, PAIRS, DUNES, ON_TIME, GRAND_PRIX, SHOOTOUT];
 // Listas de tamaño variable de cada estado: así se revisa lo que llega por la red.
-const MINI_LISTS = { ev: MINI_EVENT, kw: KART_SHOT, ob: { x: 0, k: 0, m: 0 }, it: { x: 0, y: 0, k: 0, w: 0 }, it2: { x: 0, y: 0, vx: 0, vy: 0, a: 0 }, bl: WALL_BALL, tr: { x: 0, y: 0, i: 0 }, fi: { x: 0, y: 0, k: 0, m: 0, v: 0 }, sb: { x: 0, y: 0, vx: 0, vy: 0, i: 0 } };
+const MINI_LISTS = { ev: MINI_EVENT, kw: KART_SHOT, rx: TIR_ROCKET, ob: { x: 0, k: 0, m: 0 }, it: { x: 0, y: 0, k: 0, w: 0 }, it2: { x: 0, y: 0, vx: 0, vy: 0, a: 0 }, bl: WALL_BALL, tr: { x: 0, y: 0, i: 0 }, fi: { x: 0, y: 0, k: 0, m: 0, v: 0 }, sb: { x: 0, y: 0, vx: 0, vy: 0, i: 0 } };
 const miniBotRnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));       // azar de la CPU: solo en quien dirige la partida
 
 /* ---------- Estado de la sala ----------
@@ -24076,6 +24368,7 @@ const mg = {
   page: 0, S: null, dolls: [], roll: [null, null, null, null], bots: [], at: [], fx: [], seen: new Map(), shake: 0, flash: 0, rank: [0, 0, 0, 0],
   ready: [false, false, false, false], turn: 0, go: 0, drill: false, idle: 0,      // turn: qué previsualización es; drill: practicando antes de empezar
   touch: new Map(), taps: [0, 0, 0, 0], was: {}, keep: 0,
+  arena: -1,                 // mapa del Tiroteo; -1 = al azar
   track: -1,                 // circuito del Gran Premio; -1 = al azar
   aim: null                  // lo último que se ha tocado en la escena
 };
@@ -24193,10 +24486,12 @@ function deviceName(i) {
   if (n < pads.list.length) return T('MANDO {0}', n + 1);
   const k = n - pads.list.length;
   if (touchUi.capable && touchUi.mode !== 'off') return T('TÁCTIL');
+  if (MINIS[mg.game].look && mg.view === 'intro') return list.length < 2 ? T('WASD + RATÓN') : ['A D W + F', '← → ↑ + K', 'C B V + N', 'NUM 4 6 8 + 0'][k];
   return KEYSETS[k].name[0] + ' ' + KEYSETS[k].name[1] + ' + ' + KEYSETS[k].name[2] + (MINIS[mg.game].item ? ' / ' + KEYSETS[k].name[3] : '');
 }
 // Botones de una plaza: 1 izquierda, 2 derecha, 4 botón, 8 botón recién pulsado.
 function localBits(i) {
+  if (MINIS[mg.game].look) return tirBits(i);
   const list = localSeats(), n = list.indexOf(i), solo = list.length === 1, k = n - pads.list.length;
   let bits = 0, edge = false; const two = !!MINIS[mg.game].item;
   (solo ? pads.list : pads.list.slice(n, n + 1)).forEach(pad => {
@@ -24235,20 +24530,20 @@ function localBits(i) {
 const partyPad = { el: null, shown: '' };
 function syncPartyTouch() {
   const on = game.screen === 'party' && mg.view === 'play' && mg.S && !mg.S.ph && !game.paused && !net.panel && !(touchUi.portrait && !touchUi.keepPortrait && Math.min(seenW(), seenH()) < 900) && touchPlay();
-  const list = on ? touchSeats() : [], moves = on && MINIS[mg.game].moves, state = list.join() + moves + touchUi.portrait + (on ? mg.game : '');
+  const list = on && !tirPad.on ? touchSeats() : [], moves = on && MINIS[mg.game].moves, state = list.join() + moves + touchUi.portrait + (on ? mg.game : '');
   if (state === partyPad.shown) return;
   partyPad.shown = state;
   const root = partyPad.el;
   mg.touch.clear();
   root.hidden = !list.length;
-  root.className = list.length > 1 ? 'many' : on && MINIS[mg.game].item ? 'solo duo' : 'solo';
+  root.className = list.length > 1 ? 'many' : on && list.length && MINIS[mg.game].item ? 'solo duo' : 'solo';
   root.replaceChildren(...list.map((seat, zone) => {
     const g = document.createElement('div');
     g.className = 'pt-g';
     g.style.setProperty('--c', SEAT_COLOR[seat]);
     const add = (bit, label, cls) => { const b = document.createElement('div'); b.className = 'pt-b ' + cls; b.dataset.zone = zone; b.dataset.bit = bit; pixelLabel(b, [label], bit === 16 ? list.length > 1 ? 1.4 : 1.9 : bit === 4 ? list.length > 1 ? 2.6 : 1.9 : list.length > 1 ? 2.4 : 4, PAL.ink); g.append(b); };
     if (moves) { add(1, '←', 'dir'); add(2, '→', 'dir'); }
-    if (MINIS[mg.game].item) add(16, T(MINIS[mg.game].item), 'act itm');
+    if (MINIS[mg.game].look) add(32, '↑', 'dir'); else if (MINIS[mg.game].item) add(16, T(MINIS[mg.game].item), 'act itm');
     add(4, list.length > 1 ? 'P' + (seat + 1) : T(MINIS[mg.game].button), 'act');
     return g;
   }));
@@ -24489,6 +24784,7 @@ function partyItems() {
       ...(lone ? [] : mine).map(i => item('rdy' + i, 24 + i * 92, 254, 87, 40, () => setReady(i), { seat: i, card: true })),
       ...(mine.length && !needsRival(mg.game) ? [item('drill', 400, 246, 228, 32, startDrill, { label: T('PRACTICAR'), icon: 'retry' })] : []),
       ...(MINIS[mg.game] === GRAND_PRIX && !guest ? [item('track', 400, 208, 228, 30, () => { mg.track = (mg.track + 2) % (KART_TRACKS.length + 1) - 1; playSound('uiMove'); }, { label: T(mg.track < 0 ? 'CIRCUITO: AL AZAR' : KART_TRACKS[mg.track].name), icon: 'retry' })] : []),
+      ...(MINIS[mg.game] === SHOOTOUT && !guest ? [item('track', 400, 208, 228, 30, () => { mg.arena = (mg.arena + 2) % (TIR_MAPS.length + 1) - 1; playSound('uiMove'); }, { label: T(mg.arena < 0 ? 'MAPA: AL AZAR' : TIR_MAPS[mg.arena].name), icon: 'retry' })] : []),
       ...(label ? [item('go', 400, 286, 228, 46, click, { label: T(label), icon: 'play', primary: true })] : [])
     ];
   }
@@ -24566,7 +24862,7 @@ function updatePlay() {
       if (drill) return own.includes(i) ? localBits(i) : botBits(def, S0, i);
       if (s.kind === 'human' && !s.remote) return localBits(i);
       const peer = s.kind === 'human' && pn.peers.get(s.remote);
-      if (peer && performance.now() - peer.heard < 1500) { const next = peer.queue.shift(); if (next) peer.mask = next.m; const go = peer.aim && def.aim && !peer.mask && !next ? def.aim(S0, i, peer.aim) : -1; if (go < 0 || go > 7) peer.aim = null; return go > 0 ? go : peer.mask & 23 | (next && next.hit ? 12 : 0); }
+      if (peer && performance.now() - peer.heard < 1500) { const next = peer.queue.shift(); if (next) peer.mask = next.m; const go = peer.aim && def.aim && !peer.mask && !next ? def.aim(S0, i, peer.aim) : -1; if (go < 0 || go > 7) peer.aim = null; return go > 0 ? go : keepBits(peer.mask) | (next && next.hit ? 12 : 0); }
       return botBits(def, S0, i);
     });
     if (cast.on && !drill) tapCast(packSeats(bits));
@@ -24794,12 +25090,12 @@ function hearLink(l, m) {
     else if (s.lr !== (m.lr === 1)) { s.lr = m.lr === 1; pn.dirty = 3; }      // lo que dice su móvil: listo o no
   }
   // Los cambios se gastan en orden, uno por frame: si llegan juntos, no se pierde ningún toque corto.
-  const last = l.queue.length ? l.queue[l.queue.length - 1].m : l.mask, now = validIndex(m.m, 24) ? m.m : 0;
+  const last = l.queue.length ? l.queue[l.queue.length - 1].m : l.mask, now = validIndex(m.m, MINIS[mg.game].look ? TIR_WIDE + 1 : 24) ? m.m : 0;
   if (Array.isArray(m.tp) && m.tp.length === 4 && m.tp.every(v => Number.isInteger(v) && v >= 0) && m.tp[2] === mg.gid && m.tp[3] !== l.tapped) { l.tapped = m.tp[3]; l.aim = { to: m.tp[0], rd: m.tp[1], still: 0 }; }      // lo que ha tocado en la escena
   let hit = false;
   if (validIndex(m.p, 256)) { hit = l.press !== null && m.p !== l.press; l.press = m.p; }
   if (liveView() === 'intro') setReady(l.seat, m.rd > 0 && m.rd === mg.turn);
-  if (liveView() !== 'play') { l.queue.length = 0; l.mask = now; } else if (hit || now !== last) { l.queue.push({ m: now, hit }); if (l.queue.length > 10) l.queue.shift(); }
+  if (liveView() !== 'play') { l.queue.length = 0; l.mask = now; } else if (hit || now !== last) { l.queue.push({ m: now, hit }); if (l.queue.length > (MINIS[mg.game].look ? 3 : 10)) { const old = l.queue.shift(); if (old.hit) l.queue[0].hit = true; } }
 }
 function roomState() {
   const v = liveView();
@@ -24964,7 +25260,7 @@ function guestStep(def) {
     pn.hist.push({ t: goal, bits });
     let guard = 0;
     while (S.t < goal && guard++ < 90) {
-      const mine = pn.hist.filter(h => h.t === S.t + 1).reduce((v, h) => v | h.bits, 0);
+      const now = pn.hist.filter(h => h.t === S.t + 1), mine = def.look ? now.length ? now[now.length - 1].bits : 0 : now.reduce((v, h) => v | h.bits, 0);
       stepMini(S, def, S.in.map((b, i) => i === pn.seat ? mine || heldBits(S.t + 1) : b));
     }
     S.p.forEach((p, i) => { const a = mg.at[i], q = old.p[i], dx = q.x + a.ox - p.x, dy = q.y + a.oy - p.y; if (Math.abs(dx) + Math.abs(dy) < 90) { a.ox = dx; a.oy = dy; } else a.ox = a.oy = 0; });
@@ -24973,15 +25269,16 @@ function guestStep(def) {
     pn.hist.push({ t: goal, bits });
     stepMini(mg.S, def, mg.S.in.map((b, i) => i === pn.seat ? bits : b));
   }
-  if (bits !== pn.lastBits) for (let i = linkOpen(l) ? 2 : 1; i > 0; i--) { pn.lastBits = bits; pn.at = 0; tellHost(); }      // por duplicado: el canal directo no reenvía
+  const calm = def.look && !((bits ^ pn.lastBits) & 127) && performance.now() - pn.at < (linkOpen(l) ? 30 : 60);      // girar cambia los botones en cada frame: se avisa a menudo, pero no siempre
+  if (bits !== pn.lastBits && !calm) for (let i = linkOpen(l) ? 2 : 1; i > 0; i--) { pn.lastBits = bits; pn.at = 0; tellHost(); }      // por duplicado: el canal directo no reenvía
 }
-const heldBits = t => { let b = 0; for (const h of pn.hist) if (h.t <= t) b = h.bits; return b & 23; };
+const heldBits = t => { let b = 0; for (const h of pn.hist) if (h.t <= t) b = h.bits; return keepBits(b); };
 function tellHost() {
   const l = pn.host, now = performance.now();
   if (!l || !(linkOpen(l) || l.mail) || now - pn.at < (liveView() === 'play' ? l.mail && !linkOpen(l) ? 110 : 60 : mg.view === 'plaza' || squad.view === 'den' ? linkOpen(l) ? PLAZA.every : PLAZA.mailEvery : 350)) return;
   pn.at = now;
   const m = pn.mine;
-  linkSend(l, { k: 'i', c: Math.round(now), m: Math.max(0, pn.lastBits) & 23, p: pn.press, tp: pn.tap, w: mg.view === 'plaza' && pn.seat >= 0 ? tellWalker(pn.seat) : 0, fr: pn.seat >= 0 && plaza.walk[pn.seat].fair || 0, rd: pn.ready, lr: mg.seats[pn.seat] && mg.seats[pn.seat].lr ? 1 : 0, ch: m.char, sk: m.skin, ni: m.nick, b: l.best, b2: l.mail && pn.box ? secondRoute(l.rtts, l.best, pn.box) : -1, ...squadTell() });
+  linkSend(l, { k: 'i', c: Math.round(now), m: keepBits(Math.max(0, pn.lastBits)), p: pn.press, tp: pn.tap, w: mg.view === 'plaza' && pn.seat >= 0 ? tellWalker(pn.seat) : 0, fr: pn.seat >= 0 && plaza.walk[pn.seat].fair || 0, rd: pn.ready, lr: mg.seats[pn.seat] && mg.seats[pn.seat].lr ? 1 : 0, ch: m.char, sk: m.skin, ni: m.nick, b: l.best, b2: l.mail && pn.box ? secondRoute(l.rtts, l.best, pn.box) : -1, ...squadTell() });
 }
 
 /* ---------- Latido de la sala ---------- */
@@ -25091,7 +25388,7 @@ function drawPartyFx(c) {
 const CREAM = ['#fffaf0', '#fbe9d2', '#ef4a44', '#efbf72'], MONEY = ['#3f9a57', '#8fd49a', '#d9f5d6'];
 function partyEvent(e, def) {
   const at = { x: e.x }, col = SEAT_COLOR[e.i];
-  if (def === GRAND_PRIX && kartEvent(e, mg.S) || dayEvent(e, at, col) || nightEvent(e, at, col) || lastEvent(e, at, col) || moreEvent(e, at, col)) return;
+  if (def === SHOOTOUT && tirEvent(e, mg.S) || def === GRAND_PRIX && kartEvent(e, mg.S) || dayEvent(e, at, col) || nightEvent(e, at, col) || lastEvent(e, at, col) || moreEvent(e, at, col)) return;
   switch (e.k) {
     case 'count': playSound('timeTick', { rate: 1 + (3 - e.v) * 0.1 }); break;
     case 'go': playSound('fight'); playSound('bell'); break;
@@ -25912,6 +26209,7 @@ function drawMiniCard(c, id, x, y, w, h) {
   if (id > 37 && id < 42) drawNightCard(c, id, w, h, t, hero);
   if (id > 41 && id < 52) drawDayCard(c, id, w, h, t, hero);
   if (id === 52) drawKartCard(c, w, h, t, hero);
+  if (id === 53) drawTirCard(c, w, h, t, hero);
   if (id === 5) { const z = h / 98, k = Math.floor(t / 48) % 4, r = 13 + (48 - t % 48) * 0.5; [0, 1, 2].forEach(q => drawHold(c, (k + q) % 4, w * 0.5 + (q - 1) * 34 * z + 14 * z, h * 0.34, { size: 1.1 * z })); drawDoll(c, hero, w * 0.5 - 1 * z, h * 0.34 + 57 * z, 0.72 * z, { turn: -0.14 }); c.lineWidth = 4 * z; c.strokeStyle = UI.ink; c.beginPath(); c.arc(w * 0.5 + 14 * z, h * 0.34, r * z, 0, 7); c.stroke(); c.lineWidth = 2 * z; c.strokeStyle = HOLDS[(k + 1) % 4].c; c.stroke(); }
   c.restore();
 }
@@ -28057,8 +28355,8 @@ function kartFloor(G, W, H, hz, f, h, cx, cy, a, t = 0, thin = 1, name = '') {
   return e.cv;
 }
 /* ---------- Karts: cajas con profundidad, pasadas a dibujo ---------- */
-function kartRaster(polys, yaw, S, W, H, ox, oy) {           // yaw 0 = de espaldas; + = mira a la derecha
-  const ca = Math.cos(yaw), sa = Math.sin(yaw), px = new Uint32Array(W * H), zb = new Float32Array(W * H).fill(1e9), cp = Math.cos(0.33), sp = Math.sin(0.33);
+function kartRaster(polys, yaw, S, W, H, ox, oy, tilt = 0.33) {           // yaw 0 = de espaldas; + = mira a la derecha
+  const ca = Math.cos(yaw), sa = Math.sin(yaw), px = new Uint32Array(W * H), zb = new Float32Array(W * H).fill(1e9), cp = Math.cos(tilt), sp = Math.sin(tilt);
   for (const [pts, col, lit = 1] of polys) {
     const q = pts.map(([x, y, z]) => { const fw = x * ca - y * sa, rt = x * sa + y * ca; return [ox + rt * S, oy - (z * cp + fw * sp) * S, fw * cp - z * sp, fw, rt, z]; });
     const ax = q[1][4] - q[0][4], ay = q[1][3] - q[0][3], az = q[1][5] - q[0][5], bx2 = q[2][4] - q[0][4], by2 = q[2][3] - q[0][3], bz = q[2][5] - q[0][5]; let nx = ay * bz - az * by2, ny = az * bx2 - ax * bz, nz = ax * by2 - ay * bx2; const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
@@ -28408,6 +28706,316 @@ function drawKartCard(c, w, h, t, hero) {
 Object.assign(CARD_BACK, { kart: kartCardBack });
 GRAND_PRIX.score = (p, S) => { const i = S.p.indexOf(p), k = S.k[i]; return k.ko ? kartTime(k.ko) : T('VUELTA {0}', clamp(k.lp + 1, 1, KART.laps)); };
 GRAND_PRIX.tag = p => p.sc;
+
+
+/* =====================================================================
+   TIROTEO: dibujo en 3D por software (rayos por columnas, con alturas, luces cocidas y profundidad por píxel)
+   ===================================================================== */
+const TIR_LOOK = {
+  fronton: { sky: 'fronton', ambient: [150, 176, 214], base: 15, dark: 8.4, wall: [15, 12.4, 10.6, 13.6], floor: ['court', '#3f8f63', '#7fc79a'], alt: ['court', '#c56a45', '#f0b48a'], out: ['stone', '#d9d2c0', '#8f8672'], tall: ['green', '#1f7a52', '#e9f2e6'], half: ['plank', '#b98148', '#6d4524'], step: ['stone', '#c9c3b4', '#8b8474'] },
+  playa: { sky: 'playa', ambient: [170, 176, 220], base: 15, dark: 8.6, wall: [15, 12.2, 10.4, 13.4], floor: ['sand', '#e6cc92', '#c9a868'], alt: ['tiles', '#c9835a', '#f1c39a'], out: ['plaster', '#fbf3e2', '#3f8fc4'], tall: ['plaster', '#fff8ea', '#d9583c'], half: ['brick', '#c8744a', '#8c4526'], step: ['tiles', '#d9b48a', '#a87c50'] },
+  neon: { sky: 'neon', ambient: [70, 60, 150], base: 5.4, dark: 5.4, wall: [6.6, 5.6, 4.8, 6], floor: ['tiles', '#5b5f86', '#33365c'], alt: ['neon', '#2a2850', '#36e4ff'], out: ['neonwall', '#4a4478', '#ff3fb4'], tall: ['neonwall', '#454a7e', '#36e4ff'], half: ['metal', '#7a80a8', '#ffe14d'], step: ['metal', '#6a70a0', '#36e4ff'] }
+};
+const tirTexMemo = new Map(), tirPack = (r, g, b) => (255 << 24 | b << 16 | g << 8 | r) >>> 0;
+function tirPaint(kind, A, B) {                              // baldosa de 64 x 64; una unidad del mundo, un píxel
+  const l = crLayer(64, 64), t = l.g, R = (a, b) => kartRand(a + 3, b + 11), noise = (n, k, s = 2) => { for (let i = 0; i < n; i++) { t.globalAlpha = 0.1 + R(i, 3) * 0.12; bx(t, Math.floor(R(i, 1) * 64), Math.floor(R(1, i) * 64), s, s, R(i, 7) > 0.5 ? '#ffffff' : k); } t.globalAlpha = 1; }; bx(t, 0, 0, 64, 64, A);
+  if (kind === 'court') { noise(150, '#0c2c1c'); t.globalAlpha = 0.35; bx(t, 0, 0, 64, 1, B); bx(t, 0, 0, 1, 64, B); t.globalAlpha = 1; }
+  else if (kind === 'sand') { noise(260, B); for (let k = 0; k < 7; k++) { t.globalAlpha = 0.4; for (let x = 0; x < 64; x++) bx(t, x, 5 + k * 9 + Math.round(Math.sin(x / 64 * TAU + k) * 2), 1, 1, B); } t.globalAlpha = 1; for (let k = 0; k < 5; k++) bx(t, R(k, 9) * 60, R(9, k) * 60, 3, 2, '#fff2cf'); }
+  else if (kind === 'tiles') { for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) { bx(t, x * 32, y * 32, 32, 32, crDark(B, 0.35)); bx(t, x * 32 + 1, y * 32 + 1, 30, 30, (x + y) % 2 ? A : crLight(A, 0.1)); bx(t, x * 32 + 1, y * 32 + 1, 30, 2, crLight(A, 0.28)); bx(t, x * 32 + 1, y * 32 + 29, 30, 2, crDark(A, 0.18)); } noise(90, '#000000'); }
+  else if (kind === 'stone') { for (let r = 0; r < 4; r++) for (let k = -1; k < 3; k++) { const x = k * 32 + (r % 2 ? 16 : 0), c = [A, crLight(A, 0.1), crDark(A, 0.1), crDark(A, 0.05)][(r * 3 + ((k + 2) % 2) * 2 + r) % 4]; bx(t, x, r * 16, 32, 16, B); bx(t, x + 1, r * 16 + 1, 30, 14, c); bx(t, x + 1, r * 16 + 1, 30, 2, crLight(c, 0.3)); bx(t, x + 1, r * 16 + 13, 30, 2, crDark(c, 0.16)); } noise(70, '#3a3222'); }
+  else if (kind === 'brick') { for (let r = 0; r < 8; r++) for (let k = -1; k < 5; k++) { const x = k * 16 + (r % 2 ? 8 : 0), c = [A, crDark(A, 0.12), crLight(A, 0.12)][(r * 5 + (k + 4) % 4 * 3) % 3]; bx(t, x, r * 8, 16, 8, crDark(B, 0.2)); bx(t, x + 1, r * 8 + 1, 14, 6, c); bx(t, x + 1, r * 8 + 1, 14, 1, crLight(c, 0.3)); } }
+  else if (kind === 'plaster') { noise(60, '#b8a888', 3); bx(t, 0, 0, 64, 7, B); bx(t, 0, 0, 64, 2, crLight(B, 0.3)); bx(t, 0, 7, 64, 2, crDark(A, 0.25)); bx(t, 8, 22, 18, 26, crDark(A, 0.35)); bx(t, 10, 24, 14, 22, B); bx(t, 10, 24, 14, 2, crDark(B, 0.35)); bx(t, 16, 24, 2, 22, crDark(B, 0.3)); for (let k = 0; k < 4; k++) bx(t, 11, 28 + k * 5, 12, 1, crDark(B, 0.22)); bx(t, 6, 48, 22, 3, crLight(A, 0.2)); bx(t, 7, 45, 20, 4, '#5a9a4a'); for (let k = 0; k < 5; k++) bx(t, 8 + k * 4, 43 + k % 2 * 2, 3, 3, ['#ff5a7a', '#ffd34a', '#ff8ac0'][k % 3]); t.globalAlpha = 0.25; bx(t, 40, 30, 14, 9, crDark(A, 0.5)); t.globalAlpha = 1; }
+  else if (kind === 'green') { noise(120, '#0a3a24'); bx(t, 0, 0, 64, 3, B); bx(t, 0, 3, 64, 1, crDark(A, 0.4)); for (const x of [0, 32]) { t.globalAlpha = 0.5; bx(t, x, 4, 1, 60, crDark(A, 0.4)); bx(t, x + 1, 4, 1, 60, crLight(A, 0.25)); t.globalAlpha = 1; } bx(t, 0, 44, 64, 3, B); bx(t, 0, 60, 64, 4, crDark(A, 0.35)); }
+  else if (kind === 'plank') { for (let k = 0; k < 4; k++) { const c = k % 2 ? A : crLight(A, 0.1); bx(t, 0, k * 16, 64, 16, B); bx(t, 0, k * 16 + 1, 64, 14, c); bx(t, 0, k * 16 + 1, 64, 2, crLight(c, 0.25)); for (let q = 0; q < 6; q++) { t.globalAlpha = 0.4; bx(t, R(q, k) * 50, k * 16 + 4 + R(k, q) * 9, 8 + R(q + 3, k) * 14, 1, B); t.globalAlpha = 1; } for (const x of [3, 59]) bx(t, x, k * 16 + 7, 2, 2, '#3a2818'); } }
+  else if (kind === 'crate') { for (let y = 0; y < 2; y++) { const Y = y * 32; for (let x = 0; x < 2; x++) { const X = x * 32; bx(t, X, Y, 32, 32, B); bx(t, X + 1, Y + 1, 30, 30, A); for (let k = 0; k < 4; k++) bx(t, X + 5, Y + 8 + k * 6, 22, 1, crDark(A, 0.28)); t.strokeStyle = B; t.lineWidth = 6; t.beginPath(); t.moveTo(X + 6, Y + 26); t.lineTo(X + 26, Y + 6); t.stroke(); t.strokeStyle = crLight(A, 0.16); t.lineWidth = 4; t.stroke(); for (const [a, b, w, h] of [[1, 1, 30, 5], [1, 26, 30, 5], [1, 1, 5, 30], [26, 1, 5, 30]]) { bx(t, X + a, Y + b, w, h, B); bx(t, X + a + (w > h ? 0 : 1), Y + b + (w > h ? 1 : 0), w > h ? w : w - 2, w > h ? h - 2 : h, crLight(A, 0.1)); } for (const [a, b] of [[3, 3], [28, 3], [3, 28], [28, 28]]) bx(t, X + a, Y + b, 2, 2, '#2a1c10'); } } }
+  else if (kind === 'metal') { for (let y = 0; y < 2; y++) { bx(t, 0, y * 32, 64, 32, crDark(A, 0.4)); bx(t, 1, y * 32 + 1, 62, 30, A); bx(t, 1, y * 32 + 1, 62, 2, crLight(A, 0.35)); for (let k = 0; k < 5; k++) { bx(t, 5 + k * 13, y * 32 + 5, 2, 2, crLight(A, 0.45)); bx(t, 5 + k * 13, y * 32 + 25, 2, 2, crDark(A, 0.35)); } } for (let k = 0; k < 8; k++) tri(t, [[k * 16 - 8, 40], [k * 16, 40], [k * 16 - 8, 48], [k * 16 - 16, 48]], k % 2 ? B : '#20222c'); }
+  else if (kind === 'neon') { bx(t, 0, 0, 64, 64, A); noise(60, '#000000'); for (const [w, c] of [[5, crDark(B, 0.6)], [2, B]]) { t.strokeStyle = c; t.lineWidth = w; t.strokeRect(8, 8, 48, 48); } }
+  else if (kind === 'neonwall') { for (let k = 0; k < 2; k++) { bx(t, k * 32, 0, 32, 64, crDark(A, 0.4)); bx(t, k * 32 + 1, 1, 30, 62, A); bx(t, k * 32 + 1, 1, 2, 62, crLight(A, 0.2)); } for (let k = 0; k < 4; k++) bx(t, 38, 24 + k * 6, 18, 3, crDark(A, 0.45)); bx(t, 0, 9, 64, 7, crDark(B, 0.55)); bx(t, 0, 11, 64, 3, B); bx(t, 0, 12, 64, 1, '#ffffff'); if (B !== '#ffe14d') { bx(t, 6, 26, 18, 24, '#15132c'); for (let y = 0; y < 3; y++) for (let x = 0; x < 2; x++) if (R(x, y) > 0.3) bx(t, 8 + x * 8, 28 + y * 7, 6, 5, ['#ffd98a', '#ff8ad8', '#7fe8ff'][(x + y) % 3]); } }
+  return t.getImageData(0, 0, 64, 64).data;
+}
+function tirTex([kind, A, B], look, glow = false) {          // tres detalles (de cerca, medio y lejos) por 16 niveles de luz
+  const key = kind + A + B + look.sky, had = tirTexMemo.get(key); if (had) return had;
+  const d0 = tirPaint(kind, A, B), soft = n => { const o = new Uint8ClampedArray(d0.length); for (let y = 0; y < 64; y += n) for (let x = 0; x < 64; x += n) { const s = [0, 0, 0]; for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) { const i = ((y + b) * 64 + x + a) * 4; s[0] += d0[i]; s[1] += d0[i + 1]; s[2] += d0[i + 2]; } for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) { const i = ((y + b) * 64 + x + a) * 4; for (let k = 0; k < 3; k++) o[i + k] = s[k] / n / n; } } return o; };
+  const amb = look.ambient, out = [d0, soft(2), soft(8)].map(d => { const T = new Uint32Array(16 * 4096); for (let v = 0; v < 16; v++) { const f = 0.24 + 0.76 * v / 15; for (let i = 0; i < 4096; i++) { const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2], lamp = look.sky === 'neon' && Math.max(r, g, b) > 220 && Math.max(r, g, b) - Math.min(r, g, b) > 60 || look.sky === 'neon' && r + g + b > 740 ? 0.55 : 0, q = Math.max(f, lamp * 1.6), m = (1 - q) * 0.42; T[v << 12 | i] = tirPack(Math.min(255, r * q + amb[0] * m * r / 255), Math.min(255, g * q + amb[1] * m * g / 255), Math.min(255, b * q + amb[2] * m * b / 255)); } } return T; });
+  tirTexMemo.set(key, out); return out;
+}
+const TIR_LM = 8, tirWorlds = new Map();
+function tirWorld(n) {                                       // lo que se prepara una vez por mapa: alturas, texturas, luz y cielo
+  const had = tirWorlds.get(n); if (had) return had;
+  const T = tirMap(n), L = TIR_LOOK[T.id], G = TIR.g, N = G * TIR_LM, U = TIR.u, s = U / TIR_LM, light = new Uint8Array(N * N), night = L.sky === 'neon';
+  const names = { floor: L.floor, alt: L.alt, out: L.out, tall: L.tall, half: L.half, step: L.step, crate: ['crate', night ? '#8a6a9a' : '#c98f4e', night ? '#4a3560' : '#7a4c22'] }, tex = {}; for (const k in names) tex[k] = tirTex(names[k], L);
+  const top = new Array(G * G), side = new Array(G * G); for (let c = 0; c < G * G; c++) { const q = T.ch[c]; side[c] = q === '#' ? tex.out : q === 'W' ? tex.tall : q === 'H' ? tex.half : q === 'c' || q === 'C' ? tex.crate : tex.step; top[c] = q === ',' ? tex.alt : q === 'c' || q === 'C' ? tex.crate : T.h[c] ? T.h[c] > 70 ? tex.half : tex.step : tex.floor; }
+  const lamps = [...T.lamps.map(q => ({ x: q.x, y: q.y, z: 90, r: 420, v: 10 })), ...T.items.map(q => ({ x: q.x, y: q.y, z: q.z + 50, r: 210, v: 7 })), ...T.spawns.map(q => ({ x: q.x, y: q.y, z: 80, r: 250, v: 7 }))];
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const x = (i + 0.5) * s, y = (j + 0.5) * s, c = tirCell(x, y), z = T.h[c]; let v = L.base;
+    if (night) { for (const q of lamps) { const d = Math.hypot(q.x - x, q.y - y); if (d < q.r && tirSee(T, x, y, z + 3, q.x, q.y, Math.max(q.z, z + 4))) v += q.v * (1 - d / q.r); } if (T.ch[c] === ',') v += 3; }
+    else for (let k = 1; k < 26; k++) { const e = tirCell(x - k * 6.4, y - k * 4.2); if (e < 0) break; if (T.h[e] > z + k * 6.2) { v = L.dark; break; } }
+    let ao = 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (const d of [7, 15]) { const e = tirCell(x + a * d, y + b * d); if (e < 0 || T.h[e] > z + 6) ao += d < 9 ? 1.1 : 0.7; } light[j * N + i] = clamp(Math.round(v - ao), 1, 15);
+  }
+  const sky = kartSky(L.sky), g = sky.getContext('2d'), sx = new Uint32Array(g.getImageData(0, 0, sky.width, sky.height).data.buffer.slice(0));
+  const hh = new Float32Array(G * G); T.h.forEach((v, c) => { hh[c] = v / U; });
+  const W = { T, L, tex, top, side, light, N, sky: sx, sw: sky.width, sh: sky.height, h: hh, night }; tirWorlds.set(n, W); return W;
+}
+/* ---------- Una vista ---------- */
+const tirBufs = new Map(), tirPace = { lvl: 1, sum: 0, n: 0 };
+function tirBuf(w, h, name) {
+  const key = w + 'x' + h + name; let e = tirBufs.get(key);
+  if (!e) { if (tirBufs.size > 8) tirBufs.clear(); const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'), im = g.createImageData(w, h); tirBufs.set(key, e = { cv, g, im, w, h, px: new Uint32Array(im.data.buffer), z: new Float32Array(w * h), rd: new Float32Array(h + 1) }); }
+  return e;
+}
+function tirRays(M, B, cam) {                                // cam: x, y, z en casillas; a en radianes; hz horizonte; f distancia focal en píxeles
+  const { px, z: zb, w: W, h: H, rd } = B, { h: hs, top, side, light, N } = M, G = TIR.g, ca = Math.cos(cam.a), sa = Math.sin(cam.a), f = cam.f, hz = cam.hz, eye = cam.z, X0 = cam.x, Y0 = cam.y, LM = TIR_LM, wl = M.L.wall, sw = M.sw, sh = M.sh, sky = M.sky, night = M.night, fade = night ? 0.5 : 0.26;
+  for (let y = 0; y < H; y++) rd[y] = f / Math.max(0.5, y + 0.5 - hz);
+  const sk = 1.55 * 240 / H, turn = cam.a / TAU * sw * 2;
+  for (let x = 0; x < W; x++) {
+    const cx = (x + 0.5 - W / 2) / f, dx = ca - sa * cx, dy = sa + ca * cx, sx = dx > 0 ? 1 : -1, sy = dy > 0 ? 1 : -1, ax = dx ? Math.abs(1 / dx) : 1e9, ay = dy ? Math.abs(1 / dy) : 1e9;
+    let mx = Math.floor(X0), my = Math.floor(Y0), c = my * G + mx, tx = dx ? (dx > 0 ? mx + 1 - X0 : X0 - mx) * ax : 1e9, ty = dy ? (dy > 0 ? my + 1 - Y0 : Y0 - my) * ay : 1e9, yb = H, h = hs[c] || 0, t = 0.02;
+    for (let n = 0; n < 64 && yb > 0; n++) {
+      const flat = tx < ty, e = flat ? tx : ty;
+      if (h < eye) {                                         // el suelo de esta casilla
+        const y1 = Math.max(0, Math.ceil(hz + (eye - h) * f / e - 0.5)), H0 = eye - h;
+        if (y1 < yb) { const M3 = top[c], I = M3[e < 3.4 ? 0 : e < 8 ? 1 : 2], cut = Math.min(9, e * fade) | 0; for (let y = yb - 1, o = y * W + x; y >= y1; y--, o -= W) { const d = H0 * rd[y], u = X0 + dx * d, v = Y0 + dy * d; let l = light[(v * LM | 0) * N + (u * LM | 0)] - cut; if (l < 1) l = 1; px[o] = I[l << 12 | (v * 64 & 63) << 6 | u * 64 & 63]; zb[o] = d; } yb = y1; }
+      }
+      if (flat) { mx += sx; tx += ax; } else { my += sy; ty += ay; }
+      t = e; if (mx < 0 || my < 0 || mx >= G || my >= G) break;
+      const was = c; c = my * G + mx; const h2 = hs[c];
+      if (h2 > h) {                                          // la pared que sube
+        const k = f / t, yT = hz + (eye - h2) * k, y1 = Math.max(0, Math.ceil(yT - 0.5)), y0 = Math.min(yb, Math.ceil(hz + (eye - h) * k - 0.5));
+        if (y1 < y0) {
+          const u = flat ? Y0 + dy * t : X0 + dx * t, uu = (flat ? sx > 0 : sy < 0) ? u : 1 - (u - Math.floor(u)), tu = (uu - Math.floor(uu)) * 64 & 63, I = side[c][t < 3 ? 0 : t < 7.5 ? 1 : 2], lx = Math.min(N - 1, Math.max(0, ((X0 + dx * (t - 0.06)) * LM) | 0)), ly = Math.min(N - 1, Math.max(0, ((Y0 + dy * (t - 0.06)) * LM) | 0));
+          let l = flat ? sx > 0 ? wl[1] : wl[0] : sy > 0 ? wl[2] : wl[3]; if (night) l = Math.max(l, light[ly * N + lx] * (flat ? 0.95 : 0.8)); else if (flat ? sx > 0 : sy > 0) l = Math.min(l, light[ly * N + lx] < 11 ? 9.4 : 15); l = Math.max(1, Math.min(15, l - Math.min(9, t * fade))) | 0;
+          const lit = l << 12, low = Math.max(1, l - 2) << 12, base = (h2 - h) * 64 - 5, dv = 64 / k; let v = (y1 + 0.5 - yT) * dv;
+          for (let y = y1, o = y * W + x; y < y0; y++, o += W, v += dv) { px[o] = I[(v > base ? low : lit) | (v & 63) << 6 | tu]; zb[o] = t; }
+          yb = y1;
+        } else if (y1 < yb && y0 === yb) yb = Math.min(yb, y1);
+      }
+      h = h2;
+    }
+    if (yb > 0) { const s = ((Math.round(turn + Math.atan(cx) / TAU * sw * 2) % sw) + sw) % sw; for (let y = 0, o = x; y < yb; y++, o += W) { const v = sh - 1 - (hz - y) * sk; px[o] = sky[(v < 0 ? 0 : v >= sh ? sh - 1 : v | 0) * sw + s]; zb[o] = 1e9; } }
+  }
+}
+function tirBlit(B, cam, q, x, y, z, { size = 1, lit = 1, tint = 0, glow = 0, wide = 1, near = 0.18 } = {}) {      // muñeco u objeto plano, tapado por lo que tenga delante
+  const dx = x / 64 - cam.x, dy = y / 64 - cam.y, t = dx * cam.ca + dy * cam.sa; if (t < 0.16) return null;
+  const { px, z: zb, w: W, h: H } = B, s = cam.f / t / 64 / q.k * size, sx = W / 2 + (-dx * cam.sa + dy * cam.ca) / t * cam.f, sy = cam.hz + (cam.z - z / 64) * cam.f / t, x0 = sx - q.ax * s * wide, y0 = sy - q.ay * s, w = q.w * s * wide, h = q.h * s;
+  const X0 = Math.max(0, Math.ceil(x0 - 0.5)), X1 = Math.min(W, Math.ceil(x0 + w - 0.5)), Y0 = Math.max(0, Math.ceil(y0 - 0.5)), Y1 = Math.min(H, Math.ceil(y0 + h - 0.5)); if (X0 >= X1 || Y0 >= Y1) return null;
+  const S = q.px, iw = 1 / (s * wide), ih = 1 / s, L = Math.round(lit * 256), tr = tint & 255, tg = tint >> 8 & 255, tb = tint >> 16 & 255, d = t - near; let seen = 0;
+  for (let Y = Y0; Y < Y1; Y++) {
+    const row = Math.min(q.h - 1, (Y + 0.5 - y0) * ih | 0) * q.w; let o = Y * W + X0;
+    for (let X = X0; X < X1; X++, o++) { if (zb[o] < d) continue; const p = S[row + Math.min(q.w - 1, (X + 0.5 - x0) * iw | 0)]; if (!(p >>> 24)) continue; seen++; let r = (p & 255) * L >> 8, g = (p >> 8 & 255) * L >> 8, b = (p >> 16 & 255) * L >> 8; if (tint) { r = r + tr >> 1; g = g + tg >> 1; b = b + tb >> 1; } if (glow) { const u = px[o]; r = Math.min(255, r * glow + (u & 255)); g = Math.min(255, g * glow + (u >> 8 & 255)); b = Math.min(255, b * glow + (u >> 16 & 255)); } else zb[o] = t; px[o] = (255 << 24 | b << 16 | g << 8 | r) >>> 0; }
+  }
+  return { X: sx, Y: y0, t, s, seen, w, h };
+}
+/* ---------- Personas de cajas con la cabeza de cada luchador ---------- */
+function tirLimb(o, a, b, r, col, lit = 1) {                 // barra gruesa entre dos puntos
+  const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], n = Math.hypot(...d) || 1, up = Math.abs(d[2]) > n * 0.7 ? [1, 0, 0] : [0, 0, 1], u = [d[1] * up[2] - d[2] * up[1], d[2] * up[0] - d[0] * up[2], d[0] * up[1] - d[1] * up[0]], un = Math.hypot(...u) || 1, U = u.map(v => v / un * r), v0 = [d[1] * U[2] - d[2] * U[1], d[2] * U[0] - d[0] * U[2], d[0] * U[1] - d[1] * U[0]], vn = Math.hypot(...v0) || 1, V = v0.map(v => v / vn * r);
+  const P = (q, s, t) => [q[0] + U[0] * s + V[0] * t, q[1] + U[1] * s + V[1] * t, q[2] + U[2] * s + V[2] * t], A = [P(a, -1, -1), P(a, 1, -1), P(a, 1, 1), P(a, -1, 1)], B = [P(b, -1, -1), P(b, 1, -1), P(b, 1, 1), P(b, -1, 1)]; for (let k = 0; k < 4; k++) o.push([[A[k], A[(k + 1) % 4], B[(k + 1) % 4], B[k]], col, lit]); o.push([A, col, lit], [B, col, lit]);
+}
+function tirGun(o, w, x, y, z, k = 1) {                      // el arma, con la culata en (x, y, z)
+  const b = (x0, x1, y0, y1, z0, z1, col) => kartBox(o, x + x0 * k, x + x1 * k, y + y0 * k, y + y1 * k, z + z0 * k, z + z1 * k, col);
+  if (w === 0) { b(0, 11, -1.3, 1.3, 1.6, 5, '#4a5068'); b(1, 10, -0.8, 0.8, 5, 5.6, '#c4ccdc'); b(0, 3.4, -1.1, 1.1, -4, 1.6, '#2a2c36'); }
+  if (w === 1) { b(-6, 1, -1.4, 1.4, -1.6, 3, '#8a5230'); b(1, 7, -1.8, 1.8, 0, 4.4, '#4a5068'); b(7, 20, -1.6, 0, 2, 4.4, '#8a94ac'); b(7, 20, 0, 1.6, 2, 4.4, '#7a849c'); b(9, 15, -2, 2, -0.6, 2, '#a8683c'); }
+  if (w === 2) { b(-5, 0, -1, 1, 0, 3.4, '#2a2c36'); b(0, 11, -1.7, 1.7, 0.4, 5, '#3f5a8a'); b(11, 17, -0.8, 0.8, 1.8, 3.6, '#c4ccdc'); b(5, 8, -1.2, 1.2, -6.4, 0.4, '#2a2c36'); b(0.6, 3, -1, 1, -4, 0.4, '#2a2c36'); b(2, 9, -0.8, 0.8, 5, 6.4, '#ffd34a'); }
+  if (w === 3) { b(-11, 13, -2.7, 2.7, 0.6, 6.2, '#4f7a3c'); b(13, 17, -3.6, 3.6, -0.2, 7, '#345a28'); b(-13, -11, -3.4, 3.4, 0, 6.8, '#345a28'); b(-4, -2, -2.9, 2.9, 0.4, 6.4, '#ffd34a'); b(16.6, 18.6, -1.8, 1.8, 1.6, 5.2, '#e23a3e'); b(0, 2.4, -1, 1, -4, 0.6, '#2a2c36'); b(2, 6, -1, 1, 6.2, 8.4, '#2a2c36'); }
+}
+function tirBody(shirt, skin, col, pose, w) {
+  const o = [], pants = '#2f3a5c', shoe = '#20222e', st = pose === 1 ? 1 : pose === 2 ? -1 : 0, air = pose === 3;
+  for (const s of [-1, 1]) {
+    const y = s * 4.2, f = air ? (s > 0 ? 6 : -4) : st * s * 8, lift = air ? 5 : Math.max(0, st * s) * 1.5, knee = [f * 0.55 + (air ? 4 : 1.4), y, 9.6 + lift * 0.6], foot = [f, y, 2.6 + lift]; tirLimb(o, [0, y * 0.9, 19], knee, 3, pants); tirLimb(o, knee, foot, 2.7, crDark(pants, 0.12)); kartBox(o, foot[0] - 2.8, foot[0] + 5.2, y - 2.9, y + 2.9, foot[2] - 2.6, foot[2] + 1.4, shoe);
+  }
+  kartBox(o, -4.4, 4.4, -7, 7, 17, 21, col); kartBox(o, -4.2, 4.2, -7.6, 7.6, 21, 37, shirt); kartBox(o, -5, -4.2, -5, 5, 23, 35, col); kartBox(o, 4.2, 4.7, -7.6, 7.6, 30, 32.6, col); for (const s of [-1, 1]) kartBox(o, -3.6, 3.6, s > 0 ? 7 : -10, s > 0 ? 10 : -7, 33.4, 37.6, col); kartBox(o, -2.6, 2.6, -2.6, 2.6, 37, 40, skin, 0, 0.85);
+  const gx = w === 3 ? 6 : w === 0 ? 14 : 9, gy = w === 3 ? 7 : 3.4, gz = w === 3 ? 34 : 29;
+  const R = [gx + (w === 3 ? 1 : 1.4), gy, gz - 1], Lh = w === 0 ? [gx + 1, gy - 1.8, gz - 1.6] : [gx + (w === 3 ? 6 : 11), gy, gz - 0.6], e1 = [4.6, 11.4, 25.6], e2 = [6.4, -9.4, 26.4];
+  tirLimb(o, [0, 8.6, 35], e1, 2.5, shirt); tirLimb(o, e1, R, 2.1, skin); tirLimb(o, [0, -8.6, 35], e2, 2.5, shirt); tirLimb(o, e2, Lh, 2.1, skin); tirGun(o, w, gx, gy, gz);
+  return o;
+}
+const TIR_TURNS = 16, tirFolk = new Map(), tirWork = { tick: -1, n: 0 }, TIR_INK = 0xff1a1016;
+function tirInk(px, w, h) { const out = new Uint32Array(w * h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const n = j * w + i; out[n] = px[n] || (i && px[n - 1] || i < w - 1 && px[n + 1] || j && px[n - w] || j < h - 1 && px[n + w] ? TIR_INK : 0); } return out; }
+const tirSpr = (l, w, h, ax, ay, k) => ({ px: new Uint32Array(l.g.getImageData(0, 0, w, h).data.buffer.slice(0)), cv: l.cv, w, h, ax, ay, k });
+function tirPerson(who, skin, col, w, yaw, pose, must = false) {      // yaw en grados, 0 = de espaldas. pose: 0 quieto, 1 y 2 paso, 3 en el aire, 5 en el suelo
+  const turn = ((Math.round(yaw / 360 * TIR_TURNS) % TIR_TURNS) + TIR_TURNS) % TIR_TURNS, id = who + '/' + skin + '/' + col + '/', key = id + w + '/' + turn + '/' + pose, had = tirFolk.get(key); if (had) return had;
+  if (tirWork.tick !== game.tick) { tirWork.tick = game.tick; tirWork.n = 0; }
+  if ((tirWork.n >= 1 || !tirPace.lvl && game.tick % 2) && !must) for (const q of [[w, turn, 0], [w, (turn + 1) % 16, pose], [w, (turn + 15) % 16, pose], [w, (turn + 1) % 16, 0], [w, (turn + 15) % 16, 0], [0, turn, pose], [0, turn, 0], [0, (turn + 1) % 16, 0], [0, (turn + 15) % 16, 0]]) { const e = tirFolk.get(id + q.join('/')); if (e && pose !== 5) return e; }
+  const head = kartHead(who, skin); if (!head) return null; tirWork.n++; if (tirFolk.size > 520) tirFolk.clear();
+  if (pose === 5) { const q = tirPerson(who, skin, col, w, turn < 8 ? 90 : -90, 0, true), l = crLayer(q.h, q.w); l.g.translate(turn < 8 ? 0 : q.h, turn < 8 ? q.w : 0); l.g.rotate(turn < 8 ? -Math.PI / 2 : Math.PI / 2); l.g.drawImage(q.cv, 0, 0); const e = tirSpr(l, q.h, q.w, q.h / 2, q.w * 0.72, q.k); tirFolk.set(key, e); return e; }
+  const W = 104, H = 150, k = 2, ax = 52, ay = 138, a = turn / TIR_TURNS * TAU, tilt = 0.1, px = tirInk(kartRaster(tirBody(head.shirt, head.skin, col, pose, w), a, k, W, H, ax, ay, tilt), W, H), l = crLayer(W, H), im = l.g.createImageData(W, H); new Uint32Array(im.data.buffer).set(px); l.g.putImageData(im, 0, 0);
+  const deg = kWrap(turn * 360 / TIR_TURNS), back = Math.abs(deg) < 70, cv = back ? head.back : head.face, mid = back ? cv.width - head.mid : head.mid; l.g.save(); l.g.translate(ax, ay - Math.round(39.4 * k)); if (deg < 0) l.g.scale(-1, 1); { const X = Math.round(-mid + (back ? 1 : 0)), Y = Math.round(-cv.height + 6), cut = cv.height - 9, a0 = Math.max(0, Math.round(mid) - 13), wide = Math.min(26, cv.width - a0); l.g.drawImage(cv, 0, 0, cv.width, cut, X, Y, cv.width, cut); l.g.drawImage(cv, a0, cut, wide, 9, X + a0, Y + cut, wide, 9); } l.g.restore();      // el cuello, sin los hombros del dibujo
+  const e = tirSpr(l, W, H, ax, ay, k); tirFolk.set(key, e); return e;
+}
+const tirThings = new Map();
+function tirThing(kind, turn = 0) {                          // armas y botiquines que giran, cohetes, humo y chispas
+  const key = kind + '/' + turn, had = tirThings.get(key); if (had) return had; let e;
+  if (kind[0] === 'g' || kind === 'med' || kind === 'roc') {
+    const W = 100, H = 76, k = kind === 'roc' ? 2 : 2.2, o = []; if (kind === 'med') { kartBox(o, -8, 8, -10, 10, 0, 14, '#f6f9fc'); kartBox(o, -8.4, 8.4, -10.4, 10.4, 6, 8, '#2fc066'); for (const s of [-1, 1]) { kartBox(o, s > 0 ? 8 : -8.6, s > 0 ? 8.6 : -8, -1.8, 1.8, 2, 12.4, '#2fc066'); kartBox(o, s > 0 ? 8 : -8.6, s > 0 ? 8.6 : -8, -5.2, 5.2, 5.4, 9, '#2fc066'); } kartBox(o, -2, 2, -4, 4, 14, 16.4, '#8a94ac'); } else if (kind === 'roc') { kartBox(o, -8, 6, -2.4, 2.4, -2.4, 2.4, '#e8eef8'); kartBox(o, 6, 11, -2.4, 2.4, -2.4, 2.4, '#e23a3e', 2); kartBox(o, -9, -5, -5, 5, -0.6, 0.6, '#e23a3e'); kartBox(o, -9, -5, -0.6, 0.6, -5, 5, '#e23a3e'); } else tirGun(o, +kind[1], kind === 'g3' ? -2 : -6, 0, 4, 1.25);
+    const l = crLayer(W, H), im = l.g.createImageData(W, H); new Uint32Array(im.data.buffer).set(tirInk(kartRaster(o, turn / 16 * TAU, k, W, H, 50, kind === 'roc' ? 38 : 58, kind === 'roc' ? 0.05 : 0.24), W, H)); l.g.putImageData(im, 0, 0); e = tirSpr(l, W, H, 50, kind === 'roc' ? 38 : 58, k);
+  } else {
+    const l = crLayer(48, 48), t = l.g; if (kind === 'puff') { for (const [x, y, r, c] of [[18, 26, 13, '#8a8f9c'], [30, 26, 12, '#a4a9b4'], [24, 18, 12, '#c4c8d0']]) oval(t, x, y, r, r, c); } else if (kind === 'dust') { oval(t, 24, 24, 10, 10, '#d8d2c4'); oval(t, 21, 21, 6, 6, '#f4efe4'); } else if (kind === 'fire') { oval(t, 24, 24, 21, 21, '#a02a10'); oval(t, 24, 24, 16, 16, '#ff7a1e'); oval(t, 24, 24, 10, 10, '#ffd34a'); oval(t, 24, 24, 5, 5, '#ffffff'); } else if (kind === 'hit') { crStar(t, 24, 24, 7, 22, 9, '#c8102e', 0.3); crStar(t, 24, 24, 7, 14, 6, '#ff5a6a', 0.3); } else if (kind === 'spark') { crStar(t, 24, 24, 6, 22, 5, '#ffb03c', 0.2); crStar(t, 24, 24, 6, 13, 4, '#fff6cc', 0.2); } else if (kind === 'flash') { crStar(t, 24, 24, 8, 23, 10, '#ff9a2e', 0.2); crStar(t, 24, 24, 8, 15, 7, '#ffe88a', 0.2); oval(t, 24, 24, 5, 5, '#ffffff'); }
+    e = tirSpr(l, 48, 48, 24, 24, 2);
+  }
+  tirThings.set(key, e); return e;
+}
+function tirHands(who, skin, w) {                            // mis manos y mi arma, vistas desde detrás
+  const key = who + '/' + skin + '/' + w, had = tirThings.get('h' + key); if (had) return had; const head = kartHead(who, skin); if (!head) return null;
+  const o = [], W = 300, H = 250; tirGun(o, w, 6, 0, 0, 1.75); const grip = [8, 0, -3.4], far = w === 0 ? [7, -3, -4.6] : w === 3 ? [15, 0, -3] : [24, 0, -1.4], e1 = [-7, 7, -11], e2 = [-5, -13, -12];
+  tirLimb(o, [-22, 12, -18], e1, 5, head.shirt); tirLimb(o, e1, grip, 3.3, head.skin); tirLimb(o, [-20, -20, -19], e2, 5, head.shirt); tirLimb(o, e2, far, 3.2, head.skin); kartBox(o, grip[0] - 2.4, grip[0] + 3.4, -3.6, 3.6, grip[2] - 2.6, grip[2] + 2.2, head.skin); kartBox(o, far[0] - 3, far[0] + 3, far[1] - 3.6, far[1] + 3.6, far[2] - 2.8, far[2] + 1.4, head.skin);
+  const l = crLayer(W, H), im = l.g.createImageData(W, H); new Uint32Array(im.data.buffer).set(tirInk(kartRaster(o, -0.16, 5, W, H, 150, 110, 0.36), W, H)); l.g.putImageData(im, 0, 0); tirThings.set('h' + key, l.cv); return l.cv;
+}
+/* ---------- Quién juega, efectos y cámara ---------- */
+const tirGang = { key: '', list: [], names: [] };
+function tirCrew(S) {
+  const key = S.s0 + '/' + mg.seats.map((s, i) => S.p[i].on ? s.char + '.' + s.skin + s.nick : '-').join(); if (tirGang.key === key) return tirGang.list; const busy = mg.seats.filter((s, i) => S.p[i].on).map(s => s.char), free = ROSTER.map((d, i) => i).filter(i => !busy.includes(i)).sort((a, b) => hash01(S.s0 + 5, a) - hash01(S.s0 + 5, b)), names = seatNames();
+  tirGang.key = key; tirGang.list = S.cp.map((_, i) => i < SEATS && S.p[i].on ? { who: mg.seats[i].char, skin: mg.seats[i].skin } : { who: free[i % free.length], skin: 0 }); tirGang.names = S.cp.map((_, i) => i < SEATS && S.p[i].on ? names[i] : ROSTER[tirGang.list[i].who].name); return tirGang.list;
+}
+const tirFx = { key: '', t: -1e9, sn: [], hp: [], w: [], mz: [], kick: [], bits: [], rays: [], feed: [], cams: [], say: [] };
+const tirSay = (i, text, color, life = 80) => { tirFx.say[i] = { text, color, life, t: game.tick }; };
+const tirBit = (kind, x, y, z, o = {}) => { if (tirFx.bits.length > 90) tirFx.bits.shift(); tirFx.bits.push({ kind, x, y, z, vx: 0, vy: 0, vz: 0, t: 0, life: 16, size: 1, grow: 0, ...o }); };
+const tirEars = (S, x, y) => { let d = 1e9; for (const i of localSeats()) if (S.k[i]) d = Math.min(d, Math.hypot(S.k[i].x - x, S.k[i].y - y)); return clamp(1.05 - d / 1150, 0.05, 0.75); };
+function tirWatch(S, T) {                                    // de lo que cambia en el estado salen los disparos, las balas y los golpes que se ven
+  const F = tirFx, key = mg.gid + '/' + pn.gid + '/' + S.s0 + '/' + S.tk, mine = localSeats(), rnd = Math.random;
+  if (F.key !== key) Object.assign(F, { key, t: S.t, sn: S.k.map(k => k.sn), hp: S.k.map(k => k.hp), w: S.k.map(() => 0), mz: Array(TIR.n).fill(0), kick: Array(TIR.n).fill(0), bits: [], rays: [], feed: [], cams: [], say: [] });
+  const steps = clamp(S.t - F.t, 0, 6); if (!steps) return; F.t = S.t;
+  S.k.forEach((k, i) => {
+    if (tirOut(S, i)) return; if (k.w) F.w[i] = k.w; F.mz[i] = Math.max(0, F.mz[i] - steps); F.kick[i] *= 0.8 ** steps;
+    const n = k.sn - F.sn[i]; if (n > 0 && n < 30 || n < -9000) {
+      F.sn[i] = k.sn; const w = k.w || (k.am === 0 && k.cd > 15 && F.w[i] && F.kick[i] > -1 && k.cd >= 24 ? F.w[i] : 0), me = mine.includes(i), vol = me ? 0.8 : tirEars(S, k.x, k.y); if (!k.w) F.w[i] = 0;
+      F.mz[i] = 4; F.kick[i] = [1, 2.2, 0.8, 2.6][w]; playSound(['tirPistol', 'tirShotgun', 'tirSmg', 'tirRocket'][w], { vol, rate: 0.96 + rnd() * 0.08 });
+      const a = tirRad(k.a), hx = k.x + Math.cos(a) * 22 - Math.sin(a) * 4, hy = k.y + Math.sin(a) * 22 + Math.cos(a) * 4, hz = k.z + 34;
+      if (w < 3) for (let q = 0; q < (w === 1 ? 6 : 1); q++) { const off = a + (rnd() - 0.5) * TIR_GUNS[w].sp / 57.3 * 1.4, j = tirAimAt(S, T, i, a, TIR_GUNS[w].far), hit = j >= 0 && (w !== 1 || rnd() < 0.7), e = S.k[Math.max(0, j)], d = hit ? Math.hypot(e.x - k.x, e.y - k.y) : tirWall(T, k.x, k.y, k.z + 42, Math.cos(off), Math.sin(off), 1500), X = hit ? e.x : k.x + Math.cos(off) * (d - 3), Y = hit ? e.y : k.y + Math.sin(off) * (d - 3), Z = hit ? e.z + 34 + rnd() * 14 : k.z + 42 + (rnd() - 0.5) * d * 0.04; F.rays.push({ i, a: [hx, hy, hz], b: [X, Y, Z], t: 0 }); if (!hit) { tirBit('dust', X, Y, Z, { life: 12, size: 0.5, grow: 0.05 }); tirBit('spark', X, Y, Z, { life: 4, size: 0.4 }); } }
+    }
+    if (k.hp < F.hp[i] && k.hb > 0) { for (let q = 0; q < 3; q++) tirBit('hit', k.x + (rnd() - 0.5) * 16, k.y + (rnd() - 0.5) * 16, k.z + 30 + rnd() * 20, { life: 9 + q * 3, size: 0.5, vz: 1.2, vx: (rnd() - 0.5) * 2, vy: (rnd() - 0.5) * 2 }); const me = mine.includes(i), by = S.k.some((q, j) => q.ht > 5 && mine.includes(j)); if (me) { playSound('hitstun', { vol: 0.45 }); mg.shake = Math.max(mg.shake, 3); buzz(25); } if (by) playSound('tirHit', { vol: 0.5 }); }
+    F.hp[i] = k.hp;
+  });
+  for (const q of S.rx) if (S.t % 2 === 0) tirBit('puff', q.x, q.y, q.z, { life: 26, size: 0.45, grow: 0.03, vz: 0.2 });
+  for (const b of F.bits) { b.t += steps; b.x += b.vx * steps; b.y += b.vy * steps; b.z += b.vz * steps; b.size += b.grow * steps; } F.bits = F.bits.filter(b => b.t < b.life);
+  for (const r of F.rays) r.t += steps; F.rays = F.rays.filter(r => r.t < 5); F.feed = F.feed.filter(f => game.tick - f.t < 260);
+}
+function tirEvent(e, S) {
+  const who = localSeats(), kind = e.k.slice(0, 2), me = +e.k[2]; if (!/^t[kbg]\d$/.test(e.k)) return false;
+  if (kind === 'tb') { const vol = Math.max(0.25, tirEars(S, e.x, e.y) * 1.3); playSound('boom', { vol: Math.min(1, vol) }); if (vol > 0.6) mg.shake = Math.max(mg.shake, 8); tirBit('fire', e.x, e.y, e.v + 10, { life: 14, size: 1.4, grow: 0.24 }); for (let k = 0; k < 9; k++) { const a = k * 0.7; tirBit(k % 3 ? 'puff' : 'spark', e.x, e.y, e.v + 12, { vx: Math.cos(a) * 3.4, vy: Math.sin(a) * 3.4, vz: 1 + k % 3, life: 24 + k * 2, size: 0.9, grow: 0.05 }); } return true; }
+  if (kind === 'tg') { const i = e.v >> 3, k = e.v & 7; if (who.includes(i)) { playSound('tirPick', { vol: 0.7, rate: k === 4 ? 1.25 : 1 }); tirSay(i, k === 4 ? T('+50 DE VIDA') : T(TIR_GUNS[k].name), k === 4 ? '#8df0a4' : '#ffd34a', 60); } return true; }
+  const by = e.v & 7, to = e.v >> 3 & 7, w = e.v >> 6, names = (tirCrew(S), tirGang.names); tirFx.feed.push({ by, to, w, t: game.tick }); if (tirFx.feed.length > 4) tirFx.feed.shift(); playSound('ko', { vol: who.includes(to) || who.includes(by) ? 0.6 : 0.2 });
+  if (by !== to && who.includes(by)) tirSay(by, T('HAS ELIMINADO A {0}', names[to]), '#ffd34a', 90); return true;
+}
+function tirCam(S, i, at, H, f, dt) {
+  const k = S.k[i], F = tirFx, K = F.cams[i] = F.cams[i] || { z: k.z + TIR.eye, bob: 0, a: tirRad(k.a), n: k.de, roll: 0 }; const back = K.n !== k.de && !k.ko; if (back) { K.n = k.de; K.z = k.z + TIR.eye; K.a = tirRad(k.a); }
+  const sp = Math.hypot(k.vx, k.vy), want = k.ko ? k.z + 15 : k.z + TIR.eye; K.z += (want - K.z) * (k.ko ? 0.12 : 0.4) * Math.min(2, dt); K.bob = (K.bob + sp * 0.034 * dt) % TAU;
+  let a = tirRad(k.a); if (k.ko) { const q = S.k[k.by]; if (k.by !== i) a = Math.atan2(q.y - k.y, q.x - k.x); let d = a - K.a; d = Math.atan2(Math.sin(d), Math.cos(d)); K.a += d * 0.1; a = K.a; } else if (watch.obs || isGuest() && !localSeats().includes(i)) { let d = a - K.a; d = Math.atan2(Math.sin(d), Math.cos(d)); K.a += d * 0.25; a = K.a; } else K.a = a;
+  const bob = REDUCED_MOTION || !k.gr ? 0 : Math.sin(K.bob * 2) * Math.min(1, sp / 4) * 1.6, x = i < SEATS ? at[i].x : k.x, y = i < SEATS ? at[i].y : k.y;
+  return { x: x / 64, y: y / 64, z: (K.z + bob) / 64, a, ca: Math.cos(a), sa: Math.sin(a), f, hz: Math.round(H * 0.5 + F.kick[i] * H * 0.012), bob: K.bob, sp };
+}
+function tirView(c, S, M, i, at, V, res) {                   // V = { x, y, w, h } en la pantalla
+  const small = V.w < 400 || V.h < 200, W = Math.round(V.w * res), H = Math.round(V.h * res), B = tirBuf(W, H, 'v' + V.x + '.' + V.y), f = Math.min(W * 0.62, H * 1.5), k = S.k[i], F = tirFx, crew = tirCrew(S), T0 = M.T, cam = tirCam(S, i, at, H, f, clamp(S.t - (F.camT || S.t), 0, 4) || 1), calm = REDUCED_MOTION;
+  tirRays(M, B, cam);
+  const lit = (x, y) => { const c0 = tirCell(x, y); if (c0 < 0) return 1; const v = M.light[(y / 8 | 0) * M.N + (x / 8 | 0)]; return clamp(0.4 + v / 15 * 0.62, 0.5, 1); }, tags = [];
+  T0.items.forEach((q, n) => { if (S.gi[n]) return; const u = calm ? 2 : ((S.t >> 2) + n * 5) % 16; tirBlit(B, cam, tirThing(q.k === 4 ? 'med' : 'g' + q.k, u), q.x, q.y, q.z + 12 + (calm ? 0 : Math.sin(S.t / 17 + n) * 3), { lit: 1 }); });
+  S.k.forEach((q, j) => {
+    if (j === i || tirOut(S, j)) return; const x = j < SEATS ? at[j].x : q.x, y = j < SEATS ? at[j].y : q.y, dead = q.ko > 0, age = TIR.back - q.ko; if (dead && q.ko < 24 && q.ko % 6 < 3) return; if (q.iv > 0 && S.t % 8 < 3) return;
+    { const X = x / 64 - cam.x, Y = y / 64 - cam.y, t = X * cam.ca + Y * cam.sa; if (t < 0.1 || Math.abs(-X * cam.sa + Y * cam.ca) > t * W / 2 / f + 0.6) return; }      // detrás o fuera de la vista
+    const rel = kWrap((tirRad(q.a) - Math.atan2(y / 64 - cam.y, x / 64 - cam.x)) * 57.2958), pose = dead ? age > 10 ? 5 : 3 : !q.gr ? 3 : [0, 1, 0, 2][Math.floor(q.wk)] || 0, spr = tirPerson(crew[j].who, crew[j].skin, KART_COLOR[j], q.w, rel, pose); if (!spr) return;
+    const e = tirBlit(B, cam, spr, x, y, q.z, { lit: lit(x, y), tint: q.hb > 11 ? 0x5a5aff : 0 }); if (F.mz[j] > 2 && !dead) { const a = tirRad(q.a); tirBlit(B, cam, tirThing('flash'), x + Math.cos(a) * 30 - Math.sin(a) * 4, y + Math.sin(a) * 30 + Math.cos(a) * 4, q.z + 33, { size: 0.55, near: 0.5 }); }
+    if (e && !dead && e.seen > 12) tags.push({ j, e, q });
+  });
+  for (const q of S.rx) { const rel = kWrap((tirRad(q.a) - Math.atan2(q.y / 64 - cam.y, q.x / 64 - cam.x)) * 57.2958); tirBlit(B, cam, tirThing('roc', ((Math.round(rel / 22.5) % 16) + 16) % 16), q.x, q.y, q.z); tirBlit(B, cam, tirThing('fire'), q.x - Math.cos(tirRad(q.a)) * 12, q.y - Math.sin(tirRad(q.a)) * 12, q.z, { size: 0.3 }); }
+  for (const b of F.bits) tirBlit(B, cam, tirThing(b.kind), b.x, b.y, b.z, { size: b.size * (b.kind === 'puff' ? 1 : 1 - b.t / b.life * 0.6), near: 0.35, lit: b.kind === 'puff' ? 1 - b.t / b.life * 0.3 : 1 });
+  B.g.putImageData(B.im, 0, 0);
+  c.save(); c.beginPath(); c.rect(V.x, V.y, V.w, V.h); c.clip(); c.translate(V.x, V.y); c.imageSmoothingEnabled = false; c.drawImage(B.cv, 0, 0, V.w, V.h);
+  const z = V.w / W, at3 = (x, y, h) => { const dx = x / 64 - cam.x, dy = y / 64 - cam.y, t = dx * cam.ca + dy * cam.sa; return t < 0.1 ? null : { X: (W / 2 + (-dx * cam.sa + dy * cam.ca) / t * f) * z, Y: (cam.hz + (cam.z - h / 64) * f / t) * z, t }; };
+  for (const r of F.rays) { const b = at3(...r.b), a = r.i === i ? { X: V.w * 0.57, Y: V.h * 0.74 } : at3(...r.a); if (!a || !b) continue; const u = r.t / 5; c.globalAlpha = 0.8 * (1 - u); c.strokeStyle = r.i === i ? '#fff0a8' : '#ffc46a'; c.lineWidth = small ? 1 : 1.6; c.lineCap = 'round'; c.beginPath(); c.moveTo(lerp(a.X, b.X, u * 0.8), lerp(a.Y, b.Y, u * 0.8)); c.lineTo(lerp(a.X, b.X, Math.min(1, u * 0.8 + 0.4)), lerp(a.Y, b.Y, Math.min(1, u * 0.8 + 0.4))); c.stroke(); c.globalAlpha = 1; }
+  for (const { j, e, q } of tags) { const X = e.X * z, Y = Math.max(small ? 14 : 22, e.Y * z - (small ? 5 : 9)); if (e.t > 13) continue; type(c, tirGang.names[j], X, Y, { align: 'center', color: KART_COLOR[j], outline: UI.ink, max: 90 }); if (!small && q.hp < 100) { bx(c, X - 13, Y + 8, 26, 4, UI.ink); bx(c, X - 12, Y + 9, 24 * q.hp / 100, 2, q.hp > 50 ? '#8df0a4' : '#ff6a60'); } }
+  if (!k.ko && !S.ph) {
+    const g = tirHands(crew[i].who, crew[i].skin, k.w), s = V.h / 360 * (small ? 1.05 : 0.86), kick = F.kick[i], sw = calm ? 0 : Math.sin(cam.bob) * Math.min(1, cam.sp / 4) * 7, up = calm ? 0 : Math.abs(Math.cos(cam.bob)) * Math.min(1, cam.sp / 4) * 5, x = V.w * 0.5 + (72 + sw) * s, y = V.h + (up + kick * 9 + 26) * s;
+    if (F.mz[i] > 1) { const m = tirThing('flash').cv, w = (F.mz[i] > 2 ? 92 : 62) * s; c.imageSmoothingEnabled = false; c.drawImage(m, x - 4 * s - w / 2, y - [186, 206, 200, 190][F.w[i] || 0] * s - w / 2 + kick * 6 * s, w, w); }
+    if (g) { c.imageSmoothingEnabled = true; c.drawImage(g, x - 150 * s, y - 212 * s, 300 * s, 250 * s); }
+  }
+  tirHud(c, S, i, V, small); c.restore();
+}
+/* ---------- Marcador ---------- */
+function tirRadar(c, S, M, i, X, Y, R) {                     // mapa redondo que gira conmigo; los demás salen si acaban de disparar
+  const T0 = M.T, k = S.k[i], cv = uiArt('tirRadar' + T0.n, 192, 192, t => { for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) { const h = T0.h[y * 24 + x]; bx(t, x * 8, y * 8, 8, 8, h > 70 ? '#dfe8f6' : h > 40 ? '#7f92b8' : h ? '#56688c' : '#24304f'); } }), s = R / 330;
+  c.save(); oval(c, X, Y, R + 2, R + 2, UI.ink); c.beginPath(); c.arc(X, Y, R, 0, 7); c.clip(); bx(c, X - R, Y - R, R * 2, R * 2, '#141c33'); c.translate(X, Y); c.rotate(-tirRad(k.a) - Math.PI / 2); c.scale(s, s); c.translate(-k.x, -k.y); c.globalAlpha = 0.85; c.imageSmoothingEnabled = false; c.drawImage(cv, 0, 0, 1536, 1536); c.globalAlpha = 1;
+  T0.items.forEach((q, n) => { if (!S.gi[n]) oval(c, q.x, q.y, 26, 26, q.k === 4 ? '#5fe08a' : '#ffd34a'); }); S.k.forEach((q, j) => { if (j === i || !tirLive(S, j) || !(tirFx.mz[j] > 0 || q.cd > 3 && q.sn && S.t % 20 < 14)) return; oval(c, q.x, q.y, 38, 38, UI.ink); oval(c, q.x, q.y, 29, 29, KART_COLOR[j]); }); c.restore(); tri(c, [[X, Y - 5], [X + 3.6, Y + 4], [X, Y + 2], [X - 3.6, Y + 4]], '#ffffff');
+}
+function tirHud(c, S, i, V, small) {
+  const k = S.k[i], W = V.w, H = V.h, F = tirFx, me = !S.cp[i] || watch.obs, cx = W / 2, cy = Math.round(H / 2), names = tirGang.names;
+  if (k.hb > 0) { c.globalAlpha = k.hb / 16 * 0.34; const g = c.createRadialGradient(cx, cy, H * 0.35, cx, cy, W * 0.62); g.addColorStop(0, 'rgba(200,16,40,0)'); g.addColorStop(1, 'rgba(200,16,40,1)'); c.fillStyle = g; c.fillRect(0, 0, W, H); c.globalAlpha = 1; if (!k.ko) { const a = tirRad(k.ha) - tirRad(k.a); c.save(); c.translate(cx, cy); c.rotate(a); const r = small ? 26 : 44; tri(c, [[-9, -r], [9, -r], [0, -r - 10]], '#ff4a5a'); c.restore(); } }
+  if (!k.ko && !S.ph) {                                      // punto de mira
+    const T0 = tirMap(S.tk), on = S.t >= 0 && tirAimAt(S, T0, i, tirRad(k.a), TIR_GUNS[k.w].far) >= 0, g = (k.w === 1 ? 9 : 5) + F.kick[i] * 3, col = on ? '#ff5a5a' : '#ffffff'; for (const [x, y, w, h] of [[-g - 6, -1, 6, 2], [g, -1, 6, 2], [-1, -g - 6, 2, 6], [-1, g, 2, 6]]) { bx(c, cx + x - 1, cy + y - 1, w + 2, h + 2, 'rgba(10,12,24,0.7)'); bx(c, cx + x, cy + y, w, h, col); } bx(c, cx - 1, cy - 1, 2, 2, col);
+    if (k.ht > 0) { c.strokeStyle = '#ffffff'; c.lineWidth = 2.4; c.beginPath(); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { c.moveTo(cx + a * 5, cy + b * 5); c.lineTo(cx + a * 11, cy + b * 11); } c.stroke(); }
+  }
+  const pl = tirPlace(S, i), z = small ? 0.62 : 1;           // vida, arma y balas, en el centro: a los lados van los dedos
+  if (!k.ko) { const w = small ? 74 : 112, y = H - (small ? 14 : 21) - (V.lift || 0), x = cx - w - (small ? 5 : 8), low = k.hp < 35; bx(c, x - 2, y - 2, w + 4, (small ? 9 : 14) + 4, UI.ink); bx(c, x, y, w, small ? 9 : 14, '#2a1424'); bx(c, x, y, w * k.hp / 100, small ? 9 : 14, low ? S.t % 24 < 12 ? '#ff3b46' : '#ff8a80' : '#3fc46a'); bx(c, x, y, w * k.hp / 100, 3, 'rgba(255,255,255,0.35)'); type(c, k.hp, x + 5, y + (small ? 1.4 : 3), { size: small ? 's' : 'm', color: '#ffffff', outline: UI.ink });
+    const X = cx + (small ? 5 : 8); bx(c, X - 2, y - 2, w + 4, (small ? 9 : 14) + 4, UI.ink); bx(c, X, y, w, small ? 9 : 14, 'rgba(24,34,62,0.95)'); type(c, T(TIR_GUNS[k.w].name), X + 5, y + (small ? 1.4 : 4), { color: UI.cream, max: w - 34 }); type(c, k.w ? k.am : '--', X + w - 5, y + (small ? 1.4 : 3), { size: small ? 's' : 'm', align: 'right', color: k.w && k.am < 4 ? '#ff8a80' : '#ffd34a' }); }
+  c.save(); c.translate(7, 6); c.scale(z * 1.5, z * 1.5); type(c, k.ki, 0, 0, { size: 'l', color: KART_COLOR[i], outline: UI.ink }); c.restore(); type(c, pl + '/' + S.cp.filter(v => v < 2).length, 9 + typeWidth(String(k.ki), 'l') * 1.5 * z + 4, 8, { size: small ? 's' : 'm', color: pl === 1 ? '#ffd34a' : UI.cream, outline: UI.ink });
+  if (!small) { const list = S.k.map((q, j) => j).filter(j => !tirOut(S, j)).sort((a, b) => S.k[b].ki * 1000 - S.k[b].de - S.k[a].ki * 1000 + S.k[a].de).slice(0, 6); list.forEach((j, n) => { const y = 34 + n * 12; bx(c, 6, y, 92, 11, j === i ? 'rgba(255,201,60,0.3)' : 'rgba(10,14,30,0.5)'); bx(c, 6, y, 3, 11, KART_COLOR[j]); type(c, names[j], 13, y + 2, { color: UI.cream, max: 62 }); type(c, S.k[j].ki, 94, y + 2, { align: 'right', color: '#ffd34a' }); }); }
+  if (V.clock) { const left = Math.max(0, Math.ceil((S.tm - Math.max(0, S.t)) / 60)); slab(c, cx - 25, 5, 50, 16, 'glass'); type(c, Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'), cx, 8.5, { size: 'm', align: 'center', color: left < 16 ? '#ff8a80' : UI.cream }); }
+  if (V.feed) F.feed.forEach((f, n) => { const y = 30 + n * 13, a = names[f.by], b = names[f.to], own = f.by === f.to, w = (own ? 0 : typeWidth(a, 's')) + typeWidth(b, 's') + 42, x = V.feed - w; c.globalAlpha = clamp((260 - game.tick + f.t) / 40, 0, 1); bx(c, x, y, w, 12, 'rgba(10,14,30,0.62)'); if (!own) type(c, a, x + 5, y + 2.5, { color: KART_COLOR[f.by] }); const g = tirThing('g' + f.w, 4).cv; c.imageSmoothingEnabled = true; c.drawImage(g, 0, 20, 100, 50, x + w - typeWidth(b, 's') - 33, y - 1, 28, 14); type(c, b, x + w - 5, y + 2.5, { align: 'right', color: KART_COLOR[f.to] }); c.globalAlpha = 1; });
+  const say = F.say[i], u = say ? game.tick - say.t : 1e9; if (say && u < say.life && !k.ko) { c.globalAlpha = clamp((say.life - u) / 14, 0, 1); type(c, say.text, cx, H * (small ? 0.64 : 0.63), { size: small ? 's' : 'm', align: 'center', color: say.color, outline: UI.ink, max: W - 30 }); c.globalAlpha = 1; }
+  if (k.ko > 0 && !S.ph) { c.globalAlpha = 0.45; bx(c, 0, 0, W, H, '#3a0814'); c.globalAlpha = 1; type(c, k.by === i ? T('TE HAS ELIMINADO') : T('TE HA ELIMINADO {0}', names[k.by]), cx, H * 0.36, { size: small ? 'm' : 'l', align: 'center', color: '#ffffff', outline: UI.ink, max: W - 24 }); type(c, T('VUELVES EN {0}', Math.ceil(k.ko / 60)), cx, H * 0.36 + (small ? 16 : 26), { size: small ? 's' : 'm', align: 'center', color: '#ffd34a', outline: UI.ink }); }
+}
+SHOOTOUT.draw = (c, S, at) => {
+  const M = tirWorld(S.tk), t0 = performance.now(), solo = touchPlay() && touchSeats().length < 2, H = touchPlay() && !solo ? 336 : 360, mine = localSeats().filter(i => S.p[i].on), who = mine.length ? mine : [Math.max(0, S.p.findIndex(p => p.on))], n = who.length;
+  tirWatch(S, M.T); bx(c, -60, -20, 760, 400, UI.ink); const res = [0.5, 2 / 3, 1][tirPace.lvl], h2 = Math.floor(H / 2) - 1;
+  if (S.t < 0) { const crew = tirCrew(S), j = -S.t % TIR.n; if (!tirOut(S, j)) for (let q = 0; q < 2; q++) tirPerson(crew[j].who, crew[j].skin, KART_COLOR[j], 0, ((-S.t / TIR.n | 0) * 2 + q) % 16 * 22.5, [0, 1, 2][(-S.t / 48 | 0) % 3]); }      // los muñecos se van preparando en la cuenta atrás
+  if (n === 1) { const i = who[0]; tirView(c, S, M, i, at, { x: 0, y: 0, w: 640, h: H, clock: 1, feed: 556 }, res); if (!S.ph) tirRadar(c, S, M, i, touchUi.capable ? 600 : 596, touchUi.capable ? 37 : 44, touchUi.capable ? 30 : 36); }
+  else if (n === 2) who.forEach((i, k) => tirView(c, S, M, i, at, { x: 0, y: k * (h2 + 2), w: 640, h: h2, lift: k && touchPlay() ? 16 : 0, clock: !k, feed: k ? 0 : 634 }, res));
+  else { who.forEach((i, k) => tirView(c, S, M, i, at, { x: k % 2 * 321, y: (k >> 1) * (h2 + 2), w: 319, h: h2, lift: k > 1 && touchPlay() ? 16 : 0 }, res)); if (n === 3) tirRadar(c, S, M, who[0], 480, h2 * 1.5, h2 * 0.42); const left = Math.max(0, Math.ceil((S.tm - Math.max(0, S.t)) / 60)); slab(c, 295, H / 2 - 8, 50, 16, 'dark'); type(c, Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'), 320, H / 2 - 4.5, { size: 'm', align: 'center', color: left < 16 ? '#ff8a80' : UI.cream }); }
+  tirFx.camT = S.t;
+  const P = tirPace; if (S.t > 0) { P.sum += performance.now() - t0; if (++P.n === 90) { const ms = P.sum / 90; if (ms > 9.5 && P.lvl) { P.lvl--; P.top = P.lvl; } else if (ms < 3 && P.lvl < (P.top === undefined ? 2 : P.top)) P.lvl++; P.n = P.sum = 0; } }
+  if (S.t < 0 && S.t > -188) { const u = clamp((S.t + 188) / 10, 0, 1) * clamp((-60 - S.t) / 14, 0, 1); if (u > 0) { c.globalAlpha = u; const text = T(M.T.name), w = typeWidth(text, 'l') + 44; slab(c, 320 - w / 2, H * 0.5 - 70, w, 30, 'red'); type(c, text, 320, H * 0.5 - 63, { size: 'l', align: 'center' }); c.globalAlpha = 1; } }
+};
+SHOOTOUT.score = p => T('ELIMINACIONES: {0}', p.sc); SHOOTOUT.tag = p => p.sc;
+/* ---------- Tarjeta del menú ---------- */
+Object.assign(CARD_BACK, { tiro: () => wideArt('tiroCard', t => {
+  const M = tirWorld(0), B = tirBuf(512, 288, 'card'), a = 0.32, cam = { x: 3.4, y: 9.4, z: 0.95, a, ca: Math.cos(a), sa: Math.sin(a), f: 330, hz: 150 }; tirRays(M, B, cam); B.g.putImageData(B.im, 0, 0); t.imageSmoothingEnabled = false; t.drawImage(B.cv, -60, 0, 760, 428); tirBufs.delete('512x288card');
+}) });
+function drawTirCard(c, w, h, t, hero) {
+  const z = Math.min(h / 98, w / 180), n = (hero + 1) % SEATS, s = mg.seats[n], a = mg.seats[hero], spr = tirPerson(s.char, s.skin, SEAT_COLOR[n], 2, 180 + (REDUCED_MOTION ? 20 : Math.sin(t / 34) * 40), 0, true), g = tirHands(a.char, a.skin, 1); c.imageSmoothingEnabled = true;
+  if (spr) { const q = 0.52 * z; c.drawImage(spr.cv, w / 2 - spr.ax * q - 4 * z, h * 0.86 - spr.ay * q, spr.w * q, spr.h * q); } if (g) { const q = 0.36 * z; c.drawImage(g, w / 2 + 34 * z - 150 * q, h + 8 * z - 212 * q, 300 * q, 250 * q); }
+  const x = w / 2 - 3 * z, y = h * 0.5; for (const [X, Y, W, H] of [[-11, -1, 7, 2], [4, -1, 7, 2], [-1, -11, 2, 7], [-1, 4, 2, 7]]) bx(c, x + X * z, y + Y * z, W * z, H * z, '#ff5a5a');
+}
+/* ---------- Mandos: girar y moverse a la vez ----------
+   Con una persona: WASD y ratón (se atrapa al pulsar), o dos dedos, o los dos sticks. Con varias en el mismo aparato, cada
+   una con cuatro botones: girar, avanzar y disparar. */
+const TIR_KEYS = [{ f: ['KeyW'], b: ['KeyS'], l: ['KeyA'], r: ['KeyD'], tl: ['KeyQ', 'ArrowLeft'], tr: ['KeyE', 'ArrowRight'], fire: ['KeyF', 'Enter', 'ControlLeft'], hop: ['Space'], f2: ['ArrowUp'], b2: ['ArrowDown'] }];
+const TIR_DUO = [{ l: ['KeyA'], r: ['KeyD'], f: ['KeyW'], b: ['KeyS'], fire: ['KeyF', 'KeyG'], hop: ['KeyE'] }, { l: ['ArrowLeft'], r: ['ArrowRight'], f: ['ArrowUp'], b: ['ArrowDown'], fire: ['KeyK', 'Enter'], hop: ['KeyL'] }, { l: ['KeyC'], r: ['KeyB'], f: ['KeyV'], b: [], fire: ['KeyN'], hop: [] }, { l: ['Numpad4'], r: ['Numpad6'], f: ['Numpad8'], b: ['Numpad5'], fire: ['Numpad0'], hop: ['Numpad9'] }];
+const tirAim = Array.from({ length: SEATS }, () => ({ a: 0, v: 0 })), tirPad = { el: null, on: false, move: null, looks: new Map(), dx: 0, mx: 0, my: 0, fire: false, hop: false, tapF: 0, tapH: 0, mouse: false, locked: false };
+const TIR_WIDE = 0x7ffff & ~8, keepBits = b => MINIS[mg.game].look ? b & TIR_WIDE : b & 23;
+function tirBits(i) {
+  const list = localSeats(), n = list.indexOf(i), solo = list.length === 1, A = tirAim[i], held = set => set && set.some(c => keys.held.has(c) || keys.pressed.has(c)); let b = 0, turn = 0, look = 0, soft = false;
+  const pad = solo ? pads.list[0] : pads.list[n], st = pad && pads.state.get(pad.index);
+  if (st) { const live = (navigator.getGamepads ? navigator.getGamepads()[pad.index] : null) || pad, x = live.axes[2] || 0, d = st.down; if (d.has('left')) b |= 1; if (d.has('right')) b |= 2; if (d.has('up')) b |= 32; if (d.has('down')) b |= 64; if (['R2', 'R1', 'square'].some(q => d.has(q))) b |= 4; if (['cross', 'L2', 'L1'].some(q => d.has(q))) b |= 16; if (Math.abs(x) > 0.14) { const u = (Math.abs(x) - 0.14) / 0.86; look += Math.sign(x) * (u * 1.6 + u * u * u * 3.2); soft = true; } }
+  if (solo) { const K = TIR_KEYS[0]; if (held(K.f) || held(K.f2)) b |= 32; if (held(K.b) || held(K.b2)) b |= 64; if (held(K.l)) b |= 1; if (held(K.r)) b |= 2; if (held(K.fire)) b |= 4; if (held(K.hop)) b |= 16; turn = (held(K.tr) ? 1 : 0) - (held(K.tl) ? 1 : 0); const P = tirPad; if (P.locked) { look += P.dx; if (P.mouse) b |= 4; P.dx = 0; }
+    if (P.on) { const w = Math.max(320, seenW()), v = P.dx / w * 250; look += v * (1 + Math.min(0.9, Math.abs(v) * 0.09)); P.dx = 0; soft = true; if (Math.hypot(P.mx, P.my) > 0.28) { const o = (Math.round(Math.atan2(P.mx, -P.my) / TAU * 8) + 8) % 8; b |= [32, 34, 2, 66, 64, 65, 1, 33][o]; } if (P.fire || P.tapF) b |= 4; if (P.hop || P.tapH) b |= 16; P.tapF = P.tapH = 0; } }
+  else { const K = TIR_DUO[n - pads.list.length]; if (K) { turn = (held(K.r) ? 1 : 0) - (held(K.l) ? 1 : 0); if (held(K.f)) b |= 32; if (held(K.b)) b |= 64; if (held(K.fire)) b |= 4; if (held(K.hop)) b |= 16; } const zone = touchSeats().indexOf(i); if (zone >= 0) { let m = mg.taps[zone]; mg.taps[zone] = 0; for (const p of mg.touch.values()) if (p.zone === zone) m |= p.bit; turn += (m & 2 ? 1 : 0) - (m & 1 ? 1 : 0); b |= m & (4 | 32); soft = true; } }
+  A.v += (clamp(turn, -1, 1) * 3.1 - A.v) * 0.28; if (!turn && Math.abs(A.v) < 0.05) A.v = 0; look += A.v;
+  if (soft && look && mg.S && mg.S.k && !mg.S.k[i].ko) { const S = mg.S, k = S.k[i], to = tirAimAt(S, tirMap(S.tk), i, tirRad(k.a), 1100); if (to >= 0) look *= 0.55; else for (let j = 0; j < TIR.n; j++) if (j !== i && tirLive(S, j)) { const d = Math.abs(tirTurn(Math.atan2(S.k[j].y - k.y, S.k[j].x - k.x) / TAU * 4096 - k.a)); if (d < 60 && tirSee(tirMap(S.tk), k.x, k.y, k.z + 44, S.k[j].x, S.k[j].y, S.k[j].z + 40)) { look *= 0.75; break; } } }      // cerca de un rival, el giro se afina
+  A.a = ((A.a + look * 11.378) % 4096 + 4096) % 4096; return b | (Math.round(A.a) & 4095) << 7;
+}
+function syncTirPad() {                                      // qué mandos hacen falta ahora mismo
+  const P = tirPad, live = game.screen === 'party' && mg.view === 'play' && !!mg.S && !mg.S.ph && MINIS[mg.game].look && !game.paused && !net.panel && !watch.on, on = live && touchPlay() && touchSeats().length < 2 && !(touchUi.portrait && !touchUi.keepPortrait && Math.min(seenW(), seenH()) < 900);
+  if (on !== P.on) { P.on = on; P.el.hidden = !on; P.move = null; P.looks.clear(); P.mx = P.my = P.dx = 0; P.fire = P.hop = false; P.knob.style.transform = ''; P.base.classList.remove('on'); P.base.style.left = P.base.style.top = ''; for (const b of [P.bf, P.bh]) b.classList.remove('down'); if (on) { pixelLabel(P.bf, [T('FUEGO')], 1.7, PAL.ink); pixelLabel(P.bh, [T('SALTAR')], 1.4, PAL.ink); } }
+  if (P.locked && !live && document.pointerLockElement) document.exitPointerLock();
+  P.canLock = live && !touchPlay() && localSeats().length === 1;
+}
+function initTirPad() {
+  const P = tirPad, root = P.el = document.createElement('div'), mk = (cls, up = root) => { const d = document.createElement('div'); d.className = cls; up.append(d); return d; }; root.id = 'tl'; root.hidden = true; P.base = mk('tl-s'); P.knob = mk('tl-k', P.base); P.bh = mk('tl-b hop'); P.bf = mk('tl-b fire'); document.body.append(root);
+  root.addEventListener('pointerdown', e => {
+    e.preventDefault(); unlockAudio(); try { root.setPointerCapture(e.pointerId); } catch (err) { /* ya no está */ } const x = seenX(e), y = seenY(e), q = e.target;
+    if (q === P.bh || P.bh.contains(q)) { P.looks.set(e.pointerId, { x, y, hop: 1 }); P.hop = true; P.tapH = 1; P.bh.classList.add('down'); return; }
+    if (q === P.bf || P.bf.contains(q)) { P.looks.set(e.pointerId, { x, y, fire: 1 }); P.fire = true; P.tapF = 1; P.bf.classList.add('down'); return; }
+    if (x < seenW() * 0.42 && !P.move) { P.move = { id: e.pointerId, x, y }; P.base.style.left = x + 'px'; P.base.style.top = y + 'px'; P.base.classList.add('on'); return; }
+    P.looks.set(e.pointerId, { x, y });
+  });
+  root.addEventListener('pointermove', e => {
+    const x = seenX(e), y = seenY(e), R = clamp(seenH() * 0.13, 34, 62);
+    if (P.move && P.move.id === e.pointerId) { let dx = x - P.move.x, dy = y - P.move.y; const d = Math.hypot(dx, dy); if (d > R * 1.5) { P.move.x += dx / d * (d - R * 1.5); P.move.y += dy / d * (d - R * 1.5); P.base.style.left = P.move.x + 'px'; P.base.style.top = P.move.y + 'px'; dx = x - P.move.x; dy = y - P.move.y; } const q = Math.max(1, Math.hypot(dx, dy) / R); P.mx = dx / q / R; P.my = dy / q / R; P.knob.style.transform = 'translate(' + P.mx * R * 0.7 + 'px,' + P.my * R * 0.7 + 'px)'; return; }
+    const l = P.looks.get(e.pointerId); if (l) { P.dx += x - l.x; l.x = x; l.y = y; }
+  });
+  const end = e => { if (P.move && P.move.id === e.pointerId) { P.move = null; P.mx = P.my = 0; P.knob.style.transform = ''; P.base.classList.remove('on'); P.base.style.left = P.base.style.top = ''; } const l = P.looks.get(e.pointerId); if (l) { P.looks.delete(e.pointerId); P.fire = [...P.looks.values()].some(q => q.fire); P.hop = [...P.looks.values()].some(q => q.hop); P.bf.classList.toggle('down', P.fire); P.bh.classList.toggle('down', P.hop); } };
+  for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) root.addEventListener(k, end);
+  canvas.addEventListener('mousedown', e => { if (!P.canLock) return; if (!P.locked) { try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (err) { /* este navegador no atrapa el ratón */ } } else if (e.button === 0) P.mouse = true; });
+  window.addEventListener('mouseup', () => { P.mouse = false; }); window.addEventListener('mousemove', e => { if (P.locked) P.dx += clamp(e.movementX || 0, -200, 200) * 0.13; });
+  document.addEventListener('pointerlockchange', () => { const was = P.locked; P.locked = document.pointerLockElement === canvas; P.dx = 0; P.mouse = false; if (was && !P.locked && P.canLock && !game.paused && mg.S && !mg.S.ph && document.hasFocus()) setPaused(true); });
+}
 
 
 /* =====================================================================
@@ -34323,6 +34931,7 @@ function frame(now) {
   render();
   castFrame(delta);
   syncTouch();
+  syncTirPad();
   syncPartyTouch();
   syncPlazaTouch();
   requestAnimationFrame(frame);
@@ -34916,7 +35525,7 @@ function castFrame(delta) {                                  // después de cada
   }
   if (now - cast.beat > OBS.beat) { cast.beat = now; castSend({ k: 'b', g: cast.id, sc: ref && now < cast.rest ? 'slow' : sc, pa: +!!(game.paused || sc === 'm' && isGuest() && pn.hostPaused) }); return; }
   if (!cast.on || box.sockets.some((ws, i) => box.live[i] && ws && ws.bufferedAmount > OBS.choke)) return;
-  const guest = sc === 'm' && isGuest(), f = guest ? mg.S.t + 1000 : cast.n;
+  const guest = sc === 'm' && (isGuest() || !!MINIS[mg.game].look), f = guest ? mg.S.t + 1000 : cast.n;
   if (guest && f < cast.sent) cast.sent = f;
   if (!cast.force && f - cast.sent < OBS.every) return;
   const full = cast.force || guest || f - cast.snap >= (sc === 'f' && game.match.phase === 'finish' ? OBS.finish : OBS.snap);
@@ -36727,6 +37336,7 @@ function boot() {
   loadStages();
   loadUi();
   initPartyTouch();
+  initTirPad();
   initPlazaTouch();
   initTouch();            // detecta el dispositivo y ajusta el tamaño (llama a resize)
   initProgress();
