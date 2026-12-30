@@ -9724,7 +9724,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 88,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 89,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -29029,7 +29029,7 @@ function cromoArt(n) {                                       // null = todavía 
    Uno gratis al día (de medianoche a medianoche en España) y, al ganar, a veces cae otro. Cada sobre trae cuatro
    cartas; la cuarta siempre es rara o mejor. Las repetidas se
    guardan y se queman por monedas en su apartado del álbum. */
-const PACK = { n: 4, odds: [62, 27, 9, 2], last: [0, 75, 20, 5], burn: [2, 5, 12, 40], win: { fight: 0.3, mini: 0.2, party: 0.6, cup: 1 }, dry: 0.1, x: 320, y: 186, w: 132, h: 187, cut: 24 };
+const PACK = { n: 4, fresh: [0.75, 0.5], odds: [62, 27, 9, 2], last: [0, 75, 20, 5], burn: [2, 5, 12, 40], win: { fight: 0.3, mini: 0.2, party: 0.6, cup: 1 }, dry: 0.1, x: 320, y: 186, w: 132, h: 187, cut: 24 };
 const packFree = () => !!clock.at && lastOf('pkd') < today();
 const packsKept = () => Math.max(0, Object.values(prog.data.dev).reduce((n, d) => n + (d.pkg || 0) - (d.pko || 0), 0));
 const packsLeft = () => packsKept() + +packFree();
@@ -29038,13 +29038,14 @@ function winPack(kind) {                                     // cada victoria si
   prog.dry = 0; const mine = myCounts(); mine.pkg = (mine.pkg || 0) + 1;
   saveProfile(); packWin.n++; packWin.t = packWin.wait = 0;
 }
-function rollCromos() {                                      // sin repetir dentro del sobre; la mitad de las veces, solo entre las que faltan
+function rollCromos() {                                      // sin repetir dentro del sobre. Una nueva puede cambiarse por una repetida de su calidad: más cuanto más lleno esté ese álbum, nunca siempre
   const out = [];
   for (let i = 0; i < PACK.n; i++) {
     const odds = i === PACK.n - 1 ? PACK.last : PACK.odds; let r = Math.random() * odds.reduce((a, b) => a + b, 0), q = 0;
     while (q < 3 && (r -= odds[q]) >= 0) q++;
-    const all = CROMO_LIST.filter(n => cromoQ(n) === q && !out.includes(n)), left = all.filter(n => !hasCromo(n)), list = left.length && Math.random() < 0.5 ? left : all;
-    out.push(list[Math.floor(Math.random() * list.length)]);
+    const all = CROMO_LIST.filter(n => cromoQ(n) === q && !out.includes(n)), old = all.filter(hasCromo); let n = all[Math.floor(Math.random() * all.length)];
+    if (!hasCromo(n) && old.length && Math.random() > lerp(PACK.fresh[0], PACK.fresh[1], cromosOf(cromoWho(n)) / CROMO_EACH)) n = old[Math.floor(Math.random() * old.length)];
+    out.push(n);
   }
   return out;
 }
@@ -30940,7 +30941,7 @@ const FAIR = {
   wheel: { x: 398, d: 184, w: 34, z: 13 }, hammer: { x: 822, d: 184, w: 22, z: 12 }, tramp: { x: 232, d: 112, w: 42, z: 24 }, goal: { x: 46, d: 132, z: 30, h: 52 },
   bets: [4, 20, 40, 100], spin: 230, hit: 120, show: 130, ball: { x: 700, d: 40 },
   slices: [100, 0, 1.25, 50, 0.5, 1, 10, 1.25, 0.5, 25, 1, 1.25],      // se gira hacia atrás: justo antes de una grande siempre cae una pequeña
-  odds: [[0, 15], [0.5, 25], [1, 30], [1.25, 30]]
+  odds: [[0, 10], [0.5, 18], [1, 27], [1.25, 45]]
 };
 const FAIR_COLOR = { 100: '#ffc93c', 50: '#e0458f', 25: '#7a4fe0', 10: '#1f9ad8', 1.25: '#2f9a4a', 1: '#3a5ac8', 0.5: '#c8641a', 0: '#33384e' };
 const fair = { bet: 1, base: null, best: 0, bestWho: '', log: [], ball: { x: FAIR.ball.x, d: FAIR.ball.d, h: 0, vx: 0, vd: 0, vh: 0, tx: FAIR.ball.x, td: FAIR.ball.d, spin: 0, goals: 0, cheer: 0 }, solid: null, pressed: false };
