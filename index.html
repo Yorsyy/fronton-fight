@@ -281,6 +281,8 @@ let BLOOD_FX = true;
 const LANGUAGES = [{ id: 'es', name: 'ESPAÑOL' }, { id: 'en', name: 'ENGLISH' }, { id: 'hu', name: 'MAGYAR' }];
 const TEXTS = {
   en: {
+    '{0} ACARICIA A LA MASCOTA': '{0} IS STROKING THE PET',
+    'MADERA GRIS': 'GREY WOOD',
     'PERSONALIZAR BAÑO': 'BATHROOM STYLE',
     'AZULEJO': 'TILES',
     'INODORO': 'TOILET',
@@ -2253,6 +2255,8 @@ const TEXTS = {
     'SALIR AL MENÚ': 'EXIT TO MENU'
   },
   hu: {
+    '{0} ACARICIA A LA MASCOTA': '{0} MEGSIMOGATTA AZ ÁLLATOT',
+    'MADERA GRIS': 'SZÜRKE FA',
     'PERSONALIZAR BAÑO': 'FÜRDŐ STÍLUSA',
     'AZULEJO': 'CSEMPE',
     'INODORO': 'WC',
@@ -9724,7 +9728,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 89,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 90,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -31759,7 +31763,7 @@ function updateDen() {
   den.steam = showering() ? Math.min(1, (den.steam || 0) + 0.05) : Math.max(0, (den.steam || 0) - 0.012);
   if (den.wet > 0 && !den.wash) den.wet = Math.max(0, den.wet - 0.0022);
   if (!den.checked && clock.at && !den.guest) { den.checked = true; if (worked() && !washed()) den.sweat = 1; if (mineRate() && !lastOf('mn')) { myCounts().mn = spinMinute(); saveProfile(); } }
-  dressDen(); updatePartyFx(); stepPet(); stepFolk(); stepSpins();
+  dressDen(); updatePartyFx(); stepPet(); stepFolk(); stepSpins(); stepPat(); hearShower(); stepGas(den, true); den.folk.forEach(w => { if (w) stepGas(w, false); });
   if (den.lift) { stepLift(); poseDen(); return; }
   if (den.ex || den.re || den.panel) den.da = 0;
   const ends = denEnds(), lo = ends.x0 + 262, hi = ends.x1 - 262, to = lo > hi ? (ends.x0 + ends.x1) / 2 : clamp(denEye(), lo, hi);
@@ -31825,7 +31829,7 @@ const DEN_MOVES = {                                         // posturas del gimn
   wash(x, n) { const s = Math.sin(n / 5), up = Math.floor(n / 90) % 2; return up ? { y: 3, t: 4, h: 12 + s * 3, ub: 122 + s * 6, fb: 208 + s * 16, uf: 128 - s * 6, ff: 226 + s * 16, b: [-20, 0, 0], f: [20, 0, 0] } : { y: 5, t: 8 + s * 2, h: -8, ub: 18 + s * 16, fb: 88 + s * 22, uf: 12 - s * 14, ff: 288 + s * 16, b: [-20, 0, 0], f: [20, 0, 0] }; }
 };
 function poseDen() {
-  const x = den.ex, id = x && !x.over && x.e.id, d = mg.dolls[DEN.doll], move = den.re ? (q, n) => restPose(den.re, n) : DEN_MOVES[id];
+  const x = den.ex, id = x && !x.over && x.e.id, d = mg.dolls[DEN.doll], move = den.re ? (q, n) => restPose(den.re, n) : den.pat && !id ? (q, n) => patPose(n) : DEN_MOVES[id];
   if (d) d.gym = move ? n => move(x, n) : null;
   poseDoll(DEN.doll, x && x.over ? 'win' : id === 'bag' ? x.act > 0 ? 'jab' : 'idle' : den.h ? 'jump' : !move && den.mv ? 'walk' : 'idle', den.f, 0);
 }
@@ -31839,7 +31843,7 @@ const denLive = () => game.screen === 'den' && !net.panel;
    kind ................ f de suelo | r alfombra | w de pared | c de techo */
 const DEN_MAX = 40, DEN_ROOF = 262;
 [4, 5].forEach(i => { DEN_FLOORS[i].lux = 1; });
-DEN_FLOORS.push({ id: 'hF6', name: 'MOQUETA', price: 90, shine: 0.05, soft: 1 }, { id: 'hF7', name: 'TATAMI', price: 140, shine: 0.08, soft: 1 }, { id: 'hF8', name: 'CÉSPED', price: 180, shine: 0.03, soft: 1 }, { id: 'hF9', name: 'ESPIGA', price: 220, shine: 0.2, soft: 1 }, { id: 'hFa', name: 'RECREATIVA', price: 260, shine: 0.06, soft: 1 }, { id: 'hFb', name: 'HIDRÁULICA', price: 300, shine: 0.22, soft: 1 }, { id: 'hFc', name: 'HIELO', price: 450, shine: 0.5 }, { id: 'hFd', name: 'REJILLA NEÓN', price: 650, shine: 0.36 }, { id: 'hFe', name: 'GALAXIA', price: 800, shine: 0.48 });
+DEN_FLOORS.push({ id: 'hF6', name: 'MOQUETA', price: 90, shine: 0.05, soft: 1 }, { id: 'hF7', name: 'TATAMI', price: 140, shine: 0.08, soft: 1 }, { id: 'hF8', name: 'CÉSPED', price: 180, shine: 0.03, soft: 1 }, { id: 'hF9', name: 'ESPIGA', price: 220, shine: 0.2, soft: 1 }, { id: 'hFa', name: 'RECREATIVA', price: 260, shine: 0.06, soft: 1 }, { id: 'hFb', name: 'HIDRÁULICA', price: 300, shine: 0.22, soft: 1 }, { id: 'hFc', name: 'HIELO', price: 450, shine: 0.5 }, { id: 'hFd', name: 'REJILLA NEÓN', price: 650, shine: 0.36 }, { id: 'hFe', name: 'GALAXIA', price: 800, shine: 0.48 }, { id: 'hFf', name: 'MADERA GRIS', price: 170, shine: 0.17, soft: 1 });
 DEN_WALLS.push({ id: 'hW5', name: 'PAPEL PINTADO', price: 120, base: '#f6efdf' }, { id: 'hW6', name: 'GRAFITIS', price: 200, raw: 1, base: '#33353d' }, { id: 'hW7', name: 'NUBES', price: 220, base: '#ffffff' }, { id: 'hW8', name: 'DOJO', price: 280, wood: 1, base: '#3a2013' }, { id: 'hW9', name: 'CASTILLO', price: 320, base: '#3b3f49' }, { id: 'hWa', name: 'SELVA', price: 380, wood: 1, base: '#23331f' }, { id: 'hWb', name: 'BAJO EL MAR', price: 450, base: '#0d2f4c' }, { id: 'hWc', name: 'ACOLCHADA', price: 520, lux: 1, base: '#2a0f1c' }, { id: 'hWd', name: 'RETROWAVE', price: 700, base: '#1a0f33' }, { id: 'hWe', name: 'ESPACIO', price: 850, base: '#1c2233' });
 DEN_COLORS.push({ name: 'ROJA', c: [255, 84, 72] }, { name: 'DORADA', c: [255, 196, 64] }, { name: 'TURQUESA', c: [70, 232, 216] }, { name: 'NARANJA', c: [255, 146, 60] }, { name: 'ATARDECER', c: null, two: [[255, 140, 60], [255, 84, 160]] }, { name: 'CIBER', c: null, two: [[255, 70, 190], [60, 220, 255]] }, { name: 'BOSQUE', c: null, two: [[120, 235, 110], [255, 214, 110]] }, { name: 'GALAXIA', c: null, two: [[150, 90, 255], [70, 130, 255]] });
 const DEN_LAMPS = [{ name: 'LA DE SIEMPRE' }, { id: 'hT1', name: 'JAULA', price: 90 }, { id: 'hT2', name: 'GLOBO', price: 120 }, { id: 'hT3', name: 'FAROLILLO', price: 160 }, { id: 'hT4', name: 'MIMBRE', price: 180 }, { id: 'hT5', name: 'PLATILLO', price: 340 }, { id: 'hT6', name: 'ARAÑA DE CRISTAL', price: 620 }];
@@ -32078,7 +32082,6 @@ const pet = { x: 500, d: 70, f: 1, t: 0, mv: 0, go: null, rest: 0, love: 0 };
 const petFly = () => [6, 8].includes(denLook().pet);
 function callPet() { pet.go = null; pet.rest = 0; pet.love = Math.max(pet.love, 40); }
 function placePet() { Object.assign(pet, { heard: 0, key: '', fl: den.floor, x: den.x - 60, d: den.d + 20, f: 1, go: null, rest: 60, love: 0, mv: 0 }); }
-function strokePet() { pet.love = 130; pet.rest = 130; pet.go = null; pet.f = den.x < pet.x ? -1 : 1; den.f = -pet.f; const n = denLook().pet; playSound(['', 'meow', 'bark', 'plop', 'plop', 'peach', 'wave', 'mechOn', 'caw'][n] || 'plop', { vol: 0.5, rate: n === 8 ? 1.3 : n === 7 ? 1.5 : 1.1 }); }
 function stepPet() {
   if (!denLook().pet) return;
   pet.t++; if (pet.love > 0) pet.love--; if (pet.rest > 0) pet.rest--;
@@ -32825,6 +32828,7 @@ function drawDenLamp(c, n, hot, L) {
 
 /* ---------- Suelos y paredes nuevos ---------- */
 const DEN_FLOOR_ART = {
+  15(t, W, H) { bx(t, 0, 0, W, H, '#3f4249'); const P = ['#8c9097', '#9ba0a6', '#7e828a', '#a5a8ac', '#888a8e', '#93979f']; for (let r = 0; r * 15 < H; r++) for (let k = -1, x = -hash01(r, 71) * 120; x < W; k++) { const w = 92 + hash01(r * 3, k + 9) * 74, y = r * 15, q = P[Math.floor(hash01(r * 7, k * 5 + 11) * 5.99)]; bx(t, x + 0.6, y + 0.6, w - 1.2, 13.8, q); bx(t, x + 0.6, y + 0.6, w - 1.2, 1, dye(q, 0.22)); bx(t, x + 0.6, y + 13.2, w - 1.2, 1.2, dye(q, -0.22)); for (let g = 0; g < 7; g++) { const a = hash01(r * 13 + g, k * 3 + 1), l = 14 + hash01(g, r + k * 4 + 5) * 46; t.globalAlpha = 0.45; bx(t, x + 3 + a * Math.max(1, w - l - 6), y + 2.4 + g * 1.6, l, 0.8, g % 2 ? dye(q, -0.3) : dye(q, 0.24)); t.globalAlpha = 1; } if (hash01(r * 5, k + 40) > 0.72) { const nx = x + 16 + hash01(k + 3, r) * (w - 32), ny = y + 7.4; oval(t, nx, ny, 5, 2.6, dye(q, -0.22)); oval(t, nx, ny, 3, 1.5, dye(q, 0.05)); oval(t, nx, ny, 1.5, 0.8, dye(q, -0.42)); } for (const e of [3, w - 4]) bx(t, x + e, y + 6.6, 1.2, 1.2, '#4b4e55'); x += w; } },
   6(t, W, H) { bx(t, 0, 0, W, H, '#6b3f5e'); for (let k = 0; k < 5200; k++) { t.globalAlpha = 0.3; bx(t, hash01(k, 1) * W, hash01(k, 2) * H, 2, 1.4, k % 2 ? '#8f5a80' : '#4f2c45'); } t.globalAlpha = 1; for (let r = 0; r * 26 < H; r++) for (let k = 0; k * 40 < W; k++) poly(t, starPts(k * 40 + r % 2 * 20, r * 26 + 12, 4.5, 2, 4), '#c08aae'); },
   7(t, W, H) { for (let r = 0; r * 44 < H; r++) for (let k = -1; k * 88 < W; k++) { const x = k * 88 + r % 2 * 44, y = r * 44; bx(t, x, y, 88, 44, '#c9b878'); for (let q = 0; q < 44; q += 2) bx(t, x, y + q, 88, 0.9, hash01(q, k + r) > 0.5 ? '#b5a362' : '#d8c98c'); bx(t, x, y, 88, 3.4, '#2f4a3a'); bx(t, x, y + 40.6, 88, 3.4, '#2f4a3a'); bx(t, x, y + 1, 88, 0.8, '#d8ad55'); bx(t, x - 0.6, y, 1.2, 44, '#7c6e3c'); } },
   8(t, W, H) { bx(t, 0, 0, W, H, '#4a9a48'); for (let k = 0; k * 80 < W; k += 2) { t.globalAlpha = 0.25; bx(t, k * 80, 0, 80, H, '#7ad05e'); } t.globalAlpha = 1; for (let k = 0; k < 5600; k++) { const x = hash01(k, 1) * W, y = hash01(k, 2) * H; bx(t, x, y, 1.1, 3.2, ['#2f7a34', '#63b850', '#86d668', '#3d8a3e'][k % 4]); } for (let k = 0; k < 120; k++) { const x = hash01(k, 5) * W, y = hash01(k, 6) * H; oval(t, x, y, 2.6, 1.9, ['#ffffff', '#ffd34a', '#ff9ac4'][k % 3]); oval(t, x, y, 0.9, 0.7, '#e08a2e'); } },
@@ -33595,17 +33599,18 @@ function bringSquad() {                                      // quien dirige, de
   const { x, d, cam, floor } = den; squadDen(); setFloor(floor); Object.assign(den, { x, d, cam }); placePet(); denSay(T('TU GRUPO VIENE A TU REFUGIO'), 170); playSound('ultReady', { vol: 0.6 });
 }
 function squadDen() { favGroup(); launchSquad('den'); openDen(); den.live = true; den.folk = []; }
-const tellFolk = () => [withFloor(den.x), Math.round(den.d), (den.f < 0 ? -1 : 1) * (1 + den.re), den.mv, den.hop | 0, den.da | 0, ...den.rul];      // dónde, hacia dónde, si ando, saltos, baile y ruleta
+const tellFolk = () => [withFloor(den.x), Math.round(den.d), (den.f < 0 ? -1 : 1) * (1 + den.re), den.mv, (den.hop | 0) + 1000 * (den.st | 0), den.da | 0, ...den.rul];      // dónde, hacia dónde, si ando, saltos, baile y ruleta
 function hearFolk(i, v) {
   if (validIndex(i, SEATS)) moveFolk(i, v);
 }
 function moveFolk(i, v) {
   if (!Array.isArray(v) || v.length < 5 || v.length > 10 || !v.every(Number.isInteger)) return;
-  const fl = v[0] >= 2000 ? 1 : 0, x = clamp(v[0] - 2000 * fl, 0, DEN.wide), d = clamp(v[1], 0, DEN.deep), w = den.folk[i] || (den.folk[i] = { x, d, h: 0, vh: 0, hop: v[4] });
+  const fl = v[0] >= 2000 ? 1 : 0, x = clamp(v[0] - 2000 * fl, 0, DEN.wide), d = clamp(v[1], 0, DEN.deep), w = den.folk[i] || (den.folk[i] = { x, d, h: 0, vh: 0, hop: v[4] % 1000, st: Math.floor(v[4] / 1000) });
   if ((w.fl | 0) !== fl) Object.assign(w, { x, d, fl });
   if (den.live && den.guest && i === plazaHost() && den.came !== squad.id) { den.came = squad.id; if (fl !== den.floor) { setFloor(fl); den.x = den.cam = LIFT_X - 70; den.d = 130; } }      // se llega a la planta en la que está quien invita
   Object.assign(w, { tx: x, td: d, f: v[2] < 0 ? -1 : 1, re: validIndex(Math.abs(v[2]) - 1, REST.length) ? Math.abs(v[2]) - 1 : 0, tm: v[3] ? 1 : 0, at: performance.now() });
-  if (v[4] !== w.hop) { w.hop = v[4]; if (!w.h) { w.vh = 5; w.h = 0.1; } }
+  const st = clamp(Math.floor(v[4] / 1000), 0, 59), hop = v[4] % 1000; if (st !== (w.st | 0)) { w.st = st; seePat(w, i); }
+  if (hop !== w.hop) { w.hop = hop; if (!w.h) { w.vh = 5; w.h = 0.1; } }
   const da = validIndex(v[5], DANCE_LIST.length + 1) ? v[5] : 0; if (da !== (w.da | 0)) { w.da = da; w.daAt = den.t; }
   if (v.length === 10) { if (sameFloor(w)) hearSpin(i, w, v.slice(6)); else { w.rn = v[6]; w.sp = v.slice(6); } }
 }
@@ -33614,7 +33619,7 @@ function shareFolk() {
   const now = performance.now(), links = [...pn.peers.values()].filter(l => l.hello && !l.away);
   if (!links.length || now - squad.sentAt < (links.every(linkOpen) ? PLAZA.every : PLAZA.mailEvery)) return;
   squad.sentAt = now;
-  const w = mg.seats.map((s, i) => i === mySeat() ? tellFolk() : den.folk[i] ? [Math.round(den.folk[i].tx) + 2000 * (den.folk[i].fl | 0), Math.round(den.folk[i].td), den.folk[i].f * (1 + (den.folk[i].re | 0)), den.folk[i].tm || 0, den.folk[i].hop | 0, den.folk[i].da | 0, ...(den.folk[i].sp || [0, 0, 0, 0])] : 0);
+  const w = mg.seats.map((s, i) => i === mySeat() ? tellFolk() : den.folk[i] ? [Math.round(den.folk[i].tx) + 2000 * (den.folk[i].fl | 0), Math.round(den.folk[i].td), den.folk[i].f * (1 + (den.folk[i].re | 0)), den.folk[i].tm || 0, (den.folk[i].hop | 0) + 1000 * (den.folk[i].st | 0), den.folk[i].da | 0, ...(den.folk[i].sp || [0, 0, 0, 0])] : 0);
   for (const l of links) linkSend(l, withEcho(l, { k: 'dw', w, ...(petTell() ? { p: petTell() } : {}) }));
 }
 function hearFolks(m) { if (den.live) hearPet(m.p); if (den.live && Array.isArray(m.w) && m.w.length === SEATS) m.w.forEach((v, i) => { if (i === pn.seat) return; if (v) hearFolk(i, v); else den.folk[i] = null; }); }
@@ -33624,7 +33629,7 @@ function stepFolk() {
   den.folk.forEach((w, i) => {
     if (!w) return;
     if (w.net ? !meet.who.has(w.net) : !w.home && !seatHere(i)) { den.folk[i] = null; return; }
-    const doll = mg.dolls[folkDoll(w, i)]; if (doll) doll.gym = w.re ? n => restPose(w.re, n) : null;
+    const doll = mg.dolls[folkDoll(w, i)]; if (doll) doll.gym = w.re ? n => restPose(w.re, n) : w.pat > 0 && !w.h && !w.mv ? patPose : null; if (w.pat > 0) w.pat--;
     if (w.re) { w.x = w.tx; w.d = w.td; w.mv = w.h = w.vh = 0; poseDoll(folkDoll(w, i), 'idle', w.f, 0); return; }
     const far = Math.hypot(w.tx - w.x, w.td - w.d);
     if (far > 260) { w.x = w.tx; w.d = w.td; } else { w.x = lerp(w.x, w.tx, 0.2); w.d = lerp(w.d, w.td, 0.2); }
@@ -34412,7 +34417,6 @@ function stepRest(pad, out, use) {                           // use: botón de a
   if (out || walk || den.reT > 15 && use && !pointer.clicked || hit) { stopRest(); return; }
   if (o.kind === 'wash') {
     den.wash++; den.wet = 1; den.sweat = Math.max(0, Math.min(den.sweat, 1 - den.wash / 170));
-    if (den.wash % 40 === 0) playSound('slosh', { vol: 0.25, rate: 1.4 });
     if (den.wash === 180 && !den.guest && worked() && !washed()) { myCounts().sh = today(); earn({ c: DEN.wash }); playSound('uiPick'); denSay(T('¡COMO NUEVO!')); }      // la paga del día, tras entrenar
   }
   if (o.pay && den.reT % (o.pay * 60) === 0) {
@@ -34424,7 +34428,7 @@ function stepRest(pad, out, use) {                           // use: botón de a
 function drawRest(c, re, f, x, d, body) {
   const o = REST[re];
   if (o.kind === 'wash') { c.translate(0, -8); body(); return; }
-  if (o.kind === 'sit') { body(); return; }
+  if (o.kind === 'sit') { body(); if (re === POOP) drawGas(c, den.re === POOP && Math.abs(x - den.x) < 4 ? den : den.folk.find(w => w && w.re === POOP) || den); return; }
   c.save(); c.translate(f * 25, -o.up); c.rotate(-f * Math.PI / 2); body(); c.restore();
   const p = restStuff(re, x, d); if (!p) return;             // la manta, por encima
   const q = CLOTH[p.v % CLOTH.length], u = REDUCED_MOTION ? 0 : Math.sin(den.t / 40) * 0.8, y0 = o.up + 9 + u, y1 = o.up - (o.k === 'be' ? 27 : 19), end = o.k === 'be' ? 66 : 58;
@@ -34460,6 +34464,71 @@ function hearPet(v) {
   if (key !== pet.key || far > 24 && !pet.go) { pet.key = key; if (Math.hypot(gx - pet.x, gd - pet.d) > 4) { pet.go = { x: gx, d: gd, t: 0 }; pet.rest = 0; } }
   if (v[4] && pet.love < 20) { pet.love = 60; if (!pet.go) pet.rest = Math.max(pet.rest, 90); }
 }
+
+/* ---------- La ducha suena a ducha ----------
+   Un bucle de agua hecho aquí mismo: siseo de chorro, golpeteo en el plato y gotas sueltas. Se oye más cuanto más cerca. */
+let showerHum = null;
+function showerBuffer(a) {
+  const R = a.sampleRate, N = Math.floor(R * 3), buf = a.createBuffer(2, N, R);
+  for (let ch = 0; ch < 2; ch++) {
+    const o = buf.getChannelData(ch); let l1 = 0, l2 = 0, b1 = 0, b2 = 0, prev = 0;
+    for (let i = -4000; i < N; i++) {                        // unas muestras antes, para que los filtros ya estén en marcha
+      const w = Math.random() * 2 - 1; l1 += (w - l1) * 0.55; l2 += (l1 - l2) * 0.12; const hiss = l1 - l2;      // siseo, sin graves ni agudos hirientes
+      b1 += (w - b1) * 0.09; b2 += (b1 - b2) * 0.02; const body = b1 - b2;                                    // el agua dando en el plato
+      if (i >= 0) o[i] = hiss * 0.62 + body * 0.38; prev = w;
+    }
+    for (let k = 0; k < 190; k++) {                          // gotas: chasquidos cortos de tono distinto
+      const at = Math.floor(Math.random() * N), f = 700 + Math.random() ** 2 * 3600, len = Math.floor(R * (0.006 + Math.random() * 0.02)), v = 0.05 + Math.random() * 0.13;
+      for (let n = 0; n < len; n++) o[(at + n) % N] += Math.sin(n / R * TAU * f * (1 + n / len * 0.35)) * v * Math.exp(-n / len * 5) * Math.min(1, n / 12);
+    }
+    const M = Math.floor(R * 0.12); for (let i = 0; i < M; i++) { const u = i / M; o[i] = o[i] * Math.sqrt(u) + o[N - M + i] * Math.sqrt(1 - u); }      // el final se funde con el principio
+  }
+  return buf;
+}
+function hearShower() {
+  if (den.t % 6 || !audible()) return;
+  const on = showering() && !den.floor && !audio.set.mute, a = audio.ctx, now = a.currentTime; if (!on && !showerHum) return;
+  if (!showerHum) { const s = a.createBufferSource(), g = a.createGain(); s.buffer = showerBuffer(a); s.loop = true; s.loopEnd = s.buffer.duration - 0.12; g.gain.value = 0; s.connect(g); g.connect(audio.sfx); s.start(); showerHum = { s, g }; }
+  const near = den.re === WASH ? 1 : clamp(1.05 - Math.abs(den.x - 1364) / 800, 0.06, 0.75), g = showerHum.g.gain;
+  g.cancelScheduledValues(now); g.setTargetAtTime(on ? 0.42 * near : 0, now, 0.12); g.setTargetAtTime(0, now + 0.35, 0.12);      // si se sale del refugio, se apaga sola
+}
+
+/* ---------- En el váter, pedos ----------
+   Cada uno lleva su propio ritmo; los de los demás se oyen según lo lejos que estén. */
+const POOP = 7, gasTime = () => 95 + Math.floor(Math.random() ** 1.4 * 230);
+function stepGas(w, mine) {
+  if (w.re !== POOP) { w.gas = 0; return; }
+  if (!w.gas) w.gas = den.t + 45;
+  if (den.t < w.gas) return;
+  const near = mine ? 1 : sameFloor(w) ? clamp(1.05 - Math.abs(den.x - 1186) / 700, 0, 0.8) : 0, big = Math.random() < 0.25;
+  w.gas = den.t + (Math.random() < 0.28 ? 16 + Math.floor(Math.random() * 14) : gasTime()); w.gasAt = den.t; w.gasBig = big;
+  if (near > 0.05) { playSound('fart', { vol: near * (big ? 1 : 0.55 + Math.random() * 0.35), rate: big ? 0.62 + Math.random() * 0.16 : 0.85 + Math.random() * 0.75 }); if (Math.random() < 0.22) setTimeout(() => { if (game.screen === 'den') playSound('plop', { vol: near * 0.6, rate: 0.8 }); }, 420); }
+}
+function drawGas(c, w) {                                     // la nubecilla
+  const n = den.t - (w.gasAt || -999), life = w.gasBig ? 80 : 55; if (n < 0 || n > life) return; const u = n / life;
+  c.save(); for (let k = 0; k < (w.gasBig ? 6 : 4); k++) { const s = k % 2 ? 1 : -1, x = s * (12 + u * (16 + k * 5)), y = -22 - u * (12 + k * 5), r = 4 + u * (7 + k % 3 * 2); c.globalAlpha = 0.5 * (1 - u); oval(c, x, y, r, r * 0.85, k % 3 ? '#a8c850' : '#86a83a'); } c.restore(); c.globalAlpha = 1;
+}
+
+/* ---------- Acariciar a la mascota lo ven todos ----------
+   den.st cuenta las caricias de cada uno y viaja con el contador de saltos (saltos + 1000 x caricias). */
+const PAT = 110, petVoice = vol => { const n = denLook().pet; playSound(['', 'meow', 'bark', 'plop', 'plop', 'peach', 'wave', 'mechOn', 'caw'][n] || 'plop', { vol, rate: n === 8 ? 1.3 : n === 7 ? 1.5 : 1.1 }); };
+const patPose = n => { const s = Math.sin(n / 6); return { y: 30, t: 38, h: -16 + s, ub: -18, fb: 24, uf: 30 + s * 9, ff: 52 + s * 13, b: [-34, 0, 0], f: [44, 0, 0], kb: 1, kf: 1 }; };
+function lovePet(from) { pet.love = 130; pet.rest = 130; pet.go = null; pet.f = from < pet.x ? -1 : 1; }
+function strokePet() {
+  lovePet(den.x); den.f = den.x < pet.x ? 1 : -1; petVoice(0.5);
+  Object.assign(den, { pat: PAT, st: ((den.st | 0) + 1) % 60, go: null, da: 0 });
+}
+function stepPat() {                                         // se agacha a su lado; andar o saltar lo corta
+  if (!den.pat) return;
+  if (den.mv && den.pat < PAT - 12 || den.h || den.re || den.ex || !sameFloor(pet)) { den.pat = 0; return; }
+  den.pat--; if (den.pat > PAT - 26) { den.x = lerp(den.x, pet.x - den.f * 36, 0.18); den.d = lerp(den.d, clamp(pet.d + 1, 6, DEN.deep - 14), 0.18); }
+}
+function seePat(w, i) {                                      // otro la ha acariciado
+  w.pat = PAT; w.da = 0; if (!denLook().pet || !sameFloor(w) || !sameFloor(pet)) return;
+  lovePet(w.tx); w.f = w.tx < pet.x ? 1 : -1; petVoice(clamp(0.5 - Math.abs(den.x - pet.x) / 2400, 0.12, 0.5));
+  denSay(T('{0} ACARICIA A LA MASCOTA', folkName(w, i)));
+}
+
 const petLed = () => !!den.guest && performance.now() - (pet.heard || -1e9) < 5000;
 /* Vapor: con alguien duchándose, la mampara se llena de humo blanco y dentro no se ve nada. den.steam: cuánto hay (0 a 1) */
 let puffArt = null;
