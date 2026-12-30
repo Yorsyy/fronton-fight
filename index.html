@@ -281,6 +281,53 @@ let BLOOD_FX = true;
 const LANGUAGES = [{ id: 'es', name: 'ESPAÑOL' }, { id: 'en', name: 'ENGLISH' }, { id: 'hu', name: 'MAGYAR' }];
 const TEXTS = {
   en: {
+    'PERSONALIZAR BAÑO': 'BATHROOM STYLE',
+    'AZULEJO': 'TILES',
+    'INODORO': 'TOILET',
+    'LAVABO': 'SINK',
+    'CLÁSICO': 'CLASSIC',
+    'CLÁSICA': 'CLASSIC',
+    'METRO': 'SUBWAY',
+    'DAMERO': 'CHECKERED',
+    'ROSA RETRO': 'RETRO PINK',
+    'PANAL': 'HONEYCOMB',
+    'TERRAZO': 'TERRAZZO',
+    'MOSAICO MARINO': 'SEA MOSAIC',
+    'SPA DE BAMBÚ': 'BAMBOO SPA',
+    'NEGRO Y ORO': 'BLACK AND GOLD',
+    'NEGRO MATE': 'MATT BLACK',
+    'DE LA ABUELA': 'GRANDMA\'S',
+    'JAPONÉS': 'JAPANESE',
+    'TIBURÓN': 'SHARK',
+    'TRONO DE ORO': 'GOLDEN THRONE',
+    'MUEBLE DE MADERA': 'WOODEN CABINET',
+    'CUENCO DE PIEDRA': 'STONE BOWL',
+    'MÁRMOL Y ORO': 'MARBLE AND GOLD',
+    'REDONDO': 'ROUND',
+    'CORAZÓN': 'HEART',
+    'DE CAMERINO': 'DRESSING ROOM',
+    'CON LUZ': 'LIT UP',
+    'OJO DE BUEY': 'PORTHOLE',
+    'BARROCO': 'BAROQUE',
+    'INDUSTRIAL': 'INDUSTRIAL',
+    'SUBMARINA': 'UNDERWATER',
+    'NAVE ESPACIAL': 'SPACESHIP',
+    'BAÑERA': 'BATHTUB',
+    'LAVADORA': 'WASHING MACHINE',
+    'CESTO DE ROPA': 'LAUNDRY BASKET',
+    'PATITO GIGANTE': 'GIANT DUCK',
+    'BÁSCULA': 'SCALES',
+    'ESTANTE DE TOALLAS': 'TOWEL SHELF',
+    'TOALLERO': 'TOWEL RAIL',
+    'PAPEL': 'TOILET ROLL',
+    'BALDA DE BOTES': 'BOTTLE SHELF',
+    'CARTEL DE BAÑO': 'BATHROOM SIGN',
+    'ALFOMBRILLA': 'BATH MAT',
+    'ALFOMBRA HUELLA': 'FOOTPRINT RUG',
+    'BAÑARSE': 'TAKE A BATH',
+    'DUCHA': 'SHOWER',
+    'CRISTAL': 'GLASS',
+    'TROPICAL': 'TROPICAL',
     'GRAN PREMIO': 'GRAND PRIX',
     'DERRAPE': 'DRIFT',
     'OBJETO': 'ITEM',
@@ -2206,6 +2253,53 @@ const TEXTS = {
     'SALIR AL MENÚ': 'EXIT TO MENU'
   },
   hu: {
+    'PERSONALIZAR BAÑO': 'FÜRDŐ STÍLUSA',
+    'AZULEJO': 'CSEMPE',
+    'INODORO': 'WC',
+    'LAVABO': 'MOSDÓ',
+    'CLÁSICO': 'KLASSZIKUS',
+    'CLÁSICA': 'KLASSZIKUS',
+    'METRO': 'METRÓ',
+    'DAMERO': 'KOCKÁS',
+    'ROSA RETRO': 'RETRÓ RÓZSASZÍN',
+    'PANAL': 'MÉHSEJT',
+    'TERRAZO': 'TERRAZZO',
+    'MOSAICO MARINO': 'TENGERI MOZAIK',
+    'SPA DE BAMBÚ': 'BAMBUSZ SPA',
+    'NEGRO Y ORO': 'FEKETE-ARANY',
+    'NEGRO MATE': 'MATT FEKETE',
+    'DE LA ABUELA': 'NAGYMAMÁÉ',
+    'JAPONÉS': 'JAPÁN',
+    'TIBURÓN': 'CÁPA',
+    'TRONO DE ORO': 'ARANYTRÓN',
+    'MUEBLE DE MADERA': 'FASZEKRÉNYES',
+    'CUENCO DE PIEDRA': 'KŐTÁL',
+    'MÁRMOL Y ORO': 'MÁRVÁNY ÉS ARANY',
+    'REDONDO': 'KEREK',
+    'CORAZÓN': 'SZÍV',
+    'DE CAMERINO': 'ÖLTÖZŐS',
+    'CON LUZ': 'VILÁGÍTÓ',
+    'OJO DE BUEY': 'HAJÓABLAK',
+    'BARROCO': 'BAROKK',
+    'INDUSTRIAL': 'IPARI',
+    'SUBMARINA': 'VÍZ ALATTI',
+    'NAVE ESPACIAL': 'ŰRHAJÓ',
+    'BAÑERA': 'FÜRDŐKÁD',
+    'LAVADORA': 'MOSÓGÉP',
+    'CESTO DE ROPA': 'SZENNYESKOSÁR',
+    'PATITO GIGANTE': 'ÓRIÁS KACSA',
+    'BÁSCULA': 'MÉRLEG',
+    'ESTANTE DE TOALLAS': 'TÖRÖLKÖZŐPOLC',
+    'TOALLERO': 'TÖRÖLKÖZŐTARTÓ',
+    'PAPEL': 'WC-PAPÍR',
+    'BALDA DE BOTES': 'FLAKONPOLC',
+    'CARTEL DE BAÑO': 'FÜRDŐTÁBLA',
+    'ALFOMBRILLA': 'FÜRDŐSZŐNYEG',
+    'ALFOMBRA HUELLA': 'LÁBNYOM SZŐNYEG',
+    'BAÑARSE': 'FÜRDÉS',
+    'DUCHA': 'ZUHANY',
+    'CRISTAL': 'ÜVEG',
+    'TROPICAL': 'TRÓPUSI',
     'GRAN PREMIO': 'NAGYDÍJ',
     'DERRAPE': 'DRIFT',
     'OBJETO': 'TÁRGY',
@@ -9630,7 +9724,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 87,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 88,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -31471,7 +31565,7 @@ const denLv = set => { const list = DEN_SHOP.filter(o => o.set === set); let n =
 const den = { floor: 0, lift: 0, tro: 0, t: 0, x: 540, d: 90, vx: 0, vd: 0, f: 1, mv: 0, cam: 540, go: null, panel: '', tab: 'fl', focus: '', try: null, ex: null, wash: 0, wet: 0, sweat: 0, glow: null, said: '', saidAt: 0, was: {}, hold: false, edit: null, ghost: null, pick: -1, drag: null, eye: 540, cat: 'mu', page: 0, scope: -1, wipe: 0, guest: null, live: false, folk: [], h: 0, vh: 0, hop: 0, da: 0, daAt: 0, spins: {}, rul: [0, 0, 0, 0], rw: 0, log: [] };
 
 /* ---------- Lo elegido ---------- */
-function blankRoom() { return { fl: 0, wa: 0, li: 0, co: 0, who: -1, skin: 0, at: 0, lamp: 0, mood: 0, mus: 0, pet: 0, pc: 0, f0: -1, f1: -1, f2: -1, f3: -1, w0: -1, w1: -1, w2: -1, w3: -1, k0: -1, k1: -1, k2: -1, k3: -1, f4: -1, f5: -1, f6: -1, f7: -1, w4: -1, w5: -1, w6: -1, w7: -1, k4: -1, k5: -1, k6: -1, k7: -1, it: '', it2: '' }; }
+function blankRoom() { return { fl: 0, wa: 0, li: 0, co: 0, who: -1, skin: 0, at: 0, lamp: 0, mood: 0, mus: 0, pet: 0, pc: 0, f0: -1, f1: -1, f2: -1, f3: -1, w0: -1, w1: -1, w2: -1, w3: -1, k0: -1, k1: -1, k2: -1, k3: -1, f4: -1, f5: -1, f6: -1, f7: -1, w4: -1, w5: -1, w6: -1, w7: -1, k4: -1, k5: -1, k6: -1, k7: -1, bt: 0, bw: 0, bs: 0, bm: 0, bd: 0, it: '', it2: '' }; }
 function cleanRoom2(v) {
   const p = blankRoom();
   if (v && typeof v === 'object') for (const k of ['it', 'it2']) if (typeof v[k] === 'string' && v[k].length < 2000 && /^[a-z0-9,;-]*$/.test(v[k])) p[k] = v[k];
@@ -31482,7 +31576,7 @@ function denLook() {                                        // con lo que se est
   const r = { ...homeRoom(), ...(den.try || {}) }, lv = denLv('L'), ok = (list, i) => list[i] && (denHas(list[i].id) || den.try) ? i : 0;
   const li = den.try && den.try.li ? den.try.li : clamp(r.li || lv, Math.min(1, lv), lv);
   const color = i => li > 2 && DEN_COLORS[i] && (DEN_COLORS[i].luz || 0) <= li ? i : 0, zone = (k, all, get) => [0, 1, 2, 3].map(z => z + 4 * den.floor).map(z => r[k + z] >= 0 ? get(r[k + z]) : all), fl = ok(DEN_FLOORS, r.fl), wa = ok(DEN_WALLS, r.wa), co = color(r.co);
-  return { fl, wa, li, co, fls: zone('f', fl, i => ok(DEN_FLOORS, i)), was: zone('w', wa, i => ok(DEN_WALLS, i)), cos: zone('k', co, color), tile: !den.floor && r.w3 < 0, lamp: ok(DEN_LAMPS, r.lamp), mood: DEN_MOODS[r.mood] && (DEN_MOODS[r.mood].luz || 0) <= lv ? r.mood : 0, pet: ok(DEN_PETS, r.pet), pc: clamp(r.pc, 0, 3) };
+  return { fl, wa, li, co, fls: zone('f', fl, i => ok(DEN_FLOORS, i)), was: zone('w', wa, i => ok(DEN_WALLS, i)), cos: zone('k', co, color), tile: !den.floor && r.w3 < 0, ...Object.fromEntries(BATH_KEYS.map(k => [k, ok(BATH[k], r[k])])), lamp: ok(DEN_LAMPS, r.lamp), mood: DEN_MOODS[r.mood] && (DEN_MOODS[r.mood].luz || 0) <= lv ? r.mood : 0, pet: ok(DEN_PETS, r.pet), pc: clamp(r.pc, 0, 3) };
 }
 function denWho() {
   if (den.live) return { who: game.menu.chars[0], skin: openSkin(game.menu.chars[0], game.menu.skins[0]) };      // en grupo, como me ven los demás
@@ -31638,7 +31732,8 @@ function denItems() {
   list.push(item('dance', 536, 282, 92, 30, T('BAILAR'), toggleDance, { size: 's', selected: !!den.da }), item('hop', 536, 316, 92, 30, T('SALTAR'), hopDen, { size: 's' }));
   if (den.guest) { const l = den.pal && pals.links.get(den.pal), s = denNear(); if (l && canGive(l)) list.push(item('gift', 14, 44, 124, 26, T('DEJAR UN REGALO'), () => giveGift(l), { size: 's', primary: true })); if (s) list.push(item('act', 262, 326, 116, 26, s.label, s.click, { size: 's' })); return list; }
   list.push(item('up', 14, 44, 104, 24, T('MEJORAS'), () => denPanel('up'), { size: 's', primary: !denLv('L') }), item('deco', 14, 74, 104, 24, T('DECORAR'), () => denPanel('deco'), { size: 's' }), item('style', 14, 104, 104, 24, T('ESTILO'), () => denPanel('style'), { size: 's' }), item('extra', 14, 134, 104, 24, T('MASCOTA Y MÁS'), () => denPanel('extra'), { size: 's' }));
-  if (squadLed() && !den.live) list.push(item('bring', 14, 164, 104, 24, T('TRAER AL GRUPO'), bringSquad, { size: 's', primary: true }));
+  if (!den.floor && denHas('hB1')) list.push(item('bath', 14, 164, 104, 24, T('PERSONALIZAR BAÑO'), () => denPanel('bath'), { size: 's' }));
+  if (squadLed() && !den.live) list.push(item('bring', 14, !den.floor && denHas('hB1') ? 194 : 164, 104, 24, T('TRAER AL GRUPO'), bringSquad, { size: 's', primary: true }));
   const s = denNear();
   if (s && s.soft) list.push(item('act', 262, 326, 116, 26, s.label, s.click, { size: 's' }));      // lo de menos, en pequeño: no tapa la sala
   else if (s) list.push(item('act', 205, 306, 230, 42, s.o || s.ex ? '' : s.label, s.click, { spot: s, o: s.o, primary: !s.off }));
@@ -31647,7 +31742,7 @@ function denItems() {
 function denPanel(p) {
   if (p && p !== 'up' && !denLv('L')) { playSound('deny'); denSay(T('PRIMERO, LA LUZ')); return; }
   if (den.panel === 'deco') closeDeco();
-  den.panel = p; den.try = null; den.focus = ''; den.go = null; den.page = 0; den.scope = -1; den.wipe = 0; if (p === 'style') den.tab = 'fl'; if (p === 'extra') den.tab = 'pet'; if (p === 'deco') openDeco(); playSound(p ? 'uiOk' : 'uiBack');
+  den.panel = p; den.try = null; den.focus = ''; den.go = null; den.page = 0; den.scope = -1; den.wipe = 0; if (p === 'style') den.tab = 'fl'; if (p === 'extra') den.tab = 'pet'; if (p === 'bath') den.tab = 'bt'; if (p === 'deco') openDeco(); playSound(p ? 'uiOk' : 'uiBack');
 }
 /* ---------- Un paso ---------- */
 const DEN_SOLID = [
@@ -31751,7 +31846,7 @@ const DEN_MOODS = [{ name: 'NORMAL' }, { name: 'ÍNTIMO', luz: 1 }, { name: 'DE 
 const DEN_TUNES = [['select', 'LA DE SIEMPRE'], [null, 'SILENCIO'], ['menu', 'PRINCIPAL'], ['fronton', 'Frontón'], ['calle', 'Santa Isabel'], ['villa', 'Villa Cuelebre'], ['pino', 'La parcela'], ['playa', 'Playa'], ['zurich', 'Zurich'], ['club', 'Club'], ['guadaiza', 'Guadaiza'], ['fuente', 'Fuentenueva'], ['tresb', '3B'], ['victory', 'VICTORIA']];
 const DEN_PETS = [{ name: 'NINGUNA' }, { id: 'hP1', name: 'GATO', price: 150, cols: ['#e8963e', '#3a3d4a', '#f2ede2', '#9a9fae'] }, { id: 'hP2', name: 'PERRO', price: 150, cols: ['#b8763e', '#f0e2c4', '#3b3632', '#d9a860'] }, { id: 'hP3', name: 'CONEJO', price: 120, cols: ['#f4efe6', '#a57a58', '#8b8f9d', '#f7c8d8'] }, { id: 'hP4', name: 'TORTUGA', price: 120, cols: ['#4f9a4a', '#3a86a8', '#a8663a', '#8a4fd0'] }, { id: 'hP5', name: 'PINGÜINO', price: 240, cols: ['#2b3448', '#3a6fd0', '#7a3fb0', '#c23a52'] }, { id: 'hP6', name: 'FANTASMA', price: 350, cols: ['#f1f5ff', '#b9f5d0', '#ffc4e0', '#c9b8ff'] }, { id: 'hP7', name: 'ROBOT', price: 420, cols: ['#c3cbdc', '#ffc93c', '#e5573c', '#46d1c4'] }, { id: 'hP8', name: 'DRAGONCITO', price: 850, cols: ['#d8343f', '#2fa85c', '#7a4fd8', '#e8b53a'] }];
 const CLOTH = ['#c23a52', '#3a6fd0', '#2f9a5c', '#8a4fd0', '#e0a02e', '#ff7ab8', '#343947', '#e9e4d8'], WOODS = ['#8a5a34', '#4d2c18', '#d9b27a', '#e9e4d8', '#343947'], GLOW = ['#ffd9a0', '#ff6ab4', '#5fb4ff', '#79f0a0', '#b98aff', '#ff6a5a', '#4fe8d8', '#ffffff'];
-const STUFF_TABS = [['mu', 'MUEBLES'], ['oc', 'OCIO'], ['lu', 'LUCES'], ['de', 'ADORNOS'], ['al', 'ALFOMBRAS'], ['pa', 'PARED']];
+const STUFF_TABS = [['mu', 'MUEBLES'], ['oc', 'OCIO'], ['lu', 'LUCES'], ['de', 'ADORNOS'], ['al', 'ALFOMBRAS'], ['pa', 'PARED'], ['by', 'BAÑO']];
 // w, h: lo que ocupa el dibujo; z: [ancho, fondo] que no se pisa; n: variantes (o cols: sus colores); live: tiene partes que se mueven
 const DEN_STUFF = [
   { k: 'mt', tab: 'mu', name: 'COLCHÓN', w: 116, h: 24, z: [74, 20], cols: CLOTH }, { k: 'bx', tab: 'mu', name: 'CAJAS', w: 46, h: 40, z: [26, 12], n: 3 },
@@ -31784,6 +31879,21 @@ const DEN_STUFF = [
   { k: 'mp', tab: 'pa', name: 'MAPA', kind: 'w', w: 64, h: 46, n: 1, noflip: 1 }, { k: 'ps', tab: 'pa', name: 'CARTEL F.C.', kind: 'w', w: 40, h: 54, n: 4, noflip: 1 }, { k: 'bn', id: 'hsBn', tab: 'pa', name: 'BANDERINES', kind: 'w', price: 50, w: 170, h: 36, n: 4 }, { k: 'wc', id: 'hsWc', tab: 'pa', name: 'RELOJ', kind: 'w', price: 80, w: 40, h: 40, cols: CLOTH, live: 1, noflip: 1 }, { k: 'di', id: 'hsDi', tab: 'pa', name: 'DIANA', kind: 'w', price: 90, w: 50, h: 50, n: 1 }, { k: 'sh', id: 'hsSh', tab: 'pa', name: 'BALDA', kind: 'w', price: 90, w: 82, h: 38, n: 3 },
   { k: 'cr', id: 'hsCr', tab: 'pa', name: 'MARCO PARA CARTA', kind: 'w', price: 100, w: 52, h: 70, n: () => 1000 + ROSTER.length * 10, noflip: 1, wait: 1, own: v => hasCromo(v) }, { k: 'ab', id: 'hsAb', tab: 'pa', name: 'CUADRO', kind: 'w', price: 120, w: 76, h: 54, n: 8 }, { k: 'gr', id: 'hsGr', tab: 'pa', name: 'FIRMA EN SPRAY', kind: 'w', price: 130, w: 130, h: 64, cols: CLOTH, noflip: 1 }, { k: 'ws', id: 'hsWs', tab: 'pa', name: 'ESPEJO', kind: 'w', price: 140, w: 46, h: 76, cols: ['#e0b04a', '#8a5a34', '#e9e4d8', '#ff7ab8'] }, { k: 'rt', id: 'hsRt', tab: 'pa', name: 'RETRATO', kind: 'w', price: 160, w: 58, h: 68, n: () => ROSTER.length, wait: 1, noflip: 1 }, { k: 'gu', id: 'hsGu', tab: 'pa', name: 'GUITARRA', kind: 'w', price: 180, w: 36, h: 92, cols: CLOTH }, { k: 'sw', id: 'hsSw', tab: 'pa', name: 'ESPADAS', kind: 'w', price: 200, w: 72, h: 68, cols: CLOTH }, { k: 'wi', id: 'hsWi', tab: 'pa', name: 'VENTANA', kind: 'w', price: 260, w: 104, h: 84, n: 6, live: 1, light: v => ({ r: 105, c: [[110, 130, 220], [130, 215, 255], [214, 232, 255], [150, 235, 140], [150, 110, 255], [255, 150, 100]][v], a: 0.5 }) }
 ];
+const DUCKS = ['#ffd34a', '#ff7ab8', '#5fb4ff', '#343947'];
+const BATH_STUFF = [
+  { k: 'tu', id: 'hsTu', tab: 'by', name: 'BAÑERA', price: 320, w: 136, h: 62, z: [68, 18], cols: ['#f4f8fa', '#ff9ab4', '#4fc3c0', '#343947', '#e0b04a'] },
+  { k: 'lw', id: 'hsLw', tab: 'by', name: 'LAVADORA', price: 240, w: 56, h: 72, z: [30, 14], cols: ['#f0f4f8', '#ff9ab4', '#4fc3c0', '#343947'], live: 1 },
+  { k: 'cq', id: 'hsCq', tab: 'by', name: 'CESTO DE ROPA', price: 70, w: 44, h: 54, z: [20, 10], cols: ['#c99a5a', '#e9e4d8', '#5a6a8c'] },
+  { k: 'du', id: 'hsDu', tab: 'by', name: 'PATITO GIGANTE', price: 90, w: 48, h: 46, z: [20, 9], cols: DUCKS },
+  { k: 'bq', id: 'hsBq', tab: 'by', name: 'BÁSCULA', price: 60, w: 40, h: 14, z: [18, 8], cols: ['#e9eef4', '#343947', '#ff7ab8'] },
+  { k: 'ea', id: 'hsEa', tab: 'by', name: 'ESTANTE DE TOALLAS', price: 130, w: 58, h: 112, z: [30, 12], cols: WOODS },
+  { k: 'tw', id: 'hsTw', tab: 'by', name: 'TOALLERO', kind: 'w', price: 70, w: 56, h: 54, cols: CLOTH },
+  { k: 'ph', id: 'hsPh', tab: 'by', name: 'PAPEL', kind: 'w', price: 30, w: 28, h: 30, cols: ['#d5dbe8', '#e0b04a', '#8a5a34'] },
+  { k: 'bo', id: 'hsBo', tab: 'by', name: 'BALDA DE BOTES', kind: 'w', price: 90, w: 72, h: 42, n: 3, noflip: 1 },
+  { k: 'lt', id: 'hsLt', tab: 'by', name: 'CARTEL DE BAÑO', kind: 'w', price: 60, w: 54, h: 42, n: 4, noflip: 1 },
+  { k: 'r8', id: 'hsR8', tab: 'by', name: 'ALFOMBRILLA', kind: 'r', price: 50, w: 92, deep: 52, cols: CLOTH }, { k: 'r9', id: 'hsR9', tab: 'by', name: 'ALFOMBRA HUELLA', kind: 'r', price: 80, w: 84, deep: 74, cols: CLOTH }
+];
+DEN_STUFF.push(...BATH_STUFF);
 for (const o of DEN_STUFF) { o.kind = o.kind || 'f'; o.set = 'D'; if (o.id && !o.price) o.price = denGood.get(o.id).price; o.count = () => o.cols ? o.cols.length : typeof o.n === 'function' ? o.n() : o.n || 1; }
 const stuffOf = new Map(DEN_STUFF.map(o => [o.k, o]));
 for (const o of [...DEN_FLOORS, ...DEN_WALLS, ...DEN_LAMPS, ...DEN_PETS, ...DEN_STUFF]) if (o.id && !denGood.has(o.id)) denGood.set(o.id, o);
@@ -31857,7 +31967,7 @@ function decoItems(item) {
     else list.push(item('copy', 252, y, 88, 30, T('COPIAR'), () => { const q = holdStuff({ ...p, x: p.x + Math.min(70, o.w * 0.7) }); if (den.edit.length >= DEN_MAX) { playSound('deny'); denSay(T('NO CABEN MÁS: {0} COMO MUCHO', DEN_MAX)); return; } den.edit.push(q); den.pick = den.edit.length - 1; den.dirty = true; saveDeco(); playSound('uiPick'); }, { size: 's' }), item('away', 348, y, 96, 30, T('RETIRAR'), () => { den.edit.splice(den.pick, 1); den.pick = -1; den.dirty = true; saveDeco(); playSound('uiBack'); }, { size: 's' }), item('ok', 520, y, 108, 30, T('LISTO'), () => { dropPick(); playSound('uiOk'); }, { size: 's', primary: true }));
     return list;
   }
-  STUFF_TABS.forEach(([id, label], n) => list.push(item('t' + id, 12 + n * 89, 226, 86, 22, T(label), () => { den.cat = id; den.page = 0; playSound('uiMove'); }, { size: 's', selected: den.cat === id })));
+  STUFF_TABS.forEach(([id, label], n) => list.push(item('t' + id, 12 + n * 76, 226, 73, 22, T(label), () => { den.cat = id; den.page = 0; playSound('uiMove'); }, { size: 's', selected: den.cat === id })));
   list.push(item('shut', 548, 226, 82, 22, T('LISTO'), () => denPanel(''), { size: 's', primary: true }));
   const all = decoTiles();
   pageTiles(item, list, all.map(o => ({ name: o.name, stuff: o, o, own: denHas(o.id), count: den.edit.filter(p => p.k === o.k).length })), q => addStuff(q.o));
@@ -31918,16 +32028,18 @@ function stepDeco(on) {
 
 /* ---------- Estilo ---------- */
 const DEN_FIELD = { fl: 'f', wa: 'w', co: 'k' }, DEN_STYLE = [['fl', 'SUELO'], ['wa', 'PARED'], ['li', 'LUCES'], ['co', 'COLOR'], ['lamp', 'LÁMPARAS'], ['mood', 'AMBIENTE']], DEN_EXTRA = [['pet', 'MASCOTA'], ['mus', 'MÚSICA'], ['who', 'PERSONAJE']];
-const denTabs = () => den.panel === 'extra' ? DEN_EXTRA : DEN_STYLE;
-const denScope = () => den.panel === 'style' && DEN_FIELD[den.tab] && den.scope >= 0 && zoneOpen(DEN_ZONES[den.scope]) ? den.scope : -1;
+const denTabs = () => den.panel === 'extra' ? DEN_EXTRA : den.panel === 'bath' ? DEN_BATH : DEN_STYLE;
+const denScope = () => den.panel === 'bath' ? 3 : den.panel === 'style' && DEN_FIELD[den.tab] && den.scope >= 0 && zoneOpen(DEN_ZONES[den.scope]) ? den.scope : -1;
 function denSet(tab, i) {                                    // lo que cambia en room al elegir i
   const z = denScope(), f = DEN_FIELD[tab];
+  if (tab === 'bt') return { bt: i, w3: -1 };                // el azulejo tapa la pared que tuviera
   return !f ? { [tab]: i } : z < 0 ? { [tab]: i, ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map(n => [f + n, -1])) } : { [f + (z + 4 * den.floor)]: i };
 }
 function denTiles(tab) {                                    // lo que se puede elegir en cada pestaña: { i, name, o, own, now }
   const L = denLook(), z = denScope(), pick = (list, now) => list.map((o, i) => ({ i, name: o.name, o, own: denHas(o.id), now: now === i }));
   if (tab === 'fl') return pick(DEN_FLOORS, z < 0 ? L.fl : L.fls[z]);
   if (tab === 'wa') return pick(DEN_WALLS, z < 0 ? L.wa : z === 3 && L.tile ? -1 : L.was[z]);
+  if (BATH[tab]) return pick(BATH[tab], tab === 'bt' && !L.tile ? -1 : L[tab]);
   if (tab === 'lamp') return pick(DEN_LAMPS, L.lamp);
   if (tab === 'pet') return pick(DEN_PETS, L.pet);
   if (tab === 'mus') return DEN_TUNES.map((o, i) => ({ i, name: o[1], o: {}, own: true, now: denTuneAt() === i }));
@@ -31953,7 +32065,7 @@ function styleItems(item) {
   if (den.tab === 'who') { list.push(item('c-', 170, 262, 40, 34, '', () => changeDenWho(-1, 0), { arrow: -1 }), item('c+', 430, 262, 40, 34, '', () => changeDenWho(1, 0), { arrow: 1 }), item('s-', 170, 306, 40, 34, '', () => changeDenWho(0, -1), { arrow: -1 }), item('s+', 430, 306, 40, 34, '', () => changeDenWho(0, 1), { arrow: 1 })); return list; }
   const tiles = denTiles(den.tab), now = tiles.find(q => q.now && !q.own && q.o.id), z = denScope();
   pageTiles(item, list, tiles, denTry);
-  if (DEN_FIELD[den.tab]) list.push(item('zone', 12, 322, 200, 30, T(z < 0 ? 'EN TODO EL REFUGIO' : 'SOLO: {0}', z < 0 ? '' : T(DEN_ZONES[z].name)), () => { let n = z; do n = n > 2 ? -1 : n + 1; while (n >= 0 && !zoneOpen(DEN_ZONES[n])); den.scope = n; den.try = null; playSound('uiMove'); }, { size: 's' }));
+  if (DEN_FIELD[den.tab] && den.panel === 'style') list.push(item('zone', 12, 322, 200, 30, T(z < 0 ? 'EN TODO EL REFUGIO' : 'SOLO: {0}', z < 0 ? '' : T(DEN_ZONES[z].name)), () => { let n = z; do n = n > 2 ? -1 : n + 1; while (n >= 0 && !zoneOpen(DEN_ZONES[n])); den.scope = n; den.try = null; playSound('uiMove'); }, { size: 's' }));
   const L = denLook(); if (den.tab === 'pet' && L.pet) list.push(item('pc', 12, 322, 200, 30, T('CAMBIAR COLOR'), () => { const pc = (L.pc + 1) % 4; if (den.try) den.try = { ...den.try, pc }; else setRoom({ pc }); playSound('uiMove'); }, { size: 's' }));
   if (now) list.push(item('buy', 224, 322, 200, 30, '', () => { if (denBuy(now.o)) { setRoom({ ...denSet(den.tab, now.i), ...(den.tab === 'pet' ? { pc: L.pc } : {}) }); den.try = null; } }, { o: now.o, primary: true }));
   return list;
@@ -32040,7 +32152,7 @@ const denWall = (style, open) => uiArt('denWall' + style + open, DEN.wide * DEN_
     bx(t, 0, 30, W, 2.4, '#d8ad55'); bx(t, 0, 30, W, 0.8, '#ffe6a4');
   }
   // El baño lleva azulejo hasta arriba
-  if (open & 8) { const x0 = 1160, lux = gold; bx(t, x0, 0, 280, H, lux ? '#c9c2b4' : '#9fb9bf'); for (let r = 0; r * 15 < H; r++) for (let k = 0; k * 15 < 280; k++) { const v = hash01(r * 17, k * 5), y = r * 15; bx(t, x0 + k * 15 + 0.6, y + 0.6, 13.8, 13.8, r === 8 || r === 9 ? (r + k) % 2 ? '#2f86a8' : '#5fb7d0' : lux ? v > 0.5 ? '#f4efe4' : '#ebe4d6' : v > 0.5 ? '#eef7f8' : '#e2eff1'); bx(t, x0 + k * 15 + 1.2, y + 1.2, 6, 1, 'rgba(255,255,255,0.85)'); } }
+  if (open & 8 && open >> 4) { t.save(); t.beginPath(); t.rect(1160, 0, 280, H); t.clip(); BATH_WALL[open >> 4](t, 1160, 280, H); t.restore(); t.globalAlpha = 1; } else if (open & 8) { const x0 = 1160, lux = gold; bx(t, x0, 0, 280, H, lux ? '#c9c2b4' : '#9fb9bf'); for (let r = 0; r * 15 < H; r++) for (let k = 0; k * 15 < 280; k++) { const v = hash01(r * 17, k * 5), y = r * 15; bx(t, x0 + k * 15 + 0.6, y + 0.6, 13.8, 13.8, r === 8 || r === 9 ? (r + k) % 2 ? '#2f86a8' : '#5fb7d0' : lux ? v > 0.5 ? '#f4efe4' : '#ebe4d6' : v > 0.5 ? '#eef7f8' : '#e2eff1'); bx(t, x0 + k * 15 + 1.2, y + 1.2, 6, 1, 'rgba(255,255,255,0.85)'); } }
   // Vigas entre salas, rodapié y tubos
   for (const x of [340, 740, 1160]) { bx(t, x - 11, 0, 22, H, UI.ink); bx(t, x - 9.5, 0, 19, H, gold ? '#e8e0cf' : wood ? '#4a2c1c' : '#6b6e78'); bx(t, x - 9.5, 0, 5, H, gold ? '#fffaf0' : wood ? '#8a5a38' : '#9094a0'); bx(t, x + 5, 0, 4.5, H, 'rgba(0,0,0,0.25)'); for (const y of [0, H - 18]) { bx(t, x - 13, y, 26, 16, UI.ink); bx(t, x - 12, y + 1, 24, 13, gold ? '#d8ad55' : '#7d818c'); } }
   if (style < 3 || X.raw) { for (const [y, col, hi] of [[13, '#7c5a3a', '#b58a60'], [22, '#54606e', '#8b9aab']]) { bx(t, 0, y - 1, W, 7, UI.ink); bx(t, 0, y, W, 5, col); bx(t, 0, y, W, 1.4, hi); for (let x = 50; x < W; x += 140) { bx(t, x, y - 2, 7, 9, UI.ink); bx(t, x + 1, y - 1, 5, 7, hi); } } }
@@ -32097,7 +32209,7 @@ function denLayer(slot, key, w, h, paint) {                  // capa ya pintada;
   return a.cv;
 }
 function drawDenGround(c, L) {
-  const s = denScene, cam = Math.round(den.cam * 2) / 2, ends = denEnds(), open = den.floor ? 0 : DEN_ZONES.reduce((n, z, i) => n | (zoneOpen(z) ? 1 << i : 0), 0), rugs = denRugs(), look = [L.fls, L.was, L.tile, open, den.floor, ends.a, ends.b].join(), rug = packStuff(rugs), key = [cam, look, rug].join();
+  const s = denScene, cam = Math.round(den.cam * 2) / 2, ends = denEnds(), open = den.floor ? 0 : DEN_ZONES.reduce((n, z, i) => n | (zoneOpen(z) ? 1 << i | (i === 3 ? L.bt << 4 : 0) : 0), 0), rugs = denRugs(), look = [L.fls, L.was, L.tile, open, den.floor, ends.a, ends.b].join(), rug = packStuff(rugs), key = [cam, look, rug].join();
   if (!s.cv) { s.cv = document.createElement('canvas'); s.cv.width = 1280; s.cv.height = 720; }
   const moving = s.seen !== key; s.seen = key;               // andando se pinta directo; al pararse, se guarda
   if (moving || s.key !== key) {
@@ -32184,11 +32296,11 @@ function artTread(c, run) { boxy(c, -50, -12, 96, 11, '#2b3142'); bx(c, -46, -13
 function artPull(c) { for (const x of [-34, 28]) { bx(c, x - 1, -150, 8, 151, UI.ink); bx(c, x, -149, 6, 149, '#3f4a5e'); bx(c, x, -149, 2, 149, '#8a94a8'); bx(c, x - 8, -5, 22, 6, UI.ink); } bx(c, -38, -152, 76, 6, UI.ink); bx(c, -37, -151, 74, 3.5, '#eef2f8'); }
 function artBag(c, swing) { c.save(); c.translate(0, -196); c.rotate(swing); capsule(c, -7, 60, 0, 0, 0.8, '#aab4c6'); capsule(c, 7, 60, 0, 0, 0.8, '#aab4c6'); bx(c, -15, 58, 30, 92, UI.ink); bx(c, -13.5, 59.5, 27, 89, '#a3202f'); bx(c, -13.5, 59.5, 7, 89, '#d8505c'); bx(c, 7, 59.5, 6.5, 89, '#6b1220'); bx(c, -13.5, 74, 27, 5, '#fff4dc'); bx(c, -13.5, 128, 27, 5, '#fff4dc'); type(c, 'F.C.', 0, 98, { size: 'm', align: 'center', color: '#fff4dc' }); c.restore(); bx(c, -12, -200, 24, 6, UI.ink); bx(c, -11, -199, 22, 4, '#6b7280'); bx(c, -1, -250, 2, 50, UI.ink); }
 function artToilet(c) { boxy(c, -14, -44, 28, 22, '#f4f8fa'); bx(c, -3, -47, 6, 3, '#aab4c6'); oval(c, 0, -20, 18, 7, UI.ink); oval(c, 0, -21, 16.5, 5.8, '#ffffff'); oval(c, 0, -21, 11, 3.4, '#a9c3cc'); poly(c, [[-17, -18], [17, -18], [10, -6], [11, 1], [-11, 1], [-10, -6]], UI.ink); poly(c, [[-15.5, -17], [15.5, -17], [8.5, -6], [9.5, 0], [-9.5, 0], [-8.5, -6]], '#e8f0f4'); poly(c, [[5, -17], [15.5, -17], [8.5, -6], [9.5, 0], [4, 0]], '#c6d5dc'); }
-function artSink(c) { boxy(c, -24, -40, 48, 10, '#f4f8fa'); bx(c, -6, -30, 12, 31, UI.ink); bx(c, -5, -30, 10, 30, '#dfe9ee'); bx(c, -2, -50, 4, 10, '#aab4c6'); bx(c, -2, -50, 9, 3, '#aab4c6'); bx(c, -24, -122, 48, 58, UI.ink); bx(c, -22, -120, 44, 54, '#bfe0ea'); poly(c, [[-22, -84], [6, -120], [16, -120], [-22, -70]], 'rgba(255,255,255,0.55)'); }
 function artShowerBack(c) { bx(c, -48, -164, 96, 164, UI.ink); bx(c, -46, -162, 92, 160, '#8fc3d4'); for (let r = 0; r < 14; r++) for (let k = 0; k < 8; k++) bx(c, -45.5 + k * 11.5, -161 + r * 11.4, 10.6, 10.6, (r + k) % 5 ? '#b9e0ea' : '#7ab8cc'); bx(c, 18, -150, 4, 100, UI.ink); bx(c, 19, -150, 2, 100, '#eef2f8'); bx(c, -6, -152, 28, 4, UI.ink); bx(c, -5, -151, 26, 2, '#eef2f8'); poly(c, [[-14, -144], [4, -144], [0, -150], [-10, -150]], UI.ink); boxy(c, 14, -92, 12, 8, '#d8ad55'); boxy(c, -50, -8, 100, 9, '#eef4f6'); }
-function artShowerFront(c) {
+function artShowerFront(c, v = 0) {
+  const [edge, pane] = SHOWER_GLASS[v];
   drawSteam(c, false);
-  bx(c, -48, -164, 3, 160, UI.ink); bx(c, 45, -164, 3, 160, UI.ink); bx(c, -48, -166, 96, 5, UI.ink); bx(c, -47, -165, 94, 3, '#d5dbe8'); c.globalAlpha = 0.2; bx(c, -45, -161, 90, 153, '#c8f2ff'); c.globalAlpha = 0.42; poly(c, [[-40, -60], [8, -161], [24, -161], [-40, -28]], '#ffffff'); poly(c, [[-40, -14], [34, -161], [38, -161], [-36, -8]], '#ffffff'); c.globalAlpha = 1; bx(c, -6, -90, 4, 22, UI.ink); bx(c, -5, -89, 2, 20, '#eef2f8');
+  bx(c, -48, -164, 3, 160, UI.ink); bx(c, 45, -164, 3, 160, UI.ink); bx(c, -48, -166, 96, 5, UI.ink); bx(c, -47, -165, 94, 3, edge); if (v) for (const x of [-47.4, 45.6]) bx(c, x, -163, 1.8, 158, edge); c.globalAlpha = 0.2; bx(c, -45, -161, 90, 153, pane); c.globalAlpha = 0.42; poly(c, [[-40, -60], [8, -161], [24, -161], [-40, -28]], '#ffffff'); poly(c, [[-40, -14], [34, -161], [38, -161], [-36, -8]], '#ffffff'); c.globalAlpha = 1; bx(c, -6, -90, 4, 22, UI.ink); bx(c, -5, -89, 2, 20, v ? edge : '#eef2f8');
   drawSteam(c, true);
 }
 function artPlan(c, w, h, name) {                           // lo que falta por montar: su hueco pintado en el suelo
@@ -32206,7 +32318,7 @@ function denThings() {                                      // { x, d, draw, fro
     if (G > 2) put(1012, 206, artPull);
     if (G > 3) put(ex === 'bag' ? 1138 : 1112, 129, c => artBag(c, X && X.swing ? Math.sin(X.act * 0.45) * 0.12 * (X.act / 14) : Math.sin(den.t / 60) * 0.012));
   }
-  if (!den.floor && denHas('hB1')) { put(1186, 214, artToilet); put(1254, 216, artSink); put(1366, 212, artShowerBack); put(1366, 176, artShowerFront); }
+  if (!den.floor && denHas('hB1')) bathThings(put, denLook());
   folkThings(put);
   const h = denPose(); put(h.x, h.d, c => { if (den.panel === 'deco') c.globalAlpha = 0.4; drawDenHero(c, h); });      // decorando, no estorba
   return list.sort((a, b) => b.d - a.d);
@@ -32281,7 +32393,7 @@ function denLights(L) {
   const M = den.floor ? 0 : denLv('M'); if (den.floor) put(505, 170, 130, 170, [255, 226, 160], 0.75, { pool: 0.8 });
   if (M) { put(80, 190, 70, 85, [90, 220, 150], 0.4); put(246, 190, 60, 80 + M * 16, hue((t / 240) % 1), 0.2 + M * 0.09, { pool: 0.5 }); }
   denMood(L, list);
-  stuffLights(put);
+  stuffLights(put); bathLights(put, L);
   if (den.glow) put(den.x, den.d, 60, 220, [255, 214, 120], 1 - den.glow.t / 60, { body: false });
   return list;
 }
@@ -32534,6 +32646,8 @@ const rugArt = (o, v) => uiArt('rug' + o.k + v, o.w * 2, o.deep * 2, t => {
   if (o.k === 'r4') { for (let k = 0; k < 900; k++) { const a = hash01(k, 1) * TAU, r = Math.sqrt(hash01(k, 2)) * 0.94, x = W / 2 + Math.cos(a) * r * W / 2, y = H / 2 + Math.sin(a) * r * H / 2; oval(t, x, y, 5, 3, dye(q, (hash01(k, 3) - 0.35) * 0.5), hash01(k, 4) * 3); } }
   if (o.k === 'r5') { bx(t, 0, 0, W, H, UI.ink); bx(t, 1.5, 1.5, W - 3, H - 3, d); bx(t, 5, 5, W - 10, H - 10, q); poly(t, starPts(W / 2, H / 2, 40, 25, 12), d); t.save(); t.translate(W / 2, H / 2); t.scale(3, 3); type(t, 'F.C.', 0, -6.5, { size: 'l', align: 'center', color: '#ffd34a', outline: UI.ink }); t.restore(); }
   if (o.k === 'r7') { bx(t, 0, 0, W, H, UI.ink); bx(t, 1.5, 1.5, W - 3, H - 3, '#5fb45a'); t.lineCap = t.lineJoin = 'round'; const road = () => { t.beginPath(); t.moveTo(14, 82); t.lineTo(14, 24); t.quadraticCurveTo(14, 12, 28, 12); t.lineTo(140, 12); t.quadraticCurveTo(156, 12, 156, 28); t.lineTo(156, 74); t.quadraticCurveTo(156, 88, 140, 88); t.lineTo(28, 88); t.quadraticCurveTo(14, 88, 14, 74); t.moveTo(84, 12); t.lineTo(84, 88); t.moveTo(84, 50); t.lineTo(156, 50); }; t.strokeStyle = '#4a4e5a'; t.lineWidth = 13; road(); t.stroke(); t.strokeStyle = '#ffe9a0'; t.lineWidth = 1.2; t.setLineDash([5, 5]); road(); t.stroke(); t.setLineDash([]); for (const [x, y, col] of [[32, 28, '#e5573c'], [54, 30, '#4ea1ff'], [106, 28, '#ffd34a'], [130, 66, '#c98aff']]) { bx(t, x, y, 14, 12, dye(col, -0.3)); poly(t, [[x - 2, y], [x + 7, y - 7], [x + 16, y]], col); bx(t, x + 5, y + 5, 4, 7, '#fff4dc'); } oval(t, 48, 64, 17, 9, '#4ec0e8'); for (const [x, y] of [[104, 70], [112, 66], [68, 24], [30, 58], [134, 28]]) { oval(t, x, y, 5, 5, '#2f7a3e'); oval(t, x - 1, y - 1, 3, 3, '#7ad070'); } bx(t, 60, 8, 9, 6, '#e5273c'); bx(t, 118, 85, 9, 6, '#2f6fd8'); }
+  if (o.k === 'r8') { const q = CLOTH[v]; bx(t, 0, 0, W, H, UI.ink); bx(t, 1.5, 1.5, W - 3, H - 3, q); t.strokeStyle = dye(q, 0.45); t.lineWidth = 2; t.strokeRect(6, 6, W - 12, H - 12); for (let k = 0; k < 420; k++) { t.globalAlpha = 0.35; bx(t, 2 + hash01(k, 51) * (W - 5), 2 + hash01(k, 52) * (H - 5), 1.4, 2, k % 2 ? dye(q, 0.3) : dye(q, -0.25)); } t.globalAlpha = 1; for (const [x, y, r] of [[W * 0.36, H * 0.56, 8], [W * 0.52, H * 0.42, 10], [W * 0.66, H * 0.6, 6]]) { oval(t, x, y, r, r * 0.9, dye(q, 0.6)); oval(t, x, y, r - 1.8, r * 0.9 - 1.8, q); } }
+  if (o.k === 'r9') { const q = CLOTH[v], X = W / 2; for (const [g, col] of [[2, UI.ink], [0, q]]) { oval(t, X, H * 0.64, W * 0.27 + g, H * 0.31 + g, col); for (const [x, y, r] of [[-0.33, 0.24, 9], [-0.17, 0.13, 7], [0, 0.1, 6.6], [0.16, 0.13, 6], [0.31, 0.23, 5.4]]) oval(t, X + x * W, H * y + 3, r + g, r + g, col); } for (let k = 0; k < 160; k++) { const a = hash01(k, 5) * 6.28, r = Math.sqrt(hash01(k, 6)); t.globalAlpha = 0.4; bx(t, X + Math.cos(a) * r * W * 0.25, H * 0.64 + Math.sin(a) * r * H * 0.28, 1.5, 2, k % 2 ? dye(q, 0.3) : dye(q, -0.2)); } t.globalAlpha = 1; }
   if (o.k === 'r6') { bx(t, 0, 0, W, H, UI.ink); bx(t, 2, 2, W - 4, H - 4, '#c3c7d2'); bx(t, 5, 5, W - 10, H - 10, '#10131c'); }
 });
 const rugEdge = (p, o) => o.round ? Array.from({ length: 28 }, (_, k) => { const a = k * TAU / 28, q = denAt(p.x + Math.cos(a) * o.w / 2, p.d + Math.sin(a) * o.deep / 2); return [q.x, q.y]; }) : [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([a, b]) => { const q = denAt(p.x + a * o.w / 2, p.d + b * o.deep / 2); return [q.x, q.y]; });
@@ -32555,7 +32669,7 @@ function drawDenWallStuff(c, mirror = false) {               // lo colgado: en s
   for (const p of denLayout()) { const o = stuffOf.get(p.k); if (o.kind !== 'w') continue; const x = 320 + (p.x - den.cam) * k; if (x < -110 || x > 750) continue; c.save(); c.translate(x, base.y + (mirror ? 1 : -1) * p.d * k); c.scale(k, mirror ? -k : k); drawStuff(c, p, mirror); c.restore(); }
 }
 function stuffThings(put) {
-  for (const p of denLayout()) { const o = stuffOf.get(p.k); if (o.kind === 'f') put(p.x, p.d, c => { if (p.k === 'pl' && p.v) { c.save(); drawStuff(c, p); c.restore(); } else drawStuff(c, p); }, o.w * 0.7, false, o.z[0]); if (o.kind === 'c') put(p.x, p.d, c => { c.save(); c.translate(0, -DEN_ROOF + o.h); drawStuff(c, p); c.restore(); }, o.w * 0.7, true); }
+  for (const p of denLayout()) { const o = stuffOf.get(p.k); if (o.kind === 'f') put(p.x, p.d, c => { if (p.k === 'pl' && p.v) { c.save(); drawStuff(c, p); c.restore(); } else drawStuff(c, p); }, o.w * 0.7, false, o.z[0]); if (p.k === 'tu') put(p.x, p.d - 3, c => tubFront(c, p.v, !!restAt(p)), o.w * 0.7, true); if (o.kind === 'c') put(p.x, p.d, c => { c.save(); c.translate(0, -DEN_ROOF + o.h); drawStuff(c, p); c.restore(); }, o.w * 0.7, true); }
   if (denLook().pet && sameFloor(pet)) put(pet.x, pet.d, c => drawPet(c), 40, false, 13);
 }
 function stuffLights(put) {
@@ -32565,6 +32679,118 @@ function stuffLights(put) {
     if (!o.light) continue; const q = o.light(p.v); put(p.x, o.kind === 'w' ? 205 : o.kind === 'c' ? 120 : Math.max(4, p.d - 8), o.kind === 'w' ? p.d + o.h / 2 : q.h, q.r, q.c, q.a, q.pool ? { pool: q.pool } : {});
   }
 }
+
+/* ---------- El baño: azulejo, inodoro, lavabo, espejo y ducha a elegir ----------
+   En prog.data.room: bt azulejo, bw inodoro, bs lavabo, bm espejo, bd ducha. Cada modelo es una compra más (hb...). */
+const BATH = {
+  bt: [{ name: 'CLÁSICO' }, { id: 'hbA1', name: 'METRO', price: 60 }, { id: 'hbA2', name: 'DAMERO', price: 90 }, { id: 'hbA3', name: 'ROSA RETRO', price: 90 }, { id: 'hbA4', name: 'PANAL', price: 130 }, { id: 'hbA5', name: 'TERRAZO', price: 150 }, { id: 'hbA6', name: 'MOSAICO MARINO', price: 220 }, { id: 'hbA7', name: 'SPA DE BAMBÚ', price: 280 }, { id: 'hbA8', name: 'NEÓN', price: 420 }, { id: 'hbA9', name: 'NEGRO Y ORO', price: 600 }],
+  bw: [{ name: 'CLÁSICO' }, { id: 'hbW1', name: 'NEGRO MATE', price: 80 }, { id: 'hbW2', name: 'ROSA RETRO', price: 90 }, { id: 'hbW3', name: 'DE LA ABUELA', price: 140 }, { id: 'hbW4', name: 'JAPONÉS', price: 260 }, { id: 'hbW5', name: 'TIBURÓN', price: 340 }, { id: 'hbW6', name: 'TRONO DE ORO', price: 700 }],
+  bs: [{ name: 'CLÁSICO' }, { id: 'hbS1', name: 'NEGRO MATE', price: 80 }, { id: 'hbS2', name: 'ROSA RETRO', price: 90 }, { id: 'hbS3', name: 'MUEBLE DE MADERA', price: 140 }, { id: 'hbS4', name: 'CUENCO DE PIEDRA', price: 190 }, { id: 'hbS5', name: 'CRISTAL', price: 280 }, { id: 'hbS6', name: 'MÁRMOL Y ORO', price: 520 }],
+  bm: [{ name: 'CLÁSICO' }, { id: 'hbM1', name: 'REDONDO', price: 70 }, { id: 'hbM2', name: 'CORAZÓN', price: 140 }, { id: 'hbM3', name: 'DE CAMERINO', price: 220 }, { id: 'hbM4', name: 'CON LUZ', price: 260 }, { id: 'hbM5', name: 'OJO DE BUEY', price: 200 }, { id: 'hbM6', name: 'BARROCO', price: 450 }],
+  bd: [{ name: 'CLÁSICA' }, { id: 'hbD1', name: 'INDUSTRIAL', price: 120 }, { id: 'hbD2', name: 'ROSA RETRO', price: 130 }, { id: 'hbD3', name: 'TROPICAL', price: 280 }, { id: 'hbD4', name: 'SUBMARINA', price: 340 }, { id: 'hbD5', name: 'NAVE ESPACIAL', price: 420 }, { id: 'hbD6', name: 'MÁRMOL Y ORO', price: 650 }]
+};
+const BATH_KEYS = Object.keys(BATH);
+for (const k of BATH_KEYS) for (const o of BATH[k]) if (o.id) denGood.set(o.id, o);
+const DEN_BATH = [['bt', 'AZULEJO'], ['fl', 'SUELO'], ['bw', 'INODORO'], ['bs', 'LAVABO'], ['bm', 'ESPEJO'], ['bd', 'DUCHA'], ['co', 'COLOR']];
+const goldLeaf = (t, x, y, w, h) => { const g = t.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, '#fff0b0'); g.addColorStop(0.35, '#e8b84a'); g.addColorStop(0.7, '#b8802a'); g.addColorStop(1, '#f4d070'); return g; };
+const tileGrid = (t, x0, W, H, w, h, off, gap, paint) => { for (let r = 0; r * h < H; r++) for (let k = -1; k * w < W; k++) { const x = x0 + k * w + r % 2 * off, y = r * h; paint(x + gap, y + gap, w - gap * 2, h - gap * 2, r, k, hash01(r * 17 + 3, k * 5 + 7)); } };
+const marble = (t, x0, y0, W, H, base, veins, seed) => { bx(t, x0, y0, W, H, base); for (let k = 0; k < 5; k++) { t.globalAlpha = 0.8; vein(t, seed + k * 7, x0 + hash01(seed, k) * W, y0 + hash01(k, seed) * H, 14, veins[k % veins.length], k ? 0.7 : 1.2, 0.45); } t.globalAlpha = 1; };
+/* Azulejos: (lienzo, desde x0, ancho, alto) */
+const BATH_WALL = [null,
+  (t, x0, W, H) => { bx(t, x0, 0, W, H, '#8b929c'); tileGrid(t, x0, W, H, 28, 13, 14, 0.6, (x, y, w, h, r, k, v) => { bx(t, x, y, w, h, v > 0.6 ? '#fbfaf5' : v > 0.25 ? '#f3f1ea' : '#e8e6de'); bx(t, x, y, w, 1.4, '#ffffff'); bx(t, x, y + h - 1.2, w, 1.2, 'rgba(70,80,100,0.18)'); }); bx(t, x0, 118, W, 7, '#1f6f5c'); bx(t, x0, 118, W, 1.4, '#58b59c'); },
+  (t, x0, W, H) => { bx(t, x0, 0, W, H, '#5c5e66'); tileGrid(t, x0, W, H, 20, 20, 0, 0.5, (x, y, w, h, r, k, v) => { const d = (r + k) & 1; bx(t, x, y, w, h, d ? '#20222c' : '#f4f1ea'); bx(t, x + 1.5, y + 1.5, 8, 1.2, d ? 'rgba(255,255,255,0.28)' : '#ffffff'); }); bx(t, x0, 100, W, 10, '#c2283a'); bx(t, x0, 100, W, 1.6, '#ff7a84'); },
+  (t, x0, W, H) => { bx(t, x0, 0, W, H, '#d9a0ae'); tileGrid(t, x0, W, H, 18, 18, 0, 0.6, (x, y, w, h, r, k, v) => { const band = r === 6, low = r > 6; bx(t, x, y, w, h, band ? k & 1 ? '#3a3040' : '#8fd8c8' : low ? v > 0.5 ? '#f79cb4' : '#f28ea8' : v > 0.5 ? '#ffe4e6' : '#fbd8dc'); bx(t, x + 1, y + 1, 7, 1.1, 'rgba(255,255,255,0.75)'); }); for (let k = 0; k * 54 < W; k++) for (let r = 0; r < 3; r++) { const x = x0 + k * 54 + 27 + r % 2 * 18, y = 27 + r * 36; for (let a = 0; a < 5; a++) oval(t, x + Math.cos(a * 1.257) * 3.6, y + Math.sin(a * 1.257) * 3.6, 2.6, 2.6, '#f0708e'); oval(t, x, y, 2, 2, '#ffd34a'); } },
+  (t, x0, W, H) => { bx(t, x0, 0, W, H, '#e8e2d2'); const R = 11, w = R * 1.732; for (let r = 0; r * R * 1.5 < H + R; r++) for (let k = -1; k * w < W + w; k++) { const x = x0 + k * w + r % 2 * w / 2, y = r * R * 1.5, v = hash01(r * 11, k * 7 + 2), q = y / H, col = v < 0.12 ? '#f2b83c' : q > 0.62 ? ['#1f5c74', '#2a6f88', '#17495e'][Math.floor(v * 3)] : q > 0.36 ? ['#5fa8b8', '#78bcc8', '#4a93a6'][Math.floor(v * 3)] : ['#f8f6ee', '#eef0ea', '#dfe9e8'][Math.floor(v * 3)]; poly(t, Array.from({ length: 6 }, (_, n) => [x + Math.sin(n * Math.PI / 3) * (R - 0.8), y + Math.cos(n * Math.PI / 3) * (R - 0.8)]), col); bx(t, x - 5, y - 6, 6, 1.2, 'rgba(255,255,255,0.5)'); } },
+  (t, x0, W, H) => { bx(t, x0, 0, W, H, '#f1ebe1'); for (let k = 0; k < 620; k++) { const x = x0 + hash01(k, 31) * W, y = hash01(k, 32) * H, r = 1.6 + hash01(k, 33) * 4.4, a = hash01(k, 34) * 6.28, col = ['#e0785a', '#3f7f78', '#e6b04c', '#35405e', '#c9a8a0', '#8fb8a8'][k % 6]; poly(t, [0, 1, 2, 3].map(n => { const g = a + n * 1.57 + hash01(k, n) * 0.7, q = r * (0.6 + hash01(n, k) * 0.6); return [x + Math.cos(g) * q, y + Math.sin(g) * q]; }), col); } for (let x = 0; x < W; x += 56) bx(t, x0 + x, 0, 1, H, 'rgba(90,80,70,0.35)'); for (let y = 0; y < H; y += 56) bx(t, x0, y, W, 1, 'rgba(90,80,70,0.35)'); },
+  (t, x0, W, H) => { bx(t, x0, 0, W, H, '#0e3a56'); const n = 7, fish = (x, y, cx, cy, s, d) => { const u = (x - cx) / s * d, v = (y - cy) / s; return u * u / 1 + v * v / 0.3 < 1 ? 1 : u < -0.8 && u > -1.6 && Math.abs(v) < (-u - 0.7) * 0.7 ? 2 : 0; }; for (let r = 0; r * n < H; r++) for (let k = 0; k * n < W; k++) { const x = k * n + 3, y = r * n + 3, v = hash01(r * 5, k * 3 + 1), q = y / H + Math.sin(x / 26) * 0.03; let col = q < 0.18 ? ['#d8f2f4', '#bfe8ee'][v > 0.5 | 0] : q < 0.36 ? ['#7fd0dc', '#66c0d2'][v > 0.5 | 0] : q < 0.62 ? ['#2f9cc0', '#2888ac'][v > 0.5 | 0] : ['#1c6a94', '#175a82', '#227aa4'][Math.floor(v * 3)]; for (const [cx, cy, s, d, a, b] of [[58, 84, 22, 1, '#ff9a3c', '#ffd34a'], [196, 66, 19, -1, '#ff6a8a', '#ffc0cc'], [128, 140, 25, 1, '#ffd34a', '#ff9a3c'], [246, 150, 17, -1, '#8df0a4', '#dfffe6']]) { const f = fish(x, y, cx, cy, s, d); if (f) col = f === 2 ? b : v > 0.75 ? b : a; if (Math.hypot(x - cx - s * 0.5 * d, y - cy + 3) < 3.6) col = '#101826'; } bx(t, x0 + k * n + 0.4, r * n + 0.4, n - 0.8, n - 0.8, col); bx(t, x0 + k * n + 0.8, r * n + 0.8, 3, 0.9, 'rgba(255,255,255,0.35)'); } },
+  (t, x0, W, H) => { bx(t, x0, 0, W, H, '#5a4a2a'); for (let k = 0; k * 14 < W; k++) { const x = x0 + k * 14, v = hash01(k, 41), c0 = ['#c8b464', '#b8a554', '#d6c478'][Math.floor(v * 3)]; bx(t, x + 0.7, 0, 12.6, H, c0); bx(t, x + 2, 0, 2.4, H, 'rgba(255,250,210,0.5)'); bx(t, x + 10, 0, 3.3, H, 'rgba(70,50,10,0.28)'); for (let y = 20 + v * 40; y < H; y += 54) { bx(t, x + 0.2, y, 13.6, 3, '#8a7434'); bx(t, x + 0.2, y, 13.6, 1, '#efe0a0'); } } bx(t, x0, 178, W, H, '#4c5058'); for (let r = 0; r < 6; r++) for (let k = 0; k < 14; k++) { const x = x0 + k * 21 + r % 2 * 10, y = 186 + r * 12; oval(t, x, y, 10.2, 6, '#30343c'); oval(t, x, y - 0.6, 9, 5, ['#8a919c', '#747b88', '#9aa2ae'][(r * 3 + k) % 3]); oval(t, x - 3, y - 2.4, 3.4, 1.3, 'rgba(255,255,255,0.35)'); } bx(t, x0, 174, W, 5, '#3a2a14'); },
+  (t, x0, W, H) => { bx(t, x0, 0, W, H, '#0b0a1a'); tileGrid(t, x0, W, H, 24, 24, 0, 1.4, (x, y, w, h, r, k, v) => { bx(t, x, y, w, h, v > 0.85 ? '#321a5c' : '#171432'); bx(t, x, y, w, 1.2, 'rgba(180,170,255,0.25)'); }); for (const [y, col, hi] of [[58, '#ff3ad0', '#ffc0f4'], [130, '#22d0ff', '#c8f8ff'], [202, '#8a5aff', '#dccaff']]) for (const [g, a, q] of [[14, 0.14, col], [7, 0.4, col], [2.4, 1, hi]]) { t.globalAlpha = a; bx(t, x0, y - g / 2, W, g, q); t.globalAlpha = 1; } },
+  (t, x0, W, H) => { tileGrid(t, x0, W, H, 70, 62, 0, 0, (x, y, w, h, r, k, v) => { t.save(); t.beginPath(); t.rect(x, y, w, h); t.clip(); marble(t, x, y, w, h, v > 0.5 ? '#15151f' : '#1b1b27', ['#d8a84a', '#5a5a74', '#3a3a50'], r * 31 + k * 13 + 60); t.restore(); }); for (let k = 0; k * 70 <= W; k++) { bx(t, x0 + k * 70 - 0.9, 0, 1.8, H, '#d8a84a'); bx(t, x0 + k * 70 - 0.9, 0, 0.6, H, '#fff0bf'); } for (let y = 0; y < H; y += 62) { bx(t, x0, y - 0.9, W, 1.8, '#d8a84a'); bx(t, x0, y - 0.9, W, 0.6, '#fff0bf'); } for (let k = 0; k * 70 <= W; k++) for (let y = 62; y < H; y += 62) { poly(t, [[x0 + k * 70, y - 6], [x0 + k * 70 + 6, y], [x0 + k * 70, y + 6], [x0 + k * 70 - 6, y]], '#e8c060'); } }
+];
+
+/* Inodoros: pies en (0, 0); el asiento, siempre a la misma altura */
+function wcBody(c, main, dark, seat, hole, tank = main) { boxy(c, -14, -44, 28, 22, tank); oval(c, 0, -20, 18, 7, UI.ink); oval(c, 0, -21, 16.5, 5.8, seat); oval(c, 0, -21, 11, 3.4, hole); poly(c, [[-17, -18], [17, -18], [10, -6], [11, 1], [-11, 1], [-10, -6]], UI.ink); poly(c, [[-15.5, -17], [15.5, -17], [8.5, -6], [9.5, 0], [-9.5, 0], [-8.5, -6]], main); poly(c, [[5, -17], [15.5, -17], [8.5, -6], [9.5, 0], [4, 0]], dark); }
+const BATH_WC = [artToilet,
+  c => { wcBody(c, '#343844', '#22252e', '#454a58', '#15171e'); bx(c, -4, -40, 8, 3, '#d8ad55'); bx(c, -13, -43, 3, 19, 'rgba(255,255,255,0.12)'); },
+  c => { wcBody(c, '#ff9ab4', '#e87896', '#ffd8e0', '#a9dcd2'); bx(c, -3, -47, 6, 3, '#e8edf2'); for (const x of [-8, 0, 8]) { oval(c, x, -33, 2.4, 2.4, '#ffffff'); oval(c, x, -33, 1, 1, '#ffd34a'); } },
+  c => { bx(c, -3, -104, 6, 66, UI.ink); bx(c, -2, -104, 4, 66, '#d8ad55'); boxy(c, -18, -124, 36, 22, '#8a5a34'); bx(c, -15, -121, 30, 1.4, '#c08a58'); ln(c, 15, -102, 15, -72, 0.9, '#d8ad55'); blob(c, 15, -68, 2.6, 4, '#f4f8fa'); boxy(c, -14, -40, 28, 17, '#7a4a28'); bx(c, -11, -37, 22, 11, '#93603a'); oval(c, 0, -20, 18, 7, UI.ink); oval(c, 0, -21, 16.5, 5.8, '#a8703c'); oval(c, 0, -21, 11, 3.4, '#a9c3cc'); poly(c, [[-17, -18], [17, -18], [10, -6], [11, 1], [-11, 1], [-10, -6]], UI.ink); poly(c, [[-15.5, -17], [15.5, -17], [8.5, -6], [9.5, 0], [-9.5, 0], [-8.5, -6]], '#f6f1e4'); for (const [x, y] of [[-6, -12], [0, -9], [6, -12]]) { oval(c, x, y, 2.2, 1.8, '#3a6fb0'); oval(c, x, y, 0.8, 0.7, '#ffd34a'); } },
+  c => { wcBody(c, '#f6f9fc', '#ccd8e4', '#ffffff', '#5fd0ff', '#e9eff6'); boxy(c, 15, -29, 15, 8, '#dfe7f0'); for (let k = 0; k < 4; k++) bx(c, 17 + k * 3, -27, 2, 2, ['#ff5fa8', '#4ec8ff', '#79f0a0', '#ffd34a'][k]); bx(c, 17, -24, 11, 1.4, '#243044'); bx(c, -13, -26, 26, 2, '#4ec8ff'); bx(c, -8, -3, 16, 2, '#7de2ff'); type(c, 'WC', 0, -39, { align: 'center', color: '#3a6fb0' }); },
+  c => { inkPoly(c, [[-15, -26], [-13, -44], [0, -62], [13, -44], [15, -26]], '#5a7f9c'); poly(c, [[2, -58], [13, -44], [15, -26], [6, -26]], '#476880'); for (const x of [-8, 8]) { oval(c, x, -39, 3.2, 3.4, '#ffffff'); oval(c, x, -38.6, 1.6, 2, UI.ink); } oval(c, 0, -20, 18, 7.4, UI.ink); oval(c, 0, -21, 16.5, 6.2, '#c0344a'); oval(c, 0, -20.6, 11, 3.6, '#5fb7d0'); for (let k = 0; k < 9; k++) { const x = -14 + k * 3.5, y = -21 + Math.sqrt(1 - (x / 17) ** 2) * 5.6; tri(c, [[x - 1.7, y], [x + 1.7, y], [x, y - 4.4]], '#ffffff'); } poly(c, [[-17, -17], [17, -17], [10, -6], [12, 1], [-12, 1], [-10, -6]], UI.ink); poly(c, [[-15.5, -15.6], [15.5, -15.6], [8.5, -6], [10, 0], [-10, 0], [-8.5, -6]], '#6b93b0'); poly(c, [[-9, -13], [9, -13], [5, -5], [6, 0], [-6, 0], [-5, -5]], '#e4eef4'); for (const s of [-1, 1]) inkPoly(c, [[s * 12, -12], [s * 25, -3], [s * 11, -5]], '#5a7f9c'); },
+  c => { inkPoly(c, [[-17, -24], [-19, -62], [-11, -54], [0, -72], [11, -54], [19, -62], [17, -24]], goldLeaf(c, -18, -70, 36, 46)); inkPoly(c, [[-11, -26], [-11, -48], [0, -56], [11, -48], [11, -26]], '#a01f38', 1); for (const [x, y] of [[-5, -44], [5, -44], [0, -36]]) oval(c, x, y, 1.4, 1.4, '#ffd98a'); for (const [x, y, q] of [[-19, -63, '#4ec8ff'], [0, -73, '#ff4a6a'], [19, -63, '#79f0a0']]) blob(c, x, y, 2.6, 2.6, q, 0.5); wcSeatGold(c); }
+];
+function wcSeatGold(c) { oval(c, 0, -20, 18, 7, UI.ink); oval(c, 0, -21, 16.5, 5.8, '#ffe08a'); oval(c, 0, -21, 11, 3.4, '#5fb7d0'); poly(c, [[-17, -18], [17, -18], [10, -6], [13, 1], [-13, 1], [-10, -6]], UI.ink); poly(c, [[-15.5, -17], [15.5, -17], [8.5, -6], [11.5, 0], [-11.5, 0], [-8.5, -6]], goldLeaf(c, -15, -17, 30, 17)); poly(c, [[-13, -16], [-6, -16], [-6, -2], [-9, -2], [-7, -7]], 'rgba(255,255,255,0.4)'); }
+
+/* Lavabos y, aparte, espejos */
+const tapArt = (c, y, col) => { bx(c, -3, y - 11, 6, 12, UI.ink); bx(c, -3, y - 12, 13, 5, UI.ink); bx(c, -2, y - 10, 4, 10, col); bx(c, -2, y - 11, 11, 3, col); };
+const sinkPed = (c, main, dark, tap) => { tapArt(c, -40, tap); boxy(c, -24, -40, 48, 10, main); bx(c, -6, -30, 12, 31, UI.ink); bx(c, -5, -30, 10, 30, dark); };
+const BATH_SINK = [c => { boxy(c, -24, -40, 48, 10, '#f4f8fa'); bx(c, -6, -30, 12, 31, UI.ink); bx(c, -5, -30, 10, 30, '#dfe9ee'); bx(c, -2, -50, 4, 10, '#aab4c6'); bx(c, -2, -50, 9, 3, '#aab4c6'); },
+  c => sinkPed(c, '#343844', '#262a34', '#d8ad55'),
+  c => { sinkPed(c, '#ff9ab4', '#e87896', '#e8edf2'); bx(c, -24, -33, 48, 2, '#8fd8c8'); },
+  c => { tapArt(c, -42, '#c3cbd8'); boxy(c, -27, -34, 54, 34, '#9a6638'); boxy(c, -28, -42, 56, 8, '#f4f8fa'); for (const x of [-24, 2]) { boxy(c, x, -29, 22, 23, '#b27c48'); bx(c, x + 3, -26, 16, 1, '#7a4a26'); bx(c, x + 9, -18, 4, 3, '#d8ad55'); } bx(c, -26, -3, 52, 3, '#5a3416'); },
+  c => { boxy(c, -27, -30, 54, 6, '#6a4226'); for (const x of [-24, 19]) boxy(c, x, -24, 5, 24, '#54331c'); boxy(c, -22, -9, 44, 3, '#6a4226'); for (let k = 0; k < 3; k++) boxy(c, -16 + k * 11, -16, 9, 6, ['#e9e4d8', '#7fb8a8', '#e0a87a'][k]); tapArt(c, -36, '#3a3f4a'); inkPoly(c, [[-19, -43], [19, -43], [13, -31], [-13, -31]], '#7c828e'); oval(c, 0, -43, 19, 3.6, UI.ink); oval(c, 0, -43, 17.6, 2.6, '#9fd4e4'); poly(c, [[-16, -40], [-9, -40], [-8, -33], [-12, -33]], 'rgba(255,255,255,0.3)'); },
+  c => { tapArt(c, -42, '#d5dbe8'); for (const x of [-20, 17]) { bx(c, x - 1, -36, 5, 37, UI.ink); bx(c, x, -36, 3, 36, '#d5dbe8'); } c.globalAlpha = 0.85; boxy(c, -26, -42, 52, 6, '#8fe4ee'); c.globalAlpha = 1; inkPoly(c, [[-15, -36], [15, -36], [8, -26], [-8, -26]], '#5fc4d8', 1); bx(c, -1.5, -26, 3, 20, '#aab4c6'); bx(c, -24, -41, 34, 1.4, '#ffffff'); },
+  c => { tapArt(c, -44, '#f0c860'); boxy(c, -28, -44, 56, 9, '#f3f0ea'); for (let k = 0; k < 4; k++) ln(c, -24 + k * 14, -42, -18 + k * 13, -37, 0.7, '#b9bcc9', false); bx(c, -28, -36, 56, 2, '#e0b04a'); for (const s of [-1, 1]) { inkPoly(c, [[s * 23, -34], [s * 15, -34], [s * 13, -18], [s * 19, 0], [s * 24, 0], [s * 18, -18]], goldLeaf(c, -24, -34, 48, 34), 1.2); } oval(c, 0, -31, 13, 6, UI.ink); oval(c, 0, -31.6, 11.6, 4.8, '#e6e1d8'); bx(c, -15, -14, 30, 2.6, '#c8922e'); }
+];
+const glass = (c, x, y, w, h) => { bx(c, x, y, w, h, '#bfe0ea'); poly(c, [[x, y + h * 0.66], [x + w * 0.64, y], [x + w * 0.86, y], [x, y + h * 0.92]], 'rgba(255,255,255,0.55)'); };
+const roundGlass = (c, y, rx, ry) => { oval(c, 0, y, rx, ry, '#bfe0ea'); c.save(); c.beginPath(); c.ellipse(0, y, rx, ry, 0, 0, 7); c.clip(); poly(c, [[-rx, y + ry * 0.4], [rx * 0.4, y - ry], [rx * 0.8, y - ry], [-rx, y + ry * 0.9]], 'rgba(255,255,255,0.55)'); c.restore(); };
+const BATH_MIRROR = [c => { bx(c, -24, -122, 48, 58, UI.ink); bx(c, -22, -120, 44, 54, '#bfe0ea'); poly(c, [[-22, -84], [6, -120], [16, -120], [-22, -70]], 'rgba(255,255,255,0.55)'); },
+  c => { blob(c, 0, -94, 28, 28, '#23262f'); roundGlass(c, -94, 25, 25); },
+  c => { c.fillStyle = UI.ink; heartPath(c, 0, -94, 32); c.fill(); c.fillStyle = '#ff5f8f'; heartPath(c, 0, -94, 30); c.fill(); c.fillStyle = '#c4e6ee'; heartPath(c, 0, -95, 24); c.fill(); c.save(); heartPath(c, 0, -95, 24); c.clip(); poly(c, [[-26, -84], [8, -124], [17, -124], [-26, -72]], 'rgba(255,255,255,0.6)'); c.restore(); },
+  c => { boxy(c, -30, -126, 60, 62, '#f4efe4'); bx(c, -21, -117, 42, 44, UI.ink); glass(c, -20, -116, 40, 42); for (const [x, y] of [[-25.5, -121], [-13, -121], [0, -121], [13, -121], [25.5, -121], [-25.5, -108], [25.5, -108], [-25.5, -95], [25.5, -95], [-25.5, -82], [25.5, -82]]) { oval(c, x, y, 3.6, 3.6, '#c89a4a'); oval(c, x, y, 3, 3, '#fff2b8'); oval(c, x, y, 1.6, 1.6, '#ffffff'); } },
+  c => { c.globalAlpha = 0.35; bx(c, -31, -129, 62, 72, '#bfeaff'); c.globalAlpha = 1; bx(c, -26, -124, 52, 62, UI.ink); bx(c, -25, -123, 50, 60, '#f4fdff'); glass(c, -21, -119, 42, 52); type(c, '08:30', 0, -114, { align: 'center', color: '#3a7f9c' }); },
+  c => { blob(c, 0, -94, 28, 28, '#c08a3a'); oval(c, 0, -94, 25, 25, '#8a5a20'); oval(c, 0, -94, 22, 22, UI.ink); roundGlass(c, -94, 20.6, 20.6); for (let k = 0; k < 8; k++) { const a = k * TAU / 8 + 0.39; oval(c, Math.cos(a) * 25, -94 + Math.sin(a) * 25, 2.2, 2.2, UI.ink); oval(c, Math.cos(a) * 25, -94.4 + Math.sin(a) * 25, 1.5, 1.5, '#ffe0a0'); } },
+  c => { for (let k = 0; k < 14; k++) { const a = k * TAU / 14; blob(c, Math.cos(a) * 24, -94 + Math.sin(a) * 31, 5, 5, '#d8a23a', 0.35); } blob(c, 0, -94, 24, 31, '#e8b84a'); oval(c, 0, -94, 20.5, 27.5, UI.ink); roundGlass(c, -94, 19, 26); inkPoly(c, [[-11, -124], [-13, -136], [-6, -130], [0, -140], [6, -130], [13, -136], [11, -124]], goldLeaf(c, -12, -138, 24, 14)); blob(c, 0, -128, 2.4, 2.4, '#ff4a6a', 0.5); }
+];
+
+/* Duchas: el fondo; delante van el vapor y la mampara (marco, cristal y tirador de cada una) */
+const SHOWER_GLASS = [['#d5dbe8', '#c8f2ff'], ['#3a3f4c', '#d8dde8'], ['#ffd0dc', '#ffd8e4'], ['#8a6a34', '#c8ffd8'], ['#c08a3a', '#7fd8ff'], ['#7de2ff', '#b8c8ff'], ['#e8b84a', '#fff4d0']];
+const showerTap = (c, col, hi, knob) => { bx(c, 18, -150, 4, 100, UI.ink); bx(c, 19, -150, 2, 100, hi); bx(c, -6, -152, 28, 4, UI.ink); bx(c, -5, -151, 26, 2, hi); poly(c, [[-17, -143], [7, -143], [1, -151], [-11, -151]], UI.ink); poly(c, [[-14.6, -144.4], [4.6, -144.4], [0, -149.6], [-10, -149.6]], col); boxy(c, 14, -92, 12, 8, knob); };
+const BATH_SHOWER = [artShowerBack,
+  c => { bx(c, -46, -162, 92, 160, '#15171e'); for (let r = 0; r < 14; r++) for (let k = -1; k < 5; k++) { const x = -46 + k * 23 + r % 2 * 11.5, a = Math.max(-46, x + 0.5), b = Math.min(46, x + 22.5); if (b > a) { bx(c, a, -161.5 + r * 11.4, b - a, 10.4, hash01(r, k + 4) > 0.5 ? '#2e323e' : '#363b48'); bx(c, a, -161.5 + r * 11.4, b - a, 1, 'rgba(255,255,255,0.16)'); } } showerTap(c, '#c87a3a', '#e0965a', '#c87a3a'); },
+  c => { for (let r = 0; r < 14; r++) for (let k = 0; k < 8; k++) { bx(c, -46 + k * 11.5, -162 + r * 11.45, 11.5, 11.45, '#d890a0'); bx(c, -45.5 + k * 11.5, -161.5 + r * 11.45, 10.6, 10.5, (r + k) % 2 ? '#ffc4d0' : r % 4 ? '#ff9ab4' : '#8fd8c8'); } showerTap(c, '#f4f8fa', '#ffffff', '#8fd8c8'); },
+  c => { skyFillAt(c, -46, -162, 92, 160, ['#1f5a3a', '#2f7a4a', '#174a34']); bx(c, -18, -150, 26, 148, '#7fd8ec'); for (let k = 0; k < 7; k++) bx(c, -16 + k * 3.6, -150 + hash01(k, 3) * 20, 1.4, 120, k % 2 ? '#ffffff' : '#c8f4fc'); for (let k = 0; k < 22; k++) { const s = k % 2 ? 1 : -1, x = s * 46, y = -160 + k * 7.4, l = 18 + hash01(k, 5) * 14; inkPoly(c, [[x, y], [x - s * l * 0.5, y - 5], [x - s * l, y + 7], [x - s * l * 0.5, y + 6]], ['#46ad62', '#2f8f4e', '#6fcf6a'][k % 3], 0.7); } for (const [x, y, q] of [[-34, -118, '#ff6a9a'], [32, -84, '#ffb03c'], [-30, -44, '#ffd34a']]) { for (let a = 0; a < 5; a++) oval(c, x + Math.cos(a * 1.257) * 4, y + Math.sin(a * 1.257) * 4, 3.2, 3.2, q); oval(c, x, y, 2, 2, '#fff4c0'); } boxy(c, -30, -156, 50, 7, '#8a7a72'); boxy(c, 24, -92, 10, 8, '#c8b464'); },
+  c => { skyFillAt(c, -46, -162, 92, 160, ['#5fd0ec', '#1f7ab4', '#0d3a6c']); for (let k = 0; k < 5; k++) { const x = -40 + k * 19; for (let y = 0; y < 9; y++) oval(c, x + Math.sin(y * 0.8 + k) * 3, -6 - y * (4 + k % 3), 3, 4, k % 2 ? '#2fa85c' : '#ff7a8a'); } for (const [x, y, s, q] of [[-22, -108, 1, '#ff9a3c'], [18, -72, -1, '#ffd34a'], [-14, -56, 1, '#ff7ab8']]) { inkPoly(c, [[x - s * 7, y], [x - s * 14, y - 5], [x - s * 14, y + 5]], q, 1); blob(c, x, y, 8, 5, q, 0.3); oval(c, x + s * 4, y - 1, 1.3, 1.3, UI.ink); } for (let k = 0; k < 12; k++) { const x = -40 + hash01(k, 8) * 80, y = -20 - hash01(k, 9) * 130, r = 1.5 + hash01(k, 7) * 3; oval(c, x, y, r, r, 'rgba(255,255,255,0.6)'); oval(c, x, y, r * 0.6, r * 0.6, '#5fb4e0'); } showerTap(c, '#c08a3a', '#ffe0a0', '#d8343f'); },
+  c => { bx(c, -46, -162, 92, 160, '#2a3044'); for (let r = 0; r < 5; r++) for (let k = 0; k < 3; k++) { boxy(c, -43 + k * 30, -158 + r * 31, 26, 27, (r + k) % 2 ? '#48506a' : '#3c445c'); bx(c, -40 + k * 30, -155 + r * 31, 2, 2, '#8a94b0'); bx(c, -23 + k * 30, -137 + r * 31, 2, 2, '#8a94b0'); } for (const x of [-46, 42]) { bx(c, x, -162, 4, 160, '#22d0ff'); bx(c, x + 1.4, -162, 1.2, 160, '#e0fbff'); } blob(c, -5, -112, 15, 15, '#8a94a8'); oval(c, -5, -112, 12, 12, '#0b0a24'); for (let k = 0; k < 10; k++) bx(c, -14 + hash01(k, 1) * 18, -121 + hash01(k, 2) * 18, 1, 1, '#ffffff'); oval(c, -1, -109, 4, 4, '#ff8a5a'); boxy(c, -20, -154, 32, 7, '#d5dbe8'); for (let k = 0; k < 5; k++) oval(c, -16 + k * 6, -146, 1.8, 1.5, '#7de2ff'); boxy(c, 14, -94, 20, 14, '#10172a'); for (let k = 0; k < 3; k++) bx(c, 17 + k * 5, -90, 3, 5, ['#ff5fa8', '#79f0a0', '#ffd34a'][k]); },
+  c => { c.save(); c.beginPath(); c.rect(-46, -162, 92, 160); c.clip(); for (let r = 0; r < 3; r++) for (let k = 0; k < 2; k++) marble(c, -46 + k * 46, -162 + r * 54, 46, 54, (r + k) % 2 ? '#f6f3ee' : '#ece7df', ['#c9a45a', '#a8acb8', '#c8ccd6'], r * 9 + k * 5 + 70); c.restore(); bx(c, -0.8, -162, 1.6, 160, '#d8ad55'); for (const y of [-108, -54]) bx(c, -46, y, 92, 1.6, '#d8ad55'); boxy(c, -40, -78, 22, 3, '#d8ad55'); for (const [x, h, q] of [[-37, 11, '#8a4fd0'], [-30, 8, '#4fc3c0'], [-24, 10, '#ff7ab8']]) boxy(c, x, -78 - h, 4, h, q); showerTap(c, '#f0c860', '#ffe9a8', '#e0b04a'); }
+];
+const skyFillAt = (c, x, y, w, h, cols) => { c.save(); c.translate(x, y); skyFill(c, w, h, cols); c.restore(); };
+const BATH_ART = { bw: [BATH_WC, 64, 134], bs: [BATH_SINK, 72, 70], bm: [BATH_MIRROR, 76, 152], bd: [BATH_SHOWER, 112, 176] };
+function drawBath(c, k, i) {                                // cada modelo se pinta una sola vez
+  const [art, W, H] = BATH_ART[k], cv = uiArt('bath' + k + i, W * DEN_RES, H * DEN_RES, t => { t.scale(DEN_RES, DEN_RES); t.translate(W / 2, H - 8); if (k === 'bd') { bx(t, -48, -164, 96, 164, UI.ink); } art[i](t); if (k === 'bd') boxy(t, -50, -8, 100, 9, ['#eef4f6', '#2a2d38', '#ffd8e0', '#6a5a44', '#e8d8a0', '#d5dbe8', '#f3f0ea'][i]); });
+  c.imageSmoothingEnabled = true; c.drawImage(cv, -W / 2, 8 - H, W, H);
+}
+const bathWallTile = i => uiArt('bathTile' + i, 208, 80, t => { t.imageSmoothingEnabled = true; if (i) { t.save(); t.scale(1.4, 1.4); t.translate(0, i === 7 ? -140 : i === 6 ? -62 : i === 3 ? -86 : i === 8 ? -44 : i === 9 ? -36 : i === 1 ? -92 : -80); BATH_WALL[i](t, 0, 280, DEN.tall); t.restore(); } else tileGrid(t, 0, 208, 80, 20, 20, 0, 0.8, (x, y, w, h, r, k, v) => { bx(t, x, y, w, h, r === 2 ? k & 1 ? '#2f86a8' : '#5fb7d0' : v > 0.5 ? '#eef7f8' : '#e2eff1'); bx(t, x + 1, y + 1, 8, 1.4, '#ffffff'); }); });
+function bathThings(put, L) {
+  put(1186, 214, c => drawBath(c, 'bw', L.bw)); put(1254, 216, c => { drawBath(c, 'bm', L.bm); drawBath(c, 'bs', L.bs); });
+  put(1366, 212, c => drawBath(c, 'bd', L.bd)); put(1366, 176, c => artShowerFront(c, L.bd));
+}
+function bathLights(put, L) {                               // lo que da luz propia
+  if (den.floor || !denHas('hB1') || !L.li) return;
+  if (L.bm === 3) put(1254, 205, 98, 85, [255, 226, 160], 0.6); if (L.bm === 4) put(1254, 205, 94, 85, [190, 236, 255], 0.6);
+  if (L.bw === 4) put(1186, 205, 20, 55, [90, 200, 255], 0.6, { pool: 0.7 });
+  if (L.bd === 4) put(1366, 190, 90, 85, [80, 180, 255], 0.4, { pool: 0.4 }); if (L.bd === 5) put(1366, 190, 90, 90, [70, 210, 255], 0.55, { pool: 0.7 });
+  if (L.tile && L.bt === 8) { put(1220, 222, 190, 100, [255, 80, 210], 0.5); put(1340, 222, 118, 110, [60, 210, 255], 0.5); put(1230, 222, 50, 90, [150, 100, 255], 0.5); }
+}
+
+/* ---------- Muebles de baño, en DECORAR ---------- */
+const tubFront = (c, v, busy) => { const q = ['#f4f8fa', '#ff9ab4', '#4fc3c0', '#343947', '#e0b04a'][v], foot = v === 4 ? '#fff0b0' : '#d8ad55', t = REDUCED_MOTION ? 0 : den.t;
+  for (const s of [-1, 1]) { inkPoly(c, [[s * 44, -10], [s * 54, -8], [s * 58, 0], [s * 46, 0]], foot, 1.2); }
+  inkPoly(c, [[-64, -38], [64, -38], [58, -16], [48, -6], [-48, -6], [-58, -16]], v === 4 ? goldLeaf(c, -60, -38, 120, 32) : q); poly(c, [[-58, -34], [-20, -34], [-26, -10], [-46, -10], [-54, -18]], 'rgba(255,255,255,0.28)'); poly(c, [[-56, -17], [56, -17], [47, -7], [-47, -7]], 'rgba(0,0,0,0.14)');
+  boxy(c, -67, -42, 134, 6, v === 4 ? '#ffe08a' : dye(q, 0.25)); for (let k = 0; k < 13; k++) { const x = -52 + k * 8.7, y = -44 - hash01(k, 3) * 4 - (busy ? Math.abs(Math.sin(k * 1.3)) * 5 : 0) + Math.sin(t / 30 + k) * 0.7, r = 5 + hash01(k, 4) * 3.4; oval(c, x, y, r + 1, r * 0.9 + 1, '#9fc8dc'); oval(c, x, y, r, r * 0.9, '#ffffff'); oval(c, x - 1.6, y - 1.6, r * 0.4, r * 0.3, '#e0f4ff'); }
+};
+Object.assign(STUFF_ART, {
+  tu(c, v) { const q = ['#f4f8fa', '#ff9ab4', '#4fc3c0', '#343947', '#e0b04a'][v]; bx(c, 52, -58, 5, 20, UI.ink); bx(c, 53, -57, 3, 18, '#d5dbe8'); bx(c, 42, -60, 15, 5, UI.ink); bx(c, 43, -59, 13, 3, '#d5dbe8'); oval(c, 0, -41, 66, 9, UI.ink); oval(c, 0, -41, 64, 7.6, dye(q, -0.15)); oval(c, 0, -41, 58, 6, '#a8dcec'); },
+  lw(c, v) { const q = ['#f0f4f8', '#ff9ab4', '#4fc3c0', '#343947'][v]; boxy(c, -26, -68, 52, 67, q); bx(c, -26, -55, 52, 1.4, 'rgba(0,0,0,0.25)'); boxy(c, -22, -65, 16, 7, dye(q, -0.2)); boxy(c, 8, -65, 14, 7, '#10172a'); type(c, '40', 15, -64, { align: 'center', color: '#79f0a0' }); blob(c, 0, -30, 19, 19, '#c3cbd8'); oval(c, 0, -30, 15, 15, '#17314a'); bx(c, -22, -5, 44, 2, 'rgba(0,0,0,0.2)'); },
+  cq(c, v) { const q = ['#c99a5a', '#e9e4d8', '#5a6a8c'][v]; blob(c, -7, -42, 9, 6, '#3a6fd0', 0.2); blob(c, 7, -43, 9, 7, '#e5404a', 0.2); blob(c, 1, -46, 7, 5, '#ffffff'); inkPoly(c, [[-19, -40], [19, -40], [15, 0], [-15, 0]], q); for (let r = 0; r < 6; r++) for (let k = 0; k < 7; k++) bx(c, -15 + k * 4.4 + r % 2 * 2, -34 + r * 5.6, 3, 2.4, dye(q, -0.25)); boxy(c, -21, -42, 42, 5, dye(q, 0.15)); },
+  du(c, v) { const q = DUCKS[v]; inkPoly(c, [[-14, -14], [-24, -24], [-18, -8]], q); blob(c, 0, -11, 18, 10.5, q, 0.18); inkPoly(c, [[-9, -15], [4, -16], [-3, -5]], dye(q, -0.16), 1); blob(c, 8, -30, 11, 10.5, q, 0.25); inkPoly(c, [[17, -31], [26, -28], [17, -25]], '#ff8a2e', 1.2); oval(c, 11, -32, 2.2, 2.8, UI.ink); oval(c, 11.8, -33, 0.9, 1, '#ffffff'); },
+  bq(c, v) { const q = ['#e9eef4', '#343947', '#ff7ab8'][v]; inkPoly(c, [[-15, -8], [15, -8], [18, -2], [-18, -2]], q); boxy(c, -18, -3, 36, 3, dye(q, -0.2)); bx(c, -6, -7.4, 12, 3.4, '#10172a'); bx(c, -4, -6.6, 8, 1.6, '#79f0a0'); },
+  ea(c, v) { const q = WOODS[v]; for (const x of [-27, 22]) boxy(c, x, -110, 5, 110, q); for (let r = 0; r < 4; r++) { const y = -8 - r * 32; boxy(c, -26, y, 52, 4, dye(q, 0.1)); if (r === 3) { blob(c, -12, y - 8, 7, 7, '#d9d3c4'); for (const x of [-18, -12, -6]) oval(c, x, y - 18, 3, 7, '#46ad62'); boxy(c, 4, y - 14, 7, 13, '#8a4fd0'); boxy(c, 14, y - 10, 6, 9, '#ffb03c'); continue; } for (let k = 0; k < 3; k++) { const col = [['#ffffff', '#8fd8c8', '#ff9ab4'], ['#5fb4ff', '#ffffff', '#ffd98a'], ['#ff9ab4', '#e9e4d8', '#5a6a8c']][r][k]; if (r === 1) { blob(c, -15 + k * 15, y - 8, 6.6, 6.6, col); c.strokeStyle = dye(col, -0.25); c.lineWidth = 1; c.beginPath(); c.arc(-15 + k * 15, y - 8, 3.4, 0, 5); c.stroke(); } else boxy(c, -20, y - 7 - k * 7, 40, 5.4, col); } } },
+  tw(c, v) { const q = CLOTH[v]; boxy(c, -26, -50, 52, 4, '#d5dbe8'); for (const x of [-26, 26]) blob(c, x, -48, 3, 3, '#d5dbe8'); boxy(c, -19, -51, 38, 42, q); bx(c, -19, -20, 38, 3, dye(q, 0.45)); bx(c, -19, -15, 38, 1.6, dye(q, 0.45)); for (let k = 0; k < 9; k++) bx(c, -18 + k * 4.4, -9, 1.6, 4, dye(q, 0.2)); bx(c, -8, -46, 1.4, 34, dye(q, -0.18)); },
+  ph(c, v) { const q = ['#d5dbe8', '#e0b04a', '#8a5a34'][v]; boxy(c, -11, -27, 22, 5, q); blob(c, 0, -16, 9, 8, '#ffffff'); oval(c, 0, -16, 3, 2.7, '#c9a878'); boxy(c, 3, -15, 6, 14, '#ffffff'); bx(c, 3, -8, 6, 0.8, '#c8d0da'); },
+  bo(c, v) { boxy(c, -34, -8, 68, 5, ['#8a5a34', '#e9eef4', '#d8ad55'][v]); const P = [['#8a4fd0', '#4fc3c0', '#ff7ab8', '#ffd34a', '#5fb4ff'], ['#ff9ab4', '#ffffff', '#8fd8c8', '#ff9ab4', '#ffffff'], ['#343947', '#e0b04a', '#343947', '#ffffff', '#e0b04a']][v]; P.forEach((q, k) => { const h = [22, 15, 27, 18, 12][(k + v) % 5], x = -29 + k * 12.5; boxy(c, x, -9 - h, 8.5, h, q); bx(c, x + 2.4, -13 - h, 3.6, 4, UI.ink); bx(c, x + 1.4, -5 - h, 5.6, h * 0.4, 'rgba(255,255,255,0.45)'); }); },
+  lt(c, v) { const q = ['#2f6fd8', '#ff7ab8', '#e0a02e', '#2b3448'][v]; ln(c, -14, -34, 0, -41, 1, '#aab4c6'); ln(c, 14, -34, 0, -41, 1, '#aab4c6'); boxy(c, -25, -35, 50, 33, q); c.strokeStyle = 'rgba(255,255,255,0.7)'; c.lineWidth = 1; c.strokeRect(-22, -32, 44, 27); if (v === 0) type(c, 'WC', 0, -26, { size: 'l', align: 'center', color: '#ffffff' }); if (v === 1) { c.fillStyle = '#ffffff'; heartPath(c, 0, -18, 10); c.fill(); } if (v === 2) { c.save(); c.translate(-1, -6); c.scale(0.55, 0.55); STUFF_ART.du(c, 0); c.restore(); } if (v === 3) { for (const [x, y, r] of [[-9, -15, 6], [5, -21, 7.5], [13, -11, 4]]) { oval(c, x, y, r, r, '#9fe8ff'); oval(c, x, y, r - 1.4, r - 1.4, '#2b3448'); oval(c, x - r * 0.3, y - r * 0.35, r * 0.25, r * 0.25, '#ffffff'); } } }
+});
+Object.assign(STUFF_LIVE, { lw(c, v, t) { c.save(); c.beginPath(); c.arc(0, -30, 14, 0, 7); c.clip(); c.translate(0, -30); oval(c, 0, 12, 16, 9, '#3f8fc4'); c.rotate(t / 16); for (const [x, y, q] of [[-6, 3, '#e5404a'], [5, 5, '#ffd34a'], [1, -7, '#ffffff'], [8, -3, '#79f0a0']]) oval(c, x, y, 5, 3.6, q); c.restore(); poly(c, [[-11, -33], [-1, -43], [3, -42], [-10, -28]], 'rgba(255,255,255,0.4)'); } });
 
 /* ---------- Mascotas: miran a la derecha, pies en (0, 0) ---------- */
 function drawPet(c, id = denLook().pet, v = denLook().pc, still = false) {
@@ -32637,9 +32863,11 @@ function drawTiles(c, items) {
 }
 function tileArt(c, b, q) {
   const tab = q.stuff ? 'stuff' : den.tab, X = b.x, Y = b.y, W = b.w;
-  if (tab === 'stuff') { const o = q.stuff; bx(c, X, Y, W, 40, '#26324e'); if (o.kind === 'r') { const k = Math.min((W - 14) / o.w, 34 / o.deep); if (o.k === 'r6') { for (let i = 0; i < 24; i++) bx(c, X + 18 + i % 8 * 8.6, Y + 6 + Math.floor(i / 8) * 9.6, 8, 9, rgba(hue(hash01(i, 4)), 1)); return; } c.drawImage(rugArt(o, 0), X + W / 2 - o.w * k / 2, Y + 20 - o.deep * k / 2, o.w * k, o.deep * k); return; } const k = Math.min((W - 26) / o.w, 34 / o.h); c.translate(X + W / 2, Y + 20 + o.h * k / 2); c.scale(k, k); drawStuff(c, { k: o.k, v: o.own ? nextVariant(o, -1, 1) : 0, f: 0 }); return; }
+  if (tab === 'stuff') { const o = q.stuff; bx(c, X, Y, W, 40, '#26324e'); if (o.kind === 'r') { const k = Math.min((W - 14) / o.w, 34 / o.deep); if (o.k === 'r6') { for (let i = 0; i < 24; i++) bx(c, X + 18 + i % 8 * 8.6, Y + 6 + Math.floor(i / 8) * 9.6, 8, 9, rgba(hue(hash01(i, 4)), 1)); return; } c.drawImage(rugArt(o, 0), X + W / 2 - o.w * k / 2, Y + 20 - o.deep * k / 2, o.w * k, o.deep * k); return; } const k = Math.min((W - 26) / o.w, 34 / o.h); c.translate(X + W / 2, Y + 20 + o.h * k / 2); c.scale(k, k); drawStuff(c, { k: o.k, v: o.own ? nextVariant(o, -1, 1) : 0, f: 0 }); if (o.k === 'tu') tubFront(c, 0); return; }
   if (tab === 'fl') c.drawImage(denFloorTile(q.i), X, Y, W, 40);
   else if (tab === 'wa') c.drawImage(denWallTile(q.i), X, Y, W, 40);
+  else if (tab === 'bt') c.drawImage(bathWallTile(q.i), X, Y, W, 40);
+  else if (BATH[tab]) { bx(c, X, Y, W, 40, '#3a4a6c'); const [k, y] = { bw: [q.i === 3 ? 0.29 : q.i > 4 ? 0.47 : 0.72, 37], bs: [0.66, 37], bm: [0.46, 63], bd: [0.225, 39] }[tab]; c.translate(X + W / 2, Y + (tab === 'bm' && q.i === 6 ? 65 : y)); c.scale(k, k); drawBath(c, tab, q.i); }
   else if (tab === 'pet') { bx(c, X, Y, W, 40, '#2f3f5e'); oval(c, X + W / 2, Y + 36, 26, 5, 'rgba(0,0,0,0.3)'); if (q.i) { c.translate(X + W / 2, Y + 37); c.scale(0.95, 0.95); drawPet(c, q.i, q.now ? denLook().pc : 0, true); } else bx(c, X + W / 2 - 8, Y + 18, 16, 3, UI.mute); }
   else if (tab === 'mus') { bx(c, X, Y, W, 40, q.now ? '#3a1c5c' : '#1b2440'); if (q.i === 1) { ln(c, X + W / 2 - 7, Y + 13, X + W / 2 + 7, Y + 27, 3, UI.mute); ln(c, X + W / 2 + 7, Y + 13, X + W / 2 - 7, Y + 27, 3, UI.mute); return; } for (let k = 0; k < 14; k++) { const h = q.now && !REDUCED_MOTION ? 5 + Math.abs(Math.sin(den.t / 9 + k * 0.9)) * 24 : 5 + hash01(q.i, k) * 20; bx(c, X + 8 + k * (W - 16) / 14, Y + 36 - h, (W - 16) / 14 - 1.6, h, rgba(hue((q.i / 14 + k * 0.012) % 1), 0.95)); } }
   else if (tab === 'lamp') { bx(c, X, Y, W, 40, '#0d1322'); const g = c.createRadialGradient(X + W / 2, Y + 22, 1, X + W / 2, Y + 22, 40); g.addColorStop(0, 'rgba(255,206,140,0.75)'); g.addColorStop(1, 'rgba(255,206,140,0)'); c.fillStyle = g; c.fillRect(X, Y, W, 40); bx(c, X + W / 2 - 0.7, Y, 1.4, 12, '#0b0d14'); c.translate(X + W / 2, Y + 25); c.scale(0.86, 0.86); if (q.i) drawDenLamp(c, q.i, '#ffd9a0'); else { poly(c, [[-6, -16], [6, -16], [11, 2], [-11, 2]], UI.ink); poly(c, [[-4.5, -14.5], [4.5, -14.5], [9, 0], [-9, 0]], '#3f4a5e'); oval(c, 0, 1.5, 9.5, 2.8, '#ffe9c0'); } }
@@ -32713,7 +32941,7 @@ function paintDen(c) {
   denHeroArt(L);
   if (den.ex && !den.ex.over && den.ex.e.id === 'press') denHeroArt(L, [3, 5]);
   const things = denThings();
-  const rise = den.panel === 'deco' ? decoRise() : den.panel === 'style' || den.panel === 'extra' ? { fl: 112, who: 104, pet: 104, mus: 60, li: 60, co: 60, mood: 60, lamp: 0, wa: 0 }[den.tab] : 0; den.rise = REDUCED_MOTION ? rise : lerp(den.rise || 0, rise, 0.16);      // con el panel de estilo abierto, la escena sube para que se vea lo que se cambia
+  const rise = den.panel === 'deco' ? decoRise() : den.panel === 'bath' ? { fl: 84, co: 40 }[den.tab] || 24 : den.panel === 'style' || den.panel === 'extra' ? { fl: 112, who: 104, pet: 104, mus: 60, li: 60, co: 60, mood: 60, lamp: 0, wa: 0 }[den.tab] : 0; den.rise = REDUCED_MOTION ? rise : lerp(den.rise || 0, rise, 0.16);      // con el panel de estilo abierto, la escena sube para que se vea lo que se cambia
   bx(c, 0, 0, 640, 360, '#0b0807'); c.save(); c.translate(0, -half(den.rise));
   drawDenGround(c, L);
   drawDenMirror(c, L, things);
@@ -34146,7 +34374,8 @@ function drawChatIcon(cv) {
 const REST = [null,
   { k: 'be', kind: 'lie', say: 'TUMBARSE', up: 39, pay: 30 }, { k: 'mt', kind: 'lie', say: 'TUMBARSE', up: 24, pay: 30 },
   { k: 'so', kind: 'sit', say: 'SENTARSE', up: 25, seats: [-29, 29] }, { k: 'ac', kind: 'sit', say: 'SENTARSE', up: 25 }, { k: 'pf', kind: 'sit', say: 'SENTARSE', up: 19 }, { k: 'th', kind: 'sit', say: 'SENTARSE', up: 36 },
-  { k: 'váter', kind: 'sit', say: 'SENTARSE', up: 21, x: 1186, d: 214, own: 'hB1' }, { k: 'ducha', kind: 'wash', say: 'DUCHARSE', pay: 30, x: 1364, d: 192, own: 'hB1' }];
+  { k: 'váter', kind: 'sit', say: 'SENTARSE', up: 21, x: 1186, d: 214, own: 'hB1' }, { k: 'ducha', kind: 'wash', say: 'DUCHARSE', pay: 30, x: 1364, d: 192, own: 'hB1' },
+  { k: 'tu', kind: 'sit', say: 'BAÑARSE', up: 34, pay: 30 }];
 const WASH = 8, restKind = re => re ? REST[re].kind : '';
 const restPose = (re, n) => {
   const s = Math.sin(n / 40), o = REST[re];
@@ -34154,6 +34383,7 @@ const restPose = (re, n) => {
   if (o.kind === 'lie') return { y: 0, t: 0, h: -4, ub: -9 + s, fb: 2 + s, uf: 3 + s, ff: 12 + s * 2, b: [-7, 0, 0], f: [9, 0, 0] };
   const drop = 98 - o.up * 2.5; return { y: drop + s, t: -7, x: -8, h: 4 + s * 2, ub: 14 + s, fb: 62, uf: 22 + s, ff: 70, b: [20, 0, 0], f: [34, 0, 0], kb: 1, kf: 1 };
 };
+const restAt = p => den.re === 9 && Math.abs(den.x - p.x) < 40 || den.folk.some(w => w && w.re === 9 && sameFloor(w) && Math.abs(w.tx - p.x) < 40);
 const restTaken = (x, d) => den.folk.some(w => w && w.re && sameFloor(w) && Math.hypot(w.tx - x, w.td - d) < 22);
 const restStuff = (re, x, d) => denLayout().find(p => p.k === REST[re].k && Math.abs(p.x - x) < 40 && Math.abs(p.d - d) < 4);
 function restSpots(put) {
@@ -34185,7 +34415,7 @@ function stepRest(pad, out, use) {                           // use: botón de a
     if (den.wash === 180 && !den.guest && worked() && !washed()) { myCounts().sh = today(); earn({ c: DEN.wash }); playSound('uiPick'); denSay(T('¡COMO NUEVO!')); }      // la paga del día, tras entrenar
   }
   if (o.pay && den.reT % (o.pay * 60) === 0) {
-    const mine = myCounts(); mine.c = (mine.c || 0) + 1; const kind = o.kind === 'wash' ? 'bth' : 'slp'; mine[kind] = (mine[kind] || 0) + 1; den.rePaid++; den.reAt = den.t; playSound('uiPick', { vol: o.pay > 1 ? 0.5 : 0.18 });
+    const mine = myCounts(); mine.c = (mine.c || 0) + 1; const kind = o.kind === 'wash' || o.k === 'tu' ? 'bth' : 'slp'; mine[kind] = (mine[kind] || 0) + 1; den.rePaid++; den.reAt = den.t; playSound('uiPick', { vol: o.pay > 1 ? 0.5 : 0.18 });
     if (o.pay > 1 || den.rePaid % 20 === 0) saveProfile();
   }
 }
@@ -34501,7 +34731,7 @@ const padOn = () => pads.list.length > 0;
 function padMap(items) {                                     // { id del botón: botón del mando } de lo que hay ahora en pantalla
   const has = id => items.some(b => b.id === id), out = {}, put = (id, pad) => { if (has(id)) out[id] = pad; };
   if (game.screen === 'den') {
-    if (!den.panel) { for (const [id, pad] of [['act', 'cross'], ['dance', 'triangle'], ['hop', 'R1'], ['up', 'L1'], ['deco', 'L2'], ['style', 'R2'], ['extra', 'square'], ['bring', 'options'], ['gift', 'options']]) put(id, pad); return out; }
+    if (!den.panel) { for (const [id, pad] of [['act', 'cross'], ['dance', 'triangle'], ['hop', 'R1'], ['up', 'L1'], ['deco', 'L2'], ['style', 'R2'], ['extra', 'square'], ['bath', 'L3'], ['bring', 'options'], ['gift', 'options']]) put(id, pad); return out; }
     if (den.panel === 'rul') { put('spin', 'cross'); put('b-', 'L1'); put('b+', 'R1'); put('shut', 'circle'); return out; }
     if (den.panel === 'deco' && pickedStuff()) { for (const [id, pad] of [['v-', 'L1'], ['v+', 'R1'], ['flip', 'triangle'], ['copy', 'square'], ['away', 'L2'], ['no', 'circle'], ['buy', 'cross'], ['ok', 'cross']]) put(id, pad); return out; }
     for (const [id, pad] of [['shut', 'circle'], ['p-', 'L2'], ['p+', 'R2'], ['zone', 'triangle'], ['pc', 'triangle'], ['next', 'triangle'], ['buy', 'square'], ['c-', 'L2'], ['c+', 'R2'], ['s-', 'square'], ['s+', 'triangle']]) put(id, pad);
@@ -34514,7 +34744,7 @@ function padMap(items) {                                     // { id del botón:
   }
   return out;
 }
-const padTabs = items => game.screen === 'den' && ['deco', 'style', 'extra'].includes(den.panel) ? items.filter(b => /^t[a-z]+$/.test(b.id) && b.y === 226) : [];
+const padTabs = items => game.screen === 'den' && ['deco', 'style', 'extra', 'bath'].includes(den.panel) ? items.filter(b => /^t[a-z]+$/.test(b.id) && b.y === 226) : [];
 const PAD_OLD = { den: ['cross', 'circle', 'triangle', 'R1'], panel: ['cross', 'circle'], plaza: ['cross', 'circle', 'square', 'triangle'] };
 
 // Devuelve true si la pulsación ya se ha atendido aquí.
