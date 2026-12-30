@@ -186,6 +186,17 @@
     background: linear-gradient(#1c2744, #10172a); border: 3px solid #ffc93c; box-shadow: 0 0 0 2px #070a12, 6px 7px 0 rgba(4, 6, 12, 0.6); }
   #invite canvas { image-rendering: pixelated; display: block; } #invite p { margin: 4px 0 0; }
   .n-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .n-link { display: flex; flex-direction: column; gap: 7px; width: 100%; }
+  .n-link[hidden] { display: none; }
+  #net .n-link p { margin: 0; display: flex; gap: 9px; align-items: flex-start; }
+  .n-link i { flex: none; box-sizing: border-box; width: 16px; height: 16px; margin-top: 2px; font: 700 15px/16px sans-serif; text-align: center; }
+  .n-link .ok { color: #8df0a4; } .n-link .skip { color: #ffb27a; } #net .n-link .wait { opacity: 0.5; }
+  .n-link .wait i { border: 2px solid currentColor; } #net .n-link .now { color: #ffd34a; }
+  .n-link .now i { border: 3px solid rgba(255, 211, 74, 0.25); border-top-color: #ffd34a; border-radius: 50%; animation: n-turn 0.8s steps(8) infinite; }
+  @keyframes n-turn { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .n-link .now i { animation-duration: 3s; } }
+  #net .n-link .time { padding-left: 25px; }
+  .n-vers { display: flex; gap: 10px; width: 100%; } .n-vers > div { flex: 1; min-width: 0; padding: 8px 10px; background: rgba(8, 12, 26, 0.6); border: 2px solid #3f7a55; } .n-vers > div.old { border-color: #b5434a; } #net .n-vers p { margin: 0 0 5px; overflow-wrap: anywhere; } #net p.odd { color: #ffb27a; }
   .n-btn { min-height: 46px; padding: 0 16px; background: linear-gradient(#ffe27a, #ffb52e 55%, #ff8f1f); border: 2px solid #fff8e2; border-radius: 0; box-shadow: 0 0 0 2px #070a12, 4px 5px 0 2px rgba(4, 6, 12, 0.6); cursor: pointer; touch-action: manipulation; }
   .n-btn.dark { background: linear-gradient(#26345a, #141c33); border-color: #3b4d78; }
   .n-btn:active { transform: translateY(2px); }
@@ -287,6 +298,54 @@ let BLOOD_FX = true;
 const LANGUAGES = [{ id: 'es', name: 'ESPAÑOL' }, { id: 'en', name: 'ENGLISH' }, { id: 'hu', name: 'MAGYAR' }];
 const TEXTS = {
   en: {
+    'tu amigo': 'your friend',
+    'Tu amigo': 'Your friend',
+    'Un amigo': 'A friend',
+    'UN AMIGO': 'A FRIEND',
+    'Servicio de salas: conectado': 'Room service: connected',
+    'Este dispositivo no tiene internet.': 'This device has no internet.',
+    'El servicio de salas tarda en responder. Sigo intentándolo…': 'The room service is slow to answer. Still trying…',
+    'Conectando con el servicio de salas…': 'Connecting to the room service…',
+    'Sala {0} encontrada': 'Room {0} found',
+    'Buscar la sala {0}': 'Look for room {0}',
+    'Buscando la sala {0}…': 'Looking for room {0}…',
+    'Buscando la sala {0}… Todavía no contesta nadie: ¿tiene {1} el juego abierto en pantalla?': 'Looking for room {0}… Nobody has answered yet: does {1} have the game open on screen?',
+    '{0} ha encontrado tu sala': '{0} has found your room',
+    'Probar la conexión directa': 'Test the direct connection',
+    'Conexión directa: vuestras redes no la permiten': 'Direct connection: your networks don\'t allow it',
+    'Conectado por el servicio de salas': 'Connected through the room service',
+    'Probando otro camino: por el servicio de salas…': 'Trying another way: through the room service…',
+    'Conexión directa hecha': 'Direct connection made',
+    'Preparando la conexión directa…': 'Preparing the direct connection…',
+    'Probando la conexión directa…': 'Testing the direct connection…',
+    'Estableciendo la conexión…': 'Establishing the connection…',
+    'La conexión directa no sale. Voy a probar otro camino…': 'The direct connection isn\'t working. About to try another way…',
+    'Esperando la respuesta de {0}…': 'Waiting for {0} to answer…',
+    'Buscando un camino entre los dos dispositivos…': 'Finding a path between both devices…',
+    'Comprobando la versión y entrando…': 'Checking the version and entering…',
+    'Entrar': 'Enter',
+    'Llevas {0} s': '{0} s so far',
+    'Está tardando más de lo normal, pero sigo en ello.': 'It\'s taking longer than usual, but still on it.',
+    '{0} está entrando': '{0} is joining',
+    'por el servicio de salas…': 'through the room service…',
+    'comprobando la versión y entrando…': 'checking the version and entering…',
+    'preparando la conexión…': 'preparing the connection…',
+    'esperando su respuesta…': 'waiting for their answer…',
+    'probando la conexión directa…': 'testing the direct connection…',
+    'estableciendo la conexión…': 'establishing the connection…',
+    '{0} ESTÁ ENTRANDO...': '{0} IS JOINING...',
+    'CONECTANDO CON {0}': 'CONNECTING TO {0}',
+    'ENTRANDO EN LA SALA DE {0}': 'JOINING {0}\'S ROOM',
+    'ENTRANDO EN LA SALA {0}': 'JOINING ROOM {0}',
+    'VERSIÓN {0}': 'VERSION {0}',
+    'OTRA VERSIÓN': 'ANOTHER VERSION',
+    'No podéis jugar juntos: tenéis versiones distintas del juego.': 'You can\'t play together: you have different versions of the game.',
+    'La tuya es la antigua. Pulsa ACTUALIZAR: no pierdes nada de lo guardado.': 'Yours is the old one. Tap UPDATE: you won\'t lose any saved progress.',
+    'La antigua es la de {0}: que cierre el juego del todo y lo vuelva a abrir.': '{0} has the old one: they need to fully close the game and open it again.',
+    'Cerrad los dos el juego del todo y volved a abrirlo.': 'Both of you: fully close the game and open it again.',
+    'ACTUALIZAR': 'UPDATE',
+    '{0} NO PUEDE ENTRAR: TIENE LA VERSIÓN {1} Y TÚ LA {2}': '{0} CAN\'T JOIN: THEY HAVE VERSION {1} AND YOU HAVE {2}',
+    'Tiene la versión {0} y tú la {1}: para jugar juntos hace falta la misma.': 'They have version {0} and you have {1}: you need the same one to play together.',
     'OSO SIBERIANO': 'SIBERIAN BEAR',
     'MATRIOSKA': 'MATRYOSHKA',
     'CÓMODA': 'COMFY',
@@ -2332,6 +2391,54 @@ const TEXTS = {
     'SALIR AL MENÚ': 'EXIT TO MENU'
   },
   hu: {
+    'tu amigo': 'a barátod',
+    'Tu amigo': 'A barátod',
+    'Un amigo': 'Egy barát',
+    'UN AMIGO': 'EGY BARÁT',
+    'Servicio de salas: conectado': 'Szobaszolgáltatás: csatlakozva',
+    'Este dispositivo no tiene internet.': 'Ezen az eszközön nincs internet.',
+    'El servicio de salas tarda en responder. Sigo intentándolo…': 'A szobaszolgáltatás lassan válaszol. Tovább próbálom…',
+    'Conectando con el servicio de salas…': 'Csatlakozás a szobaszolgáltatáshoz…',
+    'Sala {0} encontrada': '{0} szoba megtalálva',
+    'Buscar la sala {0}': '{0} szoba keresése',
+    'Buscando la sala {0}…': '{0} szoba keresése…',
+    'Buscando la sala {0}… Todavía no contesta nadie: ¿tiene {1} el juego abierto en pantalla?': '{0} szoba keresése… Még senki sem válaszol: {1} képernyőjén nyitva van a játék?',
+    '{0} ha encontrado tu sala': '{0} megtalálta a szobádat',
+    'Probar la conexión directa': 'Közvetlen kapcsolat kipróbálása',
+    'Conexión directa: vuestras redes no la permiten': 'Közvetlen kapcsolat: a hálózataitok nem engedik',
+    'Conectado por el servicio de salas': 'Csatlakozva a szobaszolgáltatáson át',
+    'Probando otro camino: por el servicio de salas…': 'Másik út: a szobaszolgáltatáson át…',
+    'Conexión directa hecha': 'A közvetlen kapcsolat létrejött',
+    'Preparando la conexión directa…': 'Közvetlen kapcsolat előkészítése…',
+    'Probando la conexión directa…': 'Közvetlen kapcsolat kipróbálása…',
+    'Estableciendo la conexión…': 'Kapcsolat létrehozása…',
+    'La conexión directa no sale. Voy a probar otro camino…': 'A közvetlen kapcsolat nem megy. Másik utat próbálok…',
+    'Esperando la respuesta de {0}…': 'Várakozás {0} válaszára…',
+    'Buscando un camino entre los dos dispositivos…': 'Út keresése a két eszköz között…',
+    'Comprobando la versión y entrando…': 'Verzió ellenőrzése és belépés…',
+    'Entrar': 'Belépés',
+    'Llevas {0} s': 'Eddig {0} mp',
+    'Está tardando más de lo normal, pero sigo en ello.': 'A szokásosnál tovább tart, de még dolgozom rajta.',
+    '{0} está entrando': '{0} belép',
+    'por el servicio de salas…': 'a szobaszolgáltatáson át…',
+    'comprobando la versión y entrando…': 'verzió ellenőrzése és belépés…',
+    'preparando la conexión…': 'kapcsolat előkészítése…',
+    'esperando su respuesta…': 'várakozás a válaszára…',
+    'probando la conexión directa…': 'közvetlen kapcsolat kipróbálása…',
+    'estableciendo la conexión…': 'kapcsolat létrehozása…',
+    '{0} ESTÁ ENTRANDO...': '{0} BELÉP...',
+    'CONECTANDO CON {0}': 'CSATLAKOZÁS: {0}',
+    'ENTRANDO EN LA SALA DE {0}': 'BELÉPÉS {0} SZOBÁJÁBA',
+    'ENTRANDO EN LA SALA {0}': 'BELÉPÉS: {0} SZOBA',
+    'VERSIÓN {0}': '{0}. VERZIÓ',
+    'OTRA VERSIÓN': 'MÁSIK VERZIÓ',
+    'No podéis jugar juntos: tenéis versiones distintas del juego.': 'Nem játszhattok együtt: a játék különböző verzióit használjátok.',
+    'La tuya es la antigua. Pulsa ACTUALIZAR: no pierdes nada de lo guardado.': 'A tiéd a régi. Nyomd meg a FRISSÍTÉS gombot: a mentésed megmarad.',
+    'La antigua es la de {0}: que cierre el juego del todo y lo vuelva a abrir.': '{0} verziója a régi: zárja be teljesen a játékot, és nyissa meg újra.',
+    'Cerrad los dos el juego del todo y volved a abrirlo.': 'Mindketten zárjátok be teljesen a játékot, és nyissátok meg újra.',
+    'ACTUALIZAR': 'FRISSÍTÉS',
+    '{0} NO PUEDE ENTRAR: TIENE LA VERSIÓN {1} Y TÚ LA {2}': '{0} NEM LÉPHET BE: NÁLA A(Z) {1}., NÁLAD A(Z) {2}. VERZIÓ VAN',
+    'Tiene la versión {0} y tú la {1}: para jugar juntos hace falta la misma.': 'Nála a(z) {0}., nálad a(z) {1}. verzió van: a közös játékhoz ugyanaz kell.',
     'OSO SIBERIANO': 'SZIBÉRIAI MEDVE',
     'MATRIOSKA': 'MATRJOSKA',
     'CÓMODA': 'KÉNYELMES',
@@ -10263,7 +10370,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 97,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 98,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -10919,14 +11026,20 @@ function createRoom(again = false) {
   net.role = 'host';
   net.status = 'connecting';
   net.short = (net.sub || again === true) && net.short || newRoomCode();       // al retomar una partida, el mismo código
-  let guest = null, seen = 0, offer = '', done = 0;
+  let guest = null, seen = 0, offer = '', done = 0, since = 0, nm = '';
+  linkup.odd = null; linkup.room = '';
   const box = openMail(net.short, 'h', letter => {
     const id = String(letter.id).slice(0, 20), now = performance.now();
     if (letter.t === 'hi') {
+      if (letter.v !== undefined && letter.v !== NET.version && !net.sess) {      // sin gastar la sala: que se actualice y vuelva
+        box.send({ t: 'no', id, v: NET.version, nm: myNick() });
+        if (!linkup.odd || linkup.odd.id !== id) { oddVersion(letter.v, theirNick(letter.nm)); linkup.odd.id = id; playSound('deny'); drawPanel(); }
+        return;
+      }
       if (net.bridge && net.status === 'connected' && guest !== id) { if (net.shaky) connectionLost(); return; }      // el amigo ha tenido que volver a entrar
-      if (guest === id) { seen = now; if (offer && !done) box.send({ t: 'offer', id, v: offer }); return; }
+      if (guest === id) { seen = now; if (offer && !done) box.send({ t: 'offer', id, v: offer, nm: myNick() }); return; }
       if (done || guest && now - seen < ROOM.guestMs) return;       // ya hay alguien entrando
-      guest = id; seen = now; offer = '';
+      guest = id; seen = since = now; offer = ''; nm = theirNick(letter.nm); linkup.odd = null;
       if (net.sub && net.bridged) return startBridge(box, id);       // ya se sabe que la directa no va
       runNet(async () => {
         let gen = net.gen;
@@ -10940,7 +11053,7 @@ function createRoom(again = false) {
           net.paths[0] = sdpPaths(pc.localDescription.sdp);
           offer = encodeCode('offer', pc.localDescription.sdp);
         } catch (err) { if (mail === box && guest === id) startBridge(box, id); return; }
-        box.send({ t: 'offer', id, v: offer });
+        box.send({ t: 'offer', id, v: offer, nm: myNick() });
       });
     } else if (letter.t === 'answer' && guest === id) {
       seen = now;
@@ -10948,6 +11061,7 @@ function createRoom(again = false) {
       if (answer && answer.type === 'answer' && net.pc && net.pc.signalingState === 'have-local-offer') { done = now; acceptAnswer(letter.v); }
     } else if (letter.t === 'bridge' && guest === id) startBridge(box, id);
   });
+  box.peek = () => ({ got: guest ? since : 0, sent: !!offer, nm });
   box.onRaw = (bytes, i) => { if (net.bridge) net.bridge.receive(bytes, i); };
   box.tick = () => {
     if (net.bridge) return;
@@ -10965,13 +11079,21 @@ function joinShort(room) {
   net.code = net.error = '';
   net.short = room;
   net.role = 'guest';
+  startLinkup(room);
   net.status = 'connecting';
   const id = Math.random().toString(36).slice(2, 12);
   let got = 0;
   const box = openMail(room, 'g', async letter => {
     if (letter.t === 'again') { if (net.bridge && net.status === 'connected' && net.shaky) connectionLost(); return; }      // P1 ha tenido que volver a abrir la sala
     if (letter.t === 'bridge' && letter.id === id) { got = got || performance.now(); return startBridge(box, id); }
+    if (letter.t === 'no' && letter.id === id && !got) {
+      closeMail(); dropPeer();
+      net.status = net.sub ? 'lost' : 'idle';
+      oddVersion(letter.v, theirNick(letter.nm)); openPanel('join');
+      return;
+    }
     if (letter.t !== 'offer' || letter.id !== id || got) return;
+    linkup.name = linkup.name || theirNick(letter.nm);
     const offer = decodeCode(letter.v);
     if (!offer || offer.type !== 'offer') return;
     got = performance.now();
@@ -10982,11 +11104,12 @@ function joinShort(room) {
     box.send({ t: 'answer', id, v: net.code });
   });
   const sid = bridgeId(id);
+  box.peek = () => ({ got, sent: !!net.code });
   box.onRaw = (bytes, i) => { if (!net.bridge && sid.every((v, k) => bytes[1 + k] === v)) startBridge(box, id); if (net.bridge) net.bridge.receive(bytes, i); };
   box.tick = () => {
     if (net.bridge) return;
     if (got) { if (net.code) box.send({ t: 'answer', id, v: net.code }); return; }
-    if (box.up) box.send({ t: 'hi', id });
+    if (box.up) box.send({ t: 'hi', id, v: NET.version, nm: myNick() });
     const wait = performance.now() - box.started, up = box.up;
     if (up && !box.late && wait > ROOM.hintMs) { box.late = true; drawPanel(); }      // quizá el host está en otra aplicación: se sigue llamando
     if (wait < (up ? ROOM.findMs : ROOM.downMs)) return;
@@ -11011,10 +11134,10 @@ function hostRoomPanel() {
   const box = document.createElement('div'), side = document.createElement('div'), qr = web && qrCanvas(link);
   box.className = 'n-code'; side.className = 'n-side';
   side.append(pixelNode([...net.short].join(' '), seenW() < 420 ? 6 : 7, UI.gold), paragraph(T('Dile estas 4 letras a tu amigo o mándale el enlace. Se conecta solo.')), shareButtons(link),
-    paragraph(net.bridge ? T('La conexión directa no va: probando otro camino…') : net.pc || net.busy ? T('Tu amigo está entrando…') : T('Esperando a tu amigo. Si sales a mandarle el código, vuelve aquí.'), 'small'));
+    paragraph(T('Esperando a tu amigo. Si sales a mandarle el código, vuelve aquí.'), 'small'));
   if (qr) box.append(qr);
   box.append(side);
-  return [pixelNode(T('CÓDIGO DE LA SALA'), 2, UI.gold), box];
+  return [...(net.bridge || net.pc || net.busy ? [linkBox()] : oddParts()), pixelNode(T('CÓDIGO DE LA SALA'), 2, UI.gold), box];      // lo que está pasando, arriba: el código ya no hace falta
 }
 // Letras en pantalla para escribir con el mando.
 function letterKeys(letters, input, add) {
@@ -11053,7 +11176,7 @@ function sendFast(bytes) {
 
 const sendHello = () => {
   net.live = netOn('p2p') && !!game.match && game.screen === 'match';
-  sendControl({ t: 'hello', v: NET.version, cfg: TUNING_TAG, touch: touchUi.detected, sess: net.sess, side: net.side, live: net.live });
+  sendControl({ t: 'hello', v: NET.version, nm: myNick(), cfg: TUNING_TAG, touch: touchUi.detected, sess: net.sess, side: net.side, live: net.live });
 };
 
 // Con las dos presentaciones se decide quién es P1 y si hay partida que retomar.
@@ -11066,7 +11189,7 @@ function onHello(peer) {
     closeMail(700);
     dropPeer();
     net.status = 'lost';
-    net.error = T('Tenéis versiones distintas del juego. Recargad la página los dos y cread una sala nueva.') + (app.open ? ' ' + T('Desde el icono: cierra el juego del todo y vuelve a abrirlo.') : '');
+    net.error = ''; oddVersion(peer.v, theirNick(peer.nm)); playSound('deny');
     openPanel('lost');
     return;
   }
@@ -11665,9 +11788,101 @@ function netHeartbeat() {
 // Frames de retardo para que los botones del otro lleguen a tiempo; por el buzón, con más margen.
 const bestDelay = () => NET.delays.find(d => d >= Math.max(3, net.ping / 2 / STEP + (net.bridge || tunnelSlow() ? 3.5 : 1))) || NET.delays[NET.delays.length - 1];
 
+/* ---------- Qué está pasando al conectar ----------
+   Lista de pasos en vivo, para quien entra y para quien espera en su sala. No guarda en qué paso va: lo lee cada vez de
+   la conexión de verdad (buzón, peek(), canal), así que no puede decir una cosa y estar pasando otra.
+     linkup.name / room ... con quién y en qué sala       linkup.next ... nombre que deja puesto UNIRSE en la lista de amigos
+     linkup.odd ........... { v, nm }: el otro tiene otra versión (v 0 = no se sabe cuál)      linkup.latest ... la publicada */
+const linkup = { name: '', room: '', next: '', at: 0, odd: null, latest: 0 };
+const myNick = () => cleanNick(prog.data.look.nm).trim(), theirNick = v => cleanNick(typeof v === 'string' ? v : '').trim();
+function startLinkup(room) {
+  if (linkup.next || room !== linkup.room) linkup.name = linkup.next;
+  Object.assign(linkup, { next: '', room, at: performance.now(), odd: null });
+}
+const linkName = () => linkup.name || T('tu amigo');
+function linkState() {                                       // lo que se sabe de la conexión que se está abriendo, o null
+  if (net.panel === 'party') {
+    const l = pn.host, b = pn.box; if (pn.role !== 'guest' || pn.seat >= 0 || !b || !l) return null;
+    return { box: b, room: pn.code, ...b.peek(), pc: l.pc, open: linkOpen(l), byMail: l.mail, mailOk: l.mail && l.best >= 0 };
+  }
+  if (!mail || !mail.peek || net.long || !['join', 'host'].includes(net.panel) || net.status !== 'connecting') return null;
+  const at = mail.peek(); if (net.panel === 'host' && !at.got) return null;
+  return { box: mail, room: net.short, ...at, host: net.panel === 'host', pc: net.pc, open: !net.bridge && !!net.ctl && net.ctl.readyState === 'open', byMail: !!net.bridge, mailOk: !!net.bridge && net.bridge.open };
+}
+function linkSteps(q) {                                      // [['ok' | 'now' | 'wait' | 'skip', texto], …]
+  const wait = performance.now() - q.box.started, who = q.host ? q.nm || T('tu amigo') : linkName(), up = q.box.up, out = [];
+  if (!q.host) {
+    out.push(up || q.got ? ['ok', T('Servicio de salas: conectado')] : ['now', navigator.onLine === false ? T('Este dispositivo no tiene internet.') : wait > ROOM.upMs ? T('El servicio de salas tarda en responder. Sigo intentándolo…') : T('Conectando con el servicio de salas…')]);
+    out.push(q.got ? ['ok', T('Sala {0} encontrada', q.room)] : !up ? ['wait', T('Buscar la sala {0}', q.room)]
+      : ['now', wait > ROOM.hintMs ? T('Buscando la sala {0}… Todavía no contesta nadie: ¿tiene {1} el juego abierto en pantalla?', q.room, who) : T('Buscando la sala {0}…', q.room)]);
+  } else out.push(['ok', T('{0} ha encontrado tu sala', q.nm || T('Tu amigo'))]);
+  const ice = q.pc ? q.pc.iceConnectionState : '';
+  if (!q.got) out.push(['wait', T('Probar la conexión directa')]);
+  else if (q.byMail && !q.open) out.push(['skip', T('Conexión directa: vuestras redes no la permiten')], q.mailOk ? ['ok', T('Conectado por el servicio de salas')] : ['now', T('Probando otro camino: por el servicio de salas…')]);
+  else if (q.open) out.push(['ok', T('Conexión directa hecha')]);
+  else out.push(['now', !q.pc ? T('Preparando la conexión directa…') : ice === 'checking' ? T('Probando la conexión directa…') : ['connected', 'completed'].includes(ice) ? T('Estableciendo la conexión…')
+    : ['failed', 'disconnected'].includes(ice) ? T('La conexión directa no sale. Voy a probar otro camino…') : q.sent ? T('Esperando la respuesta de {0}…', who) : T('Buscando un camino entre los dos dispositivos…')]);
+  out.push(q.open || q.byMail && q.mailOk ? ['now', T('Comprobando la versión y entrando…')] : ['wait', T('Entrar')]);
+  return out;
+}
+function linkBox() { const box = document.createElement('div'); box.className = 'n-link'; box.id = 'link-steps'; box.setAttribute('aria-live', 'polite'); fillLink(box); return box; }
+function fillLink(box) {
+  const q = linkState(); if (!q) { if (box.dataset.sig) { box.dataset.sig = ''; box.replaceChildren(); } return; }
+  const steps = linkSteps(q), since = q.host ? q.got : q.box.started, secs = Math.max(0, Math.floor((performance.now() - since) / 1000)), sig = JSON.stringify(steps);
+  if (box.dataset.sig !== sig) {
+    box.dataset.sig = sig;
+    const time = paragraph('', 'small time'); time.setAttribute('aria-hidden', 'true');
+    box.replaceChildren(...steps.map(([s, text]) => { const p = paragraph(text, s), i = document.createElement('i'); i.textContent = { ok: '✓', skip: '✕' }[s] || ''; i.setAttribute('aria-hidden', 'true'); p.prepend(i); return p; }), time);
+  }
+  const line = T('Llevas {0} s', secs) + (secs > 14 ? '. ' + T('Está tardando más de lo normal, pero sigo en ello.') : '');
+  if (box.lastChild.textContent !== line) box.lastChild.textContent = line;
+}
+// Quien dirige un grupo: quién está entrando ahora mismo y por dónde va.
+const comingIn = () => pn.role === 'host' ? [...pn.peers.values()].filter(l => !l.hello && performance.now() - (l.seenAt || l.born) < 6000) : [];
+function comingText(l) {
+  const ice = l.pc ? l.pc.iceConnectionState : '';
+  return T('{0} está entrando', l.nm || T('Un amigo')) + ': ' + (l.mail ? T('por el servicio de salas…') : linkOpen(l) ? T('comprobando la versión y entrando…') : !l.offer ? T('preparando la conexión…') : !l.done ? T('esperando su respuesta…') : ice === 'checking' || ice === 'new' ? T('probando la conexión directa…') : T('estableciendo la conexión…'));
+}
+function comingBox() { const box = document.createElement('div'); box.className = 'n-link'; box.id = 'link-coming'; fillComing(box); return box; }
+function fillComing(box) {
+  const list = comingIn().map(comingText), sig = list.join('|'); if (box.dataset.sig === sig) return;
+  box.dataset.sig = sig; box.hidden = !list.length;
+  box.replaceChildren(...list.map(t => { const p = paragraph(t, 'now'); p.prepend(document.createElement('i')); return p; }));
+}
+function refreshLinkup() {
+  if (!net.panel) return;
+  const a = $('link-steps'), b = $('link-coming');
+  if (a) fillLink(a);
+  if (b) fillComing(b);
+}
+
+/* ---------- Versiones distintas ---------- */
+function oddVersion(v, nm) {
+  linkup.odd = { v: Number.isInteger(v) && v > 0 && v < 1e5 ? v : 0, nm: nm || linkup.name };
+  if (linkup.odd.v || linkup.latest) return;
+  fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { if (/^\d+\s*$/.test(t)) { linkup.latest = +t; if (linkup.odd) drawPanel(); } }).catch(() => {});      // sin saber la suya, se mira si la vieja es la mía
+}
+const oddWho = () => linkup.odd.nm || T('Tu amigo');
+// -1 = la vieja es la mía, 1 = la suya, 0 = no se sabe
+const oddSide = () => { const o = linkup.odd; return o.v ? Math.sign(NET.version - o.v) : linkup.latest ? linkup.latest > NET.version ? -1 : 1 : 0; };
+function oddParts() {
+  const o = linkup.odd; if (!o) return [];
+  const old = oddSide(), box = document.createElement('div'), cell = (who, v, bad) => { const d = document.createElement('div'); if (bad) d.className = 'old'; d.append(paragraph(who), pixelNode(v ? T('VERSIÓN {0}', v) : T('OTRA VERSIÓN'), 2, bad ? '#ff8a80' : '#8df0a4')); box.append(d); };
+  box.className = 'n-vers'; cell(T('TÚ'), NET.version, old < 0); cell(oddWho(), o.v, old > 0);
+  return [paragraph(T('No podéis jugar juntos: tenéis versiones distintas del juego.')), box,
+    paragraph(old < 0 ? T('La tuya es la antigua. Pulsa ACTUALIZAR: no pierdes nada de lo guardado.') : old > 0 ? T('La antigua es la de {0}: que cierre el juego del todo y lo vuelva a abrir.', linkup.odd.nm || T('tu amigo')) : T('Cerrad los dos el juego del todo y volved a abrirlo.')),
+    buttonRow(old <= 0 && panelButton(T('ACTUALIZAR'), updateNow))];
+}
+function updateNow() {                                       // recarga y, si iba a entrar en una sala, vuelve a ella
+  autoSave();
+  const party = net.panel === 'party', room = cleanRoom(linkup.room);
+  if (room) try { history.replaceState(null, '', location.href.split('#')[0] + (party ? '#fiesta=' : '#sala=') + room); } catch (err) { /* vista previa */ }
+  location.reload();
+}
+
 /* ---------- Panel (HTML) ---------- */
 function openPanel(page) { if (!net.panel) net.openedAt = performance.now(); net.panel = page; releaseTouches(); drawPanel(); }
-function closePanel() { net.panel = null; $('net').hidden = true; canvas.focus(); }
+function closePanel() { net.panel = null; linkup.odd = null; $('net').hidden = true; canvas.focus(); }
 
 function leavePanel() {
   if (['photo', 'cards', 'title'].includes(net.panel)) { pickBack(); return; }
@@ -11765,9 +11980,9 @@ function drawPanel() {
       pixelNode(T('2. PEGA AQUÍ SU RESPUESTA'), 2, UI.gold), ...codeInput(T('Respuesta de tu amigo'), T('CONECTAR'), 'answer', acceptAnswer));
     parts.push(buttonRow(!net.long && !net.pc && !net.bridge && panelButton(T('USAR CÓDIGO LARGO'), createLongRoom, 'dark'), panelButton(T('VOLVER'), () => { closeMail(); dropPeer(); net.status = net.sub ? 'lost' : 'idle'; net.error = ''; openPanel(net.sub ? 'lost' : 'home'); }, 'dark')));
   } else if (net.panel === 'join') {
-    if (mail) parts.push(pixelNode([...net.short].join(' '), 5, UI.gold), paragraph(net.bridge ? T('La conexión directa no va: probando otro camino…') : mail.late ? T('Aún no encuentro la sala. Comprueba las letras y que tu amigo tenga el juego abierto en pantalla. Sigo buscando…') : T('Entrando en la sala… No cierres esta pantalla.')));
+    if (mail) parts.push(pixelNode(linkup.name ? T('ENTRANDO EN LA SALA DE {0}', linkup.name) : T('ENTRANDO EN LA SALA {0}', net.short), 2, UI.gold), linkBox());
     else if (!net.code && !net.busy) {
-      parts.push(pixelNode(T('ESCRIBE EL CÓDIGO DE LA SALA'), 2, UI.gold), ...joinInput());
+      parts.push(...oddParts(), pixelNode(T('ESCRIBE EL CÓDIGO DE LA SALA'), 2, UI.gold), ...joinInput());
     } else {
       parts.push(pixelNode(T('2. DEVUELVE ESTA RESPUESTA'), 2, UI.gold), ...codeOutput(),
         paragraph(T('Cuando el host la pegue, la conexión se abre sola. Deja esta pantalla abierta.')));
@@ -11790,7 +12005,7 @@ function drawPanel() {
       : net.route === 'relay' ? T('Conexión por repetidor: puede ir con algo más de retardo.') : T('Conexión directa.'), 'small'));
     parts.push(buttonRow(panelButton(T('DESCONECTAR'), () => { closeNet(); openPanel('home'); }, 'dark')));
   } else {
-    parts.push(paragraph(net.sub ? T('La partida se ha guardado. Volved a conectar con un código nuevo y seguirá donde estaba.') : T('La conexión se ha cerrado.')),
+    parts.push(...(linkup.odd ? oddParts() : [paragraph(net.sub ? T('La partida se ha guardado. Volved a conectar con un código nuevo y seguirá donde estaba.') : T('La conexión se ha cerrado.'))]),
       buttonRow(panelButton(T('CREAR SALA (HOST)'), createRoom), panelButton(T('UNIRSE'), () => { net.code = ''; net.error = ''; openPanel('join'); })),
       buttonRow(isPadScreen() && game.screen === 'match'
         ? panelButton(T('SEGUIR SIN MANDO'), () => { closeNet(); closePanel(); }, 'dark')
@@ -11820,7 +12035,7 @@ function updatePanelStatus() {
 
 function initNet() {
   applyLanguage();
-  setInterval(netHeartbeat, 500);
+  setInterval(netHeartbeat, 500); setInterval(refreshLinkup, 200);
   let hiddenAt = 0;
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) hiddenAt = performance.now();
@@ -11856,7 +12071,7 @@ const padExitButton = { x: 14, y: 12, w: 110, h: 26, get label() { return T('SAL
 
 function drawNetBadge(c) {
   if (net.status === 'idle' || game.screen === 'pad') return;
-  const text = netStatusText() + (net.status === 'connected' && !net.shaky && net.ping ? ' ' + Math.round(net.ping) + 'MS' : '');
+  const text = (net.tunnel && net.status === 'connecting' ? T('CONECTANDO CON {0}', mateName(net.tunnel.seat)) : netStatusText()) + (net.status === 'connected' && !net.shaky && net.ping ? ' ' + Math.round(net.ping) + 'MS' : '');
   const playing = game.screen === 'match', w = typeWidth(text, 's') + 24, y = playing ? 47 : game.screen === 'select' ? 4 : 16;
   const x = half((playing ? 320 : game.screen === 'select' ? 570 : 440) - w / 2);
   slab(c, x, y, w, 13, 'glass');
@@ -18599,6 +18814,7 @@ function renderMenu(c) {
 
   if (home) {
     drawLogo(c, 16, 14);
+    type(c, 'V' + NET.version, 6, 4, { color: '#8a93a8' });
     if (m) {                                           // quién pelea de fondo
       const names = m.fighters.map(f => f.art.name).join(' VS '), w = Math.max(typeWidth(names, 'm'), typeWidth(placeName(m.stage, m.hour), 's') + typeWidth(T('DEMO'), 's') + 22);
       c.globalAlpha = 1 - clamp(dim, 0, 1);
@@ -24277,6 +24493,7 @@ function hostParty(menu) {
   const first = mg.seats[localSeats()[0]];
   if (first && !first.nick) first.nick = cleanNick(prog.data.look.nm).trim();
   if (!menu && (mg.view === 'mode' || mg.view === 'rounds')) toLobby();
+  linkup.odd = null; linkup.room = '';
   pn.role = 'host'; pn.code = newRoomCode(); pn.error = ''; pn.late = false; pn.dirty = 3;
   if (menu) squadMenu();
   const box = pn.box = openMail(pn.code, 'h', hostLetter);
@@ -24300,13 +24517,21 @@ function hostLetter(letter) {
   if (pn.role !== 'host' || !id) return;
   let l = pn.peers.get(id);
   if (letter.t === 'phi') {
-    if (letter.v !== NET.version) { box.send({ t: 'pno', id, w: 'version' }); return; }
+    if (letter.v !== NET.version) {
+      box.send({ t: 'pno', id, w: 'version', hv: NET.version, nm: myNick() });
+      if (!linkup.odd || linkup.odd.id !== id) {
+        const nm = theirNick(letter.nm); oddVersion(letter.v, nm); linkup.odd.id = id; playSound('deny');
+        if (net.panel === 'party') drawPanel(); else toast(T('{0} NO PUEDE ENTRAR: TIENE LA VERSIÓN {1} Y TÚ LA {2}', nm || T('UN AMIGO'), linkup.odd.v || '?', NET.version));
+      }
+      return;
+    }
+    if (l) l.seenAt = now;
     if (l && l.done && now - l.heard > 3500 && now - l.born > 6000) { closeLink(l); pn.peers.delete(id); l = null; }      // vuelve a entrar
-    if (l) { box.send(l.offer && !l.done ? { t: 'pof', id, v: l.offer } : { t: 'pok', id }); return; }
+    if (l) { box.send(l.offer && !l.done ? { t: 'pof', id, v: l.offer, nm: myNick() } : { t: 'pok', id, nm: myNick() }); return; }
     if (freeSeat(id) < 0 || pn.peers.size >= SEATS * 2) { box.send({ t: 'pno', id, w: 'full' }); return; }
-    l = newLink(id);
+    l = newLink(id); l.nm = theirNick(letter.nm); linkup.odd = null;
     pn.peers.set(id, l);
-    box.send({ t: 'pok', id });
+    box.send({ t: 'pok', id, nm: myNick() });
     (async () => {
       const pc = await linkPeer(l);
       await pc.setLocalDescription(await pc.createOffer());
@@ -24315,8 +24540,10 @@ function hostLetter(letter) {
       l.offer = encodeCode('offer', pc.localDescription.sdp);
       pn.box.send({ t: 'pof', id, v: l.offer });
     })().catch(err => console.warn('Minijuegos:', err));      // sin conexión directa: irá por el buzón
-  } else if (letter.t === 'pan' && l && !l.done && l.pc && l.pc.signalingState === 'have-local-offer') {
+  } else if (letter.t === 'pan' && l && l.done) l.seenAt = now;
+  else if (letter.t === 'pan' && l && !l.done && l.pc && l.pc.signalingState === 'have-local-offer') {
     const answer = decodeCode(letter.v);
+    l.seenAt = now;
     if (answer && answer.type === 'answer') { l.done = true; l.pc.setRemoteDescription(answer).catch(err => console.warn('Minijuegos:', err)); }
   }
 }
@@ -24397,6 +24624,7 @@ function joinParty(room) {
   closeRoom(true);
   Object.assign(pn, { role: 'guest', code: room, me, seat: -1, mine: { char: look.char, skin: look.skin, nick: look.nick || cleanNick(prog.data.look.nm).trim() }, error: '', late: false, viaMail: again && pn.viaMail, joinAt: performance.now(), heard: 0, snap: null, gid: 0, hist: [], lastBits: -1, ready: 0, press: 0 });
   if (!again) { mg.S = null; showParty('lobby'); }
+  startLinkup(room);
   openGuestMail();
   openPanel('party');
 }
@@ -24407,10 +24635,11 @@ function openGuestMail() {
   const box = pn.box = openMail(pn.code, 'g', letter => {
     if (letter.id !== pn.me || pn.host !== l) return;
     if (letter.t === 'pno') {
-      const why = letter.w === 'version' ? T('Tenéis versiones distintas del juego. Recargad la página los dos y cread una sala nueva.') : T('La sala {0} está llena.', pn.code);
-      closeRoom(); pn.error = why; showParty('lobby'); openPanel('party');
+      const odd = letter.w === 'version', why = odd ? '' : T('La sala {0} está llena.', pn.code);
+      closeRoom(); pn.error = why; if (odd) { oddVersion(letter.hv, theirNick(letter.nm)); playSound('deny'); } showParty('lobby'); openPanel('party');
       return;
     }
+    if (!linkup.name) linkup.name = theirNick(letter.nm);
     if (letter.t === 'pok') got = got || performance.now();
     if (letter.t !== 'pof' || answered) return;
     const offer = decodeCode(letter.v);
@@ -24426,6 +24655,7 @@ function openGuestMail() {
       pn.box.send({ t: 'pan', id: pn.me, v: answered });
     })().catch(err => console.warn('Minijuegos:', err));
   });
+  box.peek = () => ({ got, sent: answered.length > 1 });
   box.onRaw = (bytes, i) => {
     if (pn.host !== l || bytes[0] !== PARTY_NET.mailByte || !l.sid.every((v, k) => bytes[1 + k] === v)) return;
     const m = readMsg(new TextDecoder().decode(bytes.slice(5)));
@@ -24442,9 +24672,9 @@ function openGuestMail() {
     const now = performance.now(), wait = now - box.started;
     if (linkOpen(l)) return;
     if (got && now - got > PARTY_NET.directMs) l.mail = pn.viaMail = true;                      // sin conexión directa: por el buzón
-    if (l.mail) { box.live.forEach((on, i) => { if (on) mailSend(l, JSON.stringify({ k: 'q', c: now }), i); }); if (now - l.heard > 3000 && box.up) box.send({ t: 'phi', id: pn.me, v: NET.version }); }
+    if (l.mail) { box.live.forEach((on, i) => { if (on) mailSend(l, JSON.stringify({ k: 'q', c: now }), i); }); if (now - l.heard > 3000 && box.up) box.send({ t: 'phi', id: pn.me, v: NET.version, nm: myNick() }); }
     else if (answered.length > 1) box.send({ t: 'pan', id: pn.me, v: answered });
-    else if (box.up) box.send({ t: 'phi', id: pn.me, v: NET.version });
+    else if (box.up) box.send({ t: 'phi', id: pn.me, v: NET.version, nm: myNick() });
     if (!got && !pn.late && wait > ROOM.hintMs) { pn.late = true; drawPanel(); }
     if (!got && wait > (box.up ? ROOM.findMs : ROOM.downMs)) { closeRoom(); pn.error = T('No encuentro la sala {0}. Comprueba el código y que tu amigo siga en la pantalla de la sala.', pn.code); showParty('lobby'); openPanel('party'); }
   };
@@ -24619,13 +24849,13 @@ function partyPanel() {
         paragraph(n ? T('Conectados: {0}', n) : T('Esperando a tus amigos. Pueden entrar aunque ya hayáis empezado.'), 'small'));
       if (qr) box.append(qr);
       box.append(side);
-      parts.push(box, ...palStrip());
+      parts.push(comingBox(), ...oddParts(), box, ...palStrip());
     }
     if (inMenu) parts.push(...squadPanel(small, back));
     parts.push(buttonRow(panelButton(T('SEGUIR'), closePartyPanel), panelButton(T(inMenu ? 'CERRAR GRUPO' : 'CERRAR SALA'), () => { if (squad.view) quitSquad(); else { closeRoom(); drawPanel(); } }, 'dark')));
   } else if (pn.role === 'guest') {
     if (inMenu && pn.seat >= 0) parts.push(...squadPanel(small, back));
-    if (pn.seat < 0) parts.push(pixelNode([...pn.code].join(' '), 5, UI.gold), paragraph(pn.late ? T('Aún no encuentro la sala. Comprueba las letras y que tu amigo tenga el juego abierto en la sala.') : T('Entrando en la sala…')));
+    if (pn.seat < 0) parts.push(pixelNode(linkup.name ? T('ENTRANDO EN LA SALA DE {0}', linkup.name) : T('ENTRANDO EN LA SALA {0}', pn.code), 2, UI.gold), linkBox());
     else parts.push(paragraph(T('Estás en la sala {0}.', pn.code) + ' ' + T(pn.host && !linkOpen(pn.host) ? 'Vuestras redes bloquean la conexión directa, así que vais por el servicio de salas. Puede ir con algo más de retardo.' : 'Conexión directa.')));
     parts.push(buttonRow(pn.seat >= 0 && panelButton(T('SEGUIR'), closePartyPanel), panelButton(T(inMenu ? 'SALIR DEL GRUPO' : 'SALIR DE LA SALA'), quitSquad, 'dark')));
   } else {
@@ -24635,7 +24865,7 @@ function partyPanel() {
     const go = final => { const room = cleanRoom((input.value.match(/(?:fiesta|sala)=(\w{4})$/) || [])[1] || input.value); if (room) joinParty(room); else if (final) { pn.error = T('Ese código no vale. Son 4 letras, sin I ni O.'); drawPanel(); } };
     input.addEventListener('input', () => go(false));
     input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(true); } });
-    parts.push(paragraph(T('Jugad hasta 4, cada uno en su móvil. Uno crea la sala y los demás escriben sus 4 letras.')), buttonRow(panelButton(T(inMenu ? 'CREAR GRUPO' : 'CREAR SALA'), () => hostParty(inMenu))),
+    parts.push(...oddParts(), paragraph(T('Jugad hasta 4, cada uno en su móvil. Uno crea la sala y los demás escriben sus 4 letras.')), buttonRow(panelButton(T(inMenu ? 'CREAR GRUPO' : 'CREAR SALA'), () => hostParty(inMenu))),
       pixelNode(T('O ENTRA EN UNA'), 2, UI.gold), input, ...(pads.list.length ? [letterKeys([...ROOM.letters], input, ch => { input.value = (input.value + ch).slice(-4); go(false); })] : []),
       buttonRow(panelButton(T('ENTRAR'), () => go(true)), back()), paragraph(T('Quien tenga el código puede entrar en la sala y ver la dirección de red de tu dispositivo: dáselo solo a quien vaya a jugar contigo.'), 'small'));
   }
@@ -30782,7 +31012,7 @@ function cleanHalf(v) {
   if (!v || typeof v !== 'object') return null;
   const rc = cleanRoom(typeof v.rc === 'string' ? v.rc : ''), rk = rc && ['d', 'm'].includes(v.rk) ? v.rk : '';
   const [av, ca, ti] = String(typeof v.av === 'string' ? v.av : '').slice(0, 80).split('/');      // foto/tarjeta/título
-  return { ...cleanLook({ nm: v.nm, av, ca, ti }), on: cleanTime(v.on), st: v.st === 1 ? 1 : 0, rk, rc: rk ? rc : '', inv: cleanTime(v.inv), to: cleanNick(typeof v.to === 'string' ? v.to : '').trim(), x: { ...cleanGift(v.x), s: readStats(v.x) } };
+  return { ...cleanLook({ nm: v.nm, av, ca, ti }), on: cleanTime(v.on), st: v.st === 1 ? 1 : 0, rk, rc: rk ? rc : '', inv: cleanTime(v.inv), to: cleanNick(typeof v.to === 'string' ? v.to : '').trim(), x: { ...cleanGift(v.x), s: readStats(v.x), ve: v.x && Number.isInteger(v.x.ve) && v.x.ve > 0 && v.x.ve < 1e5 ? v.x.ve : 0 } };
 }
 function readPals(list) {
   if (!pals.uid) return;
@@ -30856,7 +31086,7 @@ const isPlaying = () => net.status === 'connected' || ['match', 'victory', 'sele
 function myHalf(id, extra) {
   const r = openRoom();
   const me = myLook();
-  return { nm: me.nm, av: [me.av, me.ca, me.ti].join('/'), on: Math.round(palNow()), st: isPlaying() ? 1 : 0, rk: r ? r.k : '', rc: r ? r.c : '', inv: r && pals.inv.get(id) || 0, x: { h: homeText(), g: giftOf(id).g, c: giftOf(id).c, v: visitOf(id), s: statText() }, ...extra };
+  return { nm: me.nm, av: [me.av, me.ca, me.ti].join('/'), on: Math.round(palNow()), st: isPlaying() ? 1 : 0, rk: r ? r.k : '', rc: r ? r.c : '', inv: r && pals.inv.get(id) || 0, x: { h: homeText(), g: giftOf(id).g, c: giftOf(id).c, v: visitOf(id), s: statText(), ve: NET.version }, ...extra };
 }
 const halfKey = h => JSON.stringify([h.nm, h.av, h.st, h.rk, h.rc, h.inv, h.x && [h.x.g, h.x.c, h.x.v]]);
 async function tellPal(id, extra, accept = false) {
@@ -30924,14 +31154,15 @@ function showInvite(l, r, key) {
   pals.invite = key;
   const box = $('invite'), text = document.createElement('div'), done = () => { pals.seen.set(l.id, l.pal.inv); hideInvite(); };
   text.append(paragraph(T(r.k === 'd' ? 'te invita a un combate' : 'te invita a su grupo')));
-  box.replaceChildren(visitNode(l.pal, 210), text, buttonRow(panelButton(T('ENTRAR'), () => { done(); joinPal(r); }), panelButton(T('NO'), () => { done(); canvas.focus(); }, 'dark')));
+  box.replaceChildren(visitNode(l.pal, 210), text, buttonRow(panelButton(T('ENTRAR'), () => { done(); joinPal(r, l); }), panelButton(T('NO'), () => { done(); canvas.focus(); }, 'dark')));
   box.hidden = false;
   playSound('ultReady');
 }
-function joinPal(r) {                                        // r: { k, c } sala de un amigo
+function joinPal(r, l) {                                        // r: { k, c } sala de un amigo
   if (pn.role) closeRoom();
   if (net.status !== 'idle') closeNet();
   applyLanguage();                                           // el título del panel
+  linkup.next = l && l.pal ? palName(l.pal) : '';
   if (r.k === 'm') { openMinis(); joinParty(r.c); return; }
   if (game.screen !== 'menu') goToMenu();
   openPanel('join');
@@ -31072,7 +31303,7 @@ function palRow(l) {
     else {
       const mine = openRoom();
       if (giftDay(l)) act.push(panelButton(T('ABRIR SU REGALO'), () => openGift(l)));
-      if (r && !(mine && mine.c === r.c)) act.push(panelButton(T('UNIRSE'), () => joinPal(r)));
+      if (r && !(mine && mine.c === r.c)) act.push(panelButton(T('UNIRSE'), () => joinPal(r, l)));
       if (on && net.status !== 'connected') act.push(panelButton(pals.inv.has(l.id) ? T('INVITADO') : T('INVITAR'), () => { if (openRoom()) invitePal(l.id); else openInvite(l.id, 'g'); }, r || pals.inv.has(l.id) ? 'dark' : ''));
       if (l.pal) act.push(panelButton(T('REFUGIO'), () => { const home = readHome(l.pal.x.h); if (!home) { playSound('deny'); pals.noHome = pals.noHome === l.id ? '' : l.id; drawPanel(); return; } if (!home.nm) home.nm = palName(l.pal); closePanel(); applyLanguage(); visitDen(home, false, l.id); }, 'dark'));
       if (l.pal) act.push(panelButton(T('ESTADÍSTICAS'), () => { pals.stat = l.id; drawPanel(); $('net').scrollTop = 0; }, 'dark'));
@@ -31083,7 +31314,7 @@ function palRow(l) {
   if (l.ok && clock.at && !canGive(l)) line += '  ·  ' + T('Regalo de hoy, enviado');
   const state = paragraph(line, 'small');
   if (on) state.classList.add('on');
-  side.append(state); if (pals.noHome === l.id && l.ok && !l.pal.x.h) side.append(paragraph(T('Aún no sé cómo es su refugio. En cuanto abra el juego una vez con la versión nueva podrás visitarlo siempre, aunque esté desconectado.'), 'small')); if (act.length) side.append(buttonRow(...act));
+  side.append(state); if (on && h.x.ve && h.x.ve !== NET.version) side.append(paragraph(T('Tiene la versión {0} y tú la {1}: para jugar juntos hace falta la misma.', h.x.ve, NET.version), 'small odd')); if (pals.noHome === l.id && l.ok && !l.pal.x.h) side.append(paragraph(T('Aún no sé cómo es su refugio. En cuanto abra el juego una vez con la versión nueva podrás visitarlo siempre, aunque esté desconectado.'), 'small')); if (act.length) side.append(buttonRow(...act));
   let card = visitNode(l.ok || !l.mine ? h : { nm: l.me && l.me.to || '' }, 230);
   if (l.ok) {                                                // tocar su tarjeta enseña u oculta QUITAR
     const tap = document.createElement('button'); tap.type = 'button'; tap.className = 'n-tap';
@@ -33911,7 +34142,7 @@ function drawSquadMenu(c) {
     type(c, mateName(i) + (i === mySeat() ? '  ' + T('(TÚ)') : ''), x + 14, Y + 2, { max: w - 44, color: i === mySeat() ? UI.gold : UI.cream });
     if (i === plazaHost()) drawGoldCrown(c, x + w - 14, Y + 11, 0.5);
   });
-  const line = squadMates().length ? isGuest() ? T('{0} ELIGE A QUÉ JUGÁIS', bossName()) : T('ELIGE UN MODO: ENTRÁIS TODOS') : T('ESPERANDO A TUS AMIGOS');
+  const coming = comingIn()[0], line = isGuest() && pn.heard && performance.now() - pn.heard > 3000 ? T('RECONECTANDO') : coming ? T('{0} ESTÁ ENTRANDO...', coming.nm || T('UN AMIGO')) : squadMates().length ? isGuest() ? T('{0} ELIGE A QUÉ JUGÁIS', bossName()) : T('ELIGE UN MODO: ENTRÁIS TODOS') : T('ESPERANDO A TUS AMIGOS');
   type(c, line, x + w / 2, y - 11, { align: 'center', color: UI.gold, outline: UI.ink, max: w + 6 });
 }
 function squadPlayRows() {                                   // página JUGAR, en grupo: contra tu amigo, cada uno en su móvil
