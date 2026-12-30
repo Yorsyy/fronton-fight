@@ -287,6 +287,10 @@ let BLOOD_FX = true;
 const LANGUAGES = [{ id: 'es', name: 'ESPAÑOL' }, { id: 'en', name: 'ENGLISH' }, { id: 'hu', name: 'MAGYAR' }];
 const TEXTS = {
   en: {
+    'AÑADIR CPU': 'ADD CPU',
+    'JUGAR CON UNA CPU': 'PLAY WITH A CPU',
+    'A ESTE HACEN FALTA AL MENOS DOS': 'THIS ONE NEEDS AT LEAST TWO',
+    'TRES VUELTAS Y NINGÚN AMIGO. CON CPU, OCHO KARTS': 'THREE LAPS AND NO FRIENDS. WITH CPU, EIGHT KARTS',
     'TÉ DE ESTRELLAS': 'STAR TEA',
     'ESTRELLA FUGAZ': 'SHOOTING STAR',
     'TSURU': 'TSURU',
@@ -2314,6 +2318,10 @@ const TEXTS = {
     'SALIR AL MENÚ': 'EXIT TO MENU'
   },
   hu: {
+    'AÑADIR CPU': 'GÉP HOZZÁADÁSA',
+    'JUGAR CON UNA CPU': 'JÁTÉK EGY GÉPPEL',
+    'A ESTE HACEN FALTA AL MENOS DOS': 'EHHEZ LEGALÁBB KETTEN KELLENEK',
+    'TRES VUELTAS Y NINGÚN AMIGO. CON CPU, OCHO KARTS': 'HÁROM KÖR, SEMMI BARÁTSÁG. GÉPPEL NYOLC GOKART',
     'TÉ DE ESTRELLAS': 'CSILLAGTEA',
     'ESTRELLA FUGAZ': 'HULLÓCSILLAG',
     'TSURU': 'TSURU',
@@ -10076,7 +10084,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 95,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 96,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -23263,6 +23271,7 @@ function kartAt(T, x, y) {                                   // tramo más cerca
 }
 const newKart = () => ({ x: 0, y: 0, z: 0, vz: 0, h: 0, m: 0, v: 0, s: 0, dr: 0, dc: 0, bt: 0, st: 0, sh: 0, sm: 0, au: 0, sp: 0, iv: 0, rs: 0, it: 0, ir: 0, ib: 0, co: 0, ci: 0, pr: 0, lp: 0, ko: 0, sk: 0, hh: 0 });
 const KART_SHOT = { x: 0, y: 0, k: 0, a: 0, i: 0, t: 0, c: 0 };
+const kartOut = (S, i) => S.cp[i] > 1;
 const kartWorth = k => k.ko ? 1e7 - k.ko : k.pr;             // cuanto más, mejor puesto
 const kartPlace = (S, i) => { const v = kartWorth(S.k[i]); let n = 1; for (let j = 0; j < KART.n; j++) if (j !== i && (kartWorth(S.k[j]) > v || kartWorth(S.k[j]) === v && j < i)) n++; return n; };
 const kartTell = (S, k, i, v = 0) => miniTell(S, k, i < SEATS ? i : 0, S.k[i].x, S.k[i].y, v || i * 0.01);      // los rivales de más no tienen plaza: su número va en los decimales
@@ -23409,28 +23418,30 @@ function kartShots(S, T) {                                   // melocotones que 
 }
 const GRAND_PRIX = {
   id: 'kart', name: 'GRAN PREMIO', stage: 9, moves: true, button: 'DERRAPE', item: 'OBJETO', hint: 'GIRAR, DERRAPAR Y USAR OBJETOS', color: '#ff5a4a', ownHud: true,
-  about: 'TRES VUELTAS, OCHO KARTS Y NINGÚN AMIGO',
+  about: 'TRES VUELTAS Y NINGÚN AMIGO. CON CPU, OCHO KARTS',
   how: ['EL KART ACELERA SOLO. GIRA CON ← → Y MANTÉN DERRAPE EN LAS CURVAS: AL SOLTARLO SALES CON TURBO.', 'COGE LOS SOBRES Y USA EL OBJETO CON EL SEGUNDO BOTÓN. LOS BILLETES TE DAN MÁS PUNTA.', 'PISA DERRAPE CUANDO SALGA EL 1: SALIDA PERFECTA.'],
   init(S) {
     S.s0 = S.seed % 1000000; S.tk = mg.track >= 0 && mg.track < KART_TRACKS.length ? mg.track : S.s0 % KART_TRACKS.length; S.lv = clamp(mg.level | 0, 0, 3); S.ri = 0; S.tm = KART.cap;
-    S.cp = Array.from({ length: KART.n }, (_, i) => i < SEATS && S.p[i].on && mg.seats[i].kind === 'human' ? 0 : 1);
+    const full = cpuSeats() > 0;
+    S.cp = Array.from({ length: KART.n }, (_, i) => i < SEATS && S.p[i].on ? mg.seats[i].kind === 'human' ? 0 : 1 : full ? 1 : 2);
     S.bx = Array(KART.boxes).fill(0); S.cn = Array(KART.coins).fill(0); S.kw = [];
-    const T = kartTrack(S.tk), line = S.cp.map((_, i) => i).sort((a, b) => hash01(S.s0, a) - hash01(S.s0, b));
-    S.k = S.cp.map((_, i) => { const g = line.indexOf(i), at = -(4 + g * 2.7), q = T.put(at, g % 2 ? 34 : -34), k = newKart(); Object.assign(k, { x: q.x, y: q.y, h: kWrap(q.a), m: kWrap(q.a), ci: (Math.round(at) + T.N) % T.N, pr: Math.round(at) }); return k; });
+    const T = kartTrack(S.tk), line = S.cp.map((_, i) => i).sort((a, b) => (S.cp[a] > 1) - (S.cp[b] > 1) || hash01(S.s0, a) - hash01(S.s0, b));
+    S.k = S.cp.map((_, i) => { const g = line.indexOf(i), at = -(4 + g * 2.7), q = T.put(at, g % 2 ? 34 : -34), k = newKart(); Object.assign(k, { x: q.x, y: q.y, h: kWrap(q.a), m: kWrap(q.a), ci: (Math.round(at) + T.N) % T.N, pr: Math.round(at) }); if (S.cp[i] > 1) Object.assign(k, { x: -6000, y: -6000, pr: -1e6 }); return k; });
     S.p.forEach((p, i) => { p.hb = 0; p.x = S.k[i].x; p.y = S.k[i].y; });
   },
   count(S, bits) { S.p.forEach((p, i) => { p.hb = bits[i] & 4 ? p.hb + 1 : 0; }); },      // cuenta atrás: cuánto hace que se mantiene el botón
   step(S, o) {
     const T = kartTrack(S.tk), none = { l: false, r: false, h: false, b: false }, boss = Math.max(...S.k.map(k => k.pr)), hero = Math.max(-1e9, ...S.k.filter((k, i) => i < SEATS && S.p[i].on && !S.cp[i]).map(k => k.pr));
     if (S.t < 2) S.k.forEach((k, i) => {
-      if (S.t) return;
+      if (S.t || kartOut(S, i)) return;
       const p = S.p[i], held = S.cp[i] ? hash01(S.s0 + 7, i) < [0.1, 0.25, 0.5, 0.8][S.lv] ? 20 : 0 : p.hb;
       if (held > 0 && held < 52) { k.bt = 60; if (!S.cp[i]) kartTell(S, 'kstart', i); } else if (held >= 52) { k.sp = 44; k.hh = 1; if (!S.cp[i]) kartTell(S, 'kstall', i); }
     });
     for (let n = 0; n < S.bx.length; n++) if (S.bx[n]) S.bx[n]--;
     for (let n = 0; n < S.cn.length; n++) if (S.cn[n]) S.cn[n]--;
-    S.k.forEach((k, i) => driveKart(S, T, i, S.cp[i] && i >= SEATS || i < SEATS && !S.p[i].on || k.ko || S.ph ? kartBrain(S, T, i) : i < SEATS ? o[i] : none, boss, hero));
+    S.k.forEach((k, i) => kartOut(S, i) || driveKart(S, T, i, S.cp[i] && i >= SEATS || i < SEATS && !S.p[i].on || k.ko || S.ph ? kartBrain(S, T, i) : i < SEATS ? o[i] : none, boss, hero));
     for (let i = 0; i < KART.n; i++) for (let j = i + 1; j < KART.n; j++) {      // choques entre karts
+      if (kartOut(S, i) || kartOut(S, j)) continue;
       const a = S.k[i], b = S.k[j], dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy, r = KART.r * 2 - (a.sh || b.sh ? 5 : 0);
       if (d2 > r * r || a.rs || b.rs || Math.abs(a.z - b.z) > 16) continue;
       const d = Math.sqrt(d2) || 1, nx = dx / d, ny = dy / d, g = (r - d) / 2, wa = a.st || a.au ? 0 : 1, wb = b.st || b.au ? 0 : 1;
@@ -23466,7 +23477,7 @@ const PARTY_VIEWS = ['lobby', 'pick', 'intro', 'play', 'result', 'final', 'mode'
 const mg = {
   plaza: false,              // la sala está en la plaza: desde ahí se elige y ahí se vuelve
   view: 'lobby', mode: 'fiesta', rounds: 5, t: 0, focus: {}, level: 1,
-  seats: Array.from({ length: SEATS }, (_, i) => ({ kind: i ? 'bot' : 'human', nick: '', char: [1, 0, 7, 9][i], skin: 0, remote: '', held: '', lr: false })),
+  seats: Array.from({ length: SEATS }, (_, i) => ({ kind: i ? 'empty' : 'human', nick: '', char: [1, 0, 7, 9][i], skin: 0, remote: '', held: '', lr: false })),
   game: 0, queue: [], step: 0, fiesta: false, points: [0, 0, 0, 0], gid: 0,
   page: 0, S: null, dolls: [], roll: [null, null, null, null], bots: [], at: [], fx: [], seen: new Map(), shake: 0, flash: 0, rank: [0, 0, 0, 0],
   ready: [false, false, false, false], turn: 0, go: 0, drill: false, idle: 0,      // turn: qué previsualización es; drill: practicando antes de empezar
@@ -23476,7 +23487,18 @@ const mg = {
 };
 const seatOn = i => mg.seats[i].kind !== 'empty';
 const seatCount = () => mg.seats.filter(s => s.kind !== 'empty').length;
-const saveParty = () => { if (pn.role !== 'guest') writeStore('friends-combat-party', { level: mg.level, mode: mg.mode, rounds: mg.rounds, seats: mg.seats.map(s => ({ kind: s.remote ? 'bot' : s.kind, nick: s.remote ? '' : s.nick, char: s.char, skin: s.skin })) }); };
+/* CPU: solo si alguien la añade. `loan` = prestada para un minijuego (los de `duo` no tienen gracia sin rival, o quien se ha ido
+   a mitad): se marcha al terminar. */
+const DUO_GAMES = ['cake', 'snow', 'bumper', 'chairs', 'padel'], needsRival = id => seatCount() < 2 && DUO_GAMES.includes(MINIS[id].id);
+const cpuSeats = () => mg.seats.filter(s => s.kind === 'bot' && !s.held).length;
+function addCpu(loan = false) {
+  const i = mg.seats.findIndex(s => s.kind === 'empty'); if (i < 0) return;
+  const s = mg.seats[i], busy = mg.seats.filter(q => q.kind !== 'empty').map(q => q.char), free = ROSTER.map((r, n) => n).filter(n => !busy.includes(n));
+  Object.assign(s, { kind: 'bot', nick: '', remote: '', held: '', lr: false, loan }); if (busy.includes(s.char)) { s.char = free[randInt(0, free.length - 1)]; s.skin = 0; }
+  mg.roll[i] = null; dressDolls(); if (!loan) saveParty(); pn.dirty = 3;
+}
+const dropLoans = () => mg.seats.forEach(s => { if (s.loan) { s.loan = false; if (s.kind === 'bot') s.kind = 'empty'; } });
+const saveParty = () => { if (pn.role !== 'guest') writeStore('friends-combat-party', { v: 2, level: mg.level, mode: mg.mode, rounds: mg.rounds, seats: mg.seats.map(s => ({ kind: s.remote || s.loan || s.held ? 'empty' : s.kind, nick: s.remote ? '' : s.nick, char: s.char, skin: s.skin })) }); };
 const isGuest = () => pn.role === 'guest';
 
 function seatNames() {
@@ -23491,6 +23513,7 @@ function showParty(view) {
   game.screen = 'party'; game.paused = false; game.pausePage = '';
   mg.view = view; mg.t = 0;
   if (view === 'lobby' || view === 'mode') mg.plaza = false;
+  if (view !== 'play' && view !== 'result' && !isGuest()) dropLoans();
   if (view !== 'play') mg.drill = false;
   mg.touch.clear(); mg.taps.fill(0); mg.aim = null;
   pn.dirty = 3;
@@ -23716,11 +23739,11 @@ function endDrill(ready = false) {
 }
 function drillItems() {
   const touch = touchPlay(), many = touch && touchSeats().length > 1, y = many ? 36 : touch ? 314 : 334, h = many ? 20 : touch ? 30 : 21;
-  return [{ x: many ? 134 : 205, y, w: 108, h, label: T('SALIR'), click: () => endDrill() }, { x: many ? 398 : 321, y, w: 114, h, label: T('¡LISTO!'), primary: true, click: () => endDrill(true) }];
+  return [{ x: many ? 134 : 205, y, w: 108, h, label: T('SALIR'), click: () => endDrill() }, { x: many ? 398 : 321, y, w: 114, h, label: T(humanSeats().length > 1 ? '¡LISTO!' : '¡A JUGAR!'), primary: true, click: () => endDrill(true) }];
 }
 function startFiesta(n = MINIS.length) {                     // n minijuegos distintos, al azar
   mg.fiesta = true; mg.step = 0; mg.points = [0, 0, 0, 0];
-  const list = MINIS.map((m, i) => i);
+  const list = MINIS.map((m, i) => i).filter(i => !needsRival(i));
   for (let i = list.length - 1; i > 0; i--) { const j = randInt(0, i); [list[i], list[j]] = [list[j], list[i]]; }
   mg.queue = list.slice(0, n);
   startMini(list[0]);
@@ -23767,7 +23790,8 @@ function partyBack() {                                      // ESC, ○ o < VOLV
 const seatBox = i => ({ x: 12 + i * 155, y: 52, w: 151, h: 206 });
 /* Listo de la plaza: sin él, el anfitrión no puede elegir minijuego. Cambiar luchador, ropa,
    apodo o plaza lo quita, para que nadie quede listo con algo que ya no ha elegido. */
-const allLobbyReady = () => mg.seats.every(s => s.kind !== 'human' || s.lr) && seatCount() > 0;
+const needReady = () => humanSeats().length > 1;
+const allLobbyReady = () => seatCount() > 0 && (!needReady() || mg.seats.every(s => s.kind !== 'human' || s.lr));
 const unreadyNames = () => { const names = seatNames(); return mg.seats.map((s, i) => i).filter(i => seatOn(i) && mg.seats[i].kind === 'human' && !mg.seats[i].lr).map(i => names[i]).join(', '); };
 function setLobbyReady(i, on = !mg.seats[i].lr) {
   const s = mg.seats[i];
@@ -23781,7 +23805,7 @@ function unready(i) { if (mg.seats[i].lr) { mg.seats[i].lr = false; pn.dirty = 3
 function cycleSeat(i) {
   const s = mg.seats[i];
   if (s.remote) return;
-  s.held = ''; unready(i);
+  s.held = ''; s.loan = false; unready(i);
   s.kind = PARTY_KINDS[(PARTY_KINDS.indexOf(s.kind) + 1) % 3];
   if (s.kind === 'bot') s.nick = '';
   saveParty();
@@ -23833,8 +23857,8 @@ function partyItems() {
       const b = seatBox(i), mine = guest ? i === pn.seat : !s.remote;
       if (!mine) return;
       if (!guest) list.push(item('kind' + i, b.x + 34, b.y + 3, b.w - 37, 20, () => cycleSeat(i), { seat: i }));
-      if (s.kind === 'empty') { list.push(item('add' + i, b.x + 26, b.y + 84, b.w - 52, 40, () => { s.kind = 'human'; saveParty(); }, { seat: i, label: '+' })); return; }
-      if (s.kind === 'human') list.push(item('lr' + i, b.x + 6, b.y + 187, b.w - 12, 17, () => setLobbyReady(i), { seat: i }));
+      if (s.kind === 'empty') { list.push(item('add' + i, b.x + 14, b.y + 74, b.w - 28, 38, () => { s.kind = 'human'; s.nick = ''; saveParty(); }, { seat: i, label: 'JUGADOR' })); if (!guest) list.push(item('bot' + i, b.x + 14, b.y + 120, b.w - 28, 38, () => { s.kind = 'bot'; s.nick = ''; s.held = ''; s.loan = false; saveParty(); }, { seat: i, label: 'CPU' })); return; }
+      if (s.kind === 'human' && needReady()) list.push(item('lr' + i, b.x + 6, b.y + 187, b.w - 12, 17, () => setLobbyReady(i), { seat: i }));
       for (const d of [-1, 1]) {
         list.push(item('char' + i + d, d < 0 ? b.x + 4 : b.x + b.w - 28, b.y + 66, 24, 38, () => changeSeat(i, d, 0), { seat: i, d }));
         list.push(item('skin' + i + d, d < 0 ? b.x + 4 : b.x + b.w - 28, b.y + 156, 24, 22, () => changeSeat(i, 0, d), { seat: i, d }));
@@ -23843,7 +23867,8 @@ function partyItems() {
       if (s.kind === 'human') list.push(item('nick' + i, b.x + 32, b.y + 134, b.w - 64, 18, () => openNick({ title: 'P' + (i + 1), value: s.nick, normal: ROSTER[s.char].name, save: v => { s.nick = v; unready(i); saveParty(); } }), { seat: i }));
     });
     if (!guest) {
-      list.push(item('level', 12, 268, 200, 26, () => { mg.level = (mg.level + 1) % CPU_LEVELS.length; saveParty(); }, { label: T('CPU'), value: levelName(mg.level) }));
+      if (!cpuSeats()) list.push(item('level', 12, 268, 200, 26, () => addCpu(), { label: T('AÑADIR CPU'), icon: 'cpu' }));
+      else list.push(item('level', 12, 268, 200, 26, () => { mg.level = (mg.level + 1) % CPU_LEVELS.length; saveParty(); }, { label: T('CPU'), value: levelName(mg.level) }));
       list.push(item('net', 12, 300, 200, 36, openPartyPanel, { label: pn.role ? T('SALA') + ' ' + pn.code : T('JUGAR ONLINE'), icon: 'link', selectedNet: !!pn.role }));
       list.push(item('all', 222, 268, 96, 68, rollAll));
       list.push(item('go', 330, 272, 298, 58, () => { if (!allLobbyReady()) { playSound('deny'); return; } stepRolls(true); if (pn.role) { openPlaza(); return; } if (mg.mode === 'fiesta') { startFiesta(mg.rounds); return; } showParty('pick'); mg.focus.pick = 'mini' + mg.page * PAGE; },
@@ -23863,11 +23888,12 @@ function partyItems() {
   const page = () => [item('prev', 12, 280, 150, 38, () => turnPage(-1), { label: T('ANTERIORES'), icon: 'back' }), item('page', 478, 280, 150, 38, () => turnPage(), { label: T('MÁS') + '  ' + (mg.page + 1) + '/' + miniPages(), icon: 'play' })];
   if (mg.view === 'intro') {
     const mine = localSeats().filter(seatOn), all = humanSeats(), set = mine.length > 0 && mine.every(i => mg.ready[i]), rest = all.some(i => !mg.ready[i]);
-    const [label, click] = !mine.length && !rest ? guest ? ['', null] : ['¡A JUGAR!', playMini] : mine.length && !set ? [mine.length > 1 ? 'TODOS LISTOS' : '¡LISTO!', allIn]
+    const lone = !guest && all.length === 1 && mine.length === 1;
+    const [label, click] = !guest && needsRival(mg.game) ? ['JUGAR CON UNA CPU', () => { addCpu(true); playMini(); }] : lone ? ['¡A JUGAR!', playMini] : !mine.length && !rest ? guest ? ['', null] : ['¡A JUGAR!', playMini] : mine.length && !set ? [mine.length > 1 ? 'TODOS LISTOS' : '¡LISTO!', allIn]
       : !rest ? ['¡VAMOS!', () => {}] : guest ? ['YA NO ESTOY LISTO', () => setReady(pn.seat, false)] : ['EMPEZAR YA', playMini];
     return [
-      ...mine.map(i => item('rdy' + i, 24 + i * 92, 254, 87, 40, () => setReady(i), { seat: i, card: true })),
-      ...(mine.length ? [item('drill', 400, 246, 228, 32, startDrill, { label: T('PRACTICAR'), icon: 'retry' })] : []),
+      ...(lone ? [] : mine).map(i => item('rdy' + i, 24 + i * 92, 254, 87, 40, () => setReady(i), { seat: i, card: true })),
+      ...(mine.length && !needsRival(mg.game) ? [item('drill', 400, 246, 228, 32, startDrill, { label: T('PRACTICAR'), icon: 'retry' })] : []),
       ...(MINIS[mg.game] === GRAND_PRIX && !guest ? [item('track', 400, 208, 228, 30, () => { mg.track = (mg.track + 2) % (KART_TRACKS.length + 1) - 1; playSound('uiMove'); }, { label: T(mg.track < 0 ? 'CIRCUITO: AL AZAR' : KART_TRACKS[mg.track].name), icon: 'retry' })] : []),
       ...(label ? [item('go', 400, 286, 228, 46, click, { label: T(label), icon: 'play', primary: true })] : [])
     ];
@@ -23875,7 +23901,7 @@ function partyItems() {
   if (guest) return mg.view === 'pick' ? page() : [];
   if (mg.view === 'pick') return [
     ...pageGames().map(i => { const b = miniBox(i); return item('mini' + i, b.x, b.y, b.w, b.h, () => startSingle(i), { mini: i }); }),
-    item('lucky', 172, 280, 296, 38, () => startSingle(randInt(0, MINIS.length - 1)), { label: T('MINIJUEGO SORPRESA'), icon: 'retry', primary: true }),
+    item('lucky', 172, 280, 296, 38, () => { const l = MINIS.map((m, i) => i).filter(i => !needsRival(i)); startSingle(l[randInt(0, l.length - 1)]); }, { label: T('MINIJUEGO SORPRESA'), icon: 'retry', primary: true }),
     ...page()
   ];
   if (mg.view === 'result') return [
@@ -24114,7 +24140,7 @@ function seatPeer(l) {
   if (i < 0) { linkSend(l, { k: 'x', w: 'full' }); return; }
   const s = mg.seats[i], back = s.held === l.id;
   l.seat = i; l.hello = true; l.done = true;
-  Object.assign(s, { kind: 'human', remote: l.id, held: '', lr: false });
+  Object.assign(s, { kind: 'human', remote: l.id, held: '', lr: false, loan: false });
   plaza.walk[i].heard = 0;                                  // su primer sitio lo dice él
   if (!back) s.nick = '';
   mg.ready[i] = false;
@@ -24125,7 +24151,7 @@ function seatPeer(l) {
 }
 function dropSeat(l, gone) {                                // gone: se ha ido a propósito o lleva demasiado fuera
   const s = mg.seats[l.seat];
-  if (s && s.remote === l.id) Object.assign(s, { kind: gone && liveView() !== 'play' ? 'empty' : 'bot', remote: '', held: gone ? '' : l.id, lr: false });
+  if (s && s.remote === l.id) Object.assign(s, { loan: gone, kind: gone && liveView() !== 'play' ? 'empty' : 'bot', remote: '', held: gone ? '' : l.id, lr: false });
   l.hello = false;
   if (gone) { closeLink(l); pn.peers.delete(l.id); }
   pn.dirty = 3;
@@ -24382,8 +24408,8 @@ function closeRoom(silent = false) {                        // sale de la sala a
   if (!silent) for (const l of links) for (let i = 0; i < 3; i++) linkSend(l, { k: 'b' });
   if (pn.box && mail === pn.box) closeMail(700);
   setTimeout(() => links.forEach(closeLink), 250);
-  if (pn.role === 'host') mg.seats.forEach(s => { if (s.remote || s.held) Object.assign(s, { kind: 'bot', remote: '', held: '', nick: '' }); });
-  if (pn.role === 'guest' && !silent) mg.seats.forEach((s, i) => { Object.assign(s, { remote: '', held: '' }); if (i === pn.seat) s.kind = 'human'; else if (s.kind === 'human') { s.kind = 'bot'; s.nick = ''; } });
+  if (pn.role === 'host') mg.seats.forEach(s => { if (s.remote || s.held) Object.assign(s, { kind: 'empty', loan: false, remote: '', held: '', nick: '' }); });
+  if (pn.role === 'guest' && !silent) mg.seats.forEach((s, i) => { Object.assign(s, { remote: '', held: '' }); if (i === pn.seat) s.kind = 'human'; else if (s.kind !== 'empty') { s.kind = 'empty'; s.nick = ''; } });
   Object.assign(pn, { role: silent ? pn.role : null, box: null, host: null, seat: -1, snap: null, hostPaused: false, hist: [] });
   pn.peers.clear();
   if (!silent) squadReset();
@@ -25224,7 +25250,7 @@ function renderLobby(c) {
     const kb = by('kind' + i), label = T(s.held ? 'SE FUE' : s.remote ? 'ONLINE' : { human: 'JUGADOR', bot: 'CPU', empty: 'VACÍA' }[s.kind]);
     if (kb) { bx(c, kb.x, kb.y, kb.w, kb.h, at === kb.id ? UI.gold : 'rgba(8,12,26,0.62)'); type(c, label, kb.x + kb.w / 2, kb.y + 5, { size: 'm', align: 'center', color: at === kb.id ? UI.ink : '#ffffff', max: kb.w - 8 }); }
     else type(c, label, b.x + b.w - 8, b.y + 8, { size: 'm', align: 'right', color: i === 3 ? UI.ink : '#ffffff', max: 100 });
-    if (empty) { const ab = by('add' + i); if (ab) { slab(c, ab.x, ab.y, ab.w, ab.h, at === ab.id ? 'gold' : 'dark', 0.1); type(c, '+', ab.x + ab.w / 2, ab.y + ab.h / 2 - 7, { size: 'l', align: 'center', color: at === ab.id ? '#33101a' : UI.cream }); } type(c, T('PLAZA VACÍA'), b.x + b.w / 2, b.y + 146, { align: 'center', color: '#8a78c0' }); c.restore(); return; }
+    if (empty) { for (const ab of [by('add' + i), by('bot' + i)]) if (ab) { const hot = at === ab.id; slab(c, ab.x, ab.y, ab.w, ab.h, hot ? 'gold' : 'dark', 0.1); type(c, '+ ' + T(ab.label), ab.x + ab.w / 2, ab.y + ab.h / 2 - 5, { size: 'm', align: 'center', color: hot ? '#33101a' : UI.cream, max: ab.w - 14 }); } type(c, T('PLAZA VACÍA'), b.x + b.w / 2, b.y + 48, { align: 'center', color: '#8a78c0' }); c.restore(); return; }
     for (const d of [-1, 1]) for (const what of ['char', 'skin']) { const a = by(what + i + d); if (a) drawArrow(c, a, at === a.id, SEAT_DARK[i]); }
     const db = by('dice' + i);
     if (db) { const hot = at === db.id; bx(c, db.x - 1, db.y - 1, 26, 26, UI.ink); bx(c, db.x, db.y, 24, 24, hot ? UI.gold : SEAT_DARK[i]); bx(c, db.x, db.y + 21, 24, 3, 'rgba(0,0,0,0.25)'); drawDie(c, db.x + 5, db.y + 4, 14, mg.roll[i] ? 1 + (mg.t >> 2) % 6 : 5); }
@@ -25334,6 +25360,7 @@ function renderPick(c) {
     frame2(c, b.x, y, b.w, b.h, on ? UI.gold : m.color, on ? 2.5 : 1.5);
     bx(c, b.x, y, b.w, b.h, '#141c33');
     drawMiniCard(c, b.mini, b.x, y, b.w, art);
+    if (needsRival(b.mini)) { const w = typeWidth('2+', 'm') + 12; bx(c, b.x + b.w - w - 4, y + 4, w, 16, UI.ink); bx(c, b.x + b.w - w - 3, y + 5, w - 2, 14, '#b3142c'); type(c, '2+', b.x + b.w - 4 - w / 2, y + 7.5, { size: 'm', align: 'center', color: '#ffffff' }); }
     bx(c, b.x, y + art, b.w, 2, on ? UI.gold : m.color);
     const keysW = m.moves ? 45 : 15;
     type(c, T(m.name), b.x + 8, y + art + 6.5, { size: 'l', color: on ? UI.gold : UI.cream, max: b.w - 18 - keysW });
@@ -25379,6 +25406,7 @@ function renderIntro(c) {
   type(c, T(m.hint) + (m.moves ? '' : ': ' + T('UN SOLO BOTÓN')), 24, 303, { color: UI.mute, max: 366 });
   items.forEach(b => { if (!b.card) drawButton(c, b, mg.focus.intro === b.id); });
   const all = humanSeats(), left = all.filter(i => !mg.ready[i]), own = local.filter(seatOn);
+  if (!isGuest() && needsRival(mg.game)) type(c, T('A ESTE HACEN FALTA AL MENOS DOS'), 24, 317, { color: UI.gold, max: 366 });
   if (all.length < 2) return;
   if (own.length > 1) type(c, T('CADA UNO: TOCA TU TARJETA') + (touchPlay() ? '' : '  ·  ' + own.map(readyKey).join('  ')), 24, 317, { color: UI.gold, max: 366 });
   type(c, left.length ? left.length < all.length && own.every(i => mg.ready[i]) ? T('FALTA: {0}', left.map(i => names[i]).join(', ')) : T('LISTOS {0}/{1}', all.length - left.length, all.length) : T('¡VAMOS!'), 616, 340, { align: 'right', color: UI.gold, max: 380 });
@@ -25443,7 +25471,7 @@ function listenParty() {
 (function loadParty() {
   const saved = readStore('friends-combat-party');
   if (!saved || !Array.isArray(saved.seats) || saved.seats.length !== SEATS || !saved.seats.every(s => s && PARTY_KINDS.includes(s.kind) && ROSTER[s.char] && skinsOf(ROSTER[s.char])[s.skin])) return;
-  mg.seats = saved.seats.map(s => ({ kind: s.kind, nick: cleanNick(s.nick), char: s.char, skin: s.skin, remote: '', held: '' }));
+  mg.seats = saved.seats.map(s => ({ kind: s.kind === 'bot' && saved.v !== 2 ? 'empty' : s.kind, nick: cleanNick(s.nick), char: s.char, skin: s.skin, remote: '', held: '' }));
   if (CPU_LEVELS[saved.level]) mg.level = saved.level;
   if (saved.mode === 'free') mg.mode = 'free';
   if (validIndex(saved.rounds - 1, MINIS.length)) mg.rounds = saved.rounds;
@@ -27610,7 +27638,7 @@ function kartScene(c, S, G, i, at, V) {                      // V = { x, y, w, h
   for (const q of G.decor) put(q, 1300, { q });
   T.solidAt.forEach((q, n) => put(q, 1200, { prop: KART_BLOCK[T.id], v: n % 4 })); T.boxAt.forEach((q, n) => { if (!S.bx[n] || S.bx[n] < 14) put(q, 1200, { box: n, grow: S.bx[n] ? 1 - S.bx[n] / 14 : 1 }); }); T.coinAt.forEach((q, n) => { if (!S.cn[n]) put(q, 900, { coin: n }); });
   for (const q of S.kw) put(q, 1200, { shot: q });
-  S.k.forEach((k, j) => { const x = j < SEATS ? at[j].x : k.x, y = j < SEATS ? at[j].y : k.y; put({ x, y }, 1500, { kart: j }); });
+  S.k.forEach((k, j) => { if (kartOut(S, j)) return; const x = j < SEATS ? at[j].x : k.x, y = j < SEATS ? at[j].y : k.y; put({ x, y }, 1500, { kart: j }); });
   put(P[0], 1300, { arch: true });
   list.sort((a, b) => b.z - a.z);
   for (const v of list) {
@@ -27686,7 +27714,7 @@ function kartHud(c, S, i, V, small, folk) {
   if (k.sk > 40 && k.v > 1 && S.t % 30 < 20) type(c, T('¡AL REVÉS!'), W / 2, V.h * 0.42, { size: 'l', align: 'center', color: '#ff5a4a', outline: '#ffffff' });
   if (k.ko) { const n = sign(T('¡META!'), { size: 'l', k: small ? 1.4 : 2, pal: 'gold', bevel: 4, drop: 5 }); drawSign(c, n, W / 2 - n.w / 2, V.h * 0.3); }
   const m = i < SEATS && kartSay[i]; if (m && !k.ko) { const age = S.t - m.t; if (age < 0 || age > m.life) kartSay[i] = null; else { c.globalAlpha = clamp((m.life - age) / 12, 0, 1); type(c, m.text, W / 2, V.h * 0.36 - Math.min(10, age * 0.6), { size: 'l', align: 'center', color: m.color, outline: UI.ink, max: W - 60 }); c.globalAlpha = 1; } }
-  if (!small && V.h > 190) S.k.map((q, j) => [kartPlace(S, j), j]).sort((a, b) => a[0] - b[0]).forEach(([p, j]) => { const y = 66 + (p - 1) * 17, on = j === i; bx(c, 8, y, 27, 16, UI.ink); bx(c, 9, y + 1, 25, 14, on ? '#ffffff' : KART_COLOR[j]); bx(c, 9, y + 1, 9, 14, on ? KART_COLOR[j] : 'rgba(0,0,0,0.45)'); type(c, p, 13.5, y + 4.5, { align: 'center', color: '#ffffff' }); cupFace(c, folk[j].who, folk[j].skin, 19, y + 1, 14); });
+  if (!small && V.h > 190) S.k.map((q, j) => [kartPlace(S, j), j]).filter(q => !kartOut(S, q[1])).sort((a, b) => a[0] - b[0]).forEach(([p, j]) => { const y = 66 + (p - 1) * 17, on = j === i; bx(c, 8, y, 27, 16, UI.ink); bx(c, 9, y + 1, 25, 14, on ? '#ffffff' : KART_COLOR[j]); bx(c, 9, y + 1, 9, 14, on ? KART_COLOR[j] : 'rgba(0,0,0,0.45)'); type(c, p, 13.5, y + 4.5, { align: 'center', color: '#ffffff' }); cupFace(c, folk[j].who, folk[j].skin, 19, y + 1, 14); });
 }
 /* ---------- Mapa: el circuito entero en perspectiva, como si se viera desde la grada ---------- */
 function kartMap(c, S, G, at, V, who) {
@@ -27694,7 +27722,7 @@ function kartMap(c, S, G, at, V, who) {
   if (!cv) { cv = document.createElement('canvas'); cv.width = w; cv.height = H; const g = cv.getContext('2d'); if (T.hole) { const q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, '#2a0f4a'); q.addColorStop(1, '#0a0620'); g.fillStyle = q; } else g.fillStyle = G.L.out[0]; g.fillRect(0, 0, w, H); g.drawImage(kartFloor(G, w, H, hz, f, h, 1024, cy, -Math.PI / 2, 0, 1, 'map'), 0, 0); G.maps.set(key, cv); }
   c.save(); c.beginPath(); c.rect(V.x, V.y, W, H); c.clip(); c.translate(V.x, V.y); c.imageSmoothingEnabled = false; if (V.slim) { c.drawImage(cv, 0, 0, 1, H, 0, 0, W, H); c.translate(V.slim, 0); } c.drawImage(cv, 0, 0, w * wide, H);
   const folk = kartFolk(S), z = clamp(H / 118, 0.8, 1.2) * 0.31;
-  S.k.map((k, j) => { const x = j < SEATS ? at[j].x : k.x, y = j < SEATS ? at[j].y : k.y, d = cy - y, q = f / d; return { j, k, X: W / 2 + (x - 1024) * q * wide, Y: hz + h * q }; }).sort((a, b) => a.Y - b.Y).forEach(({ j, k, X, Y }) => {
+  S.k.map((k, j) => { const x = j < SEATS ? at[j].x : k.x, y = j < SEATS ? at[j].y : k.y, d = cy - y, q = f / d; return { j, k, X: W / 2 + (x - 1024) * q * wide, Y: hz + h * q }; }).filter(q => !kartOut(S, q.j)).sort((a, b) => a.Y - b.Y).forEach(({ j, k, X, Y }) => {
     if (k.rs > 52) return; const mine = who.includes(j), size = z * (k.sh ? 0.6 : 1), spr = kartSprite(k.au > 0 ? 'car' : 'kart', folk[j].who, folk[j].skin, j, kWrap(k.h + (k.sp > 0 ? k.sp * 17 : 0) + 90)); oval(c, X, Y, 11, 3.4, 'rgba(10,8,16,0.4)');
     if (mine) { c.strokeStyle = '#ffffff'; c.lineWidth = 1.5; c.beginPath(); c.ellipse(X, Y, 14, 5, 0, 0, 7); c.stroke(); } c.imageSmoothingEnabled = true; if (spr) c.drawImage(spr, X - KART_SPR.x * size, Y - KART_SPR.y * size, KART_SPR.w * size, KART_SPR.h * size);
     if (mine || j < SEATS && S.p[j].on && !S.cp[j]) seatMark(c, j, X, Y - 72 * size - 3, mine);
@@ -27704,7 +27732,7 @@ function kartMap(c, S, G, at, V, who) {
 function kartMini(c, S, T, at, X, Y, z, who) {               // mapa pequeño para las pantallas partidas; (X, Y) = centro
   const cv = uiArt('kartMini' + T.n, 208, 208, t => { t.scale(0.1, 0.1); const p = new Path2D(); T.P.forEach(q => p.lineTo(q.x + 16, q.y + 16)); p.closePath(); t.lineJoin = 'round'; for (const [w, col] of [[210, UI.ink], [150, '#ffffff'], [104, '#8a93ab']]) { t.lineWidth = w; t.strokeStyle = col; t.stroke(p); } const a = T.P[0]; t.save(); t.translate(a.x + 16, a.y + 16); t.rotate(a.a * kRad); t.fillStyle = '#ff3b46'; t.fillRect(-18, -78, 36, 156); t.restore(); });
   c.save(); c.globalAlpha = 0.9; c.imageSmoothingEnabled = true; c.drawImage(cv, X - z / 2, Y - z / 2, z, z); c.globalAlpha = 1;
-  S.k.map((k, j) => [who.includes(j) ? 1 : 0, j]).sort((a, b) => a[0] - b[0]).forEach(([mine, j]) => { const x = X - z / 2 + ((j < SEATS ? at[j].x : S.k[j].x) + 16) / 2080 * z, y = Y - z / 2 + ((j < SEATS ? at[j].y : S.k[j].y) + 16) / 2080 * z; oval(c, x, y, mine ? 4 : 2.8, mine ? 4 : 2.8, UI.ink); oval(c, x, y, mine ? 3 : 1.9, mine ? 3 : 1.9, KART_COLOR[j]); if (mine) oval(c, x - 1, y - 1, 1, 1, '#ffffff'); }); c.restore();
+  S.k.map((k, j) => [who.includes(j) ? 1 : 0, j]).filter(q => !kartOut(S, q[1])).sort((a, b) => a[0] - b[0]).forEach(([mine, j]) => { const x = X - z / 2 + ((j < SEATS ? at[j].x : S.k[j].x) + 16) / 2080 * z, y = Y - z / 2 + ((j < SEATS ? at[j].y : S.k[j].y) + 16) / 2080 * z; oval(c, x, y, mine ? 4 : 2.8, mine ? 4 : 2.8, UI.ink); oval(c, x, y, mine ? 3 : 1.9, mine ? 3 : 1.9, KART_COLOR[j]); if (mine) oval(c, x - 1, y - 1, 1, 1, '#ffffff'); }); c.restore();
 }
 const kartPace = { slow: false, sum: 0, n: 0 };              // si este móvil no llega, el suelo se dibuja a media anchura
 GRAND_PRIX.draw = (c, S, at) => {
@@ -33594,7 +33622,6 @@ function squadDuel(drill = false) {
 function squadMinis() {                                      // de la sala del menú a la de los minijuegos
   if (pn.role !== 'host' || !squad.view) return;
   dropAct(); squad.view = ''; squad.id = squad.id % 9999 + 1;
-  mg.seats.forEach(s => { if (s.kind === 'empty') Object.assign(s, { kind: 'bot', nick: '' }); });
   pn.dirty = 3;
 }
 function dropAct() {                                         // recoge lo que hubiera en marcha
