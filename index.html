@@ -10786,7 +10786,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 108,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 109,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -29233,7 +29233,7 @@ const skinKey = (char, id) => { let h = 2166136261; for (const ch of char + '/' 
    Todo lo que se compra tiene una: q = 0 común, 1 rara, 2 épica, 3 legendaria, 4 mítica. De ella salen el color,
    el precio (QUALITY_PRICE, según lo que sea) y lo fácil que es que toque en la ruleta (odds). */
 const QUALITY = [{ name: 'COMÚN', color: '#62d67c', odds: 59.5 }, { name: 'RARA', color: '#4fa6ff', odds: 28 }, { name: 'ÉPICA', color: '#bd7bff', odds: 10 }, { name: 'LEGENDARIA', color: '#ffb52e', odds: 2 }, { name: 'MÍTICA', color: '#ff4fb8', odds: 0.5 }];
-const QUALITY_PRICE = { sk: [50, 100, 200, 400, 1000], av: [15, 25, 40, 70, 150], ca: [50, 110, 220, 450], au: [80, 160, 300, 600], da: [80, 150, 280, 500], ti: [40, 90, 180, 350], ma: [100, 150, 250, 400] };
+const QUALITY_PRICE = { sk: [50, 100, 200, 400, 1000], av: [15, 25, 40, 70, 150], ca: [50, 110, 220, 450], au: [80, 160, 300, 600], da: [80, 150, 280, 500], ti: [40, 90, 180, 350, 600], ma: [100, 150, 250, 400] };
 const qualityOf = o => QUALITY[o && o.q || 0];
 const drawQuality = (c, o, x, y, extra = {}) => { if (o && !o.none && o.q !== undefined) type(c, T(qualityOf(o).name), x, y, { color: qualityOf(o).color, ...extra }); };
 const SHOP = [
@@ -29348,39 +29348,45 @@ const SHOP = [
   // Títulos: bajo el marcador. Los que llevan goal no se compran: los da un reto.
   { id: 'nobody', kind: 'ti', name: 'DON NADIE', q: 0 },
   { id: 'cheater', kind: 'ti', name: 'TRAMPOSO', q: 0 },
-  { id: 'ti1', kind: 'ti', name: 'FOLLAPANCHAS', q: 0 },
-  { id: 'ti2', kind: 'ti', name: 'MASTICALECHE', q: 0 },
-  { id: 'ti3', kind: 'ti', name: 'BOCACHANCLA', q: 0 },
-  { id: 'ti4', kind: 'ti', name: 'HUELEPEDOS', q: 0 },
-  { id: 'ti5', kind: 'ti', name: 'PAGAFANTAS', q: 0 },
-  { id: 'ti6', kind: 'ti', name: 'CARAPAN', q: 0 },
-  { id: 'ti7', kind: 'ti', name: 'TOLAI', q: 0 },
-  { id: 'ti8', kind: 'ti', name: 'COMEMOCOS', q: 0 },
-  { id: 'ti9', kind: 'ti', name: 'TRAGALDABAS', q: 0 },
+  { id: 'ti1', kind: 'ti', name: 'FOLLAPANCHAS', q: 1 },
+  { id: 'ti2', kind: 'ti', name: 'MASTICALECHE', q: 1 },
+  { id: 'ti3', kind: 'ti', name: 'BOCACHANCLA', q: 1 },
+  { id: 'ti4', kind: 'ti', name: 'HUELEPEDOS', q: 1 },
+  { id: 'ti5', kind: 'ti', name: 'PAGAFANTAS', q: 1 },
+  { id: 'ti6', kind: 'ti', name: 'CARAPAN', q: 1 },
+  { id: 'ti7', kind: 'ti', name: 'TOLAI', q: 1 },
+  { id: 'ti8', kind: 'ti', name: 'COMEMOCOS', q: 1 },
+  { id: 'ti9', kind: 'ti', name: 'TRAGALDABAS', q: 1 },
   { id: 'machine', kind: 'ti', name: 'MÁQUINA', q: 1 },
   { id: 'beast', kind: 'ti', name: 'FIERA', q: 1 },
-  { id: 'ti10', kind: 'ti', name: 'GITANO', q: 1 },
-  { id: 'ti11', kind: 'ti', name: 'CHUPACHARCOS', q: 1 },
-  { id: 'ti12', kind: 'ti', name: 'LAMEFAROLAS', q: 1 },
-  { id: 'ti13', kind: 'ti', name: 'PEINABOMBILLAS', q: 1 },
-  { id: 'ti14', kind: 'ti', name: 'RASCAHUEVOS', q: 1 },
-  { id: 'ti15', kind: 'ti', name: 'ZAMPABOLLOS', q: 1 },
-  { id: 'ti16', kind: 'ti', name: 'TOCAPELOTAS', q: 1 },
-  { id: 'ti17', kind: 'ti', name: 'CUERPO ESCOMBRO', q: 1 },
-  { id: 'ti18', kind: 'ti', name: 'MANCO PROFESIONAL', q: 1 },
+  { id: 'ti10', kind: 'ti', name: 'GITANO', q: 2 },
+  { id: 'ti11', kind: 'ti', name: 'CHUPACHARCOS', q: 2 },
+  { id: 'ti12', kind: 'ti', name: 'LAMEFAROLAS', q: 2 },
+  { id: 'ti13', kind: 'ti', name: 'PEINABOMBILLAS', q: 2 },
+  { id: 'ti14', kind: 'ti', name: 'RASCAHUEVOS', q: 2 },
+  { id: 'ti15', kind: 'ti', name: 'ZAMPABOLLOS', q: 2 },
+  { id: 'ti16', kind: 'ti', name: 'TOCAPELOTAS', q: 2 },
+  { id: 'ti17', kind: 'ti', name: 'CUERPO ESCOMBRO', q: 2 },
+  { id: 'ti18', kind: 'ti', name: 'MANCO PROFESIONAL', q: 2 },
   { id: 'danger', kind: 'ti', name: 'PELIGRO PÚBLICO', q: 2 },
   { id: 'boss', kind: 'ti', name: 'EL JEFE', q: 2 },
   { id: 'night', kind: 'ti', name: 'REY DE LA NOCHE', q: 2 },
-  { id: 'ti19', kind: 'ti', name: 'EL PUTO AMO', q: 2 },
-  { id: 'ti20', kind: 'ti', name: 'ROMPEMANDOS', q: 2 },
-  { id: 'ti21', kind: 'ti', name: 'REVIENTABOTONES', q: 2 },
-  { id: 'ti22', kind: 'ti', name: 'TERROR DE LAS TAPAS', q: 2 },
-  { id: 'ti23', kind: 'ti', name: 'SIN MIEDO Y SIN DUCHA', q: 2 },
-  { id: 'ti24', kind: 'ti', name: 'REY DEL BOTELLÓN', q: 2 },
+  { id: 'ti19', kind: 'ti', name: 'EL PUTO AMO', q: 3 },
+  { id: 'ti20', kind: 'ti', name: 'ROMPEMANDOS', q: 3 },
+  { id: 'ti21', kind: 'ti', name: 'REVIENTABOTONES', q: 3 },
+  { id: 'ti22', kind: 'ti', name: 'TERROR DE LAS TAPAS', q: 3 },
+  { id: 'ti23', kind: 'ti', name: 'SIN MIEDO Y SIN DUCHA', q: 3 },
+  { id: 'ti24', kind: 'ti', name: 'REY DEL BOTELLÓN', q: 3 },
+  { id: 'ti25', kind: 'ti', name: 'REY PIRATA', q: 3 },
+  { id: 'ti26', kind: 'ti', name: 'JOHN FALLOUT', q: 3 },
+  { id: 'ti27', kind: 'ti', name: 'LOCURILLA MARTINEZ', q: 3 },
+  { id: 'ti28', kind: 'ti', name: 'PANCHITILLO', q: 3 },
+  { id: 'ti29', kind: 'ti', name: 'SR SEXO', q: 3 },
+  { id: 'ti30', kind: 'ti', name: 'SR BRUMOSO', q: 3 },
   { id: 'legend', kind: 'ti', name: 'LEYENDA', q: 3 },
-  { id: 'ti25', kind: 'ti', name: 'CUÑADO SUPREMO', q: 3 },
-  { id: 'ti26', kind: 'ti', name: 'DIOS DEL BARRIO', q: 3 },
-  { id: 'ti27', kind: 'ti', name: 'PATRIMONIO NACIONAL', q: 3 },
+  { id: 'ti31', kind: 'ti', name: 'CUÑADO SUPREMO', q: 4 },
+  { id: 'ti32', kind: 'ti', name: 'DIOS DEL BARRIO', q: 4 },
+  { id: 'ti33', kind: 'ti', name: 'PATRIMONIO NACIONAL', q: 4 },
   { id: 'champ', kind: 'ti', name: 'CAMPEÓN', goal: 'cup1' },
   { id: 'clean', kind: 'ti', name: 'INTOCABLE', goal: 'perfect' },
   { id: 'butcher', kind: 'ti', name: 'VERDUGO', goal: 'fin10' },
