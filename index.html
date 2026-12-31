@@ -10876,7 +10876,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 112,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 113,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -37384,7 +37384,7 @@ function restSpots(put) {
   REST.forEach((o, re) => {
     if (!o) return;
     if (o.x) { if (!den.floor && denHas(o.own)) put(re === WASH ? 1350 : o.x, re === WASH ? 150 : o.d - 34, T(o.say), () => startRest(re, o.x, o.d, 1), re === WASH ? {} : { soft: 1 }); return; }
-    for (const p of denLayout()) if (p.k === o.k && (!rotOf(p) || rotOf(p) === 2 && ROT_ART[p.k] && ROT_ART[p.k].profile)) put(p.x, p.d - 26, T(o.say), () => { const flip = (p.f & 1) ^ +(rotOf(p) === 2), free = (o.seats || [0]).map(s => p.x + (flip ? -s : s)).filter(x => !restTaken(x, p.d - 1)).sort((a, b) => Math.abs(a - den.x) - Math.abs(b - den.x)); startRest(re, free[0], p.d - 1, flip ? -1 : 1); }, { soft: 1 });
+    for (const p of denLayout()) if (p.k === o.k) put(p.x, p.d - 26, T(o.say), () => { const r = rotOf(p), lie = o.kind === 'lie', flip = (p.f & 1) ^ +(lie ? r === 2 : r === 3), behind = !lie && (r === 2 || r % 2 && p.k === 'tu'), at = p.d + (behind ? 1 : -1), free = (r % 2 ? [0] : o.seats || [0]).map(s => p.x + (flip ? -s : s)).filter(x => !restTaken(x, at)).sort((a, b) => Math.abs(a - den.x) - Math.abs(b - den.x)); startRest(re, free[0], at, flip ? -1 : 1); }, { soft: 1 });
   });
 }
 function startRest(re, x, d, f) {
@@ -37413,12 +37413,21 @@ function stepRest(pad, out, use) {                           // use: botón de a
   }
 }
 /* ---------- Dibujo: body pinta al personaje de pie, con los pies en (0, 0) ---------- */
+/* Tumbado en una cama que se ve de frente o por detrás: asoma la cabeza. [x, centro de la cabeza, corte] para giro 1 y 3 */
+const LIE_FRONT = { be: [[-18, -46, -34], [0, -72, -65]], mt: [[0, -28, -17], [0, -30, -19]], h1: [[0, -40, -28], [0, -48, -38]], h2: [[-18, -46, -34], [0, -62, -55]], h3: [[0, -54, -41], [0, -52, -40]], hf: [[0, -42, -31], [0, -42, -31]] };
+function lieFront(c, p, r, body) {
+  const [hx, hy, cut] = LIE_FRONT[p.k][r === 1 ? 0 : 1], x = p.f & 1 ? -hx : hx;
+  c.save(); c.beginPath(); c.rect(x - 22, cut - 40, 44, 40); c.clip(); c.translate(x, hy + 76 * DEN.size); body(); c.restore();
+  if (!REDUCED_MOTION) for (let k = 0; k < 3; k++) { const v = (den.t / 150 + k / 3) % 1; c.globalAlpha = Math.sin(v * Math.PI) * 0.9; type(c, 'Z', x + 16 + v * 14, hy - 12 - v * 30, { size: v > 0.5 ? 'm' : 's', align: 'center', color: '#ffffff', outline: UI.ink }); c.globalAlpha = 1; }
+}
 function drawRest(c, re, f, x, d, body) {
   const o = REST[re];
   if (o.kind === 'wash') { c.translate(0, -8); body(); return; }
   if (o.kind === 'sit') { body(); if (re === POOP) drawGas(c, den.re === POOP && Math.abs(x - den.x) < 4 ? den : den.folk.find(w => w && w.re === POOP) || den); return; }
+  const p = restStuff(re, x, d);
+  if (p && rotOf(p) % 2) { lieFront(c, p, rotOf(p), body); return; }
   c.save(); c.translate(f * 25, -o.up); c.rotate(-f * Math.PI / 2); body(); c.restore();
-  const p = restStuff(re, x, d); if (!p) return;             // la manta, por encima
+  if (!p) return;             // la manta, por encima
   const q = CLOTH[p.v % CLOTH.length], u = REDUCED_MOTION ? 0 : Math.sin(den.t / 40) * 0.8, y0 = o.up + 9 + u, y1 = o.up - (o.k === 'be' ? 27 : 19), end = o.k === 'be' ? 66 : 58;
   c.save(); c.scale(f, 1);
   inkPoly(c, [[-20, -y0 + 3], [-12, -y0], [10, -y0 - 1], [30, -y0 + 3], [end - 6, -o.up + 1], [end, -y1 - 8], [end, -y1], [-15, -y1], [-19, -y1 - 9]], q);
