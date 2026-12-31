@@ -10914,7 +10914,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 118,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 119,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -36150,6 +36150,10 @@ const STEP = 1000 / 60;
 let lastTime = 0, accumulator = 0;
 
 function frame(now) {
+  requestAnimationFrame(frame);
+  try { frameBody(now); } catch (err) { showCrash(err); }
+}
+function frameBody(now) {
   let delta = Math.min(now - lastTime, 100);           // evita saltos tras una pausa larga
   lastTime = now;
   watchClubSpeed(delta);
@@ -36171,8 +36175,22 @@ function frame(now) {
   syncTirPad();
   syncPartyTouch();
   syncPlazaTouch();
-  requestAnimationFrame(frame);
 }
+/* Aviso de error: texto pequeño arriba, para poder hacerle una captura. Si pasa visitando un refugio, vuelve al menú. */
+let crashSeen = '';
+function showCrash(err) {
+  try {
+    const at = String(err && err.stack || '').split('\n').map(l => (l.match(/(\w+)?\s*\(?[^()\s]*:(\d+):\d+\)?$/) || []).slice(1).filter(Boolean).join(':')).filter(Boolean).slice(0, 4).join(' < ');
+    const text = 'V' + NET.version + ' ' + game.screen + (game.screen === 'den' && den.guest ? ' visita' : '') + ': ' + (err && err.message || err) + (at ? ' [' + at + ']' : '');
+    if (text === crashSeen) return;
+    crashSeen = text; console.error(err);
+    let box = document.getElementById('crash');
+    if (!box) { box = document.createElement('div'); box.id = 'crash'; box.style.cssText = 'position:fixed;left:6px;right:6px;top:6px;z-index:99;background:#3a0d12;color:#fff;font:12px/1.4 monospace;padding:8px;border:2px solid #ff5a5a;word-break:break-word'; box.addEventListener('click', () => { box.remove(); crashSeen = ''; }); document.body.appendChild(box); }
+    box.textContent = 'ERROR (haz una captura y toca para cerrar) ' + text;
+    if (game.screen === 'den' && den.guest) leaveDen();
+  } catch (e) { console.error(e); }
+}
+window.addEventListener('error', e => { if (e.error) showCrash(e.error); });
 
 // Arranca cuando SPRITE_DATA (script siguiente) ya está disponible.
 /* =====================================================================
