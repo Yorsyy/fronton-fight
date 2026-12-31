@@ -10786,7 +10786,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 107,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 108,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -29348,12 +29348,39 @@ const SHOP = [
   // Títulos: bajo el marcador. Los que llevan goal no se compran: los da un reto.
   { id: 'nobody', kind: 'ti', name: 'DON NADIE', q: 0 },
   { id: 'cheater', kind: 'ti', name: 'TRAMPOSO', q: 0 },
+  { id: 'ti1', kind: 'ti', name: 'FOLLAPANCHAS', q: 0 },
+  { id: 'ti2', kind: 'ti', name: 'MASTICALECHE', q: 0 },
+  { id: 'ti3', kind: 'ti', name: 'BOCACHANCLA', q: 0 },
+  { id: 'ti4', kind: 'ti', name: 'HUELEPEDOS', q: 0 },
+  { id: 'ti5', kind: 'ti', name: 'PAGAFANTAS', q: 0 },
+  { id: 'ti6', kind: 'ti', name: 'CARAPAN', q: 0 },
+  { id: 'ti7', kind: 'ti', name: 'TOLAI', q: 0 },
+  { id: 'ti8', kind: 'ti', name: 'COMEMOCOS', q: 0 },
+  { id: 'ti9', kind: 'ti', name: 'TRAGALDABAS', q: 0 },
   { id: 'machine', kind: 'ti', name: 'MÁQUINA', q: 1 },
   { id: 'beast', kind: 'ti', name: 'FIERA', q: 1 },
+  { id: 'ti10', kind: 'ti', name: 'GITANO', q: 1 },
+  { id: 'ti11', kind: 'ti', name: 'CHUPACHARCOS', q: 1 },
+  { id: 'ti12', kind: 'ti', name: 'LAMEFAROLAS', q: 1 },
+  { id: 'ti13', kind: 'ti', name: 'PEINABOMBILLAS', q: 1 },
+  { id: 'ti14', kind: 'ti', name: 'RASCAHUEVOS', q: 1 },
+  { id: 'ti15', kind: 'ti', name: 'ZAMPABOLLOS', q: 1 },
+  { id: 'ti16', kind: 'ti', name: 'TOCAPELOTAS', q: 1 },
+  { id: 'ti17', kind: 'ti', name: 'CUERPO ESCOMBRO', q: 1 },
+  { id: 'ti18', kind: 'ti', name: 'MANCO PROFESIONAL', q: 1 },
   { id: 'danger', kind: 'ti', name: 'PELIGRO PÚBLICO', q: 2 },
   { id: 'boss', kind: 'ti', name: 'EL JEFE', q: 2 },
   { id: 'night', kind: 'ti', name: 'REY DE LA NOCHE', q: 2 },
+  { id: 'ti19', kind: 'ti', name: 'EL PUTO AMO', q: 2 },
+  { id: 'ti20', kind: 'ti', name: 'ROMPEMANDOS', q: 2 },
+  { id: 'ti21', kind: 'ti', name: 'REVIENTABOTONES', q: 2 },
+  { id: 'ti22', kind: 'ti', name: 'TERROR DE LAS TAPAS', q: 2 },
+  { id: 'ti23', kind: 'ti', name: 'SIN MIEDO Y SIN DUCHA', q: 2 },
+  { id: 'ti24', kind: 'ti', name: 'REY DEL BOTELLÓN', q: 2 },
   { id: 'legend', kind: 'ti', name: 'LEYENDA', q: 3 },
+  { id: 'ti25', kind: 'ti', name: 'CUÑADO SUPREMO', q: 3 },
+  { id: 'ti26', kind: 'ti', name: 'DIOS DEL BARRIO', q: 3 },
+  { id: 'ti27', kind: 'ti', name: 'PATRIMONIO NACIONAL', q: 3 },
   { id: 'champ', kind: 'ti', name: 'CAMPEÓN', goal: 'cup1' },
   { id: 'clean', kind: 'ti', name: 'INTOCABLE', goal: 'perfect' },
   { id: 'butcher', kind: 'ti', name: 'VERDUGO', goal: 'fin10' },
