@@ -304,6 +304,10 @@ let BLOOD_FX = true;
 const LANGUAGES = [{ id: 'es', name: 'ESPAÑOL' }, { id: 'en', name: 'ENGLISH' }, { id: 'hu', name: 'MAGYAR' }];
 const TEXTS = {
   en: {
+    'EXPLORAR': 'EXPLORE',
+    'VUELVE CUANDO TENGAS LAS 5 VELAS': 'COME BACK WHEN YOU HAVE THE 5 CANDLES',
+    'VOLVER AL REFUGIO': 'BACK TO THE HIDEOUT',
+    'PULSA PARA SALTAR': 'PRESS TO SKIP',
     'PUERTA AL HUERTO  ·  {0}': 'GARDEN DOOR  ·  {0}',
     'SALIR AL HUERTO': 'GO TO THE GARDEN',
     'HUERTO': 'GARDEN',
@@ -2606,6 +2610,10 @@ const TEXTS = {
     'SALIR AL MENÚ': 'EXIT TO MENU'
   },
   hu: {
+    'EXPLORAR': 'FELFEDEZÉS',
+    'VUELVE CUANDO TENGAS LAS 5 VELAS': 'GYERE VISSZA, HA MEGVAN AZ 5 GYERTYA',
+    'VOLVER AL REFUGIO': 'VISSZA A BÚVÓHELYRE',
+    'PULSA PARA SALTAR': 'NYOMJ GOMBOT AZ UGRÁSHOZ',
     'PUERTA AL HUERTO  ·  {0}': 'KERTAJTÓ  ·  {0}',
     'SALIR AL HUERTO': 'KI A KERTBE',
     'HUERTO': 'KERT',
@@ -10874,7 +10882,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 114,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 115,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -16165,7 +16173,7 @@ function listenGame() {
   if (game.screen === 'party') { /* su música la lleva listenParty */ }
   else if (game.screen === 'pad') setMusic(null);
   else if (['menu', 'shop', 'wheel', 'chest', 'quests', 'cromos', 'pack', 'chars'].includes(game.screen)) setMusic('menu');
-  else if (game.screen === 'den') setMusic(denTune(), 0.7);
+  else if (game.screen === 'den') setMusic(den.panel === 'gri' ? null : denTune(), 0.7);
   else if (game.screen === 'victory') setMusic(game.victoryFrame > 215 ? 'victory' : null, game.victoryFrame > 215 ? 0.4 : 0.3);      // primero, la fanfarria
   else if (cupCrowned()) setMusic(cup.anim.t >= cup.anim.total ? 'victory' : null, 0.4);
   else if (playing) setMusic(last && m.phaseFrame > 40 || STAGES[m.stage].live && clubShut(m.hour) ? null : STAGES[m.stage].id, last ? 1.6 : 0.9);
@@ -33783,6 +33791,7 @@ function changeDenWho(dChar, dSkin) {
 /* ---------- Qué hay cerca ---------- */
 function denSpots() {                                       // { x, d, label, click } en orden de importancia
   const list = [], ends = denEnds(), lv = denLv('L'), put = (x, d, label, click, extra = {}) => list.push({ x, d, label, click, ...extra });
+  if (!den.floor && !den.fix) put(ends.x0 + 22, riftSpot().d - 8, T('EXPLORAR'), openRift);
   if (den.guest) { if (lv && denHas('hU1')) { put(LIFT.x, LIFT.d - 38, T(den.floor ? 'IR A LA PRIMERA PLANTA' : 'IR A LA SEGUNDA PLANTA'), useLift); if (den.floor) put(505, 176, T('VER TROFEOS'), () => denPanel('tro'), { soft: 1 }); }
     if (lv && denLook().pet && sameFloor(pet) && Math.hypot(pet.x - den.x, pet.d - den.d) < 90) put(pet.x, pet.d, strokeLabel(), strokePet, { soft: 1 }); denWheels().forEach((p, i) => put(p.x, p.d - 26, T('JUGAR'), () => openRul(i), { soft: 1 })); if (lv) restSpots(put); return list; }      // de visita se mira, se acaricia y se juega
   const shop = (x, d, o) => put(x, d, T(o.name), () => denBuy(o), { o }), filthy = lv && sameFloor(pet) && petDirty() && Math.hypot(pet.x - den.x, pet.d - den.d) < 90;
@@ -33815,6 +33824,7 @@ function denItems() {
   if (den.lift) return list;
   if (den.panel === 'rul') return rulItems(item);
   if (den.panel === 'gar') return gardenItems(item);
+  if (den.panel === 'gri') return riftItems(item);
   if (den.panel === 'tro') return [item('shut', 520, 34, 88, 26, T('CERRAR'), () => denPanel(''), { size: 's' }), ...troCells(den.tro, i => { den.tro = i; playSound('uiMove'); })];
   if (den.panel === 'deco') return decoItems(item);
   if (den.panel) return styleItems(item);
@@ -33851,7 +33861,7 @@ function updateDen() {
   dressDen(); updatePartyFx(); stepPet(); stepFolk(); stepSpins(); stepCare(); stepPat(); hearShower(); stepGas(den, true); den.folk.forEach(w => { if (w) stepGas(w, false); });
   if (den.lift) { stepLift(); poseDen(); return; }
   if (den.ex || den.re || den.panel) den.da = 0;
-  const ends = denEnds(), lo = ends.x0 + 262, hi = ends.x1 - 262, to = lo > hi ? (ends.x0 + ends.x1) / 2 : clamp(denEye(), lo, hi);
+  const ends = denEnds(), lo = ends.x0 + 262 - riftPan(ends), hi = ends.x1 - 262, to = lo > hi ? (ends.x0 + ends.x1) / 2 : clamp(denEye(), lo, hi);
   den.cam = lerp(den.cam, to, 0.1); if (Math.abs(den.cam - to) < 0.25) den.cam = to;
   const pad = pads.list.map(p => pads.state.get(p.index)).find(Boolean), on = b => !!pad && pad.down.has(b), edge = b => { const now = on(b), was = den.was[b]; den.was[b] = now; return now && !was; };
   const cross = edge('cross'), square = edge('square'), jig = edge('triangle'), leap = edge('R1'), hit = cross || square && den.ex || confirmPressed() || anyPressed('KeyF') || pointer.clicked && !plaza.finger || den.tapped, held = on('cross') || on('square') || pointer.down || den.hold || ['Space', 'Enter', 'KeyF'].some(k => keys.held.has(k));
@@ -33859,6 +33869,7 @@ function updateDen() {
   const out = pointer.clicked && inside(selectBackButton) || anyPressed('Escape', 'Backspace');
   if (den.ex) { if (out) { if (!den.ex.over) { den.ex = null; playSound('uiBack'); } } else stepEx(hit, held); poseDen(); return; }
   if (den.re) { stepRest(pad, out, cross || confirmPressed() || anyPressed('KeyF')); poseDen(); return; }
+  if (den.panel === 'gri') { stepRift(anyPressed('Escape', 'Backspace'), hit); poseDen(); return; }
   if (out) { if (den.panel) denPanel(''); else { leaveDen(); return; } }
   if (den.panel === 'deco' && stepDeco(on)) { poseDen(); return; }
   const items = denItems();
@@ -34488,6 +34499,7 @@ function denLights(L) {
   if (M) { put(80, 190, 70, 85, [90, 220, 150], 0.4); put(246, 190, 60, 80 + M * 16, hue((t / 240) % 1), 0.2 + M * 0.09, { pool: 0.5 }); }
   denMood(L, list);
   stuffLights(put); bathLights(put, L);
+  if (!den.floor) { const s = riftSpot(); put(s.x + 16, s.d, 22 + s.h / 2, 70, [255, 176, 92], 0.7 * riftGlow(), { pool: 0.6 }); }
   if (den.glow) put(den.x, den.d, 60, 220, [255, 214, 120], 1 - den.glow.t / 60, { body: false });
   return list;
 }
@@ -35011,6 +35023,227 @@ function drawDama(c, rim, t, w, sit, joy, eye, wink) {
   for (const [x, y, X, Y] of [[-3, -4, -0.6, -3.2], [-1.6, -4.6, 0.8, -3.6], [4, -5, 6, -4.4]]) ln(c, hx + x, hy + y, hx + X, hy + Y, 0.9, G, false);      // cejas
 }
 
+/* ---------- La grieta del refugio (v115) ----------
+   Un boquete en la pared izquierda. Al pulsar EXPLORAR, la vista pasa a primera persona: se camina hasta el boquete, se asoma la
+   cabeza y al otro lado hay un cuarto con una estrella de sangre y cinco candeleros vacíos.
+   El cuarto es una caja de verdad (x -200..200, y 0..230, z 0..430) con su cámara: cada pared, una textura pintada una sola vez.
+   Todo se compone en un lienzo de 640 x 360 y se amplía sin suavizar, para que se vean los píxeles.
+     rift.t . pasos desde que se pulsa     rift.sign . paso en que cae el cartel (0 = aún no)     rift.out . pasos saliendo
+   Al salir no queda nada: ni en den ni en el guardado. */
+const RIFT = { say: 'VUELVE CUANDO TENGAS LAS 5 VELAS', W: 200, H: 230, D: 430, F: 420, eye: 120, zoom: 44, walk: 175, peek: 262, dark: 300, sign: 340, star: { z: 264, r: 86 }, off: 26 };
+const rift = { t: 0, sign: 0, out: 0, seen: 0, hum: null, art: null, cv: null, light: null, todo: null };
+const riftSpot = () => { const e = denEnds(); return e.a > 0 ? { x: e.x0, d: 194, w: 27, h: 124 } : { x: e.x0, d: 128, w: 52, h: 138 }; };      // junto a la puerta de la sala cerrada, o en mitad del muro
+// Cerca del boquete la cámara se corre un poco: si no, los botones de la izquierda lo tapan
+const riftPan = e => den.floor || e.a > 0 ? 0 : 52 * easeInOut(clamp((230 - (den.x - e.x0)) / 150, 0, 1));
+const riftEdge = (n, a, b, seed) => Array.from({ length: n }, (_, k) => { const g = k / n * TAU, j = 0.8 + hash01(k, seed) * 0.34; return [Math.cos(g) * a * j, Math.sin(g) * b * j]; });
+
+function openRift() {                                        // sin denPanel: la grieta se puede mirar aunque aún no haya luz
+  if (den.panel || den.ex || den.re || den.lift) return;
+  den.panel = 'gri'; den.try = null; den.said = ''; den.saidAt = 0; playSound('uiOk');
+  Object.assign(rift, { t: 0, sign: 0, out: 0, step: 0 }); den.mv = den.vx = den.vd = den.da = 0; den.go = null; plaza.sticks.clear();
+  if (!rift.art) rift.todo = riftPaint();
+}
+function closeRift() { if (!rift.out) { rift.out = 1; playSound('uiBack'); } }
+const riftItems = item => rift.sign && !rift.out && rift.t > rift.sign + 24 ? [item('shut', 235, 318, 170, 30, T('VOLVER AL REFUGIO'), closeRift, { size: 's', primary: true })] : [];
+function stepRift(out, go) {
+  den.mv = den.vx = den.vd = 0; den.go = null; den.focus = 'shut';
+  if (rift.out) { if (++rift.out > RIFT.off) { rift.out = rift.t = rift.sign = 0; den.panel = ''; den.focus = ''; den.wipe = 0; plaza.sticks.clear(); } return; }
+  if (rift.todo) { if (rift.t >= RIFT.zoom - 6) { const n = rift.todo.next(); if (n.done) { rift.art = n.value; rift.todo = null; } return; } }      // las texturas se pintan a oscuras, una por paso
+  rift.t++;
+  const t = rift.t, b = riftItems((id, x, y, w, h, label, click) => ({ id, x, y, w, h, click }))[0];
+  if (out) { closeRift(); return; }
+  if (b && (go && !pointer.clicked || pointer.clicked && inside(b))) { closeRift(); return; }
+  if (go && !rift.sign && t > RIFT.zoom + 12) { rift.t = Math.max(t, RIFT.sign - 1); return; }      // pulsar antes de tiempo: directo al cartel
+  if (t === 6) playSound('clank', { vol: 0.25, rate: 0.5 });
+  for (const s of [62, 98, 134, 168]) if (t === s) playSound('mechStep', { vol: 0.22, rate: 1.5 });
+  if (t === RIFT.dark) playSound('clank', { vol: 0.35, rate: 0.7 });
+  if (t === RIFT.dark + 26) playSound('clank', { vol: 0.2, rate: 1.7 });
+  if (t === RIFT.sign) { rift.sign = t; playSound('boom', { vol: 0.35, rate: 0.7 }); buzz(30); }
+  hearRift();
+}
+function hearRift() {                                        // zumbido de bombilla, aire grave y un latido lento; si se deja de llamar, se apaga solo
+  if (rift.t % 6 || !audible() || !audio.ctx) return;
+  const a = audio.ctx, now = a.currentTime;
+  if (!rift.hum) {
+    const R = a.sampleRate, N = R * 4, buf = a.createBuffer(1, N, R), o = buf.getChannelData(0); let low = 0;
+    for (let i = 0; i < N; i++) { const t = i / R, w = Math.random() * 2 - 1; low += (w - low) * 0.012; let v = low * 1.6 * (0.7 + 0.3 * Math.cos(TAU * t / 4)) + Math.sin(TAU * 41 * t) * 0.16 + Math.sin(TAU * 43.5 * t) * 0.13 + Math.sin(TAU * 100 * t) * 0.025 + Math.sin(TAU * 200 * t) * 0.02; for (const h of [0.4, 0.72, 2.4, 2.72]) if (t > h) v += Math.sin(TAU * 48 * (t - h)) * Math.exp(-(t - h) * 13) * 0.5; o[i] = v; }
+    const s = a.createBufferSource(), g = a.createGain(); s.buffer = buf; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(audio.sfx); s.start(); rift.hum = g;
+  }
+  const g = rift.hum.gain; g.cancelScheduledValues(now); g.setTargetAtTime(audio.set.mute || rift.out ? 0 : 0.5, now, 0.3); g.setTargetAtTime(0, now + 0.4, 0.15);
+}
+
+/* ---------- El boquete, visto desde el refugio ---------- */
+const riftGlow = () => REDUCED_MOTION ? 0.85 : 0.78 + Math.sin(den.t / 23) * 0.08 - (hash01(Math.floor(den.t / 7), 91) > 0.94 ? 0.4 : 0);
+function drawRiftWall(c) {                                   // en perspectiva, sobre el muro del fondo de la izquierda
+  if (den.floor) return;
+  const s = riftSpot(), H = 22 + s.h / 2, far = denAt(s.x, s.d + s.w, H); if (far.x < -30 || far.x > 660) return;
+  const P = (u, v) => { const p = denAt(s.x, clamp(s.d + u, DEN_FRONT, DEN.deep - 1), clamp(H - v, 1, 246)); return [p.x, p.y]; }, ring = (k, seed) => riftEdge(16, s.w * k, s.h / 2 * k, seed).map(p => P(p[0], p[1]));
+  for (let k = 0; k < 13; k++) { const g = k / 13 * TAU + hash01(k, 7) * 0.4; let x = Math.cos(g) * s.w * 0.9, y = Math.sin(g) * s.h * 0.45, q = P(x, y); for (let j = 0; j < 4; j++) { const a = g + (hash01(k, j + 20) - 0.5) * 1.5, l = 0.17 + hash01(k, j + 40) * 0.14; x += Math.cos(a) * s.w * l; y += Math.sin(a) * s.h * l * 0.62; const n = P(x, y); ln(c, q[0], q[1], n[0], n[1], 1.7 - j * 0.35, '#0d0b10', false); q = n; } }
+  poly(c, ring(1.08, 3), UI.ink); poly(c, ring(1.01, 3), '#8f9096'); poly(c, ring(0.9, 5), '#4a4848'); poly(c, ring(0.8, 5), UI.ink);
+  const m = P(0, 0), e = P(-s.w * 0.6, s.h * 0.2), g = c.createRadialGradient(m[0], m[1], 1, m[0], m[1], s.h * 0.42), a = riftGlow(); g.addColorStop(0, rgba([214, 158, 82], a)); g.addColorStop(0.5, rgba([116, 62, 30], a)); g.addColorStop(1, rgba([26, 12, 8], 1));
+  poly(c, ring(0.7, 9), '#120a08'); poly(c, ring(0.7, 9), g);
+  ln(c, ...P(-s.w * 0.5, s.h * 0.24), ...P(s.w * 0.5, s.h * 0.2), 0.9, '#7a1414', false); ln(c, ...P(-s.w * 0.5, s.h * 0.24), ...P(s.w * 0.1, s.h * 0.3), 0.8, '#7a1414', false);
+  ln(c, ...P(-s.w * 0.95, -s.h * 0.2), ...P(-s.w * 0.42, -s.h * 0.12), 1.4, '#6b4a3a'); ln(c, ...P(s.w * 0.86, s.h * 0.26), ...P(s.w * 0.4, s.h * 0.2), 1.4, '#6b4a3a');
+  for (let k = 0; k < 9; k++) { const p = denAt(s.x + 5 + hash01(k, 31) * 26, clamp(s.d + (hash01(k, 32) - 0.5) * s.w * 2.4, 4, DEN.deep - 3)), r = (2 + hash01(k, 33) * 4) * p.k; inkPoly(c, [[p.x - r, p.y], [p.x - r * 0.6, p.y - r], [p.x + r * 0.5, p.y - r * 1.1], [p.x + r, p.y]], ['#77787f', '#5d5e66', '#8f9096'][k % 3], 0.8); }      // cascotes
+}
+
+/* ---------- Texturas ---------- */
+const RIFT_BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+function riftPixels(cv, step = 14) {                         // pocos tonos y trama: aspecto de píxel
+  const t = cv.getContext('2d'), im = t.getImageData(0, 0, cv.width, cv.height), d = im.data, W = cv.width;
+  for (let i = 0, n = 0; i < d.length; i += 4, n++) { const b = (RIFT_BAYER[(Math.floor(n / W) & 3) * 4 + (n % W & 3)] / 16 - 0.47) * step; for (let j = 0; j < 3; j++) d[i + j] = Math.round((d[i + j] + b) / step) * step; d[i + 3] = d[i + 3] > 127 ? 255 : 0; }
+  t.putImageData(im, 0, 0); return cv;
+}
+const riftCanvas = (w, h, z, paint) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const t = cv.getContext('2d'); t.scale(z, z); paint(t, w / z, h / z); return cv; };
+const riftStain = (t, n, W, H, seed, cols, big = 26) => { for (let k = 0; k < n; k++) { const r = 4 + hash01(k, seed) * big; t.globalAlpha = 0.1 + hash01(k, seed + 1) * 0.16; oval(t, hash01(k, seed + 2) * W, hash01(k, seed + 3) * H, r * (0.6 + hash01(k, seed + 4)), r * (0.5 + hash01(k, seed + 5) * 0.8), cols[k % cols.length]); } t.globalAlpha = 1; };
+const riftCrack = (t, x, y, a, n, seed, w = 1.6) => { for (let k = 0; k < n; k++) { const g = a + (hash01(k, seed) - 0.5) * 1.9, l = 6 + hash01(k, seed + 1) * 13, X = x + Math.cos(g) * l, Y = y + Math.sin(g) * l; ln(t, x, y, X, Y, w * (1 - k / n) + 0.4, '#15110f', false); ln(t, x + 0.8, y + 0.9, X + 0.8, Y + 0.9, 0.5, 'rgba(255,235,200,0.16)', false); x = X; y = Y; } };
+function riftBricks(t, pts, seed) {                          // el yeso se ha caído y asoma el ladrillo
+  const grow = k => { const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length, cy = pts.reduce((s, p) => s + p[1], 0) / pts.length; return pts.map(p => [cx + (p[0] - cx) * k, cy + (p[1] - cy) * k]); };
+  poly(t, grow(1.09), '#a39a80'); poly(t, grow(1.03), '#1a1311'); t.save(); t.beginPath(); pts.forEach(p => t.lineTo(...p)); t.closePath(); t.clip(); bx(t, -20, -20, 500, 300, '#2a1c18');
+  for (let r = 0; r < 26; r++) for (let k = -1; k < 24; k++) { const x = k * 20 + r % 2 * 10, y = r * 9.4, q = ['#74402f', '#824937', '#673728', '#8f5540'][Math.floor(hash01(k + seed, r) * 4)]; if (hash01(r + seed, k + 9) > 0.94) continue; bx(t, x, y, 18.4, 7.8, q); bx(t, x, y, 18.4, 1.3, dye(q, 0.22)); bx(t, x, y + 6.4, 18.4, 1.4, dye(q, -0.35)); }
+  t.restore();
+}
+const riftBeam = (t, x, y, w, h, q = '#4d3421') => { bx(t, x - 1.6, y - 1.6, w + 3.2, h + 3.2, '#0f0a08'); bx(t, x, y, w, h, q); const up = h > w; bx(t, x, y, up ? 2 : w, up ? h : 2, dye(q, 0.28)); bx(t, up ? x + w - 2.6 : x, up ? y : y + h - 2.6, up ? 2.6 : w, up ? h : 2.6, dye(q, -0.42)); for (let k = 0; k < (up ? h : w) / 14; k++) { const a = k * 14 + hash01(k, x + 3) * 8, b = 3 + hash01(k, y + 5) * ((up ? w : h) - 7); if (up) bx(t, x + b, y + a, 0.9, 11, dye(q, -0.32)); else bx(t, x + a, y + b, 11, 0.9, dye(q, -0.32)); } };
+const riftStar = () => { const s = RIFT.star; return Array.from({ length: 5 }, (_, k) => { const a = -Math.PI / 2 + k * TAU / 5; return [Math.cos(a) * s.r, s.z - Math.sin(a) * s.r]; }); };
+function riftBlood(t, x0, y0, x1, y1, w, seed) {             // un trazo de brocha: bordes rotos, zonas secas y goterones
+  const long = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / long, uy = (y1 - y0) / long;
+  for (let k = 0; k < long; k += 1.1) { const u = k / long, r = w * (0.62 + hash01(Math.floor(k / 5), seed) * 0.5) * (0.85 + Math.sin(u * 3.1) * 0.25), o = (hash01(Math.floor(k), seed + 1) - 0.5) * w * 0.55, x = x0 + ux * k - uy * o, y = y0 + uy * k + ux * o; t.globalAlpha = hash01(Math.floor(k / 3), seed + 2) > 0.9 ? 0.4 : 0.93; oval(t, x, y, r * 0.62, r * 0.62, hash01(Math.floor(k), seed + 3) > 0.6 ? '#5e0d10' : '#7c1215'); }
+  t.globalAlpha = 0.8; for (let k = 4; k < long; k += 4 + hash01(k, seed) * 9) { const o = (hash01(k, seed + 4) - 0.5) * w * 0.4; ln(t, x0 + ux * k - uy * o, y0 + uy * k + ux * o, x0 + ux * (k + 7) - uy * o, y0 + uy * (k + 7) + ux * o, 0.7, '#a4231f', false); } t.globalAlpha = 1;
+}
+const riftHole = z => riftEdge(26, 52, 34, 77).map(([x, y]) => [x * z, y * z * (y > 0 ? 1.28 : 1)]);
+function riftRock(t, W, H, z, lum, warm) {                         // placas rotas alrededor del boquete; z agranda el hueco
+  const N = 26, C = [W / 2, H / 2], base = riftHole(z), q0 = [108, 101, 88].map(v => v * lum), tint = k => `rgb(${q0.map(v => Math.round(clamp(v * k, 0, 255)))})`;
+  bx(t, 0, 0, W, H, tint(0.66)); const at = (k, r) => { const [x, y] = base[(k + N) % N], m = [1, 1.27, 1.72, 2.6, 4.6][r] + (r ? (hash01((k + N) % N, r * 9 + 2) - 0.5) * 0.24 * r : 0); return [C[0] + x * m, C[1] + y * m * (r ? 1 + 0.05 * r : 1)]; };
+  for (let r = 3; r >= 0; r--) for (let k = 0; k < N;) {
+    const n = r === 0 ? 1 + (hash01(k, 61) > 0.62) : 2 + Math.floor(hash01(k, r + 62) * 2), e = Math.min(N, k + n), pts = []; for (let j = k; j <= e; j++) pts.push(at(j, r)); for (let j = e; j >= k; j--) pts.push(at(j, r + 1));
+    const g = (k + e) / 2 / N * TAU, up = -Math.sin(g), lit = r === 0 ? 1.12 + up * -0.3 + hash01(k, 66) * 0.25 : r === 1 ? 0.92 + hash01(k, 67) * 0.22 : 0.7 + hash01(k, r + 68) * 0.14;
+    const edge = new Path2D(); pts.forEach(p => edge.lineTo(...p)); edge.closePath(); t.lineJoin = 'round'; t.fillStyle = tint(lit); t.fill(edge);
+    const mid = pts.reduce((s, p) => [s[0] + p[0] / pts.length, s[1] + p[1] / pts.length], [0, 0]); t.save(); t.clip(edge);
+    for (let j = 0; j < pts.length; j++) { const a = pts[j], b = pts[(j + 1) % pts.length], hi = (a[0] + b[0]) / 2 - mid[0] + ((a[1] + b[1]) / 2 - mid[1]) * 1.6 < 0, w = r < 2 ? 0.3 : 0.12; poly(t, [a, b, [b[0] + (mid[0] - b[0]) * w, b[1] + (mid[1] - b[1]) * w], [a[0] + (mid[0] - a[0]) * w, a[1] + (mid[1] - a[1]) * w]], hi ? `rgba(255,240,214,${r < 2 ? 0.2 : 0.07})` : `rgba(8,6,10,${r < 2 ? 0.34 : 0.18})`); }
+    for (let j = 0; j < 14; j++) { t.globalAlpha = 0.16; oval(t, mid[0] + (hash01(j, k + 5) - 0.5) * 34, mid[1] + (hash01(j, k + 6) - 0.5) * 26, 1 + hash01(j, k) * 5, 1 + hash01(j, k + 1) * 2.4, j % 2 ? '#0c0a0c' : '#fff0d6'); } t.globalAlpha = 1; t.restore();
+    t.strokeStyle = '#0f0d10'; t.lineWidth = r < 2 ? 1.7 : 1.1; t.stroke(edge); if (hash01(k, 71) > 0.5) riftCrack(t, mid[0], mid[1], g, 3, k + r * 40, 0.9);
+    k = e;
+  }
+  riftStain(t, 60, W, H, 88, ['#141216', '#b0a890'], 30);
+  { const g = t.createRadialGradient(C[0], C[1], 30, C[0], C[1], 30 + warm * 60); g.addColorStop(0, `rgba(255,150,60,${0.12 + warm * 0.3})`); g.addColorStop(1, 'rgba(255,150,60,0)'); t.globalCompositeOperation = 'overlay'; t.fillStyle = g; t.fillRect(0, 0, W, H); }      // la luz de dentro les da en el canto
+  t.globalCompositeOperation = 'destination-out'; poly(t, base.map(([x, y]) => [C[0] + x, C[1] + y]), '#000'); t.globalCompositeOperation = 'source-over';
+}
+function* riftPaint() {                                      // una textura por paso
+  const { W, H, D } = RIFT, A = {}, plaster = (t, w, h, seed) => { bx(t, 0, 0, w, h, '#8a8069'); riftStain(t, 120, w, h, seed, ['#5f563f', '#a59a7d', '#4a4334', '#96805a'], 34); for (let k = 0; k < 16; k++) { const x = hash01(k, seed + 9) * w; t.globalAlpha = 0.14; bx(t, x, 0, 2 + hash01(k, seed + 8) * 7, 30 + hash01(k, seed + 7) * 130, '#2c2418'); } t.globalAlpha = 1; };
+  const shade = (t, w, h, a) => { for (const [x0, y0, x1, y1, k] of [[0, 0, 0, 60, 0.6], [0, h, 0, h - 46, 0.62], [0, 0, 54, 0, 0.6], [w, 0, w - 54, 0, 0.6]]) { const g = t.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, `rgba(10,7,6,${k * a})`); g.addColorStop(1, 'rgba(10,7,6,0)'); t.fillStyle = g; t.fillRect(0, 0, w, h); } };
+  A.back = riftPixels(riftCanvas(W * 4, H * 2, 2, (t, w, h) => {
+    plaster(t, w, h, 11); riftBricks(t, [[262, 60], [300, 44], [352, 52], [398, 40], [398, 150], [360, 162], [330, 140], [296, 150], [276, 112]], 4); riftBricks(t, [[2, 168], [40, 160], [66, 182], [98, 190], [108, 228], [2, 228]], 8);
+    riftCrack(t, 190, 0, 1.6, 9, 3); riftCrack(t, 250, 228, -1.3, 7, 5); riftCrack(t, 120, 60, 2.4, 6, 9);
+    // la ventana, cegada con tablas
+    bx(t, 52, 58, 82, 92, '#0f0a08'); bx(t, 56, 62, 74, 84, '#3a2717'); bx(t, 63, 69, 60, 70, '#070608'); bx(t, 91, 69, 4, 70, '#2b1c10'); for (const [y, r, q] of [[74, -0.11, '#6a4a2e'], [94, 0.07, '#5c3f27'], [113, -0.05, '#70502f'], [134, 0.12, '#5c3f27']]) { t.save(); t.translate(93, y); t.rotate(r); riftBeam(t, -47, -6, 94, 12, q); for (const s of [-42, 42]) oval(t, s, 0, 1.6, 1.6, '#120d0a'); t.restore(); }
+    // cuentas rayadas en el yeso y una mano
+    for (let g = 0; g < 4; g++) { for (let k = 0; k < 4; k++) ln(t, 168 + g * 21 + k * 4, 98 + (k % 2) + g % 2 * 2, 167 + g * 21 + k * 4, 112 + g % 2 * 2, 1.2, '#2a2219', false); if (g < 3) ln(t, 165 + g * 21, 110, 183 + g * 21, 100, 1.2, '#2a2219', false); }
+    t.globalAlpha = 0.75; oval(t, 226, 150, 6.4, 7.4, '#5e0d10'); for (const [x, y, r] of [[-7, -8, -0.5], [-3, -13, -0.15], [1.6, -13.6, 0.08], [6, -11, 0.3], [9, -2, 1]]) { t.save(); t.translate(226 + x, 150 + y); t.rotate(r); oval(t, 0, 0, 1.7, 5, '#5e0d10'); t.restore(); } for (const [x, l] of [[222, 26], [227, 40], [231, 18]]) ln(t, x, 154, x + 0.6, 154 + l, 1.5, '#5e0d10', false); t.globalAlpha = 1;
+    riftBeam(t, 0, 0, 13, h); riftBeam(t, w - 13, 0, 13, h); riftBeam(t, 0, 0, w, 14); riftBeam(t, 0, h - 11, w, 11, '#3b2819');
+    for (const [x, y, s] of [[14, 15, 1], [w - 14, 15, -1]]) { t.globalAlpha = 0.4; for (let k = 0; k < 6; k++) ln(t, x, y, x + s * (8 + k * 7), y + 44 - k * 8, 0.6, '#d8d2c2', false); for (const r of [14, 24, 34]) { t.beginPath(); t.moveTo(x, y + r); t.quadraticCurveTo(x + s * r * 0.45, y + r * 0.45, x + s * r, y); t.strokeStyle = '#d8d2c2'; t.lineWidth = 0.6; t.stroke(); } t.globalAlpha = 1; }
+    shade(t, w, h, 1);
+  })); yield;
+  for (const [key, seed] of [['left', 21], ['right', 34]]) { A[key] = riftPixels(riftCanvas(645, 345, 1.5, (t, w, h) => {      // de z = 0 (izquierda) al fondo
+    plaster(t, w, h, seed); if (seed === 21) { riftBricks(t, [[196, 96], [250, 80], [300, 104], [322, 150], [290, 228], [180, 228], [170, 150]], 2); } else { riftBricks(t, [[240, 14], [330, 14], [352, 70], [300, 96], [256, 74]], 6); riftBricks(t, [[340, 170], [380, 150], [428, 160], [428, 228], [330, 228]], 3); }
+    for (let k = 0; k < 4; k++) riftCrack(t, 60 + k * 105, k % 2 * h, k % 2 ? -1.4 : 1.7, 8, seed + k); for (const x of [130, 270]) riftBeam(t, x, 0, 14, h); riftBeam(t, 0, 0, w, 13); riftBeam(t, 0, h - 10, w, 10, '#3b2819');
+    if (seed === 34) for (const x of [190, 214]) { bx(t, x, 58, 2, 6, '#8a94a8'); for (let k = 0; k < 11; k++) { t.strokeStyle = '#0f0a08'; t.lineWidth = 3; t.beginPath(); t.ellipse(x + 1, 68 + k * 8, k % 2 ? 1.4 : 3, 4.6, 0, 0, TAU); t.stroke(); t.strokeStyle = '#767a84'; t.lineWidth = 1.4; t.stroke(); } t.strokeStyle = '#0f0a08'; t.lineWidth = 5.4; t.beginPath(); t.arc(x + 1, 162, 7, 0, TAU); t.stroke(); t.strokeStyle = '#8a8f9a'; t.lineWidth = 2.6; t.stroke(); }
+    shade(t, w, h, 0.8);
+  })); yield; }
+  A.floor = riftPixels(riftCanvas(W * 4, D * 2, 2, (t, w, h) => {      // tablones hacia el fondo; arriba, z = 0
+    for (let k = 0; k < 14; k++) { const q = ['#6b5439', '#5f4a31', '#745c3f', '#584430'][Math.floor(hash01(k, 3) * 4)], x = k * w / 14; let z = -hash01(k, 5) * 90; while (z < h) { const l = 90 + hash01(k, Math.floor(z) + 200) * 120, q2 = dye(q, (hash01(k, Math.floor(z) + 300) - 0.5) * 0.2); bx(t, x, z, w / 14, l, '#130d09'); bx(t, x + 0.8, z + 0.8, w / 14 - 1.6, l - 1.6, q2); bx(t, x + 0.8, z + 0.8, 1.4, l - 1.6, dye(q2, 0.16)); for (let g = 0; g < 7; g++) bx(t, x + 4 + hash01(k, g + z) * 19, z + hash01(g, k + z) * l * 0.7, 0.9, 20 + hash01(g, k) * 30, dye(q2, -0.25)); for (const s of [6, 22]) for (const e of [4, l - 5]) oval(t, x + s, z + e, 1.1, 1.1, '#1a120c'); z += l; } }
+    riftStain(t, 110, w, h, 52, ['#1d140d', '#8a7350', '#2b1e13'], 30); for (const [x, z, a] of [[40, 300, 0.3], [330, 120, 2], [90, 90, 1]]) riftCrack(t, x, z, a, 6, x);
+    const s = RIFT.star, S = riftStar().map(([x, z]) => [x + W, z]); t.globalAlpha = 0.32; for (let k = 0; k < 30; k++) { const a = k / 30 * TAU; oval(t, W + Math.cos(a) * s.r, s.z + Math.sin(a) * s.r, 10, 8, '#2a0506'); } t.globalAlpha = 1;
+    for (let k = 0; k < 60; k++) { const a = k / 60 * TAU, b = (k + 1.06) / 60 * TAU, r = s.r + (hash01(k, 81) - 0.5) * 2.6, r2 = s.r + (hash01(k + 1, 81) - 0.5) * 2.6; riftBlood(t, W + Math.cos(a) * r, s.z + Math.sin(a) * r, W + Math.cos(b) * r2, s.z + Math.sin(b) * r2, 8.5 + Math.sin(k / 6) * 2, k); }
+    for (let k = 0; k < 5; k++) { const a = S[k], b = S[(k + 2) % 5]; riftBlood(t, a[0], a[1], b[0], b[1], 7.4, 200 + k * 7); }
+    for (let k = 0; k < 90; k++) { const a = hash01(k, 91) * TAU, r = s.r * (0.86 + hash01(k, 92) ** 2 * 0.9), z = 0.7 + hash01(k, 93) ** 3 * 5; oval(t, W + Math.cos(a) * r, s.z + Math.sin(a) * r, z, z * (1 + hash01(k, 94)), k % 3 ? '#6a1012' : '#4c090c'); }
+    for (let k = 0; k < 9; k++) ln(t, W + 78 + k * 1.5, s.z + 66 + k * 9, W + 88 + k * 3.4, s.z + 80 + k * 9.4, 4.4 - k * 0.4, '#5e0d10', false);      // algo se arrastró
+    shade(t, w, h, 0.7);
+  })); yield;
+  A.top = riftPixels(riftCanvas(400, 430, 1, (t, w, h) => { bx(t, 0, 0, w, h, '#4c4334'); riftStain(t, 90, w, h, 66, ['#241c12', '#6a5e47'], 40); for (let z = 20; z < h; z += 68) riftBeam(t, 0, z, w, 18, '#3f2b1b'); shade(t, w, h, 1); })); yield;
+  // El muro por capas: por detrás más cerrado y más caliente; delante, la placa. Dos tamaños de la de delante
+  for (const [key, z, lum, w, h, k, hot] of [['r2', 0.9, 0.8, 760, 520, 4, 1], ['r1', 0.97, 0.86, 760, 520, 4, 0.75], ['r0', 1.08, 0.84, 960, 640, 4, 0.5], ['wide', 1.08, 0.84, 1040, 620, 2, 0.5]]) { A[key] = { cv: riftPixels(riftCanvas(w, h, k, (t, a, b) => riftRock(t, a, b, z, lum, hot)), 13), w: w / k, h: h / k }; yield; }
+  A.stick = Array.from({ length: 3 }, (_, k) => riftPixels(riftCanvas(120, 180, 4, t => {      // candelero de latón, sin vela: solo la punta y restos de cera
+    const g = '#9a7f45', d = '#5e4a26', l = '#d9bd78', I = '#120d0a', sh = (y, r, h, q = g) => { bx(t, 15 - r - 0.8, y - 0.8, r * 2 + 1.6, h + 1.6, I); bx(t, 15 - r, y, r * 2, h, q); bx(t, 15 - r + 0.8, y, 1.1, h, l); bx(t, 15 + r - 1.8, y, 1.8, h, d); };
+    oval(t, 15, 41, 11.6, 3.6, I); oval(t, 15, 40.4, 10.6, 2.9, d); oval(t, 14.4, 39.6, 9, 2.1, g); oval(t, 12, 39, 4, 0.9, l); sh(35, 4.4, 3.6); sh(31, 2, 4); oval(t, 15, 30, 4.6, 2.6, I); oval(t, 15, 30, 3.7, 1.8, g); oval(t, 13.8, 29.5, 1.5, 0.7, l); sh(19, 1.8, 9.4); oval(t, 15, 18, 3.8, 2.2, I); oval(t, 15, 18, 3, 1.5, g); sh(13.4, 2.2, 3.4);
+    oval(t, 15, 12.4, 8.6, 2.9, I); oval(t, 15, 12, 7.7, 2.2, g); oval(t, 15, 11.6, 6, 1.4, d); oval(t, 15 + k - 1, 11.5, 3.4, 1.1, '#d6cba8'); for (const [x, h] of [[9.4, 5], [20 - k, 7], [12 + k * 2, 3.4]]) { bx(t, x - 0.5, 12.4, 2.4, h + 0.6, I); bx(t, x, 12.4, 1.4, h, '#d6cba8'); } bx(t, 14.1, 5.4, 1.8, 6.4, I); bx(t, 14.5, 5, 0.9, 6.6, '#c9ced8');
+  }), 13)); yield;
+  A.vig = riftCanvas(640, 360, 1, t => { const g = t.createRadialGradient(320, 176, 90, 320, 180, 390); g.addColorStop(0, 'rgba(4,3,6,0)'); g.addColorStop(0.55, 'rgba(4,3,6,0.34)'); g.addColorStop(1, 'rgba(4,3,6,0.94)'); t.fillStyle = g; t.fillRect(0, 0, 640, 360); });
+  A.grain = [0, 1, 2].map(() => riftCanvas(320, 180, 1, t => { const im = t.createImageData(320, 180); for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } t.putImageData(im, 0, 0); }));
+  return A;
+}
+
+/* ---------- La escena ---------- */
+function riftPower(t) {                                      // cuánto alumbra la bombilla: 0..1
+  if (t >= RIFT.dark && t < RIFT.dark + 26) return t < RIFT.dark + 4 ? 0.5 : 0.02;
+  if (REDUCED_MOTION) return 0.95;
+  const k = Math.floor(t / 90), at = t % 90, dip = t > RIFT.walk && hash01(k, 17) > 0.42 && (at < 5 || at > 12 && at < 16) ? 0.45 : 0;      // parpadeo suelto, nunca un estrobo
+  return 0.94 + Math.sin(t / 9) * 0.03 + Math.sin(t / 3.7) * 0.015 - dip - (t >= RIFT.dark + 26 && t < RIFT.dark + 34 ? 0.35 : 0);
+}
+function riftCam(t) {
+  const a = easeInOut(clamp((t - RIFT.zoom - 14) / (RIFT.walk - RIFT.zoom - 14), 0, 1)), b = easeInOut(clamp((t - RIFT.walk - 14) / (RIFT.peek - RIFT.walk - 14), 0, 1)), calm = REDUCED_MOTION ? 0 : 1, go = Math.sin(clamp((t - RIFT.zoom - 14) / (RIFT.walk - RIFT.zoom - 14), 0, 1) * Math.PI), step = (t - RIFT.zoom) / 36 * Math.PI;
+  return { z: -335 + a * 225 + b * 60, x: calm * (Math.sin(step) * 5 * go + Math.sin(t / 97) * 5 * b), y: RIFT.eye + calm * (Math.abs(Math.sin(step)) * 5 * go + Math.sin(t / 58) * 1.4), hor: lerp(172, 88, b) + calm * Math.sin(t / 83) * 2 * b };
+}
+function drawRiftScene(c, t) {
+  const A = rift.art, { W, H, D, F } = RIFT, q = riftCam(t), cx = 320, calm = REDUCED_MOTION, pow = riftPower(t);
+  if (!rift.cv) { rift.cv = document.createElement('canvas'); rift.cv.width = 640; rift.cv.height = 360; rift.light = document.createElement('canvas'); rift.light.width = 160; rift.light.height = 90; }
+  const g = rift.cv.getContext('2d'), P = (x, y, z) => { const k = F / Math.max(4, z - q.z); return { x: cx + (x - q.x) * k, y: q.hor + (q.y - y) * k, k }; };
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = false; g.fillStyle = '#050406'; g.fillRect(0, 0, 640, 360);
+  // Lo que deja ver el boquete: fuera de ahí no se pinta nada
+  const hk = F / Math.max(4, 20 - q.z), x0 = Math.max(0, Math.floor(cx - q.x * hk - 62 * hk)), x1 = Math.min(640, Math.ceil(cx - q.x * hk + 62 * hk)), hy = q.hor + (q.y - RIFT.eye) * hk, y0 = Math.max(0, Math.floor(hy - 42 * hk)), y1 = Math.min(360, Math.ceil(hy + 54 * hk));
+  const B = P(-W, H, D), E = P(W, 0, D);
+  for (let y = y0; y < Math.min(y1, B.y); y++) { const dz = F * (H - q.y) / (q.hor - y - 0.5), z = q.z + dz; if (z < 0 || z > D) continue; const k = F / dz; g.drawImage(A.top, 0, Math.min(429, z), 400, 1, cx + (-W - q.x) * k, y, 2 * W * k, 1); }
+  for (let y = Math.max(y0, Math.floor(E.y)); y < y1; y++) { const dz = F * q.y / (y + 0.5 - q.hor), z = q.z + dz; if (z < 0 || z > D) continue; const k = F / dz; g.drawImage(A.floor, 0, Math.min(D * 2 - 1, z * 2), W * 4, 1, cx + (-W - q.x) * k, y, 2 * W * k, 1); }
+  for (const [art, s] of [[A.left, -1], [A.right, 1]]) for (let x = s < 0 ? x0 : Math.max(x0, Math.floor(E.x)); x < (s < 0 ? Math.min(x1, B.x) : x1); x++) { const dz = F * (s * W - q.x) / (x + 0.5 - cx), z = q.z + dz; if (dz <= 0 || z < 0 || z > D) continue; const k = F / dz; g.drawImage(art, Math.min(644, z * 1.5), 0, 1, 345, x, q.hor + (q.y - H) * k, 1, H * k); }
+  g.drawImage(A.back, B.x, B.y, E.x - B.x, E.y - B.y);
+  // La bombilla se mece y con ella las sombras
+  const sw = calm ? 0 : Math.sin(t / 41) * 0.12 + Math.sin(t / 67) * 0.05, L = { x: Math.sin(sw) * 100, y: H - Math.cos(sw) * 100, z: 270 }, S = riftStar();
+  const shadow = 0.6 * pow; g.fillStyle = '#080507';
+  for (const [x, z] of S) { const dx = x - L.x, dz = z - L.z, m = 40 / (L.y - 40), n = Math.hypot(dx, dz) || 1, ox = -dz / n, oz = dx / n, tip = [x + dx * m, z + dz * m]; for (const [w0, w1, a, r] of [[4, 11, 0.4, 1.06], [2.4, 7, 0.75, 1]]) { g.globalAlpha = shadow * a; const pts = [[x + ox * w0, z + oz * w0], [x + dx * m * r + ox * w1, z + dz * m * r + oz * w1], [tip[0] * r + x * (1 - r) + dx * 0.05, tip[1] * r + z * (1 - r) + dz * 0.05], [x + dx * m * r - ox * w1, z + dz * m * r - oz * w1], [x - ox * w0, z - oz * w0]].map(([a2, b2]) => { const p = P(a2, 0, b2); return [p.x, p.y]; }); poly(g, pts, '#080507'); } }
+  g.globalAlpha = 1;
+  [...S.keys()].sort((a, b) => S[b][1] - S[a][1]).forEach(i => { const p = P(S[i][0], 0, S[i][1]); g.drawImage(A.stick[i % 3], Math.round(p.x - 15 * p.k), Math.round(p.y - 41 * p.k), 30 * p.k, 45 * p.k); });
+  // Gota que cae del techo sobre la estrella
+  const u = (t % 170) / 170; if (!calm && u < 0.16) { const p = P(-34, H * (1 - (u / 0.16) ** 2), 236); bx(g, Math.round(p.x), p.y - 5, 2, 6, '#9a1d1b'); } else if (!calm && u < 0.36) { const p = P(-34, 0, 236), r = (u - 0.16) / 0.2; g.globalAlpha = 1 - r; g.strokeStyle = '#c4453a'; g.lineWidth = 1; g.beginPath(); g.ellipse(p.x, p.y, 3 + r * 17, 1 + r * 6, 0, 0, TAU); g.stroke(); g.globalAlpha = 1; }
+  // Luz: un lienzo pequeño multiplicado por encima
+  const l = rift.light.getContext('2d'), b = P(L.x, L.y - 7, L.z), f = P(L.x, 0, L.z), amb = [30, 25, 34].map(v => v + pow * 16); l.setTransform(0.25, 0, 0, 0.25, 0, 0); l.globalCompositeOperation = 'source-over'; l.fillStyle = rgba(amb.map(Math.round), 1); l.fillRect(0, 0, 640, 360); l.globalCompositeOperation = 'lighter';
+  const glow = (x, y, rx, ry, col, a) => { l.save(); l.translate(x, y); l.scale(1, ry / rx); const r = l.createRadialGradient(0, 0, 0, 0, 0, rx); r.addColorStop(0, rgba(col, a)); r.addColorStop(0.4, rgba(col, a * 0.55)); r.addColorStop(1, rgba(col, 0)); l.fillStyle = r; l.fillRect(-rx, -rx, rx * 2, rx * 2); l.restore(); };
+  glow(b.x, b.y, 250 * b.k, 220 * b.k, [255, 214, 140], 0.8 * pow); glow(f.x, f.y, 190 * f.k, 78 * f.k, [255, 204, 128], 0.75 * pow);
+  g.globalCompositeOperation = 'multiply'; g.imageSmoothingEnabled = true; g.drawImage(rift.light, 0, 0, 640, 360); g.globalCompositeOperation = 'lighter';
+  if (pow < 0.7) { const a = (0.7 - pow) * 0.75; g.lineCap = 'round'; for (const [w, k] of [[7, 0.22], [2, 0.7]]) { g.globalAlpha = a * k; g.strokeStyle = '#d8241c'; g.lineWidth = w; g.beginPath(); S.forEach((p, i) => { const m = P(p[0], 0, p[1]), n = P(S[(i + 2) % 5][0], 0, S[(i + 2) % 5][1]); g.moveTo(m.x, m.y); g.lineTo(n.x, n.y); }); for (let k2 = 0; k2 <= 48; k2++) { const m = P(Math.cos(k2 / 48 * TAU) * RIFT.star.r, 0, RIFT.star.z + Math.sin(k2 / 48 * TAU) * RIFT.star.r); g[k2 ? 'lineTo' : 'moveTo'](m.x, m.y); } g.stroke(); } g.globalAlpha = 1; }      // a oscuras, la sangre reluce
+  glowAt(g, '#ffd58a', b.x, b.y, 62 * b.k, 0.55 * pow); glowAt(g, '#ffe9b8', b.x, b.y, 20 * b.k, 0.8 * pow);
+  if (!calm) for (let k = 0; k < 26; k++) { const x = -110 + hash01(k, 1) * 220 + Math.sin(t / 90 + k) * 12, y = (hash01(k, 2) * 200 + t * (0.05 + hash01(k, 3) * 0.08)) % 200, p = P(x, y, 130 + hash01(k, 4) * 240); g.globalAlpha = (0.2 + 0.2 * Math.sin(t / 30 + k * 2)) * pow; bx(g, Math.round(p.x), Math.round(p.y), 1, 1, '#ffe6b0'); }      // polvo
+  g.globalAlpha = 0.05 + 0.02 * Math.sin(t / 50); for (let k = 0; k < 3; k++) { const p = P(Math.sin(t / 210 + k * 2) * 90, 6, 180 + k * 80); g.drawImage(glowDot('#8a94a8'), p.x - 150 * p.k, p.y - 22 * p.k, 300 * p.k, 44 * p.k); }      // bruma baja
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  // El cable y la bombilla, ya con su luz
+  const top = P(0, H, L.z), k = b.k, col = [90, 74, 52].map(v => Math.round(v + 165 * pow)); ln(g, top.x, top.y, b.x - Math.sin(sw) * 12 * k, b.y - 13 * k, 1.6, '#1b1512', false); g.save(); g.translate(b.x, b.y); g.rotate(-sw); bx(g, -3.6 * k, -13 * k, 7.2 * k, 8 * k, '#0f0b0a'); bx(g, -2.8 * k, -12.4 * k, 5.6 * k, 6.6 * k, '#4a3c2c'); bx(g, -2.8 * k, -10 * k, 5.6 * k, 1 * k, '#7d6a48'); oval(g, 0, 0, 5.6 * k, 6.6 * k, '#0f0b0a'); oval(g, 0, 0, 4.8 * k, 5.8 * k, rgba(col, 1)); if (pow > 0.2) oval(g, 0, 0.6 * k, 2.6 * k, 3.4 * k, '#fffbe6'); else ln(g, -1.6 * k, 0, 1.6 * k, 0, 0.8, '#b04a20', false); g.restore();
+  // El muro roto, de dentro afuera
+  g.imageSmoothingEnabled = false; const slab2 = (art, z) => { const p = P(0, RIFT.eye, z); g.drawImage(art.cv, p.x - art.w / 2 * p.k, p.y - art.h / 2 * p.k, art.w * p.k, art.h * p.k); };
+  slab2(A.r2, 20); slab2(A.r1, 10); const near = 240 * F / -q.z >= 640 && 160 * F / -q.z >= 372; slab2(near ? A.r0 : A.wide, 0);
+  for (const [x, y, x2, y2, z] of [[-58, 20, -36, 11, 12], [55, -6, 41, -9, 14], [30, -36, 22, -22, 10], [-22, 50, -14, 33, 8]]) { const a = P(x, RIFT.eye + y, z), e = P(x2, RIFT.eye + y2, z + 12), w = 1.5 * a.k; ln(g, a.x, a.y, e.x, e.y, w, '#150f0e', false); ln(g, a.x, a.y, e.x, e.y, w * 0.62, '#5a3d30', false); ln(g, a.x, a.y - w * 0.2, e.x, e.y - w * 0.2, w * 0.18, '#9a6a4e', false); }      // hierros
+  if (pow < 0.7) { const p = P(0, RIFT.eye, 20); g.globalAlpha = (0.7 - pow) * 1.1; g.fillStyle = '#060509'; g.beginPath(); g.rect(0, 0, 640, 360); riftHole(0.9).forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](p.x + x * p.k, p.y + y * p.k)); g.closePath(); g.fill('evenodd'); }      // sin bombilla, la piedra se apaga
+  // Pared a oscuras: solo la luz que sale del boquete. Más grano y viñeta
+  const far = clamp((-q.z - 50) / 285, 0, 1); g.globalAlpha = 0.24 + far * 0.3 + (1 - pow) * 0.2; { const p = P(0, RIFT.eye, 0), r = g.createRadialGradient(p.x, p.y, 30 * p.k, p.x, p.y, (110 + far * 60) * p.k); r.addColorStop(0, 'rgba(8,6,12,0)'); r.addColorStop(1, 'rgba(8,6,12,1)'); g.fillStyle = r; g.fillRect(0, 0, 640, 360); }
+  g.globalAlpha = 1; g.drawImage(A.vig, 0, 0); g.globalCompositeOperation = 'overlay'; g.globalAlpha = 0.11; g.drawImage(A.grain[calm ? 0 : Math.floor(t / 4) % 3], 0, 0, 640, 360); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  c.imageSmoothingEnabled = false; c.drawImage(rift.cv, 0, 0, 640, 360); c.imageSmoothingEnabled = true;
+}
+function drawRiftSign(c, n) {                                // el cartel, colgado de dos cadenas
+  const calm = REDUCED_MOTION, u = clamp(n / 26, 0, 1), y = -52 * (1 - easeOut(u)) + (u < 1 || calm ? 0 : Math.sin((n - 26) / 6) * 5 * Math.exp(-(n - 26) / 16)), r = calm ? 0 : Math.sin(n / 60) * 0.006, w = Math.min(600, typeWidth(T(RIFT.say), 'l') + 44);
+  c.save(); c.translate(320, 8 + y); c.rotate(r); for (const s of [-1, 1]) for (let k = 0; k < 4; k++) { c.strokeStyle = UI.ink; c.lineWidth = 3; c.beginPath(); c.ellipse(s * (w / 2 - 26), -14 + k * 6, k % 2 ? 1.2 : 2.6, 4, 0, 0, TAU); c.stroke(); c.strokeStyle = '#8a8f9a'; c.lineWidth = 1.3; c.stroke(); }
+  boxy(c, -w / 2, 6, w, 34, '#2a1a14', 'rgba(255,220,170,0.2)', 'rgba(0,0,0,0.4)'); bx(c, -w / 2 + 4, 10, w - 8, 26, '#171013'); bx(c, -w / 2 + 4, 10, w - 8, 1, '#5e0d10'); bx(c, -w / 2 + 4, 35, w - 8, 1, '#5e0d10'); for (const s of [-1, 1]) for (const b of [11, 35]) oval(c, s * (w / 2 - 8), b === 11 ? 14 : 32, 1.5, 1.5, '#8a7a4a');
+  type(c, T(RIFT.say), 0, 23 - typeCap('l') / 2, { size: 'l', align: 'center', color: '#f4e3c0', outline: '#6a1012', max: w - 30 }); c.restore();
+}
+function renderRift(c) {
+  const t = rift.t, Z = RIFT.zoom;
+  if (rift.out > RIFT.off / 2 || t < Z - 6 && !rift.out || !rift.art) {      // el refugio: la vista se va hacia el boquete, o vuelve de él
+    const s = riftSpot(), p = denAt(s.x, s.d, 22 + s.h / 2), k = rift.out ? (1 - (rift.out - RIFT.off / 2) / (RIFT.off / 2)) * 0.25 : easeInOut(clamp(t / (Z - 6), 0, 1)), z = 1 + k * (REDUCED_MOTION ? 0.6 : 3.4);
+    c.save(); c.beginPath(); c.rect(0, 0, 640, 360); c.clip(); c.translate(lerp(p.x, 320, k), lerp(p.y, 180, k)); c.scale(z, z); c.translate(-p.x, -p.y); paintDen(c); c.restore();
+    c.globalAlpha = rift.out ? k * 4 : clamp((k - 0.35) / 0.6, 0, 1); bx(c, 0, 0, 640, 360, '#050406'); c.globalAlpha = 1; return;
+  }
+  drawRiftScene(c, Math.max(t, Z));
+  const dim = rift.out ? rift.out / (RIFT.off / 2) : 1 - clamp((t - Z + 6) / 26, 0, 1); if (dim > 0) { c.globalAlpha = Math.min(1, dim); bx(c, 0, 0, 640, 360, '#050406'); c.globalAlpha = 1; }
+  if (rift.sign) { c.globalAlpha = rift.out ? Math.max(0, 1 - dim) : 1; drawRiftSign(c, t - rift.sign); for (const b of den.tags = denItems()) drawButton(c, b, !touchUi.active || inside(b)); c.globalAlpha = 1; }
+  else if (t > Z + 40) type(c, T(touchUi.active ? 'TOCA PARA SALTAR' : 'PULSA PARA SALTAR'), 622, 344, { align: 'right', color: UI.mute, outline: UI.ink });
+}
+
 /* ---------- Girar los muebles (v112) ----------
    p.f: bit 0 = volteado en espejo; bits 1-2 = giro (0 como siempre, 1 de lado, 2 la contraria, 3 el otro lado).
    ROT_ART: s = giro 1; b = giro 2 (si no hay, el dibujo normal en espejo); h = giro 3 (si no hay, s en espejo).
@@ -35495,6 +35728,7 @@ function drawDenUp(c, items) {
 }
 const decoRise = () => { const p = pickedStuff(), kind = p ? stuffOf.get(p.k).kind : den.cat === 'pa' ? 'w' : 'f'; return p ? { f: 58, r: 62, w: 0, c: 0 }[kind] : kind === 'w' ? 14 : 100; };
 function renderDen(c) {
+  if (den.panel === 'gri') { den.tags = []; renderRift(c); drawPadTags(c, den.tags); return; }
   paintDen(c); if (!den.lift && !den.ex) drawPadTags(c, den.tags || []);
   if (padOn() && den.ex && !den.ex.over) drawPadLegend(c, [['cross', 'DALE'], ['circle', 'SALIR']], 628, 48);
 }
@@ -35509,6 +35743,7 @@ function paintDen(c) {
   drawDenGround(c, L);
   drawDenMirror(c, L, things);
   drawGymMirror(c);
+  drawRiftWall(c);
   drawDenWallStuff(c);
   drawDenNeon(c, L, true);
   drawDanceFloors(c);
@@ -35522,6 +35757,7 @@ function paintDen(c) {
   const items = denItems(), near = !den.panel && items.find(b => b.spot), n = mined();
   // Rótulos de las salas cerradas
   if (!den.panel && !den.ex && !den.guest) { const e = denEnds(); for (const [i, xb, s] of [[e.a - 1, e.x0, -1], [e.b + 1, e.x1, 1]]) { const z = DEN_ZONES[i]; if (!z) continue; const p = denAt(xb, 100, 176), o = denGood.get(z.buy), x = clamp(p.x, 186, 578); if (Math.abs(p.x - 320) > 420) continue; drawLock(c, x, p.y - 22, 1); type(c, T(z.name), x, p.y, { align: 'center', outline: UI.ink, max: 118 }); drawPrice(c, String(o.price), x, p.y + 12, coins() >= o.price, 'center'); } }
+  if (den.panel === 'gri') return;                          // la cinemática pinta lo suyo encima
   den.tags = items;
   drawPartyFx(c); if (den.panel !== 'tro') drawFolkNames(c);
   if (den.lift) { c.globalAlpha = clamp(1.25 - Math.abs(den.lift - 22) / 16, 0, 1); bx(c, 0, 0, 640, 360, '#05060c'); c.globalAlpha = 1; }
