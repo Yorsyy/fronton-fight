@@ -10786,7 +10786,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 109,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 110,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -29645,7 +29645,10 @@ function payCup(run) {
   const best = cupChampion(run);
   if (best === undefined || run.paid) return;
   run.paid = true;
-  if (!run.players[best].bot && run.players.some(p => p.bot)) { questHit({ cup: 1 }); winPack('cup'); earn({ c: levelPay(PAY.cupPlayer * run.players.length, run.level), cup: 1 }); }
+  if (!run.players[best].bot && run.players.some(p => p.bot)) {
+    if (run.players.length < 4) earn({ c: 5 });                       // torneo corto contra bots: pocas monedas, sin paquete ni misión
+    else { questHit({ cup: 1 }); winPack('cup'); earn({ c: levelPay(PAY.cupPlayer * run.players.length, run.level), cup: 1 }); }
+  }
 }
 function watchParty() {                                      // también vale para quien juega en la sala de otro
   const at = game.screen === 'party' && !mg.drill && ['result', 'final'].includes(mg.view) ? mg.view : '';
@@ -35583,7 +35586,7 @@ function stepTour() {
     else if (performance.now() - o.gone > 2200) { const e = cup.run.events.find(q => q.r === b.r && q.i === b.i); if (e && e.win === (b.me ? b.b : b.a)) toast(T('{0} HA ABANDONADO: PASAS TÚ', cup.run.players[b.me ? b.a : b.b].name)); o.done.add(boutKey(b)); tourBack(); }
   }
   if (!b && game.screen === 'cup' && cup.view === 'bracket' && !net.panel && cup.run && !cupBusy() && cup.settled > 26) { const mine = myBout(); if (mine) startTourBout(mine); }
-  if (cup.run && o.paid !== cup.run.id && cupChampion(cup.run) !== undefined && cup.champ) { o.paid = cup.run.id; const p = cup.run.players[cupChampion(cup.run)]; if (!p.bot && p.seat === mySeat()) { questHit({ cup: 1 }); winPack('cup'); earn({ c: levelPay(PAY.cupPlayer * cup.run.players.length, cup.run.players.some(p => p.bot) ? cup.run.level : 1), cup: 1 }); } }
+  if (cup.run && o.paid !== cup.run.id && cupChampion(cup.run) !== undefined && cup.champ) { o.paid = cup.run.id; const p = cup.run.players[cupChampion(cup.run)]; if (!p.bot && p.seat === mySeat()) { if (cup.run.players.length < 4 && cup.run.players.some(q => q.bot)) earn({ c: 5 }); else { questHit({ cup: 1 }); winPack('cup'); earn({ c: levelPay(PAY.cupPlayer * cup.run.players.length, cup.run.players.some(p => p.bot) ? cup.run.level : 1), cup: 1 }); } } }
 }
 
 /* ---------- Botones del torneo en grupo ---------- */
