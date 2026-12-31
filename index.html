@@ -116,7 +116,12 @@
     background: linear-gradient(100deg, #e5273c 0 34%, #ffc93c 34% 36%, #3b4d78 36%) top / 100% 5px no-repeat, linear-gradient(#1c2744, #10172a 60%, #1c0b18);
     box-shadow: 0 0 0 2px #3b4d78, 7px 8px 0 rgba(4, 6, 12, 0.6); }
   #net canvas { image-rendering: pixelated; display: block; max-width: 100%; }
-  #net-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  #net-head { position: sticky; top: calc(-14px - var(--st)); z-index: 2; display: flex; align-items: center; gap: 14px; margin: -18px -18px 12px; padding: 14px 18px 10px; border-bottom: 2px solid #3b4d78;
+    background: linear-gradient(100deg, #e5273c 0 34%, #ffc93c 34% 36%, #3b4d78 36%) top / 100% 5px no-repeat, #1a2440; }
+  #net-title { flex: 1; min-width: 0; } #net-title canvas { height: auto; } #net-status { flex: none; }
+  #net-back { flex: none; } #net-back[hidden] { display: none; } #net-back .n-btn { min-height: 44px; padding: 0 14px; background: linear-gradient(#ff5a55, #c01f36); border-color: #ffd0c4; }
+  .n-offer { position: sticky; bottom: calc(-14px - var(--sb)); z-index: 1; align-self: stretch; margin: 0 -18px -18px; padding: 10px 18px calc(12px + var(--sb)); background: #141c33; border-top: 3px solid #ffc93c; box-shadow: 0 -8px 16px rgba(4, 6, 12, 0.6); }
+  .n-offer .n-pal { background: none; border: 0; padding: 0; gap: 10px 14px; }
   #net-status { padding: 3px 8px; background: #ffc93c; }
   #net-status.connected { background: #6fdc8c; }
   #net-status.lost { background: #f08a76; }
@@ -229,7 +234,7 @@
 <!-- Conexión directa: aquí hace falta HTML para poder pegar y copiar códigos -->
 <div id="net" hidden>
   <div id="net-box" role="dialog" aria-label="Conexión directa">
-    <div id="net-head"><div id="net-title"></div><div id="net-status" role="status" data-text=""></div></div>
+    <div id="net-head"><div id="net-back" hidden></div><div id="net-title"></div><div id="net-status" role="status" data-text=""></div></div>
     <p id="net-error" role="alert"></p>
     <div id="net-body"></div>
   </div>
@@ -10716,7 +10721,7 @@ function initTouch() {
   });
 
   initTurnScroll();
-  $('net').addEventListener('click', e => { if (performance.now() - (net.openedAt || -1e9) < 350) { e.preventDefault(); e.stopPropagation(); } }, true);
+  $('net').addEventListener('click', e => { if (performance.now() - (net.openedAt || -1e9) < 350) { e.preventDefault(); e.stopPropagation(); return; } if (e.target === $('net') && PANEL_LISTS.includes(net.panel) && $('net-back').firstChild) { playSound('uiBack'); $('net-back').firstChild.click(); } }, true);
   // Rotación, cambio de ventana o de puntero principal (ratón <-> dedo).
   window.addEventListener('resize', refreshTouch);
   window.addEventListener('orientationchange', () => setTimeout(refreshTouch, 250));   // iOS mide tarde
@@ -10802,7 +10807,7 @@ function padCode(name, side) {
 // Panel de conexión (HTML): cruceta para moverse, equis para pulsar y círculo para volver.
 function padPanel(name) {
   if (net.panel === 'nick' || (net.panel === 'join' && name !== 'circle' && $('net-body').querySelector('.n-keys'))) { padNick(name); return; }
-  const items = [...$('net-body').querySelectorAll('button')], at = items.indexOf(document.activeElement);
+  const items = [...$('net-box').querySelectorAll('button')], at = items.indexOf(document.activeElement);
   if (name === 'cross') { if (at >= 0) items[at].click(); else if (items[0]) items[0].focus(); }
   else if (name === 'circle') { const back = items.filter(el => el.classList.contains('dark')).pop(); if (back) back.click(); }
   else if (items.length && ['up', 'left', 'down', 'right'].includes(name)) {
@@ -10914,7 +10919,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 121,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 122,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -12496,6 +12501,15 @@ function codeOutput() {
   return [box];
 }
 
+/* El VOLVER de cada panel, esté donde esté en su lista, sube a la cabecera, que no se mueve al deslizar. */
+function hoistBack(parts) {
+  const slot = $('net-back'), word = T('VOLVER'); let b = null;
+  if (net.panel !== 'nick') for (const p of parts) if (p && p.querySelectorAll) for (const q of p.matches('button') ? [p] : p.querySelectorAll(':scope.n-row > button')) if (!b && q.getAttribute('aria-label') === word) b = q;
+  if (b) { const row = b.parentElement; b.remove(); if (row && !row.children.length) parts.splice(parts.indexOf(row), 1); }
+  else if (net.panel === 'party' && (pn.role !== 'guest' || pn.seat >= 0)) b = panelButton(word, closePartyPanel);
+  slot.hidden = !b; slot.replaceChildren(...(b ? [b] : [])); if (b) pixelLabel(b, ['< ' + word], seenW() < 420 ? 1.5 : 2, '#fff4dc');
+}
+const PANEL_LISTS = ['account', 'photo', 'cards', 'title', 'friends', 'app'];      // tocar fuera de la caja también vuelve
 function drawPanel() {
   const root = $('net'), body = $('net-body');
   if (!net.panel) { root.hidden = true; return; }
@@ -12557,7 +12571,8 @@ function drawPanel() {
   }
   $('net-error').textContent = ['nick', 'photo', 'cards', 'title', 'app'].includes(net.panel) ? '' : net.panel === 'account' ? T(cloud.error, cloud.code) : ['friends', 'addfriend'].includes(net.panel) ? T(cloud.error, cloud.code) || palErrorText() : net.panel === 'party' ? pn.error : net.error;
   const old = [...body.querySelectorAll('button')], at = drawPanel.page === net.panel ? old.indexOf(document.activeElement) : -1;
-  body.replaceChildren(...parts);
+  hoistBack(parts); body.replaceChildren(...parts.filter(Boolean));
+  if (drawPanel.page !== net.panel) root.scrollTop = 0;
   if (pads.list.length && net.panel !== 'nick') {            // con mando siempre hay un botón marcado: ✕ funciona a la primera
     const now = [...body.querySelectorAll('button')], pick = now[at] || now[0];
     if (pick) pick.focus({ preventScroll: true });
@@ -31745,7 +31760,7 @@ function pickTile(o, now, art, label) {
   if (!mine) { const tag = pixelNode(String(o.price), 1.5, UI.gold); tag.className = 'n-price'; b.append(tag); }
   b.addEventListener('click', () => {
     if (mine) { setLook({ [o.kind]: lookValue(o) }); playSound('uiPick'); openPanel('account'); return; }
-    pick.want = o; playSound('uiMove'); drawPanel(); $('net').scrollTop = 0;
+    const top = $('net').scrollTop; pick.want = o; playSound('uiMove'); drawPanel(); $('net').scrollTop = top;
   });
   return b;
 }
@@ -31753,11 +31768,11 @@ function pickOffer(art) {                                    // la que se ha toc
   const o = pick.want, enough = coins() >= o.price, card = document.createElement('div'), side = document.createElement('div');
   card.className = 'n-user n-pal'; side.className = 'n-side';
   side.append(pixelNode(T(o.name), 2, UI.cream), paragraph(enough ? T('Cuesta {0} monedas y tienes {1}. También puede tocarte en la ruleta.', o.price, coins()) : T('Cuesta {0} monedas y tienes {1}: te faltan {2}. También puede tocarte en la ruleta.', o.price, coins(), o.price - coins()), 'small'));
-  card.append(art, side, buttonRow(enough && panelButton(T('COMPRAR'), () => { if (buyItem(o)) { setLook({ [o.kind]: lookValue(o) }); openPanel('account'); } }), panelButton(T('NO'), () => { pick.want = null; drawPanel(); }, 'dark')));
-  return card;
+  card.append(art, side, buttonRow(enough && panelButton(T('COMPRAR'), () => { if (buyItem(o)) { setLook({ [o.kind]: lookValue(o) }); openPanel('account'); } }), panelButton(T('NO'), () => { const top = $('net').scrollTop; pick.want = null; drawPanel(); $('net').scrollTop = top; }, 'dark')));
+  const box = document.createElement('div'); box.className = 'n-offer'; box.append(card); return box;
 }
 const mineFirst = list => [...list.filter(has), ...list.filter(o => !has(o))];
-const pickBack = () => { if (net.panel === 'photo' && pick.who >= 0) { pick.who = -1; pick.want = null; drawPanel(); } else openPanel('account'); };
+const pickBack = () => { if (net.panel === 'photo' && pick.who >= 0) { pick.who = -1; pick.want = null; drawPanel(); $('net').scrollTop = pick.top || 0; } else openPanel('account'); };
 function photoPanel() {                                      // primero el personaje; dentro, sus fotos
   const grid = document.createElement('div'), now = myFace(), f = faceOf(now), back = buttonRow(panelButton(T('VOLVER'), pickBack, 'dark'));
   grid.className = 'n-faces';
@@ -31768,14 +31783,14 @@ function photoPanel() {                                      // primero el perso
       b.type = 'button'; b.className = 'n-face n-who' + (here ? ' on' : '');
       b.setAttribute('aria-label', def.name);
       b.append(faceCanvas(here ? now : 'o' + def.id, 72), pixelNode(def.name, 1, UI.cream), pixelNode(list.filter(has).length + '/' + list.length, 1, UI.gold));
-      b.addEventListener('click', () => { pick.who = who; playSound('uiMove'); drawPanel(); $('net').scrollTop = 0; });
+      b.addEventListener('click', () => { pick.top = $('net').scrollTop; pick.who = who; playSound('uiMove'); drawPanel(); $('net').scrollTop = 0; });
       grid.append(b);
     });
     return [grid, back];
   }
   pixelLabel($('net-title'), [ROSTER[pick.who].name], seenW() < 420 ? 1.5 : 2.5, PAL.cream);
   for (const o of mineFirst(faceItems(pick.who))) grid.append(pickTile(o, o.face === now, faceCanvas(o.face, 72), ROSTER[o.who].name + ' · ' + T(o.name)));
-  return [...(pick.want ? [pickOffer(faceCanvas(pick.want.face, 72))] : [paragraph(T('Las apagadas se compran o tocan en la ruleta. Si tienes la ropa, la foto va incluida.'), 'small')]), grid, back];
+  return [paragraph(T('Las apagadas se compran o tocan en la ruleta. Si tienes la ropa, la foto va incluida.'), 'small'), grid, back, ...(pick.want ? [pickOffer(faceCanvas(pick.want.face, 72))] : [])];
 }
 function cardsPanel() {
   pixelLabel($('net-title'), [T('ELIGE TU TARJETA')], seenW() < 420 ? 1.5 : 2.5, PAL.cream);
@@ -31786,7 +31801,7 @@ function cardsPanel() {
     b.classList.add('n-cardpick'); b.append(pixelNode(T(o.name), 1, UI.cream));
     grid.append(b);
   }
-  return [...(pick.want ? [pickOffer(visitNode({ ...myLook(), ca: pick.want.id }, 200))] : []), grid, buttonRow(panelButton(T('VOLVER'), pickBack, 'dark'))];
+  return [grid, buttonRow(panelButton(T('VOLVER'), pickBack, 'dark')), ...(pick.want ? [pickOffer(visitNode({ ...myLook(), ca: pick.want.id }, 200))] : [])];
 }
 function titlePanel() {
   pixelLabel($('net-title'), [T('ELIGE TU TÍTULO')], seenW() < 420 ? 1.5 : 2.5, PAL.cream);
