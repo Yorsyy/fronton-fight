@@ -304,6 +304,7 @@ let BLOOD_FX = true;
 const LANGUAGES = [{ id: 'es', name: 'ESPAÑOL' }, { id: 'en', name: 'ENGLISH' }, { id: 'hu', name: 'MAGYAR' }];
 const TEXTS = {
   en: {
+    'PUÑO DE MAREA': 'TIDAL FIST',
     'RADIACTIVO': 'RADIOACTIVE',
     'AGUA': 'WATER',
     'TRADING': 'TRADING',
@@ -2561,6 +2562,7 @@ const TEXTS = {
     'SALIR AL MENÚ': 'EXIT TO MENU'
   },
   hu: {
+    'PUÑO DE MAREA': 'ÁRAPÁLYÖKÖL',
     'RADIACTIVO': 'RADIOAKTÍV',
     'AGUA': 'VÍZ',
     'TRADING': 'TŐZSDE',
@@ -6893,6 +6895,7 @@ function updateMotion(f) {
     out[2] *= 1 - m.sq * 0.8;
     out[3] *= 1 + m.sq;
     out[8] -= m.kick;
+    elasticPose(f, out, m);
   }
 
   // Desgaste: más encorvado, rodillas flojas y temblor. Los pies siguen en su sitio.
@@ -9825,7 +9828,7 @@ function drawSpriteFighter(c, f) {
   drawMyth(c, f, false); mythInk = ultShown(f) ? mythOf(f) : null;
   drawUltBack(c, f);
   const torn = glitched(f), done = torn ? drawGlitched(c, f, torn) : paintSprite(c, f); if (!done) { mythInk = null; return false; }
-  drawUltFront(c, f); mythInk = null; drawMyth(c, f, true);
+  drawUltFront(c, f); mythInk = null; drawMyth(c, f, true); drawElastic(c, f);
   if (isCosmic(f)) drawCosmos(c, f, true);
   drawAura(c, f, true);
   drawBound(c, f);
@@ -10783,7 +10786,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 106,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 107,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -15437,6 +15440,7 @@ const SOUND_BANK = {
     // Cheka
     cake: sfx('dj_cake', 0.75, { synth: 'gore' }), jab: sfx('jab', 0.7, { synth: 'gore' }), milkCast: sfx('milk_cast', 0.6, { synth: 'footstep' }), milkBoil: sfx('milk_boil', 0.7), milkOn: sfx('milk_on', 0.55, { synth: 'splat' }), lechoso: sfx('lechoso', 1, { vary: 0, gap: 0.5 }),
     tirPistol: sfx('tir_pistol', 0.62, { synth: 'shot', gap: 0.03 }), tirShotgun: sfx('tir_shotgun', 0.85, { synth: 'boom' }), tirSmg: sfx('tir_smg', 0.5, { synth: 'shot', gap: 0.03 }), tirRocket: sfx('tir_rocket', 0.8, { synth: 'missile' }), tirPick: sfx('tir_pick', 0.7, { synth: 'clank' }), tirHit: sfx('tir_hit', 0.5, { gap: 0.05 }),
+    elasticStretch: sfx('el_stretch', 0.6, { synth: 'swing' }), elasticSnap: sfx('el_snap', 0.85, { synth: 'heavy' }), elasticBoing: sfx('el_boing', 0.55, { synth: 'jump' }), elasticInflate: sfx('el_inflate', 0.8, { vary: 0, synth: 'power' }),
     mythBoom: sfx('my_boom', 1, { vary: 0, synth: 'boom' }), my_radiactivo: sfx('my_radiactivo', 0.95, { vary: 0, synth: 'power' }), my_agua: sfx('my_agua', 0.95, { vary: 0, synth: 'power' }), my_trading: sfx('my_trading', 0.95, { vary: 0, synth: 'power' }), my_planta: sfx('my_planta', 0.95, { vary: 0, synth: 'power' }), my_lujo: sfx('my_lujo', 0.95, { vary: 0, synth: 'power' }), my_techno: sfx('my_techno', 0.95, { vary: 0, synth: 'power' }), my_pastel: sfx('my_pastel', 0.95, { vary: 0, synth: 'power' }), my_sangre: sfx('my_sangre', 0.95, { vary: 0, synth: 'power' }), my_casino: sfx('my_casino', 0.95, { vary: 0, synth: 'power' }), my_divisas: sfx('my_divisas', 0.95, { vary: 0, synth: 'power' }), my_humo: sfx('my_humo', 0.95, { vary: 0, synth: 'power' }), my_setas: sfx('my_setas', 0.95, { vary: 0, synth: 'power' }), my_estelar: sfx('my_estelar', 0.95, { vary: 0, synth: 'power' }),
     xmasBells: sfx('navidad', 0.8, { vary: 0, synth: 'power' }),
     // Liza
@@ -37481,7 +37485,7 @@ const MYTHS = {
     }, spark: ['c8ff40', 'ffffff'], sparkle: 0.16
   },
   agua: {
-    ult: 'TSUNAMI', move: 'MAREMOTO', colors: ['#2fc4ff', '#e8fcff'], ink: hxs('06305e 1a86d8 7ae0ff ffffff'), halo: ['190,244,255', '30,150,255', '0,50,170'], tone: [0.25, 0.95, 1.35],
+    ult: 'TSUNAMI', move: 'PUÑO DE MAREA', colors: ['#2fc4ff', '#e8fcff'], ink: hxs('06305e 1a86d8 7ae0ff ffffff'), halo: ['190,244,255', '30,150,255', '0,50,170'], tone: [0.25, 0.95, 1.35],
     ramp: hxs('04163c 08336e 0c5cac 1290d4 34bcee 8ae8fa f0feff'), trim: hxs('2a8ac8 f0feff'), hair: hxs('0c5c9c 3cbcec e4fcff'), pale: true, eye: ['#0a6ad0', '#4fdcff', '#ffffff', '#4fdcff', '#0a6ad0'],
     cloth(X, Y, w, u, b) {
       const p = Math.sin(X * 0.11 + w + 1.6 * Math.sin(Y * 0.08 - w)), q = Math.sin(Y * 0.12 - w + 1.7 * Math.sin(X * 0.085 + w));
@@ -37689,7 +37693,7 @@ function mythTint(T, from) {
   for (let i = from; i < fx.length; i++) { const p = fx[i]; if (p.type === 'blood' || p.type === 'gib' || p.type === 'myth' || p.type === 'mythhit') continue; if (p.color) p.color = mythTone(T, p.color); if (p.edge) p.edge = mythTone(T, p.edge); if (p.tones) p.tones = mythSmoke(T); }
 }
 function mythEmit(f) {
-  const T = mythOf(f), from = fx.length; emitUltFx(f); if (!T) return;
+  const T = mythOf(f), from = fx.length; emitUltFx(f); if (!T) return; elasticEmit(f);
   mythTint(T, from);
   const n = game.tick + f.side * 7; if (n % 7 === 0 && !(day.slow > 1)) mythBit(T, f.x + rand(-34, 34), f.y - rand(4, 100), rand(-0.6, 0.6), -rand(0.4, 1.6), 0.01, randInt(30, 50), 0.7);
 }
@@ -37893,15 +37897,10 @@ function mythShot(c, p, m) {                                  // true si lo ha d
   const T = mythOf(p.owner); if (!T) return false;
   const { x, y, dir } = p, age = p.max - p.life, n = REDUCED_MOTION ? 0 : age, a = Math.min(1, p.life / 6) * Math.min(1, 0.4 + age * 0.2), glow = (R, q = 0.9, X = x, Y = y) => { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = a * q; c.drawImage(mythGlow(T, 0), X - R, Y - R, R * 2, R * 2); c.restore(); };
   if (WILD_SHOTS.includes(p.kind)) { const was = mythInk; mythInk = T; drawWildShot(c, p); mythInk = was; glow(14, 0.5); return true; }
+  if (p.kind === 'mist') { elasticShot(c, p); return true; }
   c.save(); c.imageSmoothingEnabled = true;
   if (p.kind === 'bullet') {                                  // rayo gamma
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; for (const [w, col, q, l] of [[9, '#2c8a00', 0.4, 30], [5, '#8aff1e', 0.7, 26], [2, '#ffffff', 1, 20]]) { c.globalAlpha = a * q; c.lineWidth = w; c.strokeStyle = col; c.beginPath(); c.moveTo(x - dir * l, y - p.vy * 3); c.lineTo(x + dir * 3, y); c.stroke(); } glow(13);
-  } else if (p.kind === 'mist') {                             // ola gigante
-    const G = CONFIG.groundY + 4, h = (62 + Math.sin(n / 4) * 4) * Math.min(1, age / 7) * Math.min(1, p.life / 9), b = v => x + dir * v;
-    glow(56, 0.6, x, G - 34);
-    for (const [s, col, dx] of [[1.12, '#063a8a', -10], [1, '#1284dc', -3], [0.8, '#4cd0ff', 3]]) { c.globalAlpha = a * 0.92; c.fillStyle = col; c.beginPath(); c.moveTo(b(-46 + dx), G); c.quadraticCurveTo(b(-24 + dx), G - h * 0.3 * s, b(-10 + dx), G - h * 0.86 * s); c.quadraticCurveTo(b(8 + dx), G - h * 1.24 * s, b(30 + dx), G - h * 0.92 * s); c.quadraticCurveTo(b(36 + dx), G - h * 0.72 * s, b(24 + dx), G - h * 0.66 * s); c.quadraticCurveTo(b(12 + dx), G - h * 0.5 * s, b(26 + dx), G); c.fill(); }
-    c.fillStyle = '#ffffff'; for (let i = 0; i < 15; i++) { const q = i / 14, X = b(-12 + q * 44), Y = G - h * (0.9 + Math.sin(q * Math.PI) * 0.2) + Math.sin(n / 3 + i * 2) * 2.4; c.globalAlpha = a; c.beginPath(); c.arc(X, Y, 3.4 + (i % 3) * 1.4, 0, 7); c.fill(); } for (let i = 0; i < 9; i++) { c.globalAlpha = a * 0.8; c.beginPath(); c.arc(b(-34 + i * 8), G - 2 - (i + n >> 1) % 4 * 2, 4 + i % 2 * 2, 0, 7); c.fill(); }
-    if (n % 40 < 26) putIcon(c, 'fish', b(2), G - h * 0.5 + Math.sin(n / 5) * 6, 0.8, 0, a);
   } else if (p.kind === 'candle') {
     glow(20); for (let q = 4; q >= 0; q--) putIcon(c, q ? p.down ? 'down' : 'up' : p.down ? 'down' : 'up', x - p.vx * q * 1.2, y - p.vy * q * 1.2, 1.1 - q * 0.14, Math.PI / 2 + dir * (n - q) * 0.34, a * (q ? 0.4 - q * 0.08 : 1)); if (age % 6 < 3) putIcon(c, 'coinD', x - dir * 14, y + 6, 0.6, n * 0.3, a);
   } else if (p.kind === 'flame') {                            // hojas en remolino
@@ -37942,6 +37941,95 @@ function mythSheen(f, k) {
   const T = mythOf(f); if (!T || REDUCED_MOTION) return; const n = (game.tick + f.side * 40) % 90, x = RIG_X - 230 + n * 6.4; rigCtx.save(); rigCtx.setTransform(1, 0, 0, 1, 0, 0); rigCtx.globalCompositeOperation = 'source-atop';
   for (const [w, a, d] of [[46, 0.16, 0], [16, 0.42, 8], [5, 0.6, 34]]) { rigCtx.globalAlpha = a; rigCtx.fillStyle = d ? '#ffffff' : T.colors[1]; rigCtx.beginPath(); rigCtx.moveTo(x + d, 0); rigCtx.lineTo(x + d + w, 0); rigCtx.lineTo(x + d + w - 130, rig.height); rigCtx.lineTo(x + d - 130, rig.height); rigCtx.fill(); }
   rigCtx.globalAlpha = 0.1 + 0.08 * Math.sin(game.tick / 9); rigCtx.fillStyle = T.colors[0]; rigCtx.fillRect(0, 0, rig.width, rig.height); rigCtx.restore();
+}
+
+/* ---------- AGUA ELÁSTICA: los poderes de CHRISDG05 AGUA en la ulti ----------
+   Todo es dibujo. Los puños de agua aparecen justo donde ya pegaba cada golpe, y el brazo largo es el que lleva el
+   proyectil de siempre en la mano: ni el daño, ni el alcance, ni la velocidad cambian. */
+const isElastic = f => { const T = mythOf(f); return !!T && T.key === 'agua' && f.state !== 'ko' && ultShown(f); };
+const TIDE = ['#062a66', '#0f6ed2', '#38b4f4', '#a6ecff', '#ffffff'];
+// Puño cerrado que mira a la derecha. (0, 0) = centro
+const tideFist = () => cosmicPic('punoAgua', 200, 200, g => {
+  g.translate(100, 100); g.lineJoin = g.lineCap = 'round';
+  const blob = (list, grow, col) => { g.fillStyle = col; for (const [x, y, rx, ry] of list) { g.beginPath(); g.ellipse(x, y, rx + grow, ry + grow, 0, 0, 7); g.fill(); } };
+  const palm = [[-20, 2, 46, 45], [2, 0, 40, 46]], knuckles = [[34, -31, 20, 13], [40, -10, 20, 13], [39, 11, 20, 13], [31, 31, 18, 12]], thumb = [[8, 27, 27, 12.5]];
+  blob([...palm, ...knuckles], 6, TIDE[0]); blob(palm, 0, TIDE[1]); blob([[-18, -8, 38, 34]], 0, TIDE[2]);
+  for (const k of knuckles) { blob([k], 2.6, TIDE[0]); blob([k], 0, TIDE[1]); blob([[k[0] - 2, k[1] - 2.5, k[2] - 4, k[3] - 4]], 0, TIDE[2]); blob([[k[0] + 7, k[1] - 5.5, 6, 2.2]], 0, TIDE[4]); }
+  g.strokeStyle = TIDE[0]; g.lineWidth = 3.4; g.beginPath(); g.moveTo(15, -36); g.quadraticCurveTo(24, 0, 12, 36); g.stroke();      // dedos doblados
+  g.save(); g.rotate(-0.5); blob([[-2, 25, 28, 12.5]], 3.4, TIDE[0]); blob([[-2, 25, 28, 12.5]], 0, TIDE[1]); blob([[-4, 22, 22, 8]], 0, TIDE[2]); blob([[2, 18, 11, 2.3]], 0, TIDE[4]); g.restore();
+  g.strokeStyle = TIDE[3]; g.lineWidth = 5; g.beginPath(); g.arc(-22, -4, 34, 3.4, 4.7); g.stroke();
+  g.fillStyle = 'rgba(255,255,255,0.75)'; for (const [x, y, r] of [[-38, 22, 5], [-24, 32, 3.4], [-12, -28, 4], [14, 2, 3]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+});
+function putFist(c, x, y, r, turn = 0, a = 1, sx = 1, sy = 1) { c.save(); c.globalAlpha *= a; c.translate(x, y); c.rotate(turn); c.scale(r / 62 * sx, r / 62 * sy); c.imageSmoothingEnabled = true; c.drawImage(tideFist(), -100, -100); c.restore(); }
+// Brazo de agua entre dos puntos: más fino cuanto más se estira, con ondas que lo recorren
+function tideArm(c, x0, y0, x1, y1, w, n, sag = 0, a = 1) {
+  const len = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / len, ny = (x1 - x0) / len, thin = clamp(1.25 - len / 420, 0.55, 1.1), N = 16, pts = [];
+  for (let i = 0; i <= N; i++) { const q = i / N, v = (REDUCED_MOTION ? 0 : Math.sin(q * 9 - n * 0.7) * 2.6 * Math.sin(q * Math.PI)) + sag * Math.sin(q * Math.PI); pts.push([x0 + (x1 - x0) * q + nx * v, y0 + (y1 - y0) * q + ny * v]); }
+  c.save(); c.lineCap = c.lineJoin = 'round';
+  for (const [k, col, dy, q] of [[1.36, TIDE[0], 0, 1], [1.06, TIDE[1], 0, 1], [0.62, TIDE[2], -0.1, 1], [0.16, TIDE[4], -0.28, 0.9]]) { c.globalAlpha = a * q; c.strokeStyle = col; c.lineWidth = Math.max(1, w * thin * k); c.beginPath(); pts.forEach(p => c.lineTo(p[0], p[1] + dy * w)); c.stroke(); }
+  c.fillStyle = '#ffffff'; for (let i = 0; i < 4; i++) { const q = (n * 0.05 + i / 4) % 1, p = pts[Math.floor(q * N)]; c.globalAlpha = a * 0.85; c.beginPath(); c.arc(p[0], p[1] + w * 0.1, 1.3, 0, 7); c.fill(); }
+  c.restore();
+}
+function tideSplash(c, x, y, r, q, a = 1) {                   // corona de gotas al dar
+  c.save(); for (let i = 0; i < 12; i++) { const g = i * TAU / 12 + 0.2, l = r * (0.6 + q * 1.1) * (i % 2 ? 0.76 : 1), px = x + Math.cos(g) * l, py = y + Math.sin(g) * l * 0.86; c.globalAlpha = a * (1 - q); oval(c, px, py, 3.8 * (1 - q * 0.5), 2.4, TIDE[0], g); oval(c, px, py, 2.6 * (1 - q * 0.5), 1.4, TIDE[3], g); } c.restore();
+}
+// El cuerpo: se infla al activarla, se aplasta y se estira de más con todo lo que hace
+function elasticPose(f, out, m) {
+  if (!isElastic(f)) return;
+  const n = REDUCED_MOTION ? 0 : game.tick, t = f.stateFrame;
+  if (f.state === 'ulti') { const q = clamp(t / f.def.ult.castFrames, 0, 1), k = q < 0.3 ? 0 : easeOut((q - 0.3) / 0.7); out[2] *= 1 - 0.16 * Math.sin(Math.min(1, q / 0.3) * Math.PI) + k * k * 0.62; out[3] *= 1 - 0.14 * Math.sin(Math.min(1, q / 0.3) * Math.PI) + k * 0.2 + (k > 0.3 ? Math.sin(n * 1.1) * 0.03 : 0); return; }
+  out[2] *= 1 - m.sq * 1.15; out[3] *= 1 + m.sq * 1.25; out[1] += m.sway * 0.7;
+  const idle = f.state === 'idle' || f.state === 'walk', beat = Math.sin(n * (f.state === 'walk' ? 0.42 : 0.2));
+  if (idle) { out[2] *= 1 + beat * 0.055; out[3] *= 1 - beat * 0.055; }
+  if (f.airborne) { const v = clamp(Math.abs(f.vy) / 12, 0, 1); out[3] *= 1 + v * 0.17; out[2] *= 1 - v * 0.12; }      // en el aire se alarga
+  if (f.state === 'hitstun') { const k = Math.exp(-t / 9); out[2] *= 1 + Math.sin(t * 1.15) * 0.2 * k; out[3] *= 1 - Math.sin(t * 1.15) * 0.18 * k; out[1] -= 9 * k; }      // el golpe lo deforma y vuelve a su sitio
+}
+function drawElastic(c, f) {
+  if (!isElastic(f) || f.blink) return;
+  const a = f.attack, t = f.stateFrame, n = REDUCED_MOTION ? 0 : game.tick, down = CONFIG.groundY - f.y;
+  c.save(); c.scale(f.facing, 1);
+  if (f.airborne) {                                          // muelle de agua que lo empuja desde el suelo
+    const k = clamp(down / 90, 0, 1); if (k > 0.04) { const L = Math.min(down, 74), wide = 17 - k * 6; c.lineCap = 'round'; for (const [w, col] of [[6.5, TIDE[0]], [4.4, TIDE[1]], [1.6, TIDE[3]]]) { c.globalAlpha = 0.92 * (1 - k * 0.35); c.lineWidth = w; c.strokeStyle = col; c.beginPath(); for (let i = 0; i <= 90; i++) { const q = i / 90; c.lineTo(Math.sin(q * 5 * TAU + n * 0.25) * wide * (0.7 + q * 0.5), 1 + q * L); } c.stroke(); } }
+  } else if (f.landing > 0) { const q = 1 - f.landing / 6; c.globalAlpha = 1 - q; c.lineWidth = 3; c.strokeStyle = TIDE[3]; c.beginPath(); c.ellipse(0, 2, 20 + q * 46, 4 + q * 7, 0, 0, 7); c.stroke(); }
+  c.globalAlpha = 1;
+  if (a && !a.fire) {
+    const on = t - a.startupFrames, end = a.activeFrames, o = a.hitboxOffset, z = a.hitboxSize, X = o.x + z.w - 8, Y = o.y + z.h / 2, sx = 9, sy = -64;
+    const go = clamp((on + 4) / 4, 0, 1)      /* llega justo cuando pega */, back = clamp((on - end - 2) / 8, 0, 1), k = go * (1 - back), turn = Math.atan2(Y - sy, X - sx);
+    if (f.state === 'light') {
+      if (k > 0) { for (let i = 0; i < 4; i++) { const v = [[0, 0], [-13, -7], [12, -11], [-3, -17]][i], j = (t * 3 + i * 5) % 9 / 9; if (i) putFist(c, lerp(sx, X + v[1], k), Y + v[0], 9.5, turn, (1 - j) * 0.6 * k, 1.25); } tideArm(c, sx, sy, lerp(sx, X - 8, k), lerp(sy, Y, k), 10, n, 0, 1); putFist(c, lerp(sx, X, k), lerp(sy, Y, k), 13.5, turn, 1, 1 + (1 - go) * 0.5, 1 - (1 - go) * 0.2); if (on >= 1 && on < 9) tideSplash(c, X + 6, Y, 15, on / 9); }
+      else { const w = clamp(t / a.startupFrames, 0, 1); tideArm(c, sx, sy, -14 * w, -62, 10, n); putFist(c, -16 * w, -62, 11 + w * 3, 0, 1, 0.9); }
+    } else {                                                 // puño gigante: se hincha detrás y cae como un mazo
+      const w = clamp(t / a.startupFrames, 0, 1), up = a.dir ? turn : lerp(-2.7, turn, easeIn2(go)), R = lerp(48, Math.hypot(X - sx, Y - sy), go), size = (10 + 19 * easeOut(Math.min(1, w * 1.4))) * (1 - back * 0.8), px = sx + Math.cos(up) * R, py = Math.min(down - size * 0.55, sy + Math.sin(up) * R), sq = on >= 1 && on < 7 ? 1 - on / 7 : 0;
+      if (back < 1) { if (go > 0 && go < 1) for (let i = 1; i < 4; i++) { const g = up - i * 0.34; putFist(c, sx + Math.cos(g) * R, sy + Math.sin(g) * R, size * (1 - i * 0.08), g, 0.34 - i * 0.08); } tideArm(c, sx, sy, px, py, 14, n, 0, 1 - back * 0.5); putFist(c, px, py, size, go < 0.2 ? up + Math.PI * 0.1 : up, 1, 1 - sq * 0.28, 1 + sq * 0.3); if (on >= 1 && on < 14) { tideSplash(c, px + 6, py, 30, on / 14); c.globalAlpha = 1 - on / 14; c.lineWidth = 4 * (1 - on / 14) + 0.5; c.strokeStyle = TIDE[3]; c.beginPath(); c.ellipse(px, down + 1, 16 + on * 5, 3 + on * 0.8, 0, 0, 7); c.stroke(); c.globalAlpha = 1; } }
+    }
+  } else if (a && a.fire && t < a.startupFrames) {           // coge impulso: el brazo se va muy atrás y el puño se hincha
+    const w = easeOut(clamp(t / a.startupFrames, 0, 1)), jolt = w > 0.6 && n ? (n % 4 < 2 ? 0.8 : -0.8) : 0; tideArm(c, -4, -64, -14 - 70 * w, -58 + jolt, 14, n, 5); putFist(c, -20 - 74 * w, -58 + jolt, 12 + w * 18, 0, 1, 1 + w * 0.12, 1 - w * 0.06);
+  }
+  c.restore();
+}
+const easeIn2 = q => q * q;
+// El especial: un brazo que se estira desde el hombro hasta donde va el golpe
+function elasticShot(c, p) {
+  const f = p.owner, age = p.max - p.life, n = REDUCED_MOTION ? 0 : age, end = clamp(p.life / 9, 0, 1), y = CONFIG.groundY - 38, r = 27 * Math.min(1, 0.55 + age * 0.08) * (0.75 + 0.25 * end), T = MYTHS.agua, held = isElastic(f) && (p.x - f.x) * p.dir > 0;
+  c.save(); c.imageSmoothingEnabled = true; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.6 * end; c.drawImage(mythGlow(T, 0), p.x - 52, y - 52, 104, 104); c.restore();
+  const G = CONFIG.groundY + 4, b = v => p.x + p.dir * v, h = 25 * end * Math.min(1, age / 6) * (0.92 + 0.08 * Math.sin(n * 0.5));      // la ola que levanta a su paso
+  for (const [k, col, dx] of [[1.15, TIDE[0], -3], [1, TIDE[1], 0], [0.62, TIDE[2], 4]]) { c.globalAlpha = 0.94 * end; c.fillStyle = col; c.beginPath(); c.moveTo(b(-62 + dx), G); c.quadraticCurveTo(b(-22 + dx), G - h * 0.25 * k, b(2 + dx), G - h * 0.95 * k); c.quadraticCurveTo(b(17 + dx), G - h * 1.3 * k, b(28 + dx), G - h * 0.62 * k); c.quadraticCurveTo(b(20 + dx), G - h * 0.5 * k, b(25 + dx), G); c.fill(); }
+  c.globalAlpha = end; for (let i = 0; i < 7; i++) oval(c, b(2 + i * 4.4), G - h * (0.95 + Math.sin(i / 6 * Math.PI) * 0.22), 3.6 + i % 2, 2.8, TIDE[4]);
+  if (held) tideArm(c, f.x + f.facing * 10, f.y - 64, p.x - p.dir * r * 0.5, y, 15, n, p.dir * 6 * Math.sin(n * 0.3), end);
+  else tideArm(c, p.x - p.dir * 44 * end, y + 4, p.x - p.dir * r * 0.5, y, 13, n, 0, end);
+  c.globalAlpha = 1; c.save(); c.translate(p.x + p.dir * 4, y); c.scale(p.dir, 1); putFist(c, 0, 0, r, Math.sin(n * 0.4) * 0.06, end, 1.1 + 0.06 * Math.sin(n * 0.8), 1 - 0.05 * Math.sin(n * 0.8)); c.restore();
+  for (let i = 0; i < 4; i++) { const q = (n / 9 + i / 4) % 1; c.globalAlpha = (1 - q) * end; c.lineWidth = 1.6; c.strokeStyle = TIDE[3]; c.beginPath(); c.moveTo(p.x - p.dir * (r + q * 30), y - 17 + i * 11); c.lineTo(p.x - p.dir * (r + 12 + q * 34), y - 17 + i * 11); c.stroke(); }
+  c.restore();
+}
+function elasticEmit(f) {                                    // sonidos y gotas, una vez por frame
+  if (!isElastic(f)) return;
+  const a = f.attack, t = f.stateFrame, at = { x: f.x }, drop = (x, y, vx, vy) => fx.push({ type: 'drop', x, y, vx, vy, g: 0.2, size: randInt(1, 3), life: 50, max: 50, color: TIDE[3], edge: TIDE[1] });
+  if (f.state === 'ulti') { if (t === Math.round(f.def.ult.castFrames * 0.3)) playSound('elasticInflate', at); return; }
+  if (f.state === 'jump' && t === 1) playSound('elasticBoing', at);
+  if (f.landing === 6) { playSound('elasticBoing', { ...at, rate: 0.7, vol: 0.7 }); for (let i = 0; i < 8; i++) drop(f.x + rand(-16, 16), CONFIG.groundY - 3, rand(-2.4, 2.4), -rand(1, 3)); }
+  if (!a) return;
+  if (t === 1) playSound('elasticStretch', { ...at, rate: f.state === 'light' ? 1.7 : a.fire ? 0.85 : 1 });
+  if (t === a.startupFrames) { playSound('elasticSnap', { ...at, rate: f.state === 'light' ? 1.35 : 0.9, vol: f.state === 'light' ? 0.6 : 1 }); if (f.state !== 'light') { if (!a.fire) addShake(3); for (let i = 0; i < 9; i++) drop(f.x + f.facing * rand(10, 50), f.y - rand(40, 76), f.facing * rand(0.5, 3.4), -rand(0.4, 2.8)); } }
 }
 
 /* ---------- Instalar como app ----------
