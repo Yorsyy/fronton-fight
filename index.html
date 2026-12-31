@@ -13162,7 +13162,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 124,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 125,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -30422,7 +30422,7 @@ function nightEvent(e, at, col) {
     case 'rgrab': playSound('timeTick', { ...at, vol: 0.6, rate: 1.4 }); return true;
     case 'rsteal': playSound('candleUp', { ...at, vol: 0.5, rate: 0.8 }); puff(e.x, e.y + 14, 5, ['#ff5fa8', '#ffb3c1'], 1.8); return true;
     case 'rgone': playSound('fall', { ...at, vol: 0.6 }); say(T('-1 FLOR'), '#ff8a80', 'm', 56, -20); return true;
-    case 'kstep': playSound('uiMove', { ...at, vol: mg.seats[e.i].kind === 'human' ? 0.45 : 0.12 }); return true;
+    case 'kstep': playSound('uiMove', { ...at, vol: mg.seats?.[e.i]?.kind === 'human' ? 0.45 : 0.12 }); return true;
     case 'kgo': playSound('bell'); playSound('crowd', { vol: 0.5 }); return true;
     case 'kwrong': playSound('deny', at); say(T('¡ESE NO ES!'), '#ff8a80', 'm', 50, -8); return true;
     case 'kfound': playSound('ultReady', at); playSound('crowd', { vol: 0.5 }); puff(e.x, e.y, 20, [col, '#ffd34a', '#ffffff'], 3.4); say('+' + e.v, '#ffd34a', 'l', 70, 8); return true;
@@ -30796,7 +30796,7 @@ function drawDayCard(c, id, w, h, t, hero) {
 }
 const duneAt = e => { const lead = Math.max(...mg.S.p.map(p => p.on ? p.x : 0)), p = mg.S.p[e.i]; return { x: p.x - Math.max(-90, lead - 400), y: Math.max(60, p.y - 10) }; };
 function dayEvent(e, at, col) {
-  const say = (text, color, size = 'm', life = 50, dy = 0) => sayFx(e.x, e.y + dy, text, color, size, life), me = mg.seats[e.i].kind === 'human' ? 1 : 0.45;
+  const say = (text, color, size = 'm', life = 50, dy = 0) => sayFx(e.x, e.y + dy, text, color, size, life), me = mg.seats?.[e.i]?.kind === 'human' ? 1 : 0.45;
   switch (e.k) {
     case 'wchop': playSound('block', { ...at, vol: 0.5 * me, rate: 1.1 }); puff(e.x, e.y, 5, ['#c98a52', '#ffe0a8', '#8a5229'], 2.6, 0.14); return true;
     case 'wgold': playSound('block', { ...at, vol: 0.5 }); playSound('uiPick', at); puff(e.x, e.y, 12, ['#ffd34a', '#ffffff'], 3); say('+3', '#ffd34a', 'l', 40, -40); return true;
@@ -30833,7 +30833,7 @@ function dayEvent(e, at, col) {
     case 'bmud': playSound('slosh', at); puff(e.x, e.y + 6, 18, ['#6a4224', '#96643a'], 3, 0.14, 4); say(T('¡PLOF!'), '#d8a070', 'm', 50, -30); return true;
     case 'bstop': playSound('land', { ...at, vol: 0.5 }); return true;
     case 'bwall': playSound('ultReady', at); playSound('crowd', { vol: 0.7 }); mg.shake = Math.max(mg.shake, 5); puff(e.x, e.y, 26, [col, '#ffd34a', '#ffffff'], 4); say(T('¡100 METROS!'), '#ffd34a', 'l', 80, -50); return true;
-    case 'qmove': playSound('uiMove', { ...at, vol: mg.seats[e.i].kind === 'human' ? 0.4 : 0.08 }); return true;
+    case 'qmove': playSound('uiMove', { ...at, vol: mg.seats?.[e.i]?.kind === 'human' ? 0.4 : 0.08 }); return true;
     case 'qflip': playSound('candleUp', { ...at, vol: 0.5 * me, rate: 1.2 }); return true;
     case 'qbad': playSound('deny', { ...at, vol: 0.6 * me }); return true;
     case 'qpair': playSound('uiPick', at); playSound('bell', { ...at, vol: 0.5 }); mgRing(e.x, e.y, 40, col); puff(e.x, e.y, 18, [col, '#ffd34a', '#ffffff'], 3.4); say(T('¡PAREJA!'), '#ffd34a', 'm', 54, -30); return true;
