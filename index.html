@@ -348,7 +348,6 @@ const TEXTS = {
     'LÁMPARA LUNA': 'MOON LAMP',
     'VENTILADOR': 'FAN',
     'CORONA NAVIDEÑA': 'CHRISTMAS WREATH',
-    'RECOGE LAS MONEDAS EN EL ORDENADOR ANTES DE REPARAR': 'COLLECT THE COINS AT THE COMPUTER BEFORE REPAIRING',
     'PUÑO DE MAREA': 'TIDAL FIST',
     'RADIACTIVO': 'RADIOACTIVE',
     'AGUA': 'WATER',
@@ -2651,7 +2650,6 @@ const TEXTS = {
     'LÁMPARA LUNA': 'HOLDLÁMPA',
     'VENTILADOR': 'VENTILÁTOR',
     'CORONA NAVIDEÑA': 'KARÁCSONYI KOSZORÚ',
-    'RECOGE LAS MONEDAS EN EL ORDENADOR ANTES DE REPARAR': 'JAVÍTÁS ELŐTT SZEDD ÖSSZE AZ ÉRMÉKET A GÉPNÉL',
     'PUÑO DE MAREA': 'ÁRAPÁLYÖKÖL',
     'RADIACTIVO': 'RADIOAKTÍV',
     'AGUA': 'VÍZ',
@@ -10876,7 +10874,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 113,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 114,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -33678,8 +33676,7 @@ function repairMine() {
   if (den.fix) return;
   if (!clock.at) { playSound('deny'); syncClock(); denSay(T('SIN CONEXIÓN')); return; }
   const list = brokenList(); if (!list.length) return;
-  if (mined() > 0) { playSound('deny'); denSay(T('RECOGE LAS MONEDAS EN EL ORDENADOR ANTES DE REPARAR')); return; }      // al reparar no se cobra nada: solo al recoger
-  den.fix = { t: 0, list, pay: 0 }; mineFresh(); saveProfile(); den.da = 0; den.go = null; playSound('clank');
+  const kept = mined(); den.fix = { t: 0, list, pay: 0 }; mineFresh(); if (kept) myCounts().mn -= Math.ceil(kept * 60 / mineRate()); saveProfile(); den.da = 0; den.go = null; playSound('clank');
 }
 // Cuáles están rotas: siempre las mismas mientras no se reparen. En plena reparación, las que aún no se han encendido.
 const fixAt = i => 16 + i * 7;
@@ -33794,7 +33791,7 @@ function denSpots() {                                       // { x, d, label, cl
   if (!den.floor && next('L')) shop(392, 176, next('L'));
   if (lv) { if (denHas('hU1')) put(LIFT.x, LIFT.d - 38, T(den.floor ? 'IR A LA PRIMERA PLANTA' : 'IR A LA SEGUNDA PLANTA'), useLift); else shop(LIFT.x - 10, 176, next('U')); if (den.floor) put(505, 176, T('VER TROFEOS'), () => denPanel('tro'), { soft: 1 }); }
   for (const [i, x] of [[0, 366], [2, 716], [3, 1136]]) { const z = DEN_ZONES[i]; if (!zoneOpen(z) && (i === 0 ? ends.a === 1 : ends.b === i - 1)) shop(x, 90, { ...denGood.get(z.buy), zone: z.name }); }
-  if (!den.floor && lv && mineBroken() && !den.fix) put(240, 170, T(mineCards() > 1 && mineBroken() > 1 ? 'REPARAR LAS {0}' : 'REPARAR', mineBroken()) + (mined() ? '  +' + mined() : ''), repairMine);
+  if (!den.floor && lv && mineBroken() && !den.fix) put(240, 170, T(mineCards() > 1 && mineBroken() > 1 ? 'REPARAR LAS {0}' : 'REPARAR', mineBroken()), repairMine);
   if (!den.floor && lv && !den.fix && zoneOpen(DEN_ZONES[0])) { put(96, 170, mined() ? T('RECOGER') + '  +' + mined() : T('RECOGER'), () => denCollect(), { coin: mined() > 0 }); if (next('M')) shop(240, 170, next('M')); }
   if (!den.floor && zoneOpen(DEN_ZONES[2])) DEN_EX.forEach((e, i) => { if (exOwned(e)) put(e.x, e.d - 36, T(e.name), () => startEx(e), { ex: e }); else if (denLv('G') === i) shop(e.x, e.d - 20, denGood.get(e.buy)); });
   if (lv) { stuffSpots(put); restSpots(put); }
