@@ -10914,7 +10914,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 120,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 121,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -16789,7 +16789,7 @@ function updateVictory() {
 function update() {
   game.tick++;
   watchParty(); stepPlayed(); watchMine();
-  stepToasts();
+  stepToasts(); stepBooty();
   stepVisit(); stepMeet(); stepVoice(); stepChat(); stepLips(); wearFav();
   if (['menu', 'wheel', 'chest', 'quests', 'cromos', 'pack', 'den'].includes(game.screen)) watchClock();
   if (game.screen === 'menu') watchSocial();
@@ -19888,7 +19888,7 @@ function render() {
   drawPadStatus(ctx);
   drawSoundToast(ctx);
   drawPackWin(ctx); drawXmas(ctx);
-  drawToasts(ctx);
+  drawBooty(ctx); drawToasts(ctx);
   warmUi();
 }
 
@@ -29567,10 +29567,10 @@ function payOldGoals(p) {                                    // partida de antes
   const was = prog.data; prog.data = p;
   try { const s = stats(), out = { gv: 1 }; for (const g of GOALS) { const n = g.steps.slice(0, g.old).filter(([goal]) => goalHas(g, s) >= goal).length; if (n) out['g' + g.id] = n; } p.dev.goals = out; } finally { prog.data = was; }
 }
-function claimGoal(g) {
+function claimGoal(g, b = null) {
   const k = goalGot(g), t = nextStep(g, k); if (!goalReady(g)) { playSound('deny'); return; }
   const D = prog.data.dev.goals = prog.data.dev.goals || { gv: 1 }; D['g' + g.id] = k + 1; quests.flash = { id: g.id, pay: t.pay, t: 0 };
-  playSound('cash'); playSound('ultReady', { vol: 0.5 }); cheerGoals(); saveProfile();
+  lootCoins(t.pay, b && [b.x + b.w / 2, b.y + b.h / 2]); playSound('ultReady', { vol: 0.5 }); cheerGoals(); saveProfile();
 }
 
 const LEVEL_PAY = [0.5, 1, 1.75, 3], levelPay = (n, level) => Math.max(1, Math.round(n * (LEVEL_PAY[level] || 1))), levelName = n => T(CPU_LEVELS[n]) + '  X' + String(LEVEL_PAY[n]).replace('.', language === 'en' ? '.' : ',');      // todo lo que se gana contra la CPU, por su dificultad
@@ -29716,7 +29716,7 @@ function claimDaily(quiet = false) {                         // quiet: lo cuenta
   earn({ c: pay });
   toast(T(n > 1 ? 'RACHA: {0} DÍAS. MAÑANA, +{1}' : 'VUELVE MAÑANA: +{1}', n, STREAK_PAY[n % STREAK_PAY.length]));
 }
-const toast = (text, pay = 0) => { prog.toasts.push({ text, pay, t: 0 }); if (prog.toasts.length > 6) prog.toasts.shift(); };
+const toast = (text, pay = 0) => { if (pay) lootCoins(pay); if (!text) return; prog.toasts.push({ text, pay, t: 0 }); if (prog.toasts.length > 6) prog.toasts.shift(); };
 
 // gains: { c: monedas, win: 1... }; más, además, un personaje o un minijuego para las listas.
 function earn(gains, chars = '', mini = '') {
@@ -30179,10 +30179,13 @@ function drawPrice(c, n, x, y, enough, align = 'left') {
   const w = typeWidth(n, 'm') + 15, left = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
   coin(c, left, y - 2, 12); type(c, n, left + 15, y, { size: 'm', color: enough ? UI.gold : '#ff8a84' });
 }
-function drawWallet(c, x, y, n = coins()) {
-  const text = String(n), w = typeWidth(text, 'l') + 44;
+function drawWallet(c, x, y, n = walletNow()) {
+  const text = String(n), w = typeWidth(text, 'l') + 44, hop = REDUCED_MOTION ? 0 : booty.bump;
+  booty.at.x = x - w + 18; booty.at.y = y + 13; booty.at.seen = renderCount;
+  if (hop > 0.04) { c.save(); c.translate(x - w / 2, y + 13); c.scale(1 + hop * 0.13, 1 + hop * 0.13); c.translate(w / 2 - x, -y - 13); }
   slab(c, x - w, y, w, 26, 'dark', 0.1);
-  coin(c, x - w + 10, y + 5); type(c, text, x - 12, y + 7, { size: 'l', align: 'right', color: UI.gold });
+  coin(c, x - w + 10, y + 5); type(c, text, x - 12, y + 7, { size: 'l', align: 'right', color: hop > 0.35 ? '#fff6c8' : UI.gold });
+  if (hop > 0.04) c.restore();
 }
 const wornSkin = o => skinOpen(o.who, o.skin) && game.menu.chars[0] === o.who && game.menu.skins[0] === o.skin;
 function drawShopCard(c, b) {
@@ -30501,7 +30504,7 @@ const QUEST_BOX = i => ({ x: 24 + i * 200, y: 84, w: 192, h: 214 });
 function questCells() {
   const tabs = [['day', 'RETOS DE HOY'], ['goals', 'TODOS LOS RETOS'], ['tro', 'TROFEOS']].map(([id, label], i) => ({ id: 'tab-' + id, x: 22 + i * 200, y: 48, w: 196, h: 26, size: 'm', label: T(label) + (id === 'goals' ? goalsReady().length ? '  (' + goalsReady().length + ')' : '' : id === 'tro' ? '  ' + bits(troNow().mask) + '/' + TROPHIES.length : ''), selected: quests.tab === id, click: () => { quests.tab = id; quests.t = 0; quests.order = null; } }));
   if (quests.tab === 'tro') return [...tabs, ...troCells(quests.tro, i => { quests.tro = i; })];
-  if (quests.tab === 'goals') { const n = Math.ceil(GOALS.length / GOAL_PAGE), flip = d => () => { quests.page = (quests.page + d + n) % n; }; return [...tabs, ...goalOrder().slice(quests.page * GOAL_PAGE, (quests.page + 1) * GOAL_PAGE).map((g, i) => ({ id: 'g' + g.id, x: 24 + i % 2 * 299, y: 82 + Math.floor(i / 2) * 37, w: 293, h: 30, label: '', goal: g, click: () => claimGoal(g) })), { id: 'prev', x: 257, y: 311, w: 40, h: 23, label: '←', click: flip(-1) }, { id: 'next', x: 343, y: 311, w: 40, h: 23, label: '→', click: flip(1) }]; }
+  if (quests.tab === 'goals') { const n = Math.ceil(GOALS.length / GOAL_PAGE), flip = d => () => { quests.page = (quests.page + d + n) % n; }; return [...tabs, ...goalOrder().slice(quests.page * GOAL_PAGE, (quests.page + 1) * GOAL_PAGE).map((g, i) => ({ id: 'g' + g.id, x: 24 + i % 2 * 299, y: 82 + Math.floor(i / 2) * 37, w: 293, h: 30, label: '', goal: g, click() { claimGoal(g, this); } })), { id: 'prev', x: 257, y: 311, w: 40, h: 23, label: '←', click: flip(-1) }, { id: 'next', x: 343, y: 311, w: 40, h: 23, label: '→', click: flip(1) }]; }
   if (!clock.at) return tabs;
   return [...tabs, ...questsOf().map((q, i) => { const b = QUEST_BOX(i), ready = questReady(q); return { id: 'q' + i, x: b.x + 14, y: b.y + 172, w: b.w - 28, h: 32, size: 'm', q, label: T(questTaken(q) ? '¡HECHO!' : ready ? '¡ABRIR COFRE!' : 'EN MARCHA'), primary: ready, click: () => { if (ready) openPrizeChest(q); else if (!questTaken(q)) playSound('deny'); } }; })];
 }
@@ -30537,7 +30540,7 @@ function drawGoalList(c, cells) {
       if (t) drawPrice(c, String(t.pay), x + w - 8, y + 5, true, 'right'); else type(c, T('¡COMPLETADO!'), x + w - 8, y + 6, { align: 'right', color: '#8df0a4' });
       if (title && !owns(title)) type(c, T('TÍTULO: {0}', T(title.name)), x + w - 8, y + 19, { align: 'right', color: '#ffd957' }); else if (t || k > 1) type(c, T('NIVEL {0}', t ? k + 1 : k), x + w - 8, y + 19, { align: 'right', color: UI.mute });
     }
-    if (fl) { const u = fl.t / 70; c.globalAlpha = Math.max(0, 0.7 - u * 1.4); c.fillStyle = '#ffffff'; c.fillRect(x, y, w, h); c.globalAlpha = 1 - u; type(c, '+' + fl.pay, x + w / 2, y + 8 - (calm ? 0 : u * 26), { size: 'l', align: 'center', color: UI.gold, outline: UI.ink }); c.globalAlpha = 1; }
+    if (fl) { const u = fl.t / 70; c.globalAlpha = Math.max(0, 0.7 - u * 1.4); c.fillStyle = '#ffffff'; c.fillRect(x, y, w, h); c.globalAlpha = 1; }
     if (focus && padOn()) padBadge(c, 'cross', x + 2, y + 3);
   }
   cells.filter(b => ['prev', 'next'].includes(b.id)).forEach(b => { const on = quests.focus === b.id || inside(b); c.fillStyle = on ? UI.gold : UI.p1; c.fillRect(b.x, b.y, b.w, b.h); type(c, b.label, b.x + 20, b.y + 7, { size: 'm', align: 'center', color: on ? UI.ink : UI.cream }); });
@@ -31307,13 +31310,12 @@ function stepSpares() {                                      // el fuego sube, y
   const b = spares.burn, r = Math.random; if (!b) return;
   spares.t++; const B = SPARE_BIG, h = B.w * 1.4, p = spares.t / 52;
   if (p < 1 && !REDUCED_MOTION) for (let i = 0; i < (b.many ? 5 : 3); i++) spares.fx.push({ x: B.x + r() * B.w, y: B.y + h * (1 - p) + (r() - 0.5) * 14, vx: (r() - 0.5) * 0.9, vy: -0.8 - r() * 2.2, s: 2 + Math.floor(r() * 3), life: 14 + r() * 22, color: ['#fff3b0', '#ffc93c', '#ff8a24', '#e2401a', '#4a3a3a'][Math.floor(r() * 5)] });
-  if (spares.t === 50) { playSound('cash'); buzz(30); }
-  if (spares.t > 50 && spares.t < 76 && spares.t % 5 === 0) playSound('candleUp', { vol: 0.6, rate: 0.9 + (spares.t - 50) / 40 });
+  if (spares.t === 50) lootCoins(b.pay, [B.x + B.w / 2, B.y + h / 2]);
   if (spares.t > 88) { spares.burn = null; const l = spareCromos(); if (!l.some(k => k.n === spares.n)) { const next = l[Math.min(l.length - 1, spares.page * SPARE_PAGE)]; spares.n = next ? next.n : -1; } album.focus = l.length ? 'one' : ''; }
 }
 function drawSpares(c) {
   const l = spareCromos(), b = spares.burn, cells = spareCells(), still = REDUCED_MOTION, B = SPARE_BIG, h = B.w * 1.4, at = b ? { n: b.n, q: cromoQ(b.n), x: spareCromo(b.n) } : l.find(k => k.n === spares.n) || l[0];
-  drawHeader(c, T('REPETIDAS')); const shown = b ? spares.base + Math.round(b.pay * clamp((spares.t - 50) / 28, 0, 1)) : coins(); drawWallet(c, 622, 10, shown);
+  drawHeader(c, T('REPETIDAS')); const shown = b && spares.t < 50 ? spares.base : walletNow(); drawWallet(c, 622, 10, shown);
   if (!at) { type(c, T('NO TIENES CARTAS REPETIDAS'), 320, 160, { size: 'l', align: 'center', color: UI.gold, outline: UI.ink, max: 560 }); type(c, T('CUANDO TE TOQUE UNA QUE YA TIENES, LA VERÁS AQUÍ'), 320, 188, { align: 'center', color: UI.cream, max: 560 }); return; }
   c.fillStyle = 'rgba(7,10,18,0.55)'; c.fillRect(14, 50, 386, 232); c.fillRect(410, 50, 220, 274);
   l.slice(spares.page * SPARE_PAGE, (spares.page + 1) * SPARE_PAGE).forEach((k, i) => {
@@ -31329,7 +31331,7 @@ function drawSpares(c) {
   }
   if (!b) { type(c, cromoTitle(at.n), cx, 220, { size: 'm', align: 'center', color: QUALITY[at.q].color, max: 206 }); type(c, T(QUALITY[at.q].name) + '  ·  ' + ROSTER[cromoWho(at.n)].name, cx, 237, { align: 'center', max: 206 }); }
   for (const q of spares.fx) { c.globalAlpha = Math.min(1, q.life / 10); c.fillStyle = q.color; c.fillRect(half(q.x), half(q.y), q.s, q.s); } c.globalAlpha = 1;
-  if (b && spares.t > 46) { const k = still ? 1 : easeOut(clamp((spares.t - 46) / 12, 0, 1)), text = '+' + b.pay, W = typeWidth(text, 'l') + 20; c.save(); c.translate(cx, 244 - k * 8); c.scale(1 + k * 0.6, 1 + k * 0.6); c.globalAlpha = k; type(c, text, -W / 2, -6, { size: 'l', color: UI.gold, outline: UI.ink }); coin(c, W / 2 - 16, -8, 16); c.restore(); }
+  if (b && spares.t > 46 && spares.t < 50) { const k = still ? 1 : easeOut(clamp((spares.t - 46) / 12, 0, 1)), text = '+' + b.pay, W = typeWidth(text, 'l') + 20; c.save(); c.translate(cx, 244 - k * 8); c.scale(1 + k * 0.6, 1 + k * 0.6); c.globalAlpha = k; type(c, text, -W / 2, -6, { size: 'l', color: UI.gold, outline: UI.ink }); coin(c, W / 2 - 16, -8, 16); c.restore(); }
   cells.filter(q => q.btn).forEach(q => { const on = album.focus === q.id; drawButton(c, q.pay === undefined ? q : { ...q, w: q.w, label: q.label + '   +' + q.pay }, on); });
 }
 function seenCromos() { const rest = freshCromos().filter(n => cromoWho(n) !== album.who); writeStore(freshKey(), rest); album.fresh = rest; }
@@ -35579,6 +35581,86 @@ function drawRiftNote(c) {                                   // cartel: marco, g
   type(c, T('HAY UNA GRIETA EN TU REFUGIO'), 320, 244, { align: 'center', color: UI.gold, outline: UI.ink, max: 370 });
 }
 
+/* ---------- Lluvia de monedas (v121) ----------
+   Todo lo que se cobra pasa por lootCoins: las monedas saltan de donde se han ganado, se quedan un instante en el aire y
+   vuelan una a una al contador, que sube y rebota con cada una. El dinero ya está guardado antes de empezar: esto solo
+   retrasa el número que se enseña (walletNow), así que salir a medias no pierde nada.
+     booty.wait ... pagos que esperan a que acabe el combate      booty.list ... { pay, n, got, t, x, y, fx }
+     booty.at ..... dónde está el contador en pantalla (lo apunta drawWallet); si no hay, se enseña uno propio */
+const booty = { wait: [], list: [], dust: [], at: { x: 560, y: 23, seen: -9 }, bump: 0, own: 0, gain: 0, gainT: 0 };
+const BOOTY = { out: 17, hang: 15, fly: 25, max: 34, scale: [0, 2, 4, 7, 9, 12, 14, 16, 19] };      // la escala que sube con cada moneda
+const bootyHeld = () => { let n = 0; for (const p of booty.wait) n += p.pay; for (const b of booty.list) n += b.pay - Math.floor(b.pay * b.got / b.n); return n; };
+const walletNow = () => Math.max(0, coins() - bootyHeld());
+function lootSpot() {                                        // de dónde salen, si nadie lo dice
+  if (game.screen !== 'den') return [320, 178];
+  if (den.panel === 'gar') { const b = PLOT_AT(gar.at || 0); return [b.x, b.y]; }
+  if (den.panel || den.ex) return [320, 178];
+  const q = denAt(den.x, den.d, 128); return [clamp(q.x, 60, 580), clamp(q.y, 90, 290)];
+}
+function lootCoins(pay, spot = null) { if (pay > 0) booty.wait.push({ pay, spot }); }
+const bootyBusy = () => game.screen === 'match' || game.screen === 'party' && ['play', 'intro'].includes(mg.view);
+function bootyDust(x, y, n, power) {
+  for (let i = 0; i < n && booty.dust.length < 90; i++) { const a = Math.random() * TAU, v = power * (0.4 + Math.random()); booty.dust.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 10 + Math.random() * 12, s: Math.random() < 0.3 ? 3 : 2, color: CHEST_GOLD[Math.floor(Math.random() * 3)] }); }
+}
+function startBooty(pay, spot) {
+  const [x, y] = spot || lootSpot(), n = REDUCED_MOTION ? 1 : Math.min(pay, clamp(Math.round(4 + pay ** 0.62), 5, BOOTY.max)), gap = Math.min(3, 46 / n), R = Math.random;
+  const wide = 34 + n * 1.7, fx = Array.from({ length: n }, (_, i) => { const a = i * 2.4 + R() * 0.5, r = wide * Math.sqrt((i + 0.6) / n); return { x, y, tx: clamp(x + Math.cos(a) * r * 1.25, 14, 626), ty: clamp(y + Math.sin(a) * r * 0.85, 40, 344), go: BOOTY.out + BOOTY.hang + i * gap, spin: R() * 6, bend: (R() - 0.35) * 90, s: 17 + R() * 5, done: false }; });
+  booty.list.push({ pay, n, got: 0, t: 0, x, y, fx, big: pay >= 100, end: 0 });
+  playSound('cash'); if (pay >= 100) playSound('ultReady', { vol: 0.5 }); buzz(pay >= 100 ? [30, 30, 50] : 25); if (!REDUCED_MOTION) bootyDust(x, y, 8 + n, 3);
+}
+function stepBooty() {
+  booty.bump *= 0.82; if (booty.gainT > 0) booty.gainT--;
+  if (bootyBusy()) { booty.list = []; booty.dust = []; booty.own = 0; return; }      // en juego no se tapa nada: lo que venga, espera
+  if (booty.wait.length) { const { spot } = booty.wait[0], pay = booty.wait.reduce((n, p) => n + p.pay, 0); booty.wait = []; startBooty(pay, spot); }
+  const { x: X, y: Y } = booty.at;
+  for (const b of booty.list) {
+    b.t++;
+    for (const p of b.fx) {
+      if (p.done) continue; p.spin += 0.2;
+      if (b.t <= p.go) { const k = easeOut(clamp(b.t / BOOTY.out, 0, 1)); p.x = lerp(b.x, p.tx, k); p.y = lerp(b.y, p.ty, k) - Math.sin(k * Math.PI) * 26 + Math.sin(b.t / 6 + p.spin) * 0.8 * k; p.x0 = p.x; p.y0 = p.y; continue; }
+      const u = Math.min(1, (b.t - p.go) / BOOTY.fly), k = u * u * (1.9 * u - 0.9), side = Math.sin(clamp(k, 0, 1) * Math.PI) * p.bend;      // coge carrerilla hacia atrás y sale disparada
+      p.x = lerp(p.x0, X, k) + side * 0.5; p.y = lerp(p.y0, Y, k) + side * 0.3; p.u = u;
+      if (u < 1) continue;
+      p.done = true; b.got++; booty.bump = 1; booty.gain = b.pay; bootyDust(X, Y, 3, 1.7);
+      const step = Math.min(BOOTY.scale.length - 1, Math.floor(b.got / b.n * BOOTY.scale.length)); playSound('candleUp', { vol: 0.6, rate: 0.85 * 2 ** (BOOTY.scale[step] / 12) });
+      if (b.got === b.n) { b.end = 1; booty.bump = 1.9; booty.gainT = 58; playSound('uiPick'); bootyDust(X, Y, b.big ? 26 : 12, 2.8); buzz(b.big ? 45 : 18); } else if (b.got % 4 === 0) buzz(6);
+    }
+  }
+  booty.list = booty.list.filter(b => !b.end);
+  for (const p of booty.dust) { p.x += p.vx; p.y += p.vy; p.vx *= 0.94; p.vy = p.vy * 0.94 + 0.05; p.life--; }
+  booty.dust = booty.dust.filter(p => p.life > 0);
+  const own = (booty.list.length || booty.gainT) && renderCount - booty.at.seen > 2; booty.own = clamp(booty.own + (own ? 0.12 : -0.12), 0, 1);
+}
+function drawBooty(c) {
+  if (bootyBusy() || !booty.list.length && !booty.dust.length && !booty.gainT && !booty.own) return;
+  c.save(); c.globalAlpha = 1;
+  if (booty.own > 0 && booty.at.seen !== renderCount) { const seen = booty.at.seen; c.save(); c.translate(0, half(-44 * (1 - easeOut(booty.own)))); drawWallet(c, 622, 10); c.restore(); booty.at.seen = seen; }      // el contador propio
+  const calm = REDUCED_MOTION, { x: X, y: Y } = booty.at;
+  for (const b of booty.list) {
+    const last = b.fx[b.n - 1].go, fade = clamp((last + 8 - b.t) / 10, 0, 1) * clamp(b.t / 6, 0, 1);
+    if (fade && !calm) {                                     // resplandor y rayos detrás
+      const s = (b.big ? 250 : 170) * (0.7 + easeOut(clamp(b.t / 16, 0, 1)) * 0.3); c.save(); c.translate(b.x, b.y); c.globalCompositeOperation = 'lighter'; c.globalAlpha = fade * 0.5; c.drawImage(chestGlow(), -s / 2, -s / 2, s, s);
+      if (b.big) { c.globalAlpha = fade * 0.2; c.fillStyle = UI.gold; c.beginPath(); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + b.t / 50; c.moveTo(0, 0); c.lineTo(Math.cos(a) * 150, Math.sin(a) * 150); c.lineTo(Math.cos(a + 0.26) * 150, Math.sin(a + 0.26) * 150); } c.fill(); }
+      c.restore();
+    }
+  }
+  if (!calm) for (const b of booty.list) for (const p of b.fx) {
+    if (p.done) continue;
+    const fly = p.u || 0, pop = Math.min(1, b.t / 7), s = p.s * pop * (1 + Math.max(0, 1 - Math.abs(b.t - 9) / 7) * 0.35) * (1 - fly * 0.22), k = fly ? 1 : Math.max(0.24, Math.abs(Math.cos(p.spin)));
+    if (fly > 0.45) { c.globalAlpha = 0.22; c.drawImage(coinArt(), half(p.x + (p.x0 - X) * 0.05 - s / 2), half(p.y + (p.y0 - Y) * 0.05 - s / 2), s, s); c.globalAlpha = 1; }      // estela
+    c.drawImage(coinArt(), half(p.x - s * k / 2), half(p.y - s / 2), s * k, s);
+  }
+  for (const p of booty.dust) { c.globalAlpha = Math.min(1, p.life / 9); c.fillStyle = p.color; c.fillRect(half(p.x), half(p.y), p.s, p.s); }
+  c.globalAlpha = 1;
+  for (const b of booty.list) {                              // cuánto, bien grande
+    const last = b.fx[b.n - 1].go, k = clamp(b.t / 8, 0, 1), out = clamp((last + 8 - b.t) / 10, 0, 1); if (!out) continue;
+    const z = calm ? 1.5 : (b.big ? 2.1 : 1.6) * (k + Math.sin(k * Math.PI) * 0.45), text = '+' + b.pay, w = typeWidth(text, 'l') * z / 2;
+    c.save(); c.globalAlpha = out; c.translate(clamp(b.x, w + 10, 630 - w), clamp(b.y, 70, 320)); c.scale(z, z); type(c, text, 0, -7, { size: 'l', align: 'center', color: UI.gold, outline: UI.ink }); c.restore();
+  }
+  if (booty.gainT) { const t = 58 - booty.gainT, k = calm ? 1 : easeOut(clamp(t / 10, 0, 1)); c.globalAlpha = clamp(booty.gainT / 16, 0, 1); type(c, '+' + booty.gain, 612, Y + (game.screen === 'den' ? 48 : 18) + k * 6, { size: 'm', align: 'right', color: '#8df0a4', outline: UI.ink }); c.globalAlpha = 1; }
+  c.restore();
+}
+
 /* ---------- Girar los muebles (v112) ----------
    p.f: bit 0 = volteado en espejo; bits 1-2 = giro (0 como siempre, 1 de lado, 2 la contraria, 3 el otro lado).
    ROT_ART: s = giro 1; b = giro 2 (si no hay, el dibujo normal en espejo); h = giro 3 (si no hay, s en espejo).
@@ -37214,7 +37296,7 @@ function hearSpin(i, w, v) {
   if (was === undefined || !n || n === was || !validIndex(val, FAIR.slices.length) || !validIndex(bet, FAIR.bets.length) || !validIndex(at, 12)) return;
   startSpin(at, val, FAIR.bets[bet], i, n);
 }
-const denCoins = () => { const a = Object.values(den.spins).find(q => q.who < 0 && q.t < FAIR.spin); return a && fair.base !== null ? fair.base - a.bet : coins(); };      // hasta que para, no se sabe
+const denCoins = () => { const a = Object.values(den.spins).find(q => q.who < 0 && q.t < FAIR.spin); return a && fair.base !== null ? fair.base - a.bet : walletNow(); };      // hasta que para, no se sabe
 function stepSpins() {
   const list = denWheels();
   for (const i in den.spins) {
