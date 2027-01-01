@@ -7318,7 +7318,7 @@ function applyLanguage() {
 const NPC_BASE = {
     id: 'npc_base',
     name: 'NPC BASE',
-    maxHp: 100,
+    maxHp: 160,
     speed: 2.3,          // px por frame al caminar
     jumpForce: 10.5,     // impulso vertical
     color: { p1: '#2f6fe0', p2: '#dc3b34' },   // color según el lado
@@ -7404,7 +7404,7 @@ function createFighterDef(changes) {
 /* Todos conservan por ahora stats, cajas y ataques de NPC_BASE.
    Para diferenciarlos, añade solo lo que cambie, por ejemplo:
 
-     createFighterDef({ id: 'adam', name: 'ADAM', maxHp: 110, speed: 2.1,
+     createFighterDef({ id: 'adam', name: 'ADAM', maxHp: 176, speed: 2.1,
                         attacks: { heavy: { damage: 13 } }, sprite: {...} })
 
    SPRITE (campos):
@@ -8396,10 +8396,11 @@ const CONFIG = {
   },
 
   ultMax: 100,
-  ultPerFrame: 0.045,        // carga pasiva de la ulti
+  ultPower: 1.85,            // los golpes con la ulti activa pegan esto más: lo que ha subido la vida y un poco extra
+  ultPerFrame: 0.06,         // carga pasiva de la ulti
   ultOnHit: 0.45,            // carga por punto de daño causado
   ultOnHurt: 0.7,            // carga por punto de daño recibido (ayuda a remontar)
-  ultInterruptKeep: 0.5,     // barra que se conserva si te cortan el inicio
+  ultInterruptKeep: 0.85,    // barra que se conserva si te cortan el inicio
   ultComboPct: 0.35,         // tope de daño de un combo durante una ulti
   ultHitPct: 0.12,           // tope de daño de un solo impacto de proyectil
 
@@ -13223,7 +13224,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 126,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 127,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -16125,7 +16126,7 @@ function resolveHits(m) {
    Al agotar un tope, el golpe sigue empujando pero ya no resta vida. */
 function computeDamage(att, def, attack, blocked, fromUlt) {
   const maxHp = def.def.maxHp, ult = att.def.ult, active = att.ultTime > 0;
-  const boost = active && !fromUlt ? ult.damageMult : 1;
+  const boost = (active || fromUlt ? CONFIG.ultPower : 1) * (active && !fromUlt ? ult.damageMult : 1);
   if (blocked && !attack.chip) return 0;
   const scale = blocked ? attack.chip
     : Math.max(CONFIG.comboMinScale, 1 - def.comboTaken * CONFIG.comboDamageScale);
@@ -20947,6 +20948,23 @@ function drawDebugBoxes(c, f) {
 // Marcador P1 / P2 sobre la cabeza.
 
 // Retrato: recorta la cabeza y los hombros de la imagen base.
+function faceSpot(entry) {                                       // centro de la cara y coronilla, en píxeles del dibujo
+  if (entry.headSpot) return entry.headSpot;
+  const { width: W, height: H } = entry.canvas, tall = entry.tall || entry.anchorY, top = Math.max(0, Math.round(entry.anchorY - tall)), a = top + 16, b = Math.min(H, top + 40);
+  let x = entry.anchorX;
+  try {
+    const d = entry.canvas.getContext('2d').getImageData(0, a, W, b - a).data, n = new Array(W).fill(0);
+    for (let j = 0; j < b - a; j++) for (let i = 0; i < W; i++) if (d[(j * W + i) * 4 + 3] > 60) n[i]++;
+    let best = 0, sum = 0, from = 0;                         // el bloque más macizo es la cabeza; puños y alas quedan fuera
+    for (let i = 0; i <= W; i++) { if (i < W && n[i] >= (b - a) * 0.45) { if (!sum) from = i; sum += n[i]; } else { if (sum > best) { best = sum; x = (from + i) / 2; } sum = 0; } }
+  } catch (e) { /* sin lectura: vale el centro de los pies */ }
+  return entry.headSpot = { x, top };
+}
+function drawBust(c, entry, x, y, size) {                      // cabeza entera, con lo que lleve puesto, y hombros
+  const spot = faceSpot(entry), hat = Math.min(spot.top, 36), k = size / (54 + hat);
+  c.save(); c.beginPath(); c.rect(x, y, size, size); c.clip(); c.imageSmoothingEnabled = k < 0.6; if (k < 0.6) c.imageSmoothingQuality = 'high';
+  c.drawImage(entry.canvas, x + size / 2 - spot.x * k, y + 1 - (spot.top - hat) * k, entry.canvas.width * k, entry.canvas.height * k); c.restore();
+}
 function drawPortrait(c, def, x, y, w, h, alt) {
   const base = def.sprite && def.sprite.base, entry = base && spriteCache[base.src];
   c.save();
@@ -21121,7 +21139,7 @@ function drawHud(c, m) {
     c.fillStyle = i ? '#8f1230' : '#173f9e'; c.fillRect(fx, 6, 38, 38); c.fillStyle = i ? UI.p2 : UI.p1; c.fillRect(fx, 6, 38, 19);
     if (pic && pic.ready) {
       c.save(); if (flip) { c.translate(fx * 2 + 38, 0); c.scale(-1, 1); }
-      drawPortrait(c, f.art, fx, 6, 38, 38, false); c.restore();
+      drawBust(c, pic, fx, 6, 38); c.restore();
       if (f.hp <= 0) { c.fillStyle = 'rgba(10,15,30,0.65)'; c.fillRect(fx, 6, 38, 38); } else if (hurt) { c.fillStyle = 'rgba(255,40,50,0.35)'; c.fillRect(fx, 6, 38, 38); }
     }
     type(c, hudName(m, i), P(53), 3.5, { size: 'm', align: al, max: 190, ...ink });
@@ -32225,7 +32243,7 @@ function drawFace(c, id, x, y, size) {                       // retrato cuadrado
   c.save();
   c.beginPath(); c.rect(x, y, size, size); c.clip();
   c.fillStyle = shade(ultColors({ def: ROSTER[f.who], color: UI.line })[0], -0.45); c.fillRect(x, y, size, size);
-  c.drawImage(entry.canvas, x + size / 2 - (entry.anchorX + 4) * k, y + size * 0.08 - top * k, entry.canvas.width * k, entry.canvas.height * k);
+  c.drawImage(entry.canvas, x + size / 2 - faceSpot(entry).x * k, y + size * 0.08 - top * k, entry.canvas.width * k, entry.canvas.height * k);
   c.restore();
   return true;
 }
@@ -40334,7 +40352,7 @@ function drawChatIcon(cv) {
      REST ... sitios. kind: 'lie' | 'sit' | 'wash'; up: altura del asiento o del colchón; pay: segundos por moneda (0 = nada)
      den.re . en cuál estoy (0 = de pie)      w.re . en cuál está otro: viaja con mi posición, en el tamaño de f (±(1 + re)) */
 const REST = [null,
-  { k: 'be', kind: 'lie', say: 'TUMBARSE', up: 39, pay: 10 }, { k: 'mt', kind: 'lie', say: 'TUMBARSE', up: 24, pay: 10 },
+  { k: 'be', two: 1, kind: 'lie', say: 'TUMBARSE', up: 39, pay: 10 }, { k: 'mt', kind: 'lie', say: 'TUMBARSE', up: 24, pay: 10 },
   { k: 'so', kind: 'sit', say: 'SENTARSE', up: 25, seats: [-29, 29] }, { k: 'ac', kind: 'sit', say: 'SENTARSE', up: 25 }, { k: 'pf', kind: 'sit', say: 'SENTARSE', up: 19 }, { k: 'th', kind: 'sit', say: 'SENTARSE', up: 36 },
   { k: 'váter', kind: 'sit', say: 'SENTARSE', up: 21, x: 1186, d: 214, own: 'hB1' }, { k: 'ducha', kind: 'wash', say: 'DUCHARSE', pay: 10, x: 1364, d: 192, own: 'hB1' },
   { k: 'tu', kind: 'sit', say: 'BAÑARSE', up: 34, pay: 10 }];
@@ -40381,7 +40399,7 @@ DEN_STUFF.push(
 for (const o of DEN_STUFF) if (o.k === 'be' || o.k === 'mt') o.tab = 'ha';      // las camas de antes, con las nuevas
 for (const o of DEN_STUFF.slice(-19)) { o.kind = o.kind || 'f'; o.set = 'D'; o.count = () => o.cols ? o.cols.length : o.n || 1; stuffOf.set(o.k, o); if (!denGood.has(o.id)) denGood.set(o.id, o); }
 STUFF_TABS.unshift(['ha', 'CUARTO']);
-REST.push({ k: 'h1', kind: 'lie', say: 'TUMBARSE', up: 34, pay: 10 }, { k: 'h2', kind: 'lie', say: 'TUMBARSE', up: 39, pay: 10 }, { k: 'h3', kind: 'lie', say: 'TUMBARSE', up: 36, pay: 10 }, { k: 'hf', kind: 'lie', say: 'TUMBARSE', up: 30, pay: 10 }, { k: 'hb', kind: 'sit', say: 'SENTARSE', up: 30 });      // siempre al final: el número viaja en línea
+REST.push({ k: 'h1', kind: 'lie', say: 'TUMBARSE', up: 34, pay: 10 }, { k: 'h2', two: 1, kind: 'lie', say: 'TUMBARSE', up: 39, pay: 10 }, { k: 'h3', kind: 'lie', say: 'TUMBARSE', up: 36, pay: 10 }, { k: 'hf', kind: 'lie', say: 'TUMBARSE', up: 30, pay: 10 }, { k: 'hb', kind: 'sit', say: 'SENTARSE', up: 30 });      // siempre al final: el número viaja en línea
 
 Object.assign(STUFF_ART, {
   h1(c, v) { const q = CLOTH[v], w = '#8a5a34'; for (const x of [-73, 66]) { boxy(c, x, -120, 7, 120, w); blob(c, x + 3.5, -121, 4.5, 4, dye(w, 0.2)); } for (const y of [-18, -78]) { boxy(c, -68, y, 136, 8, dye(w, -0.1)); bedding(c, -66, 66, y - 12, y < -50 ? q : dye(q, 0.25)); } boxy(c, -20, -108, 88, 4, dye(w, 0.12)); for (const x of [-16, 12, 40]) boxy(c, x, -106, 4, 18, w); for (const x of [30, 52]) ln(c, x, -96, x, 0, 3, dye(w, 0.25)); for (let k = 0; k < 6; k++) ln(c, 30, -80 + k * 14, 52, -80 + k * 14, 2.4, dye(w, 0.25)); },
@@ -40450,7 +40468,7 @@ function restSpots(put) {
   REST.forEach((o, re) => {
     if (!o) return;
     if (o.x) { if (!den.floor && denHas(o.own)) put(re === WASH ? 1350 : o.x, re === WASH ? 150 : o.d - 34, T(o.say), () => startRest(re, o.x, o.d, 1), re === WASH ? {} : { soft: 1 }); return; }
-    for (const p of denLayout()) if (p.k === o.k) put(p.x, p.d - 26, T(o.say), () => { const r = rotOf(p), lie = o.kind === 'lie', flip = (p.f & 1) ^ +(lie ? r === 2 : r === 3), behind = !lie && (r === 2 || r % 2 && p.k === 'tu'), at = p.d + (behind ? 1 : -1), free = (r % 2 ? [0] : o.seats || [0]).map(s => p.x + (flip ? -s : s)).filter(x => !restTaken(x, at)).sort((a, b) => Math.abs(a - den.x) - Math.abs(b - den.x)); startRest(re, free[0], at, flip ? -1 : 1); }, { soft: 1 });
+    for (const p of denLayout()) if (p.k === o.k) put(p.x, p.d - 26, T(o.say), () => { const r = rotOf(p), lie = o.kind === 'lie', flip = (p.f & 1) ^ +(lie ? r === 2 : r === 3), behind = !lie && (r === 2 || r % 2 && p.k === 'tu'), at = p.d + (behind ? 1 : -1), free = (o.two ? [0, 24] : r % 2 ? [0] : o.seats || [0]).map(s => p.x + (!o.two && flip ? -s : s)).filter(x => !restTaken(x, at)).sort((a, b) => o.two ? a - b : Math.abs(a - den.x) - Math.abs(b - den.x)); startRest(re, free[0], o.two && free[0] - p.x < 12 ? at - 1 : at, flip ? -1 : 1); }, { soft: 1 });
   });
 }
 function startRest(re, x, d, f) {
@@ -40481,8 +40499,8 @@ function stepRest(pad, out, use) {                           // use: botón de a
 /* ---------- Dibujo: body pinta al personaje de pie, con los pies en (0, 0) ---------- */
 /* Tumbado en una cama que se ve de frente o por detrás: asoma la cabeza. [x, centro de la cabeza, corte] para giro 1 y 3 */
 const LIE_FRONT = { be: [[-18, -46, -34], [0, -72, -65]], mt: [[0, -28, -17], [0, -30, -19]], h1: [[0, -40, -28], [0, -48, -38]], h2: [[-18, -46, -34], [0, -62, -55]], h3: [[0, -54, -41], [0, -52, -40]], hf: [[0, -42, -31], [0, -42, -31]] };
-function lieFront(c, p, r, body) {
-  const [hx, hy, cut] = LIE_FRONT[p.k][r === 1 ? 0 : 1], x = p.f & 1 ? -hx : hx;
+function lieFront(c, p, r, body, half = 0) {
+  const [hx, hy, cut] = LIE_FRONT[p.k][r === 1 ? 0 : 1], x = half ? half * 19 : p.f & 1 ? -hx : hx;
   c.save(); c.beginPath(); c.rect(x - 22, cut - 40, 44, 40); c.clip(); c.translate(x, hy + 76 * DEN.size); body(); c.restore();
   if (!REDUCED_MOTION) for (let k = 0; k < 3; k++) { const v = (den.t / 150 + k / 3) % 1; c.globalAlpha = Math.sin(v * Math.PI) * 0.9; type(c, 'Z', x + 16 + v * 14, hy - 12 - v * 30, { size: v > 0.5 ? 'm' : 's', align: 'center', color: '#ffffff', outline: UI.ink }); c.globalAlpha = 1; }
 }
@@ -40491,7 +40509,10 @@ function drawRest(c, re, f, x, d, body) {
   if (o.kind === 'wash') { c.translate(0, -8); body(); return; }
   if (o.kind === 'sit') { body(); if (re === POOP) drawGas(c, den.re === POOP && Math.abs(x - den.x) < 4 ? den : den.folk.find(w => w && w.re === POOP) || den); return; }
   const p = restStuff(re, x, d);
-  if (p && rotOf(p) % 2) { lieFront(c, p, rotOf(p), body); return; }
+  const far = o.two && p && x - p.x > 12;                    // plaza del fondo
+  if (far) c.translate(p.x - x, 0);
+  if (p && rotOf(p) % 2) { lieFront(c, p, rotOf(p), body, o.two ? far ? 1 : -1 : 0); return; }
+  if (far) c.translate(-f * 5, -11);
   c.save(); c.translate(f * 25, -o.up); c.rotate(-f * Math.PI / 2); body(); c.restore();
   if (!p) return;             // la manta, por encima
   const q = CLOTH[p.v % CLOTH.length], u = REDUCED_MOTION ? 0 : Math.sin(den.t / 40) * 0.8, y0 = o.up + 9 + u, y1 = o.up - (o.k === 'be' ? 27 : 19), end = o.k === 'be' ? 66 : 58;
