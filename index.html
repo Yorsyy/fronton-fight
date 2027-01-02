@@ -82,6 +82,7 @@
   .pt-b.act { flex-grow: 1.4; }
   .pt-b.down { opacity: 1; transform: translateY(3px); box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.25); }
   .pt-b { border-radius: 12px; background: linear-gradient(rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.3)), var(--c); box-shadow: 0 4px 0 rgba(4, 6, 12, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.45); }
+  #pt .pt-b.all { position: fixed; left: 0; right: 0; top: calc(32 * var(--vh)); bottom: 0; width: auto; height: auto; margin: 0; opacity: 0; transform: none; }
   .pt-b.down { filter: brightness(1.25); box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.45); }
   .many .pt-g + .pt-g { border-left: 3px solid rgba(7, 10, 18, 0.85); }
   .solo .pt-b { flex: none; width: min(calc(22 * var(--vh)), calc(10 * var(--vw)), 96px); height: min(calc(20 * var(--vh)), calc(10 * var(--vw)), 92px); opacity: 0.78; }
@@ -285,7 +286,7 @@
   10. RENDER ............ todo el dibujo (nunca cambia la lógica)
   10B. INTERFAZ ......... letra, rótulos, paneles y pantallas de menú
   10C. TORNEO ........... plazas, apodos, cuadro animado y sus combates
-  10D. MINIJUEGOS ....... salas de hasta 4 (también en línea) y sus 54 juegos
+  10D. MINIJUEGOS ....... salas de hasta 4 (también en línea) y sus 55 juegos
   10E. PROGRESO ......... monedas, retos, tienda, estilos y auras, cuenta de Google
   10F. BAILES ........... coreografías de la pantalla de victoria
   10G. AMIGOS ........... lista de amigos, invitaciones y entrar en su sala
@@ -317,6 +318,12 @@ let BLOOD_FX = true;
 const LANGUAGES = [{ id: 'es', name: 'ESPAÑOL' }, { id: 'en', name: 'ENGLISH' }, { id: 'hu', name: 'MAGYAR' }, { id: 'ru', name: 'РУССКИЙ' }];
 const TEXTS = {
   en: {
+    'CUBO NEÓN': 'NEON CUBE',
+    'SALTAR A TIEMPO': 'JUMP IN TIME',
+    'CINCO NIVELES SIN FRENOS': 'FIVE LEVELS, NO BRAKES',
+    'TU CUBO NO PARA NUNCA. PULSA PARA SALTAR PINCHOS Y BLOQUES; MANTÉN PARA SEGUIR SALTANDO.': 'YOUR CUBE NEVER STOPS. PRESS TO JUMP SPIKES AND BLOCKS; HOLD TO KEEP JUMPING.',
+    'LOS COLCHONES TE LANZAN SOLOS. EN LOS AROS, PULSA EN EL AIRE. EN COHETE, MANTÉN PARA SUBIR.': 'PADS LAUNCH YOU ON THEIR OWN. AT THE RINGS, PRESS IN MID-AIR. IN THE ROCKET, HOLD TO CLIMB.',
+    'SI CHOCAS, PIERDES UNA VIDA Y VUELVES AL ÚLTIMO PUNTO DE CONTROL. ACABA EN LA META O CUANDO SOLO QUEDE UNO.': 'CRASH AND YOU LOSE A LIFE AND RETURN TO THE LAST CHECKPOINT. IT ENDS AT THE FINISH OR WHEN ONLY ONE IS LEFT.',
     'LÁTEX': 'LATEX',
     'CIRUJANO': 'SURGEON',
     'HAY UNA GRIETA EN TU REFUGIO': 'THERE IS A CRACK IN YOUR HIDEOUT',
@@ -2641,6 +2648,12 @@ const TEXTS = {
     'SALIR AL MENÚ': 'EXIT TO MENU'
   },
   hu: {
+    'CUBO NEÓN': 'NEONKOCKA',
+    'SALTAR A TIEMPO': 'UGORJ IDŐBEN',
+    'CINCO NIVELES SIN FRENOS': 'ÖT SZINT, FÉK NÉLKÜL',
+    'TU CUBO NO PARA NUNCA. PULSA PARA SALTAR PINCHOS Y BLOQUES; MANTÉN PARA SEGUIR SALTANDO.': 'A KOCKÁD SOSEM ÁLL MEG. NYOMD MEG, HOGY ÁTUGORD A TÜSKÉKET ÉS A BLOKKOKAT; TARTSD NYOMVA A FOLYAMATOS UGRÁSHOZ.',
+    'LOS COLCHONES TE LANZAN SOLOS. EN LOS AROS, PULSA EN EL AIRE. EN COHETE, MANTÉN PARA SUBIR.': 'AZ UGRÓPÁRNÁK MAGUKTÓL KILŐNEK. A GYŰRŰKNÉL NYOMD MEG A LEVEGŐBEN. A RAKÉTÁBAN TARTSD NYOMVA AZ EMELKEDÉSHEZ.',
+    'SI CHOCAS, PIERDES UNA VIDA Y VUELVES AL ÚLTIMO PUNTO DE CONTROL. ACABA EN LA META O CUANDO SOLO QUEDE UNO.': 'HA ÜTKÖZÖL, ELVESZTESZ EGY ÉLETET, ÉS AZ UTOLSÓ ELLENŐRZŐPONTRÓL FOLYTATOD. A CÉLNÁL VÉGE, VAGY HA MÁR CSAK EGY MARADT.',
     'LÁTEX': 'LATEX',
     'CIRUJANO': 'SEBÉSZ',
     'HAY UNA GRIETA EN TU REFUGIO': 'REPEDÉS VAN A MENEDÉKEDBEN',
@@ -7275,7 +7288,13 @@ const TEXTS = {
     "Conexión directa.": "Прямое соединение.",
     "Conecta dos dispositivos sin instalar nada. Los dos deben tener abierto este mismo juego. Va mejor en la misma wifi.": "Соедини два устройства, ничего не устанавливая. На обоих должна быть открыта эта игра. Лучше в одной сети Wi-Fi.",
     "LÁTEX": "ЛАТЕКС",
-    "CIRUJANO": "ХИРУРГ"
+    "CIRUJANO": "ХИРУРГ",
+    "CUBO NEÓN": "НЕОНОВЫЙ КУБ",
+    "SALTAR A TIEMPO": "ПРЫГАЙ ВОВРЕМЯ",
+    "CINCO NIVELES SIN FRENOS": "ПЯТЬ УРОВНЕЙ БЕЗ ТОРМОЗОВ",
+    "TU CUBO NO PARA NUNCA. PULSA PARA SALTAR PINCHOS Y BLOQUES; MANTÉN PARA SEGUIR SALTANDO.": "ТВОЙ КУБ НИКОГДА НЕ ОСТАНАВЛИВАЕТСЯ. НАЖИМАЙ, ЧТОБЫ ПЕРЕПРЫГИВАТЬ ШИПЫ И БЛОКИ; УДЕРЖИВАЙ, ЧТОБЫ ПРЫГАТЬ ДАЛЬШЕ.",
+    "LOS COLCHONES TE LANZAN SOLOS. EN LOS AROS, PULSA EN EL AIRE. EN COHETE, MANTÉN PARA SUBIR.": "БАТУТЫ ПОДБРАСЫВАЮТ САМИ. У КОЛЕЦ НАЖИМАЙ В ВОЗДУХЕ. В РАКЕТЕ УДЕРЖИВАЙ, ЧТОБЫ ПОДНИМАТЬСЯ.",
+    "SI CHOCAS, PIERDES UNA VIDA Y VUELVES AL ÚLTIMO PUNTO DE CONTROL. ACABA EN LA META O CUANDO SOLO QUEDE UNO.": "ВРЕЗАЛСЯ — ТЕРЯЕШЬ ЖИЗНЬ И ВОЗВРАЩАЕШЬСЯ К ПОСЛЕДНЕЙ КОНТРОЛЬНОЙ ТОЧКЕ. КОНЕЦ НА ФИНИШЕ ИЛИ КОГДА ОСТАЛСЯ ОДИН."
   }
 };
 let language = 'es';
@@ -13238,7 +13257,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 128,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 129,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -27099,10 +27118,125 @@ const SHOOTOUT = {
   ok: S => S.s0 >= 0 && validIndex(S.tk, TIR_MAPS.length) && validIndex(S.lv, 4) && S.cp.every(v => validIndex(v, 3)) && S.k.every(k => validIndex(k.w, 4) && validIndex(k.a, 4096) && validIndex(k.o, 4096) && validIndex(k.by, TIR.n) && validIndex(k.bw, 4) && k.tg >= -1 && k.tg < TIR.n && Math.abs(k.x) < 9000 && Math.abs(k.y) < 9000) && S.rx.every(q => validIndex(q.i, TIR.n) && Math.abs(q.x) < 3000 && Math.abs(q.y) < 3000),
   act: () => ['idle', 1]
 };
+/* ---------- 55. Cubo neón ----------
+   Un cubo que no para: saltar, colchones, aros, cohete y gravedad del revés, en cinco niveles seguidos cada vez más difíciles.
+   El recorrido es fijo (GEO_MAP) y la cámara es de cada uno. Cada casilla mide GEO.u; el suelo está en GEO.h y el techo en 0.
+   # bloque   ^ v pinchos   p q colchón (suelo, techo)   o aro   S cohete   K cubo   G gravedad arriba   N gravedad normal   C punto de control
+   (p.x, p.y) = centro del cubo; p.md 1 = cohete; p.fl -1 = del revés; p.cp = punto de control; p.ra giro; p.ko = cuándo llegó. */
+const GEO = { u: 28, h: 224, half: 13, g: 0.71, jump: 9.25, pad: 12.4, lives: 4, wait: 42, top: 11, pace: [4.1, 4.5, 4.9, 5.2, 5.5] };
+const geoFlip = s => s.split('/').reverse().join('/').replace(/[\^vpq]/g, q => ({ '^': 'v', v: '^', p: 'q', q: 'p' })[q]);
+const geoUp = s => { const r = s.split('/'), w = r[0].length; while (r.length < 8) r.unshift('.'.repeat(w)); return geoFlip(r.join('/')); };      // el mismo trozo, colgado del techo
+const GEO_MAP = [
+  ['................', '^...........', '^...........', '^..........', '.#####...........', '^...........', 'C.........', '^..........', '.########.........', '^..........^...........', '.....######............/.##########............', '^...........', '^.........^.........'],
+  ['C.........', '^^...........', '^........^^..........', '.....#####............/..####...######......./.##########...........', '^^..........', '...#####........../p..#####..........', 'C.........', '^^.........^^..........', '....^.............../.########...........', '....#######........../p...#######........../....#######..........', '^.........^^..........'],
+  ['C.........', '^^..........', '.###^^####^^####..........', '...o............../................../^^^^^^^...........', 'C.........', '.......######.........../.####..######.........../.####^^######...........', '...o...o............./...................../^^^^^^^^^^^..........', '^^.........^^..........', '....######......######.........../p...######.p....######...........', '^^.........^^..........'],
+  ['C.........', '^^^..........', '^^.........^^^..........', 'S........', '#........#........#........#........#........#......../#........#.................#........#........#......../.........#.................#........................../....................................................../....................................................../..................#.................#................./#.................#........#........#........#......../#........#........#........#........#........#........', 'K.............', 'C.........', '^^^.........', '.......####................/..###^^####^^####........../.####^^####^^####..........', '...o...o............../....................../^^^^^^^^^^^...........', '^^^..........^^..........'],
+  ['C.........', '^^^..........', 'G.........', 'vv.........../............./............./............./............./............./............./.............', '.####vv####vv####........../.........................../.........................../.........................../.........................../.........................../.........................../...........................', 'vvv........../............./............./............./............./............./............./.............', 'N..........', '^^^.........', 'C.........', '...o...o...o............../........................../^^^^^^^^^^^^^^^...........', 'S........', '#.......#.......#.......#.......#.......#.......#......./#.......#.......#.......#.......#...............#......./#...............#...............#...............#......./................#......................................./........................................#.............../........#...............#...............#.............../#.......#...............#.......#.......#.......#......./#.......#.......#.......#.......#.......#.......#.......', 'K.............', 'C..........', '^^.........^^^..........', 'G.........', 'vvvvvvv.........../................../...o............../................../................../................../................../..................', 'N..........', '....####............./p...####............./....####^^^..........', '^^^...........^^^................']
+];
+const GEO_PLAN = [410, 742.1, 1078.3, 1389.9, 1865.5, 2479.5, 2791.1, 3291.3, 3598.8, 3939.1, 4070.3, 4578.7, 4914.9, 5197.8, 5764, 6115, 6380.5, 6731.5, 6844, 7334.5, 8452, 8762.5, 9077.5, 9208, 9689.5, 10229.5, 10526.5, 11136.3, 11459.7, 11606.7, 11773.3, 12209.4, 12312.3, 12969.6, 13126.4, 13665.4, 13768.3, 13885.9, 14243.6, 14552.3, 15302, 15811.6, 16120.3, 16745.2, 17093.6, 17416, 17691.6, 19719.6, 20217.2, 20555.2, 20695.6, 21304, 21413.2, 21532.8, 21922.8, 22276.4, 22902.5, 23529.5, 23887, 24057.5, 24233.5, 24662.5, 25339, 25954.5, 26070, 26191, 26317.5, 26614.5, 28726.5, 29185.5, 29510, 30153.5, 30269, 30995, 31550.5, 31946.5];
+let geoCourse = null;
+function geoWorld() {                                        // se monta una vez: casillas por columna, niveles, portales y puntos de control
+  if (geoCourse) return geoCourse;
+  const col = [], start = [], cps = [0], gates = []; let n = 0;
+  for (const level of GEO_MAP) {
+    start.push(n);
+    for (const bit of level) {
+      const rows = bit.split('/'), w = rows[0].length;
+      for (let x = 0; x < w; x++) { const list = []; rows.forEach((r, j) => { const ch = r[x], y = 8 - rows.length + j; if (ch === 'C') cps.push((n + x + 0.5) * GEO.u); else if ('SKGN'.includes(ch)) gates.push({ x: (n + x + 0.5) * GEO.u, k: ch }); else if (ch !== '.') list.push({ k: ch, x: (n + x) * GEO.u, y: y * GEO.u }); }); col[n + x] = list; }
+      n += w;
+    }
+  }
+  return geoCourse = { col, start: start.map(q => q * GEO.u), cps, gates, end: n * GEO.u };
+}
+const geoLevel = x => { const s = geoWorld().start; let n = 0; while (n + 1 < s.length && x >= s[n + 1]) n++; return n; };
+// Un paso de un cubo. Devuelve qué le ha pasado: '' nada, 'die', 'jump', 'orb', 'pad', 'S', 'K', 'G', 'N'.
+function geoMove(p, o) {
+  const W = geoWorld(), H = GEO.half, was = p.y, x0 = p.x, v = GEO.pace[geoLevel(p.x)]; let did = '';
+  p.x += v;
+  for (const g of W.gates) if (x0 < g.x && p.x >= g.x) { did = g.k; if (g.k === 'S') { p.md = 1; p.vy *= 0.4; } else if (g.k === 'K') p.md = 0; else p.fl = g.k === 'G' ? -1 : 1; p.gr = 0; }
+  if (o.a) p.jb = 8; else if (p.jb > 0) p.jb--;
+  if (p.md) { p.vy = clamp(p.vy + (o.h ? -0.36 : 0.32), -4.6, 4.8); p.jb = 0; }
+  else {
+    if (p.gr && (o.h || p.jb > 0)) { p.vy = -GEO.jump * p.fl; p.jb = 0; did = did || 'jump'; }
+    else p.vy = clamp(p.vy + GEO.g * p.fl, -GEO.top, GEO.top);
+  }
+  p.y += p.vy; p.gr = 0;
+  const from = Math.floor((p.x - H) / GEO.u), to = Math.floor((p.x + H) / GEO.u), f = p.fl;
+  const land = y => { p.y = y; p.vy = 0; p.gr = 1; };
+  if (p.y + H >= GEO.h) { if (f > 0 || p.md) land(GEO.h - H); else { p.y = GEO.h - H; p.vy = Math.min(0, p.vy); } }
+  if (p.y - H <= 0) { if (f < 0 || p.md) land(H); else { p.y = H; p.vy = Math.max(0, p.vy); } }
+  for (let n = from; n <= to; n++) for (const q of W.col[n] || []) if (q.k === '#') {
+    if (p.x + H <= q.x || p.x - H >= q.x + GEO.u || p.y + H <= q.y || p.y - H >= q.y + GEO.u) continue;
+    if ((f > 0 || p.md) && was + H <= q.y + 9 && p.vy >= 0) land(q.y - H);
+    else if ((f < 0 || p.md) && was - H >= q.y + GEO.u - 9 && p.vy <= 0) land(q.y + GEO.u + H);
+    else if (p.x + 7 > q.x && p.x - 7 < q.x + GEO.u && p.y + 7 > q.y && p.y - 7 < q.y + GEO.u) return 'die';
+  }
+  for (let n = from; n <= to; n++) for (const q of W.col[n] || []) {
+    const cx = q.x + GEO.u / 2, dx = Math.abs(p.x - cx);
+    if (q.k === '^' || q.k === 'v') { const y = q.k === '^' ? q.y + 20 : q.y + 8; if (dx < H - 2 + 4 && Math.abs(p.y - y) < H - 2 + 7) return 'die'; }
+    else if (q.k === 'p' && f > 0 && !p.md && dx < 17 && p.y + H > q.y + 19 && p.y < q.y + GEO.u) { p.vy = -GEO.pad; p.gr = 0; p.jb = 0; did = 'pad'; }
+    else if (q.k === 'q' && f < 0 && !p.md && dx < 17 && p.y - H < q.y + 9 && p.y > q.y) { p.vy = GEO.pad; p.gr = 0; p.jb = 0; did = 'pad'; }
+    else if (q.k === 'o' && !p.md && !p.gr && p.jb > 0 && dx < 32 && Math.abs(p.y - q.y - 14) < 32) { p.vy = -GEO.jump * f; p.jb = 0; did = 'orb'; }
+  }
+  return did;
+}
+function geoGap(x, y) {                                      // en cohete: altura del hueco de la próxima columna con algo
+  const W = geoWorld(), from = Math.floor((x - 6) / GEO.u); let best = GEO.h / 2;
+  for (let n = from; n < from + 5; n++) {
+    const list = W.col[n] || []; if (!list.length) continue;
+    const full = Array(8).fill(0); for (const q of list) if (q.k !== 'o') full[Math.round(q.y / GEO.u)] = 1;
+    let far = 1e9; for (let a = 0; a < 8; a++) if (!full[a] && (a === 0 || full[a - 1])) { let b = a; while (b < 7 && !full[b + 1]) b++; const m = (a + b + 1) / 2 * GEO.u; if (b > a && Math.abs(m - y) < far) { far = Math.abs(m - y); best = m; } }
+    return best;
+  }
+  return best;
+}
+const geoBack = p => Object.assign(p, { x: p.cp, y: GEO.h - GEO.half, vx: 0, vy: 0, gr: 1, md: 0, fl: 1, ra: 0, jb: 0 });
+const geoRuns = p => p.on && p.al && !p.ko;
+const geoPct = x => Math.floor(clamp(x / geoWorld().end, 0, 1) * 100);
+const GEO_RUN = {
+  id: 'geo', name: 'CUBO NEÓN', stage: 6, moves: false, button: 'SALTO', hint: 'SALTAR A TIEMPO', color: '#b46bff', wide: true,
+  about: 'CINCO NIVELES SIN FRENOS',
+  how: ['TU CUBO NO PARA NUNCA. PULSA PARA SALTAR PINCHOS Y BLOQUES; MANTÉN PARA SEGUIR SALTANDO.', 'LOS COLCHONES TE LANZAN SOLOS. EN LOS AROS, PULSA EN EL AIRE. EN COHETE, MANTÉN PARA SUBIR.', 'SI CHOCAS, PIERDES UNA VIDA Y VUELVES AL ÚLTIMO PUNTO DE CONTROL. ACABA EN LA META O CUANDO SOLO QUEDE UNO.'],
+  init(S) { S.p.forEach(p => { Object.assign(p, { lv: GEO.lives, cp: 0, mx: 0, wn: 0 }); geoBack(p); }); },
+  step(S, o) {
+    const W = geoWorld();
+    S.p.forEach((p, i) => {
+      if (!p.on || !p.al) return;
+      if (p.ko) { p.x += 3; return; }                       // ya ha llegado: se aleja
+      if (S.ph) return;
+      if (p.st > 0) { if (--p.st === 0) { geoBack(p); miniTell(S, 'gback', i, p.x, p.y); } return; }
+      const lv = geoLevel(p.x), did = geoMove(p, o[i]);
+      if (p.gr) p.ra = Math.round(p.ra / (Math.PI / 2)) * Math.PI / 2 % (Math.PI * 2); else p.ra = p.md ? 0 : p.ra + 0.121 * p.fl;
+      p.mx = Math.max(p.mx, p.x); p.sc = geoPct(p.mx);
+      if (did === 'die') {
+        p.lv--; p.wn++; p.st = GEO.wait; miniTell(S, 'gdie', i, p.x, p.y, p.lv);
+        if (!p.lv) { p.al = 0; p.ak = S.t; miniTell(S, 'gout', i, p.x, p.y); }
+        return;
+      }
+      if (did) miniTell(S, { jump: 'gjump', orb: 'gorb', pad: 'gpad', S: 'gship', K: 'gcube', G: 'gflip', N: 'gflip' }[did], i, p.x, p.y);
+      if (geoLevel(p.x) > lv) miniTell(S, 'glev', i, p.x, p.y, lv + 2);
+      for (const q of W.cps) if (q > p.cp && p.x >= q) { p.cp = q; miniTell(S, 'gcp', i, q, p.y); }
+      if (p.x >= W.end) { p.ko = S.t; p.sc = 100; miniTell(S, 'ggoal', i, p.x, p.y); }
+    });
+    if (S.ph) return;
+    const left = S.p.filter(geoRuns).length;
+    if (left < (S.n > 1 ? 2 : 1)) endMini(S, p => p.ko ? 1e7 - p.ko : (p.al ? 1e6 : 0) + Math.round(p.mx));      // meta, quien sigue en pie y, entre los caídos, quien llegó más lejos
+  },
+  bot(S, i, mem, lv) {
+    const p = S.p[i], err = [7.5, 5.6, 4.3, 2.8][lv]; if (S.ph || p.st || p.ko) return 0;
+    if (p.md) { if (S.t > (mem.at || 0)) { mem.at = S.t + 14; mem.off = (Math.random() - 0.5) * err * 5; } return p.y + p.vy * 7 > geoGap(p.x, p.y) + mem.off ? 4 : 0; }
+    if (mem.life !== p.wn) { mem.life = p.wn; mem.k = -1; }
+    const list = GEO_PLAN; let k = mem.k; if (!(k >= 0)) { k = 0; while (k < list.length && list[k] < p.x - 2) k++; mem.k = k; mem.off = 0; }
+    if (k >= list.length || p.x < list[k] + mem.off) return 0;
+    mem.k++; mem.off = (Math.random() + Math.random() - 1) * err * GEO.pace[geoLevel(p.x)]; return 4;
+  },
+  ok: S => S.p.every(p => p.x >= 0 && p.x < 1e5 && Math.abs(p.fl) === 1 && validIndex(p.md, 2) && validIndex(p.lv, GEO.lives + 1)),
+  act: () => ['idle', 1]
+};
 
 const MINIS = [CAKE_BOMB, BLUE_CAR, CASH_RAIN, CRAZY_WALL, PADEL, CLIMB, RAFT_FIGHT, STATUES, BOX_TOWER, ROPE_JUMP, DANCE_FLOOR, NEON_BIKES, FISHING, BALLOONS, REMEMBER, LAVA_FLOOR, SNOW_WAR, PAINTERS,
   CHAIRS, SUN_DUEL, MOLES, SACKS, HOOPS, JETPACK, BUMPERS, BOWLING, CROSSING, TIGHTROPE, CLOUDS, BRICKS, CROCODILE, CROWN, FEASTING, SIMON, COUNT_CATS, LASERS, MINER, CHESTS, LIGHTHOUSE, BOOTH, FIND_KEVIN, WEB_SWING,
-  LUMBER, GALLERY, SLALOM, PARACHUTE, CLAW_GAME, LUGGAGE, CANNON, PAIRS, DUNES, ON_TIME, GRAND_PRIX, SHOOTOUT];
+  LUMBER, GALLERY, SLALOM, PARACHUTE, CLAW_GAME, LUGGAGE, CANNON, PAIRS, DUNES, ON_TIME, GRAND_PRIX, SHOOTOUT, GEO_RUN];
 // Listas de tamaño variable de cada estado: así se revisa lo que llega por la red.
 const MINI_LISTS = { ev: MINI_EVENT, kw: KART_SHOT, rx: TIR_ROCKET, ob: { x: 0, k: 0, m: 0 }, it: { x: 0, y: 0, k: 0, w: 0 }, it2: { x: 0, y: 0, vx: 0, vy: 0, a: 0 }, bl: WALL_BALL, tr: { x: 0, y: 0, i: 0 }, fi: { x: 0, y: 0, k: 0, m: 0, v: 0 }, sb: { x: 0, y: 0, vx: 0, vy: 0, i: 0 } };
 const miniBotRnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));       // azar de la CPU: solo en quien dirige la partida
@@ -27282,7 +27416,7 @@ function localBits(i) {
 const partyPad = { el: null, shown: '' };
 function syncPartyTouch() {
   const on = game.screen === 'party' && mg.view === 'play' && mg.S && !mg.S.ph && !game.paused && !net.panel && !(touchUi.portrait && !touchUi.keepPortrait && Math.min(seenW(), seenH()) < 900) && touchPlay();
-  const list = on && !tirPad.on ? touchSeats() : [], moves = on && MINIS[mg.game].moves, state = list.join() + moves + touchUi.portrait + (on ? mg.game : '');
+  const list = on && !tirPad.on ? touchSeats() : [], moves = on && MINIS[mg.game].moves, state = list.join() + moves + touchUi.portrait + (on ? mg.game + (mg.drill ? 'd' : '') : '');
   if (state === partyPad.shown) return;
   partyPad.shown = state;
   const root = partyPad.el;
@@ -27296,6 +27430,7 @@ function syncPartyTouch() {
     const add = (bit, label, cls) => { const b = document.createElement('div'); b.className = 'pt-b ' + cls; b.dataset.zone = zone; b.dataset.bit = bit; pixelLabel(b, [label], bit === 16 ? list.length > 1 ? 1.4 : 1.9 : bit === 4 ? list.length > 1 ? 2.6 : 1.9 : list.length > 1 ? 2.4 : 4, PAL.ink); g.append(b); };
     if (moves) { add(1, '←', 'dir'); add(2, '→', 'dir'); }
     if (MINIS[mg.game].look) add(32, '↑', 'dir'); else if (MINIS[mg.game].item) add(16, T(MINIS[mg.game].item), 'act itm');
+    if (MINIS[mg.game].wide && list.length < 2 && !mg.drill) { const b = document.createElement('div'); b.className = 'pt-b all'; b.dataset.zone = zone; b.dataset.bit = 4; g.append(b); }
     add(4, list.length > 1 ? 'P' + (seat + 1) : T(MINIS[mg.game].button), 'act');
     return g;
   }));
@@ -28140,7 +28275,7 @@ function drawPartyFx(c) {
 const CREAM = ['#fffaf0', '#fbe9d2', '#ef4a44', '#efbf72'], MONEY = ['#3f9a57', '#8fd49a', '#d9f5d6'];
 function partyEvent(e, def) {
   const at = { x: e.x }, col = SEAT_COLOR[e.i];
-  if (def === SHOOTOUT && tirEvent(e, mg.S) || def === GRAND_PRIX && kartEvent(e, mg.S) || dayEvent(e, at, col) || nightEvent(e, at, col) || lastEvent(e, at, col) || moreEvent(e, at, col)) return;
+  if (def === SHOOTOUT && tirEvent(e, mg.S) || def === GRAND_PRIX && kartEvent(e, mg.S) || def === GEO_RUN && geoEvent(e, mg.S) || dayEvent(e, at, col) || nightEvent(e, at, col) || lastEvent(e, at, col) || moreEvent(e, at, col)) return;
   switch (e.k) {
     case 'count': playSound('timeTick', { rate: 1 + (3 - e.v) * 0.1 }); break;
     case 'go': playSound('fight'); playSound('bell'); break;
@@ -28962,6 +29097,7 @@ function drawMiniCard(c, id, x, y, w, h) {
   if (id > 41 && id < 52) drawDayCard(c, id, w, h, t, hero);
   if (id === 52) drawKartCard(c, w, h, t, hero);
   if (id === 53) drawTirCard(c, w, h, t, hero);
+  if (id === 54) drawGeoCard(c, w, h, t, hero);
   if (id === 5) { const z = h / 98, k = Math.floor(t / 48) % 4, r = 13 + (48 - t % 48) * 0.5; [0, 1, 2].forEach(q => drawHold(c, (k + q) % 4, w * 0.5 + (q - 1) * 34 * z + 14 * z, h * 0.34, { size: 1.1 * z })); drawDoll(c, hero, w * 0.5 - 1 * z, h * 0.34 + 57 * z, 0.72 * z, { turn: -0.14 }); c.lineWidth = 4 * z; c.strokeStyle = UI.ink; c.beginPath(); c.arc(w * 0.5 + 14 * z, h * 0.34, r * z, 0, 7); c.stroke(); c.lineWidth = 2 * z; c.strokeStyle = HOLDS[(k + 1) % 4].c; c.stroke(); }
   c.restore();
 }
@@ -30886,31 +31022,166 @@ PAIRS.draw = (c, S, at) => {
   roundPips(c, S.rd, PAIR.boards, 598); const left = PAIR.time - Math.max(0, S.t); bar(c, 14, 43, 60, 5, left / PAIR.time, left < 600 ? '#ff5a55' : '#c9a0ff');
 };
 
+/* ---------- Cámara repartida ----------
+   Una ventana por cada persona de este aparato: 1 entera, 2 en dos franjas, 3 o 4 en cuartos (con 3, el hueco es la clasificación).
+   Quien juega en su móvil solo ve lo suyo; si aquí no juega nadie (observando), se ve a quien va primero. */
+const mgViews = { list: [] };
+function splitViews(S, best) {
+  const H = touchPlay() ? 335 : 360, top = 36, mine = localSeats().filter(i => S.p[i].on), who = mine.length ? mine : [best], n = who.length, h2 = Math.floor((H - top - 3) / 2);
+  return who.map((seat, k) => ({ seat, n, k, x: n < 3 ? 0 : k % 2 * 322, y: n < 2 ? top : top + (n < 3 ? k : k >> 1) * (h2 + 3), w: n < 3 ? 640 : 318, h: n < 2 ? H - top : h2, z: 1, cx: 0, cy: 0, own: mine.length > 0 }));
+}
+const viewX = (v, x) => v.x + (x - v.cx) * v.z, viewY = (v, y) => v.y + (y - v.cy) * v.z;
+function spotAt(i, x, y) {                                   // dónde cae en pantalla algo del mundo: primero en la ventana de su dueño
+  const l = mgViews.list, v = l.find(q => q.seat === i) || l.find(q => viewX(q, x) > q.x + 4 && viewX(q, x) < q.x + q.w - 4);
+  return v ? { x: viewX(v, x), y: clamp(viewY(v, y), v.y + 14, v.y + v.h - 6), v, own: v.own && v.seat === i } : null;
+}
+function inView(c, v, fn) { c.save(); c.beginPath(); c.rect(v.x, v.y, v.w, v.h); c.clip(); fn(); c.restore(); }
+function viewFrames(c, S, views, rows, shift = 0) {                     // marcos, separadores y, con tres, la clasificación
+  const n = views.length; if (n < 2) return;
+  const a = views[0], b = views[n - 1], low = b.y + b.h; bx(c, 0, a.y + a.h, 640, 3, UI.ink); if (n > 2) bx(c, 318, a.y, 4, low - a.y, UI.ink);
+  for (const v of views) { const s = v.seat, X = v.x + (v.x ? shift : 0); bx(c, v.x, v.y, v.w, 2, SEAT_COLOR[s]); bx(c, X + 5, v.y + 6, 20, 13, UI.ink); bx(c, X + 6, v.y + 7, 18, 11, SEAT_COLOR[s]); type(c, 'P' + (s + 1), X + 15, v.y + 9, { align: 'center', color: s === 3 ? UI.ink : '#ffffff' }); }
+  if (n !== 3) return;
+  const names = seatNames(), x = 322, y = b.y, w = 318, h = b.h; bx(c, x, y, w, h, '#10172a');
+  rows.forEach(([i, text], k) => { const q = h / 4, Y = y + k * q; if (k % 2) bx(c, x, Y, w, q, 'rgba(255,255,255,0.04)'); type(c, k + 1, x + 18, Y + q / 2 - 5, { size: 'm', align: 'center', color: k ? UI.mute : UI.gold }); bx(c, x + 34, Y + q / 2 - 13, 26, 26, SEAT_COLOR[i]); cupFace(c, mg.seats[i].char, mg.seats[i].skin, x + 34, Y + q / 2 - 13, 26); type(c, names[i], x + 68, Y + q / 2 - 3, { color: UI.cream, max: 120 }); type(c, text, x + w - 14, Y + q / 2 - 5, { size: 'm', align: 'right', color: UI.cream, max: 110 }); });
+}
+function rivalChips(c, v, list) {                            // los que no caben en la ventana: a qué distancia van
+  for (const ahead of [1, 0]) list.filter(q => q[1] > 0 === !!ahead).sort((a, b) => Math.abs(a[1]) - Math.abs(b[1])).forEach(([i, d], k) => {
+    const X = ahead ? v.x + v.w - 68 : v.x + 6, Y = v.y + 26 + k * 23; if (Y > v.y + v.h - 22) return;
+    inkBox(c, X, Y, 62, 19, SEAT_DARK[i], SEAT_COLOR[i]); cupFace(c, mg.seats[i].char, mg.seats[i].skin, X, Y, 19); type(c, (d > 0 ? '+' : '-') + Math.abs(d) + ' m', X + 59, Y + 6, { align: 'right', color: '#ffffff', max: 38 });
+  });
+}
+
+// Con varias ventanas, cada muñeco se pinta una vez por frame y se estampa en todas.
+const dollStamps = [];
+function stampDoll(c, i, x, y, k, turn, squash) {
+  const s = dollStamps[i] || (dollStamps[i] = { cv: Object.assign(document.createElement('canvas'), { width: 240, height: 240 }), t: -1, S: null });
+  if (s.t !== game.tick || s.S !== mg.S) { const g = s.cv.getContext('2d'); g.clearRect(0, 0, 240, 240); g.save(); g.scale(2, 2); drawDoll(g, i, 60, 104, 0.625); g.restore(); s.t = game.tick; s.S = mg.S; }
+  const q = k / 0.625; c.save(); c.translate(x, y - 48 * k); c.rotate(turn); c.translate(0, 48 * k); c.scale(q, q * squash); c.imageSmoothingEnabled = true; c.drawImage(s.cv, -60, -104, 120, 120); c.restore();
+}
+
 /* ---------- Dunas ---------- */
 const desertBack = () => wideArt('desertBack', t => {
   paintSky(t, ['#e8683c', '#ff9a4a', '#ffd07a', '#fff0c0'], 260); t.globalAlpha = 0.35; oval(t, 470, 120, 58, 58, '#fff6d8'); t.globalAlpha = 1; oval(t, 470, 120, 40, 40, '#fff6d8');
   for (const [x, w] of [[120, 74], [214, 48], [70, 38]]) { tri(t, [[x - w, 232], [x + w, 232], [x, 232 - w * 1.1]], '#d8874a'); tri(t, [[x, 232 - w * 1.1], [x + w, 232], [x + w * 0.2, 232]], '#b8663a'); } bx(t, -60, 230, 760, 160, '#e89a52'); for (let x = -60; x < 700; x += 2) bx(t, x, 226 - Math.sin(x / 60) * 8, 2, 20, '#e89a52');
 });
+function duneBand(c, from, to, step, top, layers, lit) {        // el perfil se calcula una vez y cada capa es un solo relleno
+  const ys = []; for (let x = from; x < to; x += step) ys.push(top(x));
+  const fill = (d, color) => { c.fillStyle = color; c.beginPath(); c.moveTo(from, 700); ys.forEach((y, k) => { c.lineTo(from + k * step, y + d); if (step < 5) c.lineTo(from + (k + 1) * step, y + d); }); c.lineTo(from + (ys.length - (step < 5 ? 0 : 1)) * step, 700); c.fill(); };
+  layers.forEach(([d, color]) => { fill(d, color); });
+  if (lit) { c.fillStyle = '#ffe09a'; c.beginPath(); ys.forEach((y, k) => { const x = from + k * step; if (!lit(x)) return; if (step < 5) c.rect(x, y + 1, step + 0.3, 5); else if (k + 1 < ys.length) { c.moveTo(x, y + 1); c.lineTo(x + step + 0.3, ys[k + 1] + 1); c.lineTo(x + step + 0.3, ys[k + 1] + 6); c.lineTo(x, y + 6); } }); c.fill(); }
+}
 DUNES.draw = (c, S, at) => {
-  putWide(c, desertBack()); const lead = Math.max(...S.p.map((p, i) => p.on ? at[i].x : 0)), cam = Math.max(-90, lead - 400), F = x => x - cam;
-  for (let x = -60; x < 700; x += 4) { const u = x + cam * 0.35, y = 262 - Math.sin(u / 75) * 16 - Math.sin(u / 31) * 5; bx(c, x, y, 4, 120, '#dc8a48'); }
-  for (let k = Math.floor((cam * 0.35 - 80) / 170); k < Math.floor((cam * 0.35 - 80) / 170) + 7; k++) { const x = k * 170 + hash01(k, 2) * 90 - cam * 0.35, y = 266 - Math.sin((x + cam * 0.35) / 75) * 16; for (const [a, b, d, e, r] of [[0, 0, 0, -26, 3.4], [-9, -9, -9, -17, 2.4], [-9, -9, 0, -8, 2.2], [9, -13, 9, -22, 2.4], [9, -13, 0, -11, 2.2]]) capsule(c, x + a, y + b, x + d, y + e, r, '#7a8a48'); }
-  for (let x = -60; x < 700; x += 2) { const y = half(duneY(S, x + cam)), m = duneSlope(S, x + cam); bx(c, x, y - 1, 2, 2, UI.ink); bx(c, x, y + 1, 2, 160, '#f2b85a'); bx(c, x, y + 1, 2, 5, m > 0 ? '#ffe09a' : '#ffd07a'); bx(c, x, y + 26, 2, 140, '#e0a048'); bx(c, x, y + 62, 2, 100, '#c88438'); }
-  for (let k = Math.floor((cam - 60) / 37); k < (cam + 700) / 37; k++) { const x = k * 37, y = duneY(S, x); for (let n = 0; n < 2; n++) bx(c, half(F(x + n * 9)), half(y + 14 + n * 21 + hash01(k, n) * 8), 14, 1.5, '#d89848'); }
-  for (let k = Math.max(1, Math.floor((cam - 60) / 2000)); k * 2000 < cam + 700; k++) { const x = F(k * 2000), y = duneY(S, k * 2000); capsule(c, x, y + 4, x, y - 36, 2.2, UI.ink); capsule(c, x, y + 4, x, y - 36, 1.2, '#8a5229'); inkBox(c, x - 19, y - 50, 38, 15, '#c98a4a', '#f0bc7a'); type(c, k * 100 + ' m', x, y - 46, { align: 'center', color: '#3a1f08', max: 34 }); }
-  const back = [];
-  S.p.forEach((p, i) => {
-    if (!p.on) return; const x = F(at[i].x), y = at[i].y, m = p.gr ? Math.atan(duneSlope(S, at[i].x)) : clamp(Math.atan2(p.vy, p.vx) * 0.7, -0.7, 0.8);
-    if (x < -8) { back.push([i, Math.round((lead - at[i].x) / 20)]); return; }
-    const Y = Math.max(74, y); groundShadow(c, x, duneY(S, at[i].x) + 1, 12, 0.3);
-    if (!REDUCED_MOTION && p.vx > 5) for (let k = 0; k < 4; k++) bx(c, half(x - 22 - k * 12 - S.t % 3 * 3), half(Y - 12 - k * 9), 14, 1.5, 'rgba(255,255,255,0.55)');
-    if (p.gr && !game.paused && !REDUCED_MOTION && S.t > 0 && S.t % 3 === 0 && p.vx > 2.6) puff(x - 12, Y, 1, ['#ffe0a0', '#e8b060'], 1.4, 0.05, 3);
-    c.save(); c.translate(half(x), half(Y)); c.rotate(m); capsule(c, -17, -2, 17, -2, 3, UI.ink); capsule(c, -17, -2, 17, -2, 1.9, SEAT_COLOR[i]); capsule(c, -15, -3, 6, -3, 0.7, '#ffffff'); c.restore();
-    drawDoll(c, i, x, Y - 3, 0.5, { turn: m, squash: p.st && p.gr ? 0.86 : 1 }); if (p.y < 74) tri(c, [[x - 6, 64], [x + 6, 64], [x, 56]], SEAT_COLOR[i]); seatMark(c, i, x, Y - 56);
-  });
-  back.sort((a, b) => a[1] - b[1]).forEach(([i, d], k) => { const y = 96 + k * 24; inkBox(c, 6, y, 62, 19, SEAT_DARK[i], SEAT_COLOR[i]); cupFace(c, mg.seats[i].char, mg.seats[i].skin, 6, y, 19); type(c, '-' + d + ' m', 65, y + 6, { align: 'right', color: '#ffffff', max: 40 }); });
+  const order = S.p.map((p, i) => i).filter(i => S.p[i].on).sort((a, b) => at[b].x - at[a].x), views = mgViews.list = splitViews(S, order[0] || 0);
+  for (const v of views) {
+    const me = at[v.seat], z = v.z = v.n < 2 ? 1 : v.n < 3 ? 0.68 : 0.62, tall = v.h / z, wide = v.w / z;
+    v.cx = me.x - wide * (v.n < 2 ? 0.34 : 0.3); v.cy = Math.min(v.n < 2 ? 36 : 352 - tall, me.y - 104 / (v.n < 2 ? 1 : 1.25));      // sigue a su dueño: también cuando vuela alto
+    const from = v.cx - 4, to = v.cx + wide + 10, step = v.n < 2 ? 2 : 6, bk = Math.max(v.w / 640, v.h / 300);
+    inView(c, v, () => {
+      c.save(); c.translate(v.x + v.w / 2 - 320 * bk, v.y + v.h * 0.72 - 232 * bk - v.cy * 0.06); c.scale(bk, bk); putWide(c, desertBack()); c.restore();
+      c.translate(v.x, v.y); c.scale(z, z); c.translate(-v.cx, -v.cy);
+      const far = v.cx * 0.65;                               // dunas del fondo, más despacio
+      duneBand(c, from, to, v.n < 2 ? 4 : 8, x => 262 - Math.sin((x - far) / 75) * 16 - Math.sin((x - far) / 31) * 5, [[0, '#dc8a48']]);
+      for (let k = Math.floor((from - far - 90) / 170); k * 170 + far < to + 20; k++) { const u = k * 170 + hash01(k + 50, 2) * 90, x = u + far, y = 266 - Math.sin(u / 75) * 16; for (const [a, b, d, e, r] of [[0, 0, 0, -26, 3.4], [-9, -9, -9, -17, 2.4], [-9, -9, 0, -8, 2.2], [9, -13, 9, -22, 2.4], [9, -13, 0, -11, 2.2]]) capsule(c, x + a, y + b, x + d, y + e, r, '#7a8a48'); }
+      duneBand(c, Math.floor(from / step) * step, to, step, x => v.n < 2 ? half(duneY(S, x)) : duneY(S, x), [[-1, UI.ink], [1, '#ffd07a'], [6, '#f2b85a'], [26, '#e0a048'], [62, '#c88438']], x => duneSlope(S, x) > 0);
+      for (let k = Math.floor((from - 30) / 37); k * 37 < to; k++) { const x = k * 37, y = duneY(S, x); for (let n = 0; n < 2; n++) bx(c, half(x + n * 9), half(y + 14 + n * 21 + hash01(k + 50, n) * 8), 14, 1.5, '#d89848'); }
+      for (let k = Math.max(1, Math.floor(from / 2000)); k * 2000 < to + 30; k++) { const x = k * 2000, y = duneY(S, x); capsule(c, x, y + 4, x, y - 36, 2.2, UI.ink); capsule(c, x, y + 4, x, y - 36, 1.2, '#8a5229'); inkBox(c, x - 19, y - 50, 38, 15, '#c98a4a', '#f0bc7a'); type(c, k * 100 + ' m', x, y - 46, { align: 'center', color: '#3a1f08', max: 34 }); }
+      for (const i of [...order.filter(q => q !== v.seat), v.seat]) {      // el dueño, delante de todos
+        const p = S.p[i], x = at[i].x, y = at[i].y; if (x < from - 20 || x > to + 20) continue;
+        const m = p.gr ? Math.atan(duneSlope(S, x)) : clamp(Math.atan2(p.vy, p.vx) * 0.7, -0.7, 0.8); groundShadow(c, x, duneY(S, x) + 1, 12, 0.3);
+        if (!REDUCED_MOTION && p.vx > 5) for (let k = 0; k < 4; k++) bx(c, half(x - 22 - k * 12 - S.t % 3 * 3), half(y - 12 - k * 9), 14, 1.5, 'rgba(255,255,255,0.55)');
+        c.save(); c.translate(x, y); c.rotate(m); capsule(c, -17, -2, 17, -2, 3, UI.ink); capsule(c, -17, -2, 17, -2, 1.9, SEAT_COLOR[i]); capsule(c, -15, -3, 6, -3, 0.7, '#ffffff'); c.restore();
+        const squash = p.st && p.gr ? 0.86 : 1; if (v.n < 2) drawDoll(c, i, x, y - 3, 0.5, { turn: m, squash }); else stampDoll(c, i, x, y - 3, 0.5, m, squash); seatMark(c, i, x, y - 56);
+      }
+    });
+    const p = S.p[v.seat]; if (p.gr && !game.paused && !REDUCED_MOTION && S.t > 0 && S.t % 3 === 0 && p.vx > 2.6) puff(viewX(v, me.x - 12), viewY(v, me.y), 1, ['#ffe0a0', '#e8b060'], 1.4 * z, 0.05, 3 * z);
+    rivalChips(c, v, order.filter(i => i !== v.seat && (at[i].x < v.cx - 6 || at[i].x > v.cx + wide + 6)).map(i => [i, Math.round((at[i].x - me.x) / 20)]));
+  }
+  viewFrames(c, S, views, order.map(i => [i, S.p[i].sc + ' m']), 20);
   timeBox(c, DUNE.time - Math.max(0, S.t));
 };
+
+/* ---------- Cubo neón ---------- */
+const GEO_TONE = [['#2b2fd0', '#171a6e', '#7fd0ff'], ['#0d8f86', '#074a52', '#8dffd0'], ['#a3329e', '#4d1560', '#ffb0f0'], ['#c0562a', '#5c1d2a', '#ffd98a'], ['#b01e46', '#3c0b2e', '#ff9ab0']];
+const geoBackArt = n => wideArt('geoBack' + n, t => {
+  const [a, b, hi] = GEO_TONE[n]; paintSky(t, [b, a, b], 370);
+  for (let k = 0; k < 26; k++) { const s = 34 + Math.floor(hash01(k, 3 + n) * 4) * 22, x = -60 + hash01(k, 1 + n) * 720, y = -20 + hash01(k, 2 + n) * 340; t.globalAlpha = 0.1; bx(t, x, y, s, s, hi); t.globalAlpha = 0.16; bx(t, x + 4, y + 4, s - 8, s - 8, b); } t.globalAlpha = 1;
+});
+const geoTile = (n, k) => uiArt('geoTile' + n + k, 84, 84, t => {      // casillas: bloque, pincho, colchón y aro, a triple detalle
+  t.scale(3, 3); const [, b, hi] = GEO_TONE[n];
+  if (k === '#') { bx(t, 0, 0, 28, 28, hi); bx(t, 1, 1, 26, 26, '#10122a'); bx(t, 2, 2, 24, 24, b); bx(t, 2, 2, 24, 7, 'rgba(255,255,255,0.16)'); bx(t, 7, 7, 14, 14, '#10122a'); bx(t, 8, 8, 12, 12, hi); bx(t, 10, 10, 8, 8, b); }
+  else if (k === '^') { tri(t, [[0.5, 28], [27.5, 28], [14, 1]], hi); tri(t, [[3, 26.5], [25, 26.5], [14, 4.5]], '#0c0d20'); tri(t, [[9, 26.5], [19, 26.5], [14, 15]], hi); }
+  else if (k === 'p') { bx(t, 2, 22, 24, 6, '#10122a'); bx(t, 3, 23, 22, 5, '#ffd34a'); bx(t, 3, 23, 22, 1.5, '#fff6c0'); oval(t, 14, 23, 9, 3.4, '#ffe98a'); }
+});
+function geoCube(c, i, p, x, y, alpha = 1) {
+  const s = mg.seats[i], H = GEO.half; c.save(); c.globalAlpha = alpha; c.translate(x, y);
+  if (p.md) {                                                // el cohete, con el cubo de piloto
+    c.rotate(clamp(p.vy * 0.09, -0.45, 0.45)); if (!REDUCED_MOTION) { const q = 7 + (game.tick * 7 % 9); tri(c, [[-17, 3], [-17, 13], [-17 - q, 8]], '#ffb03a'); tri(c, [[-17, 5], [-17, 11], [-17 - q * 0.55, 8]], '#fff3b0'); }
+    c.save(); c.translate(0, -5); c.scale(0.72, 0.72);
+  } else { c.rotate(p.ra); if (p.fl < 0) c.scale(1, -1); }
+  bx(c, -H - 1, -H - 1, H * 2 + 2, H * 2 + 2, UI.ink); bx(c, -H, -H, H * 2, H * 2, SEAT_COLOR[i]); bx(c, -H, -H, H * 2, 2, 'rgba(255,255,255,0.6)'); bx(c, -H + 3, -H + 3, H * 2 - 6, H * 2 - 6, SEAT_DARK[i]); cupFace(c, s.char, s.skin, -H + 3, -H + 3, H * 2 - 6);
+  if (p.md) { c.restore(); capsule(c, -13, 8, 13, 8, 6.4, UI.ink); capsule(c, -13, 8, 13, 8, 5.2, SEAT_COLOR[i]); capsule(c, -12, 6, 12, 6, 1.1, 'rgba(255,255,255,0.75)'); tri(c, [[-19, -3], [-9, 5], [-19, 6]], SEAT_DARK[i]); }
+  c.restore();
+}
+GEO_RUN.draw = (c, S, at) => {
+  const W = geoWorld(), order = S.p.map((p, i) => i).filter(i => S.p[i].on).sort((a, b) => (S.p[b].ko ? 1e7 - S.p[b].ko : S.p[b].mx) - (S.p[a].ko ? 1e7 - S.p[a].ko : S.p[a].mx)), lead = order.find(i => geoRuns(S.p[i])), views = mgViews.list = splitViews(S, lead === undefined ? order[0] || 0 : lead);
+  const beat = REDUCED_MOTION ? 0 : Math.max(0, 1 - Math.max(0, S.t) % 28 / 14);
+  for (const v of views) {
+    const own = S.p[v.seat], gone = !own.al && S.t - own.ak > 60 || own.ko && S.t - own.ko > 50, eye = gone && lead !== undefined ? lead : v.seat, p = S.p[eye];      // quien ya no corre mira a quien va primero
+    const z = v.z = v.n < 2 ? v.h / 286 : v.n < 3 ? 0.76 : 0.7, tall = v.h / z, wide = v.w / z, ex = at[eye].x, n = geoLevel(ex), [tone, dark, hi] = GEO_TONE[n];
+    v.cx = ex - wide * 0.3; const low = GEO.h + 40 - tall, high = -14; v.cy = low <= high ? low : clamp(at[eye].y - tall * 0.56, high, low);
+    inView(c, v, () => {
+      const bk = Math.max(v.w / 640, v.h / 330), run = -(ex * 0.1 % 60) * bk; c.drawImage(geoBackArt(n), v.x - 60 * bk + run, v.y - 20 * bk, 760 * bk, 390 * bk); if (beat) { c.globalAlpha = beat * 0.1; bx(c, v.x, v.y, v.w, v.h, hi); c.globalAlpha = 1; }
+      c.translate(v.x, v.y); c.scale(z, z); c.translate(-v.cx, -v.cy);
+      const from = Math.floor(v.cx / GEO.u) - 1, to = Math.ceil((v.cx + wide) / GEO.u) + 1, x0 = v.cx - 4;
+      for (const [y, h] of [[GEO.h, 120], [-140, 140]]) { bx(c, x0, y, wide + 8, h, dark); for (let k = Math.floor(x0 / 84); k * 84 < x0 + wide + 8; k++) { bx(c, k * 84 + 3, y + 5, 78, h - 10, tone); } bx(c, x0, y ? y < 0 ? -2 : GEO.h : 0, wide + 8, 2, '#ffffff'); }
+      for (const q of W.cps) if (q && q > x0 - 20 && q < x0 + wide + 20) { const on = own.cp >= q, col = on ? '#8df0a4' : 'rgba(255,255,255,0.55)'; capsule(c, q, GEO.h, q, GEO.h - 50, 1.4, UI.ink); capsule(c, q, GEO.h, q, GEO.h - 50, 0.8, '#ffffff'); tri(c, [[q, GEO.h - 52], [q + 20, GEO.h - 43], [q, GEO.h - 34]], col); }
+      for (const g of W.gates) if (g.x > x0 - 30 && g.x < x0 + wide + 30) { const col = { S: '#ff8fd8', K: '#8df0a4', G: '#ffe14d', N: '#6fb8ff' }[g.k], puls = REDUCED_MOTION ? 0 : Math.sin(game.tick / 9) * 2; c.globalAlpha = 0.24; bx(c, g.x - 7, 2, 14, GEO.h - 2, col); c.globalAlpha = 1; for (const d of [-9 - puls, 9 + puls]) { bx(c, g.x + d - 2, 0, 4, GEO.h, UI.ink); bx(c, g.x + d - 1, 0, 2, GEO.h, col); } const up = g.k === 'G' ? -1 : 1; if (g.k === 'G' || g.k === 'N') for (let k = 0; k < 4; k++) { const y = 32 + k * 52; tri(c, [[g.x - 6, y - 4 * up], [g.x + 6, y - 4 * up], [g.x, y + 6 * up]], '#ffffff'); } }
+      for (let k = Math.max(0, from); k <= to; k++) for (const q of W.col[k] || []) {
+        if (q.k === 'v' || q.k === 'q') { c.save(); c.translate(q.x, q.y + GEO.u); c.scale(1, -1); c.drawImage(geoTile(n, q.k === 'v' ? '^' : 'p'), 0, 0, GEO.u, GEO.u); c.restore(); }
+        else if (q.k === 'o') { const r = 9 + beat * 2.4; oval(c, q.x + 14, q.y + 14, r + 4, r + 4, 'rgba(255,225,77,0.28)'); oval(c, q.x + 14, q.y + 14, r, r, UI.ink); oval(c, q.x + 14, q.y + 14, r - 1.5, r - 1.5, '#ffffff'); oval(c, q.x + 14, q.y + 14, r - 3.5, r - 3.5, '#ffe14d'); }
+        else c.drawImage(geoTile(n, q.k), q.x, q.y, GEO.u + 0.3, GEO.u + 0.3);
+      }
+      if (W.end < x0 + wide + 40) for (let k = 0; k < 8; k++) for (let j = 0; j < 2; j++) bx(c, W.end + j * 14, k * 28, 14, 28, (k + j) % 2 ? '#ffffff' : '#10122a');
+      for (const i of [...order.filter(q => q !== eye), eye]) {
+        const q = S.p[i], x = at[i].x, y = at[i].y; if (!q.al || q.st || x < x0 - 30 || x > x0 + wide + 30) continue;
+        if (!REDUCED_MOTION && !q.ko && S.t > 0) for (let k = 1; k < 5; k++) { c.globalAlpha = (i === eye ? 0.4 : 0.16) * (1 - k / 5); bx(c, x - 14 - k * 9, y - 4 + (q.md ? 6 : q.gr ? 8 * q.fl : 0), 8, 6 - k, SEAT_COLOR[i]); } c.globalAlpha = 1;
+        geoCube(c, i, q, x, y, i === eye ? 1 : 0.5); if (i === eye || Math.abs(x - at[eye].x) > 30) seatMark(c, i, x, y - 24);
+      }
+    });
+    const bw = v.n < 3 ? 220 : 130, X = v.x + v.w / 2 - bw / 2, Y = v.y + 6, f = clamp(own.mx / W.end, 0, 1);      // progreso, con la marca de cada nivel, y vidas
+    bx(c, X - 2, Y - 2, bw + 4, 10, UI.ink); bx(c, X, Y, bw, 6, '#232a48'); bx(c, X, Y, half(bw * f), 6, SEAT_COLOR[v.seat]); bx(c, X, Y, half(bw * f), 2, 'rgba(255,255,255,0.45)'); for (const q of W.start.slice(1)) bx(c, half(X + bw * q / W.end), Y - 1, 1.5, 8, '#ffffff'); for (const i of order) if (i !== v.seat) bx(c, half(X + bw * clamp(S.p[i].mx / W.end, 0, 1)) - 1, Y - 2, 3, 10, SEAT_COLOR[i]);
+    for (let k = 0; k < GEO.lives; k++) drawHeartIcon(c, v.x + v.w - 12 - (GEO.lives - k) * 11, v.y + 7, k < own.lv);
+    type(c, T('NIVEL {0}', geoLevel(own.ko ? W.end - 1 : own.x) + 1), v.x + (v.n < 2 ? 12 : 32), v.y + 8, { color: hi, outline: UI.ink, max: 70 });
+    if (gone && !S.ph) type(c, T(own.ko ? '¡META!' : 'ELIMINADO'), v.x + v.w / 2, v.y + v.h - 20, { size: 'm', align: 'center', color: own.ko ? UI.gold : '#ff8a80', outline: UI.ink });
+  }
+  viewFrames(c, S, views, order.map(i => [i, S.p[i].ko ? T('¡META!') : S.p[i].sc + ' %']));
+};
+GEO_RUN.tag = p => p.ko ? T('¡META!') : p.sc + ' %'; GEO_RUN.score = GEO_RUN.tag;
+Object.assign(CARD_BACK, { geo: () => geoBackArt(0) });
+function drawGeoCard(c, w, h, t, hero) {
+  const z = Math.min(h / 98, w / 180), calm = REDUCED_MOTION, g = h - 20 * z, run = calm ? 30 : t * 2 % 112, u = calm ? 0.5 : t % 56 / 56, up = Math.sin(Math.PI * u) * 48 * z, s = GEO.u * z;
+  bx(c, 0, g, w, 22 * z, GEO_TONE[0][0]); bx(c, 0, g, w, 1.5 * z, '#ffffff'); c.imageSmoothingEnabled = true; const X = w * 0.42;
+  for (let k = -3; k < 4; k++) { const x = X + (k * 112 + 56 - run) * z - s / 2; c.drawImage(geoTile(0, '^'), x, g - s, s, s); }
+  c.save(); c.translate(X, g - (GEO.half * 1.25) * z - up); c.scale(1.25 * z, 1.25 * z); geoCube(c, hero, { md: 0, fl: 1, ra: u * Math.PI }, 0, 0); c.restore();
+}
+function geoEvent(e, S) {
+  const q = spotAt(e.i, e.x, e.y); if (!q) return true;
+  const vol = q.own ? 1 : 0.22, snd = (name, v = 1, rate = 1) => playSound(name, { x: q.x, vol: v * vol, rate }), col = SEAT_COLOR[e.i], z = q.v.z, say = (text, color, life = 50) => { if (q.own) sayFx(q.x, q.y - 34, text, color, 'm', life); };
+  switch (e.k) {
+    case 'gjump': snd('jump', 0.35, 1.25); return true;
+    case 'gorb': snd('uiPick', 0.8, 1.2); mgRing(q.x, q.y, 24 * z, '#ffe14d'); return true;
+    case 'gpad': snd('swingAir', 0.8, 1.2); snd('uiMove', 0.7, 1.5); mgRing(q.x, q.y + 10 * z, 20 * z, '#ffd34a'); return true;
+    case 'gship': case 'gcube': snd('fireOn', 0.5, e.k === 'gship' ? 1.3 : 0.9); mgRing(q.x, q.y, 30 * z, e.k === 'gship' ? '#ff8fd8' : '#8df0a4'); return true;
+    case 'gflip': snd('swingAir', 0.9, 0.7); mgRing(q.x, q.y, 30 * z, '#ffe14d'); return true;
+    case 'gcp': snd('candleUp', 0.7, 1.2); if (q.own) puff(q.x, q.y, 8, ['#8df0a4', '#ffffff'], 2); return true;
+    case 'glev': snd('ultReady', 0.8); say(T('NIVEL {0}', e.v), '#ffd34a', 80); return true;
+    case 'gdie': snd('break', 0.9, 1.1); snd('heavy', 0.5); puff(q.x, q.y, 22, [col, '#ffffff', SEAT_DARK[e.i]], 4 * z, 0.14, 5 * z); mgRing(q.x, q.y, 34 * z, '#ffffff'); if (q.own) { buzz(30); if (q.v.n < 2) mg.shake = Math.max(mg.shake, 4); } return true;
+    case 'gout': snd('ko', 0.7); say(T('ELIMINADO'), '#ff8a80', 70); return true;
+    case 'gback': snd('uiMove', 0.5); mgRing(q.x, q.y, 24 * z, '#ffffff'); return true;
+    case 'ggoal': snd('ultReady'); playSound('crowd', { vol: 0.6 }); puff(q.x, q.y, 26, [col, '#ffd34a', '#ffffff'], 4); say(T('¡META!'), '#ffd34a', 80); return true;
+  }
+  return false;
+}
 
 /* ---------- En punto ---------- */
 const gearBack = () => wideArt('gearBack', t => {
@@ -30964,7 +31235,7 @@ function drawDayCard(c, id, w, h, t, hero) {
   if (m === 'dune') { for (let x = 0; x < w; x += 2) { const y = Y(26 + Math.sin((x / z + (calm ? 0 : t * 1.4)) / 34) * 16); bx(c, x, y, 2, h, '#f2b85a'); bx(c, x, y, 2, 2 * z, '#fff0b8'); } const X0 = X(-6), u = (X0 / z + (calm ? 0 : t * 1.4)) / 34, y = Y(27 + Math.sin(u) * 16), a = -Math.atan(Math.cos(u) * 16 / 34); c.save(); c.translate(X0, y); c.rotate(a); capsule(c, -22 * z, -1, 22 * z, -1, 3.4 * z, UI.ink); capsule(c, -22 * z, -1, 22 * z, -1, 2.2 * z, SEAT_COLOR[hero]); c.restore(); drawDoll(c, hero, X0, y - 2 * z, 0.66 * z, { turn: a }); }
   if (m === 'clock') { c.save(); c.translate(X(34), Y(48)); c.scale(0.78 * z, 0.78 * z); bigWatch(c, 0, 0, 46, { hand: calm ? 200 : t % 600, goal: 420 }); c.restore(); drawDoll(c, hero, X(-46), Y(-4), 0.84 * z); }
 }
-const duneAt = e => { const lead = Math.max(...mg.S.p.map(p => p.on ? p.x : 0)), p = mg.S.p[e.i]; return { x: p.x - Math.max(-90, lead - 400), y: Math.max(60, p.y - 10) }; };
+const duneAt = e => { const a = mg.at[e.i]; return spotAt(e.i, a.x, a.y - 10); };
 function dayEvent(e, at, col) {
   const say = (text, color, size = 'm', life = 50, dy = 0) => sayFx(e.x, e.y + dy, text, color, size, life), me = mg.seats?.[e.i]?.kind === 'human' ? 1 : 0.45;
   switch (e.k) {
@@ -31008,8 +31279,8 @@ function dayEvent(e, at, col) {
     case 'qbad': playSound('deny', { ...at, vol: 0.6 * me }); return true;
     case 'qpair': playSound('uiPick', at); playSound('bell', { ...at, vol: 0.5 }); mgRing(e.x, e.y, 40, col); puff(e.x, e.y, 18, [col, '#ffd34a', '#ffffff'], 3.4); say(T('¡PAREJA!'), '#ffd34a', 'm', 54, -30); return true;
     case 'qclear': case 'qdeal': playSound(e.k === 'qdeal' ? 'swingAir' : 'crowd', { vol: 0.6 }); return true;
-    case 'dgood': { const q = duneAt(e); playSound('uiPick', { ...at, vol: me, rate: 0.9 + Math.min(8, e.v) * 0.07 }); mgRing(q.x, q.y, 26, '#ffd34a'); puff(q.x, q.y + 8, 12, ['#ffe0a0', '#ffffff', col], 3); sayFx(q.x, q.y - 50, T('¡FINO!') + (e.v > 1 ? ' X' + e.v : ''), '#ffd34a', 'm', 40); return true; }
-    case 'dbad': case 'dland': { const q = duneAt(e); playSound('land', { ...at, vol: (e.k === 'dbad' ? 0.8 : 0.4) * me }); puff(q.x, q.y + 8, e.k === 'dbad' ? 16 : 6, ['#ffe0a0', '#e8b060'], e.k === 'dbad' ? 3 : 2); return true; }
+    case 'dgood': { const q = duneAt(e); if (!q) return true; playSound('uiPick', { x: q.x, vol: me, rate: 0.9 + Math.min(8, e.v) * 0.07 }); mgRing(q.x, q.y, 26, '#ffd34a'); puff(q.x, q.y + 8, 12, ['#ffe0a0', '#ffffff', col], 3); sayFx(q.x, q.y - 50, T('¡FINO!') + (e.v > 1 ? ' X' + e.v : ''), '#ffd34a', 'm', 40); return true; }
+    case 'dbad': case 'dland': { const q = duneAt(e); if (!q) return true; playSound('land', { x: q.x, vol: (e.k === 'dbad' ? 0.8 : 0.4) * me }); puff(q.x, q.y + 8, e.k === 'dbad' ? 16 : 6, ['#ffe0a0', '#e8b060'], e.k === 'dbad' ? 3 : 2); return true; }
     case 'ogo': playSound('bell'); return true;
     case 'otick': playSound('timeTick', { vol: 0.55 }); return true;
     case 'ostop': playSound('uiPick', { ...at, vol: 0.6 }); return true;
