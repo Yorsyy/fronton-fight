@@ -318,6 +318,28 @@ let BLOOD_FX = true;
 const LANGUAGES = [{ id: 'es', name: 'ESPAÑOL' }, { id: 'en', name: 'ENGLISH' }, { id: 'hu', name: 'MAGYAR' }, { id: 'ru', name: 'РУССКИЙ' }];
 const TEXTS = {
   en: {
+    'ASCENSOR': 'LIFT',
+    '¡CABLE DEL ASCENSOR!': 'LIFT CABLE!',
+    'LA SEGUNDA PLANTA SE COMPRA EN MEJORAS': 'BUY THE SECOND FLOOR IN UPGRADES',
+    'CABLES {0}/10': 'CABLES {0}/10',
+    '¡A POR ELLOS!': 'LET\'S GET THEM!',
+    'EL HUERTO SE ENCUENTRA ABAJO, PERO EL ASCENSOR NO FUNCIONA': 'THE GARDEN IS DOWNSTAIRS, BUT THE LIFT IS OUT OF ORDER',
+    'RECOLECTA 10 CABLES Y SOLUCIÓNALO': 'COLLECT 10 CABLES AND FIX IT',
+    '¡ARREGLADO! PULSA HUERTO': 'FIXED! PRESS GARDEN',
+    'INTERFONO': 'INTERCOM',
+    'DESMONTANDO EL PANEL': 'TAKING THE PANEL OFF',
+    'COLOCANDO LOS CABLES': 'FITTING THE CABLES',
+    'COMO NUEVO': 'GOOD AS NEW',
+    'ARREGLA EL ASCENSOR': 'FIX THE LIFT',
+    'LA PLAZA': 'THE PLAZA',
+    'CAEN MIENTRAS JUEGAS: TÓCALOS PARA COGERLOS.': 'THEY FALL WHILE YOU PLAY: TOUCH THEM TO GRAB THEM.',
+    'EN LOS 1 CONTRA 1 EN LÍNEA CAE UNO DEL CIELO: VALE POR CUALQUIERA.': 'IN ONLINE 1 VS 1 ONE FALLS FROM THE SKY: IT COUNTS AS ANY OF THEM.',
+    'ANTORCHA ENCENDIDA: DURA {0} DÍAS': 'TORCH LIT: IT LASTS {0} DAYS',
+    'SUBIR AL REFUGIO': 'BACK UP TO THE SHELTER',
+    'ABRIR  +{0}': 'OPEN  +{0}',
+    'ENCENDER ANTORCHA': 'LIGHT THE TORCH',
+    'SIN LUZ NO CRECEN': 'NO LIGHT, NO GROWTH',
+    'RIEGA CADA DÍA': 'WATER EVERY DAY',
     'CUBO NEÓN': 'NEON CUBE',
     'SALTAR A TIEMPO': 'JUMP IN TIME',
     'CINCO NIVELES SIN FRENOS': 'FIVE LEVELS, NO BRAKES',
@@ -2648,6 +2670,28 @@ const TEXTS = {
     'SALIR AL MENÚ': 'EXIT TO MENU'
   },
   hu: {
+    'ASCENSOR': 'LIFT',
+    '¡CABLE DEL ASCENSOR!': 'LIFTKÁBEL!',
+    'LA SEGUNDA PLANTA SE COMPRA EN MEJORAS': 'AZ EMELETET A FEJLESZTÉSEKNÉL VEHETED MEG',
+    'CABLES {0}/10': 'KÁBELEK {0}/10',
+    '¡A POR ELLOS!': 'GYŰJTSÜK ÖSSZE!',
+    'EL HUERTO SE ENCUENTRA ABAJO, PERO EL ASCENSOR NO FUNCIONA': 'A KERT LENT VAN, DE A LIFT NEM MŰKÖDIK',
+    'RECOLECTA 10 CABLES Y SOLUCIÓNALO': 'GYŰJTS ÖSSZE 10 KÁBELT, ÉS JAVÍTSD MEG',
+    '¡ARREGLADO! PULSA HUERTO': 'KÉSZ! NYOMD MEG A KERT GOMBOT',
+    'INTERFONO': 'KAPUTELEFON',
+    'DESMONTANDO EL PANEL': 'A PANEL LESZERELÉSE',
+    'COLOCANDO LOS CABLES': 'A KÁBELEK BEKÖTÉSE',
+    'COMO NUEVO': 'MINT ÚJ KORÁBAN',
+    'ARREGLA EL ASCENSOR': 'JAVÍTSD MEG A LIFTET',
+    'LA PLAZA': 'A TÉR',
+    'CAEN MIENTRAS JUEGAS: TÓCALOS PARA COGERLOS.': 'JÁTÉK KÖZBEN ESNEK LE: ÉRJ HOZZÁJUK, HOGY FELVEDD ŐKET.',
+    'EN LOS 1 CONTRA 1 EN LÍNEA CAE UNO DEL CIELO: VALE POR CUALQUIERA.': 'AZ ONLINE 1 AZ 1 ELLENBEN EGY AZ ÉGBŐL HULL: BÁRMELYIKET PÓTOLJA.',
+    'ANTORCHA ENCENDIDA: DURA {0} DÍAS': 'FÁKLYA MEGGYÚJTVA: {0} NAPIG ÉG',
+    'SUBIR AL REFUGIO': 'VISSZA AZ ÓVÓHELYRE',
+    'ABRIR  +{0}': 'KINYITÁS  +{0}',
+    'ENCENDER ANTORCHA': 'FÁKLYA MEGGYÚJTÁSA',
+    'SIN LUZ NO CRECEN': 'FÉNY NÉLKÜL NEM NŐNEK',
+    'RIEGA CADA DÍA': 'LOCSOLD MINDENNAP',
     'CUBO NEÓN': 'NEONKOCKA',
     'SALTAR A TIEMPO': 'UGORJ IDŐBEN',
     'CINCO NIVELES SIN FRENOS': 'ÖT SZINT, FÉK NÉLKÜL',
@@ -7294,7 +7338,29 @@ const TEXTS = {
     "CINCO NIVELES SIN FRENOS": "ПЯТЬ УРОВНЕЙ БЕЗ ТОРМОЗОВ",
     "TU CUBO NO PARA NUNCA. PULSA PARA SALTAR PINCHOS Y BLOQUES; MANTÉN PARA SEGUIR SALTANDO.": "ТВОЙ КУБ НИКОГДА НЕ ОСТАНАВЛИВАЕТСЯ. НАЖИМАЙ, ЧТОБЫ ПЕРЕПРЫГИВАТЬ ШИПЫ И БЛОКИ; УДЕРЖИВАЙ, ЧТОБЫ ПРЫГАТЬ ДАЛЬШЕ.",
     "LOS COLCHONES TE LANZAN SOLOS. EN LOS AROS, PULSA EN EL AIRE. EN COHETE, MANTÉN PARA SUBIR.": "БАТУТЫ ПОДБРАСЫВАЮТ САМИ. У КОЛЕЦ НАЖИМАЙ В ВОЗДУХЕ. В РАКЕТЕ УДЕРЖИВАЙ, ЧТОБЫ ПОДНИМАТЬСЯ.",
-    "SI CHOCAS, PIERDES UNA VIDA Y VUELVES AL ÚLTIMO PUNTO DE CONTROL. ACABA EN LA META O CUANDO SOLO QUEDE UNO.": "ВРЕЗАЛСЯ — ТЕРЯЕШЬ ЖИЗНЬ И ВОЗВРАЩАЕШЬСЯ К ПОСЛЕДНЕЙ КОНТРОЛЬНОЙ ТОЧКЕ. КОНЕЦ НА ФИНИШЕ ИЛИ КОГДА ОСТАЛСЯ ОДИН."
+    "SI CHOCAS, PIERDES UNA VIDA Y VUELVES AL ÚLTIMO PUNTO DE CONTROL. ACABA EN LA META O CUANDO SOLO QUEDE UNO.": "ВРЕЗАЛСЯ — ТЕРЯЕШЬ ЖИЗНЬ И ВОЗВРАЩАЕШЬСЯ К ПОСЛЕДНЕЙ КОНТРОЛЬНОЙ ТОЧКЕ. КОНЕЦ НА ФИНИШЕ ИЛИ КОГДА ОСТАЛСЯ ОДИН.",
+    "ASCENSOR": "ЛИФТ",
+    "¡CABLE DEL ASCENSOR!": "КАБЕЛЬ ДЛЯ ЛИФТА!",
+    "LA SEGUNDA PLANTA SE COMPRA EN MEJORAS": "ВТОРОЙ ЭТАЖ ПОКУПАЕТСЯ В УЛУЧШЕНИЯХ",
+    "CABLES {0}/10": "КАБЕЛИ {0}/10",
+    "¡A POR ELLOS!": "ВПЕРЁД!",
+    "EL HUERTO SE ENCUENTRA ABAJO, PERO EL ASCENSOR NO FUNCIONA": "ОГОРОД НАХОДИТСЯ ВНИЗУ, НО ЛИФТ НЕ РАБОТАЕТ",
+    "RECOLECTA 10 CABLES Y SOLUCIÓNALO": "СОБЕРИ 10 КАБЕЛЕЙ И ПОЧИНИ ЕГО",
+    "¡ARREGLADO! PULSA HUERTO": "ГОТОВО! НАЖМИ «ОГОРОД»",
+    "INTERFONO": "ДОМОФОН",
+    "DESMONTANDO EL PANEL": "СНИМАЕМ ПАНЕЛЬ",
+    "COLOCANDO LOS CABLES": "СТАВИМ КАБЕЛИ",
+    "COMO NUEVO": "КАК НОВЫЙ",
+    "ARREGLA EL ASCENSOR": "ПОЧИНИ ЛИФТ",
+    "LA PLAZA": "ПЛОЩАДЬ",
+    "CAEN MIENTRAS JUEGAS: TÓCALOS PARA COGERLOS.": "ОНИ ПАДАЮТ ВО ВРЕМЯ ИГРЫ: КОСНИСЬ, ЧТОБЫ ВЗЯТЬ.",
+    "EN LOS 1 CONTRA 1 EN LÍNEA CAE UNO DEL CIELO: VALE POR CUALQUIERA.": "В ОНЛАЙН-БОЯХ 1 НА 1 ОДИН ПАДАЕТ С НЕБА: ЗАМЕНЯЕТ ЛЮБОЙ.",
+    "ANTORCHA ENCENDIDA: DURA {0} DÍAS": "ФАКЕЛ ГОРИТ: ХВАТИТ НА {0} ДНЯ",
+    "SUBIR AL REFUGIO": "НАВЕРХ В УБЕЖИЩЕ",
+    "ABRIR  +{0}": "ОТКРЫТЬ  +{0}",
+    "ENCENDER ANTORCHA": "ЗАЖЕЧЬ ФАКЕЛ",
+    "SIN LUZ NO CRECEN": "БЕЗ СВЕТА НЕ РАСТУТ",
+    "RIEGA CADA DÍA": "ПОЛИВАЙ КАЖДЫЙ ДЕНЬ"
   }
 };
 let language = 'es';
@@ -13257,7 +13323,7 @@ function drawPadStatus(c) {
                si algo no coincide, P2 lo corrige sin cortar la partida
    ===================================================================== */
 const NET = {
-  version: 129,                // los dos deben tener la misma: el estado que se comparte ha cambiado
+  version: 131,                // los dos deben tener la misma: el estado que se comparte ha cambiado
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }],
   delays: [2, 3, 4, 6, 8, 10, 13, 16],      // opciones de retardo de botones, en frames
   /* Repetidor (TURN): solo se usa si la conexión directa no sale. Los datos van cifrados
@@ -14451,6 +14517,7 @@ function simulateNetFrame(n) {
 
 function afterNetFrame() {
   const ls = net.ls;
+  bankMatchCable();
   if (net.side === 0) {
     if (game.screen === 'victory') sendControl({ t: 'end', mid: net.mid, f: ls.frame, s: serializeMatch() });
     else if (ls.frame % NET.snapEvery === 0) sendControl({ t: 'snap', mid: net.mid, f: ls.frame, s: serializeMatch() });
@@ -14504,7 +14571,7 @@ function finishFromAuthority() {
 const FIGHTER_KEYS = ['x', 'y', 'vx', 'vy', 'kvx', 'facing', 'hp', 'energy', 'state', 'stateFrame', 'attackId', 'connected',
   'lock', 'comboTaken', 'comboDamage', 'won', 'ultMeter', 'ultTime', 'ultCooldown', 'ultDealt', 'armorUsed', 'airJumps', 'slow', 'moveDir',
   'guard', 'guardWait', 'guardShow', 'air', 'jumpHit', 'lightCount', 'lightGap', 'lightRest', 'bound', 'dodge', 'wild'];
-const MATCH_KEYS = ['round', 'phase', 'phaseFrame', 'timeLeft', 'hitstop', 'slowmo', 'roundWinner', 'winner', 'lastAttacker', 'seed'];
+const MATCH_KEYS = ['round', 'phase', 'phaseFrame', 'timeLeft', 'hitstop', 'slowmo', 'roundWinner', 'winner', 'lastAttacker', 'seed', 'cabW', 'cabT', 'cabX', 'cabY'];
 const SHOT_KEYS = ['x', 'y', 'w', 'h', 'vx', 'vy', 'dir', 'life', 'max'];
 const FIGHTER_STATES = ['idle', 'walk', 'jump', 'guard', 'light', 'heavy', 'special', 'hitstun', 'broken', 'ko', 'ulti', 'swing', 'clash', 'dizzy', 'finisher', 'finished'];
 const MATCH_PHASES = ['intro', 'fight', 'finish', 'roundEnd'];
@@ -14531,7 +14598,7 @@ function applySnapshot(s) {
   const side = v => v === null || validIndex(v, 2);
   const ok = m && s && Array.isArray(s.f) && s.f.length === 2 && Array.isArray(s.wins) && s.wins.length === 2 && s.wins.every(num) &&
     MATCH_PHASES.includes(s.phase) && side(s.roundWinner) && side(s.winner) && validIndex(s.lastAttacker, 2) &&
-    ['round', 'phaseFrame', 'timeLeft', 'hitstop', 'slowmo', 'seed'].every(k => num(s[k])) && Array.isArray(s.shots) && s.shots.length < 80 &&
+    ['round', 'phaseFrame', 'timeLeft', 'hitstop', 'slowmo', 'seed', 'cabW', 'cabT', 'cabX', 'cabY'].every(k => num(s[k])) && Array.isArray(s.shots) && s.shots.length < 80 &&
     s.shots.every(p => p && SHOT_KEYS.every(k => num(p[k])) && validIndex(p.side, 2)) &&
     (s.clash ? CLASH_KEYS.every(k => num(s.clash[k])) && validIndex(s.clash.left, 2) : true) && s.f.every(g => g && (g.state === 'clash') === !!s.clash) &&
     (s.fin ? FINISH_KEYS.every(k => num(s.fin[k])) && validIndex(s.fin.side, 2) && [-1, 1].includes(s.fin.dir) && [s.fin.move, s.fin.next].every(n => n === -1 || validIndex(n, FINISHERS.length))
@@ -15998,6 +16065,7 @@ function createMatch(mode = currentMode(), chars = game.menu.chars, stage = game
     finish: null,            // remate en curso (sección 8E)
     seed: randInt(1, 0x7ffffffe),   // azar del combate: en línea es el mismo en los dos lados
     netInputs: null,
+    cabW: netOn('p2p') && !net.drill ? 0 : -1, cabT: 0, cabX: 0, cabY: 0,      // cable que cae del cielo: solo en línea (sección Los cables)
     banner: null             // nombre de la ulti al activarla
   };
 }
@@ -16092,6 +16160,7 @@ function updateMatch() {
     b.update(inputs[1], a);
     separateFighters(a, b);
     updateProjectiles(m);
+    stepMatchCable(m);
     emitProjectileFx(m);
     if (m.phase === 'fight') { if (clashReady(m)) startClash(m); else resolveHits(m); }
   }
@@ -21046,6 +21115,7 @@ function renderWorld(c, m) {
   if (m.clash) { for (const f of order) drawClashArm(c, m, f, 'front'); if (m.clash.frame >= CONFIG.clash.snap) drawClashGlow(c, m, ...clashPoint(m)); }
   if (showOn(m)) drawShowFront(c, m);
   drawProjectiles(c, m);
+  drawMatchCable(c, m);
   drawEffects(c);
   drawGags(c);
   drawPowerBloom(c);
@@ -22336,7 +22406,7 @@ function render() {
   drawPadStatus(ctx);
   drawSoundToast(ctx);
   drawPackWin(ctx); drawXmas(ctx);
-  drawBooty(ctx); drawToasts(ctx);
+  drawBooty(ctx); drawToasts(ctx); drawCableNews(ctx);
   warmUi();
 }
 
@@ -27775,6 +27845,7 @@ function seePlay(def) {                                       // lo que se ve y 
     if (p.on) dollFor(S, p, i);
   });
   hearEvents(S);
+  stepCableDrop();
   if (def.mute) danceBeat(S);
   updatePartyFx();
 }
@@ -28996,6 +29067,7 @@ function renderPlay(c) {
   if (deck) { c.beginPath(); c.rect(0, 0, 640, 336 * DECK + 1); c.clip(); c.translate(320, 4); c.scale(DECK, DECK); c.translate(-320, 0); }
   if (mg.shake > 0.4 && !REDUCED_MOTION) c.translate(Math.sin(S.t * 2.3) * mg.shake * 0.6, Math.cos(S.t * 3.1) * mg.shake * 0.5);
   def.draw(c, S, mg.at);
+  drawCableDrop(c);
   drawPartyFx(c);
   c.restore();
   if (deck) { const y = 336 * DECK + 1; bx(c, 0, y, 640, 360 - y, '#10172a'); bx(c, 0, y, 640, 2, UI.ink); bx(c, 0, y + 2, 640, 1.5, def.color); }
@@ -29159,6 +29231,7 @@ function renderPick(c) {
     frame2(c, b.x, y, b.w, b.h, on ? UI.gold : m.color, on ? 2.5 : 1.5);
     bx(c, b.x, y, b.w, b.h, '#141c33');
     drawMiniCard(c, b.mini, b.x, y, b.w, art);
+    { const n = CABLE_AT.indexOf(MINIS[b.mini].id); if (n >= 0 && cableQuest() && !hasCable(n)) drawCableItem(c, b.x + b.w - 20, y + 15, CABLE_TONE[n], game.tick + n * 9, 0.72); }
     if (needsRival(b.mini)) { const w = typeWidth('2+', 'm') + 12; bx(c, b.x + b.w - w - 4, y + 4, w, 16, UI.ink); bx(c, b.x + b.w - w - 3, y + 5, w - 2, 14, '#b3142c'); type(c, '2+', b.x + b.w - 4 - w / 2, y + 7.5, { size: 'm', align: 'center', color: '#ffffff' }); }
     bx(c, b.x, y + art, b.w, 2, on ? UI.gold : m.color);
     const keysW = m.moves ? 45 : 15;
@@ -33004,8 +33077,11 @@ function drawPrize() {                                       // primero la clase
   return same[randInt(0, same.length - 1)];
 }
 function fillWheel(prize) {                                  // casillas a la vista: el premio y otros que también podían salir
-  wheel.list = Array.from({ length: SPIN.slices }, drawPrize);
-  if (prize) wheel.list[0] = prize;
+  const seen = new Set(), list = [];                         // sin repetir: cada skin sale una vez
+  for (let n = 0; list.length < SPIN.slices && n < 500; n++) { const o = drawPrize(); if (o.kind !== 'coin' && seen.has(o.id)) continue; seen.add(o.id); list.push(o); }
+  while (list.length < SPIN.slices) list.push({ id: 'coin', kind: 'coin', name: String(SPIN.coins) });
+  if (prize) { const i = list.findIndex(o => o.kind !== 'coin' && o.id === prize.id); if (i > 0) list[i] = list[0]; list[0] = prize; }
+  wheel.list = list;
 }
 function openWheel() { leaveFight(); game.screen = 'wheel'; game.paused = false; Object.assign(wheel, { t: 0, on: false, prize: null, demo: null, focus: 'spin' }); fillWheel(); }
 function spinWheel() {
@@ -33029,7 +33105,7 @@ function wheelCells() {
   if (wheel.on) return [];
   if (!wheelOver()) return [{ id: 'spin', x: 422, y: 236, w: 196, h: 46, label: spinLeft() ? spinClock() : T('¡GIRAR!'), primary: !spinLeft(), click: spinWheel }, back];
   const o = wheel.prize, worn = prizeWorn(o);
-  return [...(o.kind === 'coin' ? [] : [{ id: 'wear', x: 422, y: 258, w: 196, h: 36, label: T(worn ? 'PUESTO' : 'PONER'), primary: !worn, click: () => wearPrize() }]), back];
+  return [...(o.kind !== 'sk' ? [] : [{ id: 'wear', x: 422, y: 258, w: 196, h: 36, label: T(worn ? 'PUESTO' : 'PONER'), primary: !worn, click: () => wearPrize() }]), o.kind === 'sk' ? back : { ...back, y: 258 }];
 }
 function leaveWheel() { goToMenu(); game.menu.row = HOME_ROWS.indexOf('spin'); }
 function updateWheel() {
@@ -35958,7 +36034,7 @@ function stepPlaza(live = true) {                           // live: esta pantal
   }
 }
 function updatePlaza() {
-  stepPlaza();
+  stepPlaza(); stepPlazaCable();
   updatePartyFx();
   if (net.panel || mg.t < 6) return;
   fairAct();
@@ -36230,6 +36306,7 @@ function plazaThings() {                                    // todo lo que tapa 
   else PLAZA.solid.forEach((s, i) => put(s.x, i ? s.d : s.d - 4, 1, PLAZA_ART[i] ? c => PLAZA_ART[i](c, n) : c => c.drawImage(orangeTree(), -60, -140, 120, 150)));
   for (const b of plaza.birds) if (!b.up || b.up < 105) put(b.x, b.d, 1, c => drawPigeon(c, b, n));
   fairThings(put, list);
+  if (cableQuest() && !hasCable(9)) put(PLAZA_CABLE.x, PLAZA_CABLE.d, 1, c => { groundShadow(c, 0, 1, 14); drawCableItem(c, 0, -15 - (REDUCED_MOTION ? 0 : Math.sin(n / 14) * 3), CABLE_TONE[9], n, 1); });
   mg.seats.forEach((s, i) => { if (seatOn(i)) list.push({ d: plaza.walk[i].d - 0.5, draw: c => drawWalker(c, i) }); });
   return list.sort((a, b) => b.d - a.d);
 }
@@ -36535,13 +36612,12 @@ function denSpots() {                                       // { x, d, label, cl
   if (filthy) { put(pet.x, pet.d, careLabel() + (den.care ? '' : '  +' + CARE.pay), careTap); if (den.care) return list; }
   const next = set => DEN_SHOP.find(o => o.set === set && !denHas(o.id));
   if (!den.floor && next('L')) shop(392, 176, next('L'));
-  if (lv) { if (denHas('hU1')) put(LIFT.x, LIFT.d - 38, T(den.floor ? 'IR A LA PRIMERA PLANTA' : 'IR A LA SEGUNDA PLANTA'), useLift); else shop(LIFT.x - 10, 176, next('U')); if (den.floor) put(505, 176, T('VER TROFEOS'), () => denPanel('tro'), { soft: 1 }); }
+  if (lv) { if (!den.fix) put(LIFT.x, LIFT.d - 38, T('ASCENSOR'), openLift); if (den.floor) put(505, 176, T('VER TROFEOS'), () => denPanel('tro'), { soft: 1 }); }
   for (const [i, x] of [[0, 366], [2, 716], [3, 1136]]) { const z = DEN_ZONES[i]; if (!zoneOpen(z) && (i === 0 ? ends.a === 1 : ends.b === i - 1)) shop(x, 90, { ...denGood.get(z.buy), zone: z.name }); }
   if (!den.floor && lv && mineBroken() && !den.fix) put(240, 170, T(mineCards() > 1 && mineBroken() > 1 ? 'REPARAR LAS {0}' : 'REPARAR', mineBroken()), repairMine);
   if (!den.floor && lv && !den.fix && zoneOpen(DEN_ZONES[0])) { put(96, 170, mined() ? T('RECOGER') + '  +' + mined() : T('RECOGER'), () => denCollect(), { coin: mined() > 0 }); if (next('M')) shop(240, 170, next('M')); }
   if (!den.floor && zoneOpen(DEN_ZONES[2])) DEN_EX.forEach((e, i) => { if (exOwned(e)) put(e.x, e.d - 36, T(e.name), () => startEx(e), { ex: e }); else if (denLv('G') === i) shop(e.x, e.d - 20, denGood.get(e.buy)); });
   if (lv) { stuffSpots(put); restSpots(put); }
-  if (lv && !den.floor && !den.fix) put(GARDEN.x, 196, gateOwned() ? T('SALIR AL HUERTO') : T('PUERTA AL HUERTO  ·  {0}', GARDEN.door), openGate);
   return list;
 }
 const denNear = () => denSpots().map(s => ({ s, far: Math.hypot(s.x - den.x, (s.d - den.d) * 0.8) + (s.soft ? 78 : 0) })).filter(v => v.far < (v.s.soft ? 168 : 78)).sort((a, b) => a.far - b.far).map(v => v.s)[0];
@@ -36562,6 +36638,7 @@ function denItems() {
   if (den.panel === 'rul') return rulItems(item);
   if (den.panel === 'gar') return gardenItems(item);
   if (den.panel === 'gri') return riftItems(item);
+  if (den.panel === 'asc') return liftItems(item);
   if (den.panel === 'ter') return list;
   if (den.panel === 'rit') return ritItems(item);
   if (den.panel === 'tro') return [item('shut', 520, 34, 88, 26, T('CERRAR'), () => denPanel(''), { size: 's' }), ...troCells(den.tro, i => { den.tro = i; playSound('uiMove'); })];
@@ -36587,7 +36664,7 @@ const DEN_SOLID = [
   { x: 86, d: 206, w: 62, z: 20, mine: 1 }, { x: 246, d: 210, w: 84, z: 18, mine: 1 }, { x: 392, d: 212, w: 44, z: 15 }, 
   { x: 812, d: 160, w: 50, z: 18, own: 'hG1' }, { x: 918, d: 178, w: 34, z: 16, own: 'hG2' }, { x: 1186, d: 212, w: 20, z: 16, own: 'hB1' }, { x: 1254, d: 214, w: 28, z: 13, own: 'hB1' }, { x: 1366, d: 196, w: 46, z: 26, own: 'hB1' }
 ];
-const LIFT_X = 706, DEN_SOLID2 = [{ x: 505, d: 216, w: 160, z: 16 }], DEN_LIFT = { x: LIFT_X, d: 216, w: 32, z: 14, own: 'hU1' };
+const LIFT_X = 706, DEN_SOLID2 = [{ x: 505, d: 216, w: 160, z: 16 }], DEN_LIFT = { x: LIFT_X, d: 216, w: 32, z: 14 };
 const denFixed = () => den.floor ? [...DEN_SOLID2, DEN_LIFT] : [...DEN_SOLID, DEN_LIFT];
 function updateDen() {
   den.t++;
@@ -36612,6 +36689,7 @@ function updateDen() {
   if (den.panel === 'ter') { stepTremor(); poseDen(); return; }
   if (den.panel === 'rit') { stepRit(anyPressed('Escape', 'Backspace'), hit, pad, on); poseDen(); return; }
   if (den.panel === 'gri') { stepRift(anyPressed('Escape', 'Backspace'), hit); poseDen(); return; }
+  if (den.panel === 'asc') { stepLiftCab(anyPressed('Escape', 'Backspace'), hit); poseDen(); return; }
   if (out) { if (den.panel) denPanel(''); else { leaveDen(); return; } }
   if (den.panel === 'deco' && stepDeco(on)) { poseDen(); return; }
   const items = denItems();
@@ -37156,7 +37234,7 @@ function artPlan(c, w, h, name) {                           // lo que falta por 
 }
 function denThings() {                                      // { x, d, draw, front } a la vista
   const list = [], put = (x, d, draw, wide = 90, flat = false, foot = 34) => { const q = denAt(x, d); if (q.x > -wide * q.k - 20 && q.x < 660 + wide * q.k) list.push({ x, d, draw, q, flat, foot }); }, lv = denLv('L'), M = denLv('M'), G = denLv('G'), ex = den.ex && den.ex.e.id, X = den.ex;
-  if (!den.floor) { put(392, 214, c => artGenerator(c, lv)); if (denHas('hU1')) put(LIFT.x, LIFT.d, artLift, 40); else if (lv && !den.guest) put(LIFT.x, 208, c => artPlan(c, 52, 118), 60, true); } else upperThings(put);
+  if (!den.floor) { put(392, 214, c => artGenerator(c, lv)); if (denHas('hU1') || lv && !den.guest) put(LIFT.x, LIFT.d, artLift, 40); } else upperThings(put);
   stuffThings(put);
   if (M && !den.floor) { put(86, 208, c => artDesk(c, M)); put(246, 214, c => artRig(c, M)); }
   if (G && !den.floor) {
@@ -37521,7 +37599,6 @@ function drawDenWallStuff(c, mirror = false) {               // lo colgado: en s
   for (const p of denLayout()) { const o = stuffOf.get(p.k); if (o.kind !== 'w') continue; const x = 320 + (p.x - den.cam) * k; if (x < -110 || x > 750) continue; c.save(); c.translate(x, base.y + (mirror ? 1 : -1) * p.d * k); c.scale(k, mirror ? -k : k); drawStuff(c, p, mirror); c.restore(); }
 }
 function stuffThings(put) {
-  if (!den.floor && !den.guest && denLv('L')) put(GARDEN.x, DEN.deep - 1, drawGate, 50, true);
   for (const p of denLayout()) { const o = stuffOf.get(p.k); if (o.kind === 'f') put(p.x, p.d, c => { if (p.k === 'pl' && p.v) { c.save(); drawStuff(c, p); c.restore(); } else drawStuff(c, p); }, o.w * 0.7, false, stuffZ(p)[0]); if (p.k === 'tu' && !(rotOf(p) % 2)) put(p.x, p.d - 3, c => tubFront(c, p.v, !!restAt(p)), o.w * 0.7, true); if (o.kind === 'c') put(p.x, p.d, c => { c.save(); c.translate(0, -DEN_ROOF + o.h); drawStuff(c, p); c.restore(); }, o.w * 0.7, true); }
   if (denLook().pet && sameFloor(pet)) put(pet.x, pet.d, c => { drawPet(c); drawCare(c); }, 40, false, 13);
 }
@@ -38544,12 +38621,12 @@ const lightSpot = p => {
   return r === 1 ? { x: p.x + side * flip, d: p.d } : r === 3 ? { x: p.x - side * flip, d: p.d } : r === 2 ? { x: p.x, d: Math.min(DEN.deep - 4, p.d + 24) } : { x: p.x, d: Math.max(4, p.d - (p.k === 'tv' ? 34 : 8)) };
 };
 /* ---------- El huerto (v112) ----------
-   Puerta en el salón. Cada parcela: cavar (3 toques), mojar la tierra, sembrar, regar cada día y cosechar.
+   En el sótano: se baja en el ascensor, una vez arreglado. Cada parcela: encender su antorcha, cavar (3 toques), mojar la tierra, sembrar, regar cada día y cosechar.
    Se guarda en prog.data.dev.huerto, con contadores que solo suben (así se juntan bien entre móviles):
      gqN = vuelta*1000 + paso*100 + semilla*10 + riegos   (paso: 0 hierba, 1 cavada, 2 mojada, 3 sembrada)
      gwN = día del último riego
    Lo gastado en semillas va en gsp (se resta al contar monedas). La hora es la del servidor. */
-const GARDEN = { door: 300, plot: 80, n: 6, dry: 3, x: 452 };
+const GARDEN = { plot: 80, n: 6, dry: 3 };
 const SEEDS = [
   { name: 'LECHUGA', cost: 10, days: 1, pay: 22 }, { name: 'ZANAHORIA', cost: 20, days: 2, pay: 48 }, { name: 'TOMATE', cost: 35, days: 3, pay: 88 },
   { name: 'CALABAZA', cost: 60, days: 5, pay: 170 }, { name: 'GIRASOL DORADO', cost: 100, days: 7, pay: 290 }
@@ -38568,7 +38645,7 @@ function plotAt(i) {
   }
   return p;
 }
-const gardenTodo = () => gateOwned() && !!clock.at && [0, 1, 2, 3, 4, 5].some(i => ['thirsty', 'ripe'].includes(plotAt(i).st));
+const gardenTodo = () => liftFixed() && !!clock.at && [0, 1, 2, 3, 4, 5].some(i => ['thirsty', 'ripe'].includes(plotAt(i).st));
 function setPlot(i, p, w) { const D = gardenDev(); D['gq' + i] = p.cycle * 1000 + p.step * 100 + p.seed * 10 + p.n; if (w) D['gw' + i] = w; saveProfile(); }
 const onTime = () => { if (clock.at) return true; playSound('deny'); syncClock(); denSay(T('SIN CONEXIÓN')); return false; };
 function twice(key) {                                        // compras: pide un segundo toque
@@ -38581,11 +38658,6 @@ function gardenBuy(id, price) {
   if (!twice(id)) return false;
   prog.data.own[id] = cost; saveProfile(); playSound('clank'); playSound('ultReady'); return true;
 }
-function openGate() {
-  if (den.fix) return;
-  if (!gateOwned() && !gardenBuy('hgD', GARDEN.door)) return;
-  syncClock(); Object.assign(gar, { dig: [0, 0, 0, 0, 0, 0], seed: -1, act: null, ask: '' }); denPanel('gar'); playSound('clank', { vol: 0.4 });
-}
 const actOn = (i, kind) => { gar.act = { i, kind, t: 0 }; gar.at = i; };
 function waterPlot(i) {
   const p = plotAt(i); if (p.st !== 'thirsty') return false;
@@ -38595,6 +38667,7 @@ function tapPlot(i) {
   if (gar.act && gar.act.t < 14) return;
   if (!plotOwned(i)) { if (gardenBuy('hgP' + (i + 1), GARDEN.plot)) denSay(T('¡PARCELA NUEVA!')); return; }
   if (!onTime()) return;
+  if (!torchLit(i)) { lightTorch(i); return; }
   const p = plotAt(i);
   if (p.st === 'grass') { actOn(i, 'dig'); playSound('uiPick'); if (++gar.dig[i] >= 3) { gar.dig[i] = 0; p.step = 1; setPlot(i, p); denSay(T('CAVADA: AHORA MÓJALA')); } return; }
   if (p.st === 'dug') { p.step = 2; setPlot(i, p); actOn(i, 'water'); playSound('uiOk'); denSay(T('TIERRA LISTA: SIEMBRA')); return; }
@@ -38612,94 +38685,396 @@ function plantSeed(k) {
   const mine = myCounts(); if (cost) mine.gsp = (mine.gsp || 0) + cost;
   p.step = 3; p.seed = k; p.n = 0; setPlot(i, p, today() - 1); gar.seed = -1; actOn(i, 'seed'); playSound('uiOk'); denSay(T('SEMBRADA. ¡RIÉGALA!'));
 }
-const PLOT_AT = i => ({ x: 120 + (i % 3) * 200, y: 158 + Math.floor(i / 3) * 96, w: 184, h: 84 });
+/* ---------- El huerto subterráneo (v130) ----------
+   Una cueva de bloques vista en diagonal. Cada parcela tiene su antorcha: alumbra TORCH.days días (gtN = día en que se encendió)
+   y sin luz las plantas no crecen ni se riegan. La luz se reparte bloque a bloque, perdiendo un nivel por casilla.
+   Lo que no se mueve se pinta una vez (caveStill) y se rehace solo cuando cambia algo. Parcela i: 3 x 3 casillas desde caveSpot(i). */
+const TORCH = { days: 4, level: 13 }, CAVE = { nx: 13, ny: 10, w: 21, h: 10.5, z: 21, ox: 288, oy: 96, wall: 4 };
+const torchLit = i => plotOwned(i) && lastOf('gt' + i) > 0 && (!clock.at || today() - lastOf('gt' + i) < TORCH.days), torchLeft = i => clock.at ? Math.max(0, TORCH.days - (today() - lastOf('gt' + i))) : 0;
+const caveSpot = i => [1 + i % 3 * 4, 1 + Math.floor(i / 3) * 5], caveAt = (x, y, z = 0) => [CAVE.ox + (x - y) * CAVE.w, CAVE.oy + (x + y) * CAVE.h - z * CAVE.z];
+const torchSpot = i => { const [x, y] = caveSpot(i); return [x + 3.5, y + 0.5]; };
+const PLOT_AT = i => { const [x, y] = caveSpot(i), p = caveAt(x + 1.5, y + 1.5); return { x: p[0], y: p[1], w: 96, h: 56 }; };
+function lightTorch(i) { if (!onTime()) return; gardenDev()['gt' + i] = today(); saveProfile(); actOn(i, 'torch'); playSound('fireOn', { vol: 0.7, rate: 1.25 }); denSay(T('ANTORCHA ENCENDIDA: DURA {0} DÍAS', TORCH.days)); }
+function enterGarden() {
+  syncClock(); Object.assign(gar, { dig: [0, 0, 0, 0, 0, 0], seed: -1, act: null, ask: '', at: -1 }); denPanel('gar'); asc.door = 1; playSound('bell', { vol: 0.5 }); playSound('clank', { vol: 0.4 }); gardenRescue();
+}
 function gardenItems(item) {
+  if (asc.door && asc.door < 24) return [];
   if (gar.seed >= 0) return [...SEEDS.map((s, k) => item('sd' + k, 40 + k * 114, 134, 106, 108, '', () => plantSeed(k), { seed: k })), item('shut', 250, 262, 140, 30, T('CANCELAR'), () => { gar.seed = -1; playSound('uiBack'); }, { size: 's' })];
   const list = [0, 1, 2, 3, 4, 5].map(i => { const b = PLOT_AT(i); return item('g' + i, b.x - b.w / 2, b.y - b.h / 2, b.w, b.h, '', () => tapPlot(i), { plot: i }); });
-  if ([0, 1, 2, 3, 4, 5].some(i => plotAt(i).st === 'thirsty')) list.push(item('all', 170, 320, 146, 30, T('REGAR TODO'), () => { if (!onTime()) return; let n = 0; for (let i = 0; i < 6; i++) n += +waterPlot(i); if (n) { playSound('uiOk'); denSay(T('¡REGADO!')); } }, { size: 's', primary: true }));
-  list.push(item('shut', 326, 320, 146, 30, T('ENTRAR AL REFUGIO'), () => denPanel(''), { size: 's' }));
+  if ([0, 1, 2, 3, 4, 5].some(i => plotAt(i).st === 'thirsty' && torchLit(i))) list.push(item('all', 490, 284, 138, 30, T('REGAR TODO'), () => { if (!onTime()) return; let n = 0; for (let i = 0; i < 6; i++) if (torchLit(i)) n += +waterPlot(i); if (n) { playSound('uiOk'); denSay(T('¡REGADO!')); } }, { size: 's', primary: true }));
+  list.push(item('shut', 490, 320, 138, 30, T('SUBIR AL REFUGIO'), () => denPanel(''), { size: 's' }));
   return list;
 }
 
-/* Dibujo */
-function cropArt(c, k, u, dead) {                            // k semilla, u 0..1 de crecido; pie en (0, 0)
-  const g = dead ? '#8a7440' : '#3fa45e', l = dead ? '#a89058' : '#6fd07a', s = 0.35 + u * 0.65, ripe = u >= 1;
-  c.save(); c.scale(s, s);
-  if (u < 0.2) { for (const q of [-1, 1]) oval(c, q * 4, -5, 5, 2.8, l, q * 0.5); ln(c, 0, 0, 0, -5, 2, g); c.restore(); return; }
-  if (k === 0) for (const [x, y, rx, ry, col] of [[-9, -7, 9, 7, g], [9, -7, 9, 7, g], [0, -11, 11, 10, l], [-4, -8, 7, 6, g], [5, -8, 7, 6, l]]) blob(c, x, y, rx, ry, col, 0.2);
-  if (k === 1) { if (ripe) { inkPoly(c, [[-6, -9], [6, -9], [0, 4]], '#ff8a2e', 1); bx(c, -3, -6, 6, 1, '#c95a10'); } for (const a of [-12, -5, 2, 9, 14]) ln(c, 0, -8, a, -26 + Math.abs(a) * 0.5, 3, g); }
-  if (k === 2) { ln(c, 0, 0, 0, -34, 2.4, '#8a5a34'); for (const [x, y] of [[-8, -12], [8, -18], [-7, -26], [5, -32], [0, -20]]) blob(c, x, y, 8, 6, g, 0.15); if (u > 0.5) for (const [x, y] of [[-10, -16], [9, -24], [-2, -28], [4, -11]]) blob(c, x, y, 3.6, 3.6, dead ? '#7a5030' : ripe ? '#e5273c' : '#8fd06a', 0.5); }
-  if (k === 3) { for (const [x, y] of [[-17, -5], [16, -6], [-10, -13]]) blob(c, x, y, 9, 5, g); if (u > 0.4) { const col = dead ? '#8a6030' : ripe ? '#ff8a2e' : '#9ac85a'; blob(c, 0, -13, 17, 13, col, 0.2); for (const x of [-8, 0, 8]) arcLine(c, x, -13, 11, -1.9, -1.25, 1, dye(col, -0.3)); boxy(c, -2, -29, 4, 6, '#3f7a3a'); } }
-  if (k === 4) { ln(c, 0, 0, 0, -38, 3.4, g); for (const q of [-1, 1]) oval(c, q * 8, -18, 8, 4, l, q * 0.4); if (u > 0.5) { for (let a = 0; a < 12; a++) { const t = a * TAU / 12; oval(c, Math.cos(t) * 11, -42 + Math.sin(t) * 11, 5.4, 3, dead ? '#8a7440' : '#ffc93c', t); } blob(c, 0, -42, 8, 8, '#6b4226', 0.2); } else blob(c, 0, -40, 5, 6, l); }
-  c.restore();
+/* Dibujo de cosechas para el cartel de las semillas: el mismo que en la tierra, en grande */
+function cropArt(c, k, u, dead) { c.save(); c.imageSmoothingEnabled = false; c.drawImage(cropTile(k, dead ? 4 : u >= 1 ? 3 : u > 0.5 ? 2 : u > 0.2 ? 1 : 0), -24, -48, 48, 60); c.restore(); }
+/* ---------- Texturas: 16 x 16, hechas aquí con ruido ---------- */
+const caveTex = new Map();
+function blockTex(name) {
+  let cv = caveTex.get(name); if (cv) return cv; cv = document.createElement('canvas'); cv.width = cv.height = 16; caveTex.set(name, cv); const t = cv.getContext('2d'), s = name.length * 31 + name.charCodeAt(0) * 7, at = (x, y, col) => { t.fillStyle = col; t.fillRect(x, y, 1, 1); };
+  const noise = (cols, seed = 0) => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) at(x, y, cols[Math.floor(hash01(x + seed * 17 + s, y * 3 + seed) * cols.length)]); }, rock = () => { noise(['#6c6f78', '#73767f', '#666972', '#7a7d86', '#6c6f78']); for (let k = 0; k < 9; k++) { const x = Math.floor(hash01(k, s) * 13), y = Math.floor(hash01(s, k) * 15); t.fillStyle = k % 2 ? '#585b64' : '#838690'; t.fillRect(x, y, 2 + k % 3, 1); } };
+  if (name === 'rock') rock();
+  if (name === 'deep') { noise(['#3c3e4a', '#434552', '#373945', '#494b58']); for (let k = 0; k < 8; k++) { t.fillStyle = k % 2 ? '#2d2f3a' : '#555865'; t.fillRect(Math.floor(hash01(k, 9) * 12), Math.floor(hash01(9, k) * 15), 4, 1); } }
+  const ore = { coal: ['#22242c', '#3a3d48'], iron: ['#d8a682', '#f0cfb2'], gold: ['#ffc93c', '#fff0a0'], gem: ['#39d6e8', '#d0fbff'], ruby: ['#e8303c', '#ff9a90'] }[name]; if (ore) { rock(); for (const [x, y] of [[2, 3], [9, 2], [5, 8], [11, 9], [3, 12], [8, 13]]) { t.fillStyle = '#4c4f58'; t.fillRect(x - 1, y, 4, 2); t.fillStyle = ore[0]; t.fillRect(x, y - 1, 2, 3); at(x + 2, y, ore[0]); at(x, y - 1, ore[1]); } }
+  if (name === 'dirt' || name === 'mossSide') { noise(['#7a5434', '#85603c', '#6c4a2d', '#8f6a45', '#7a5434']); if (name === 'mossSide') for (let x = 0; x < 16; x++) { const h = 3 + Math.floor(hash01(x, 5) * 4); for (let y = 0; y < h; y++) at(x, y, ['#5b8a3a', '#6a9c44', '#4d7a32'][Math.floor(hash01(x, y + 40) * 3)]); } }
+  if (name === 'moss') noise(['#5b8a3a', '#6a9c44', '#4d7a32', '#78ac50', '#5b8a3a']);
+  if (name === 'dry' || name === 'wet' || name === 'dead') { noise(name === 'wet' ? ['#4a2f1b', '#54361f', '#422917'] : name === 'dry' ? ['#8a6038', '#956a40', '#7f5832'] : ['#9a8258', '#a58d62', '#8c764e']); for (let y = 1; y < 16; y += 4) { t.fillStyle = 'rgba(0,0,0,0.3)'; t.fillRect(0, y, 16, 1); t.fillStyle = 'rgba(255,235,200,0.14)'; t.fillRect(0, y + 1, 16, 1); } }
+  if (name === 'brick') { noise(['#787b85', '#80838d', '#70737d']); t.fillStyle = '#4c4f5a'; for (const y of [7, 15]) t.fillRect(0, y, 16, 1); t.fillRect(7, 0, 1, 7); t.fillRect(15, 8, 1, 7); t.fillStyle = 'rgba(255,255,255,0.18)'; t.fillRect(0, 0, 16, 1); t.fillRect(0, 8, 16, 1); if (s) for (const [x, y] of [[2, 3], [3, 4], [11, 11], [12, 10]]) at(x, y, '#5b8a3a'); }
+  if (name === 'plank') { noise(['#a87a48', '#b08350', '#9c7040']); t.fillStyle = '#6e4c2a'; for (const y of [3, 7, 11, 15]) t.fillRect(0, y, 16, 1); for (const [x, y] of [[4, 0], [12, 4], [7, 8], [2, 12]]) t.fillRect(x, y, 1, 3); }
+  if (name === 'log') { noise(['#6b4a2b', '#5c3f24', '#785432']); for (let x = 1; x < 16; x += 3) { t.fillStyle = '#4a321c'; t.fillRect(x, 0, 1, 16); } }
+  if (name === 'logTop') { noise(['#b08a58', '#a67f4e']); t.strokeStyle = '#7a5834'; for (const r of [1.5, 4.5]) t.strokeRect(r, r, 16 - r * 2, 16 - r * 2); t.fillStyle = '#5c3f24'; t.fillRect(0, 0, 16, 1); t.fillRect(0, 15, 16, 1); t.fillRect(0, 0, 1, 16); t.fillRect(15, 0, 1, 16); }
+  if (name === 'water') noise(['#2f6fd0', '#3a7ddc', '#2a64c0', '#4a8ee8']);
+  if (name === 'steel') { noise(['#aab4c6', '#b4bed0', '#a0aabc']); t.fillStyle = '#6a7488'; t.fillRect(0, 0, 16, 1); t.fillRect(0, 15, 16, 1); t.fillRect(0, 0, 1, 16); t.fillRect(15, 0, 1, 16); for (const [x, y] of [[2, 2], [13, 2], [2, 13], [13, 13]]) at(x, y, '#5a6478'); }
+  return cv;
 }
-function drawPlot(c, i, focus) {
-  const b = PLOT_AT(i), p = plotAt(i), x = b.x - b.w / 2, y = b.y - b.h / 2 + 10, h = b.h - 14, t = REDUCED_MOTION ? 0 : den.t;
-  frame2(c, x + 4, y, b.w - 8, h, focus ? UI.gold : '#3a2414', focus ? 2.6 : 2);
-  const soil = p.st === 'lock' || p.st === 'grass' ? '#4f9a46' : p.st === 'dug' ? '#a8743e' : p.st === 'dead' ? '#9a7448' : p.st === 'thirsty' ? '#8a5c30' : '#5a3418';
-  bx(c, x + 5, y + 1, b.w - 10, h - 2, soil);
-  if (p.st === 'grass' || p.st === 'lock') { for (let k = 0; k < 60; k++) { const gx = x + 10 + hash01(k, i + 1) * (b.w - 20), gy = y + 8 + hash01(i + 2, k) * (h - 14); ln(c, gx, gy, gx - 2, gy - 4, 1, k % 2 ? '#6fc05a' : '#3a7a36', false); } for (let k = 0; k < gar.dig[i]; k++) { oval(c, x + 40 + k * 46, y + h * 0.55, 20, 11, '#a8743e'); oval(c, x + 40 + k * 46, y + h * 0.55 + 2, 12, 6, '#7a4c24'); } }
-  else { for (let r = 0; r < 4; r++) { bx(c, x + 9, y + 9 + r * 16, b.w - 18, 5, 'rgba(0,0,0,0.22)'); bx(c, x + 9, y + 14 + r * 16, b.w - 18, 2, 'rgba(255,255,255,0.14)'); } for (let k = 0; k < 24; k++) oval(c, x + 10 + hash01(k, i + 5) * (b.w - 20), y + 6 + hash01(i + 9, k) * (h - 12), 2.4, 1.6, p.st === 'wet' || p.st === 'done' ? '#3a2010' : '#c9945a'); }
-  if (p.st === 'lock') { bx(c, x + 5, y + 1, b.w - 10, h - 2, 'rgba(6,10,24,0.45)'); boxy(c, b.x - 3, b.y - 4, 6, 24, '#8a5a34'); boxy(c, b.x - 40, b.y - 22, 80, 24, '#c99a5a'); type(c, '+ ' + GARDEN.plot, b.x, b.y - 16, { size: 'm', align: 'center', color: '#3a2010' }); }
-  if (p.step === 3) { const s = SEEDS[p.seed], u = clamp(p.n / s.days, 0, 1); for (const q of [-52, 0, 52]) { c.save(); c.translate(b.x + q, y + h - 14 + (q ? 0 : 4)); cropArt(c, p.seed, u, p.st === 'dead'); c.restore(); } }
-  if (p.st === 'thirsty') { const by = y + 6 + Math.sin(t / 9) * 3; blob(c, x + b.w - 24, by + 8, 8, 8, '#4ea1ff', 0.4); tri(c, [[x + b.w - 31, by + 5], [x + b.w - 17, by + 5], [x + b.w - 24, by - 7]], '#4ea1ff'); }
-  if (p.st === 'ripe') for (let k = 0; k < 5; k++) { const u = (t / 80 + k / 5) % 1; c.globalAlpha = Math.sin(u * Math.PI); poly(c, starPts(x + 24 + k * 34, y + h - 24 - u * 34, 5), '#ffd34a'); c.globalAlpha = 1; }
-  const label = p.st === 'lock' ? T('NUEVA PARCELA') : p.st === 'grass' ? T('CAVAR') + (gar.dig[i] ? ' ' + gar.dig[i] + '/3' : '') : p.st === 'dug' ? T('MOJAR LA TIERRA') : p.st === 'wet' ? T('SEMBRAR') : p.st === 'dead' ? T('SECA: LIMPIAR') : p.st === 'ripe' ? T('COSECHAR +{0}', SEEDS[p.seed].pay) : T(p.st === 'thirsty' ? 'REGAR' : 'REGADA') + '  ' + p.n + '/' + SEEDS[p.seed].days;
-  type(c, label, b.x, b.y - b.h / 2 - 1, { align: 'center', color: p.st === 'ripe' ? UI.gold : p.st === 'thirsty' ? '#9fd8ff' : '#ffffff', outline: UI.ink, max: b.w - 8 });
+function cropTile(k, n) {                                    // 16 x 20; n: 0 brote, 1, 2, 3 madura y 4 seca
+  const key = 'crop' + k + n; let cv = caveTex.get(key); if (cv) return cv; cv = document.createElement('canvas'); cv.width = 16; cv.height = 20; caveTex.set(key, cv); const t = cv.getContext('2d'), dry = n === 4, v = dry ? 2 : n, r = (x, y, w, h, col) => { t.fillStyle = col; t.fillRect(x, y, w, h); }, G = dry ? '#8a7440' : '#3f9a46', L = dry ? '#a89058' : '#6fc85a', D = dry ? '#6b5830' : '#2c6e36', B = 18;
+  if (v === 0) { r(7, B - 3, 2, 3, G); r(5, B - 4, 2, 2, L); r(9, B - 5, 2, 2, L); return cv; }
+  if (k === 0) { const w = 4 + v * 2, h = 2 + v * 2; r(8 - w / 2 - 1, B - h + 1, w + 2, h - 1, D); r(8 - w / 2, B - h, w, h, G); r(8 - w / 2 + 1, B - h - 1, w - 2, h - 1, L); if (v > 1) { r(6, B - h, 1, h - 2, G); r(10, B - h + 1, 1, h - 3, G); } if (v > 2) r(7, B - h - 1, 3, 2, '#b8f08a'); }
+  if (k === 1) { const h = 4 + v * 3; for (const [x, q] of [[4, 2], [6, 0], [8, 1], [10, 0], [12, 3]]) { r(x, B - h + q, 1, h - q, G); r(x - 1, B - h + q + 1, 1, 2, L); r(x + 1, B - h + q + 3, 1, 1, D); } if (v > 2) { r(5, B - 3, 3, 3, '#ff8a2e'); r(9, B - 3, 3, 3, '#ff8a2e'); r(5, B - 3, 3, 1, '#ffb36a'); r(9, B - 3, 3, 1, '#ffb36a'); } }
+  if (k === 2) { const h = 6 + v * 4; r(8, B - h, 1, h, '#8a5a34'); for (let y = B - h; y < B - 1; y += 3) { r(4, y + 1, 4, 2, G); r(9, y, 4, 2, G); r(5, y, 2, 1, L); r(10, y - 1, 2, 1, L); } if (v > 1) for (const [x, y] of [[4, 5], [11, 7], [5, 11], [10, 13], [7, 3]]) { const Y = B - y; r(x, Y, 2, 2, dry ? '#7a5030' : v > 2 ? '#e5273c' : '#b8d860'); r(x, Y, 1, 1, dry ? '#8a6040' : v > 2 ? '#ff9a90' : '#e0f0a0'); } }
+  if (k === 3) { r(1, B - 2, 14, 1, D); r(2, B - 3, 3, 2, G); r(11, B - 3, 3, 2, G); if (v > 1) { const w = v > 2 ? 12 : 8, h = v > 2 ? 9 : 6, q = dry ? '#8a6a3a' : v > 2 ? '#f08a24' : '#a8c04a', x = 8 - w / 2; r(x, B - h, w, h, dye(q, -0.3)); r(x + 1, B - h, w - 2, h - 1, q); for (let a = 2; a < w - 1; a += 3) r(x + a, B - h, 1, h, dye(q, -0.18)); r(x + 1, B - h, w - 3, 1, dye(q, 0.35)); r(7, B - h - 2, 2, 2, D); } else { r(5, B - 5, 6, 3, L); } }
+  if (k === 4) { const h = 7 + v * 3; r(7, B - h + 3, 2, h - 3, G); r(4, B - 6, 3, 2, L); r(9, B - 8, 3, 2, L); if (v > 1) { const y = B - h - 1, q = dry ? '#9a8450' : '#ffc93c'; r(4, y, 8, 8, q); r(5, y - 1, 6, 10, q); r(3, y + 1, 10, 6, q); r(5, y + 1, 6, 6, dry ? '#5c4a30' : '#7a4a22'); r(6, y + 2, 2, 2, dry ? '#6c5a40' : '#a06a34'); } else r(6, B - h, 4, 4, L); }
+  return cv;
 }
-const madridHour = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', hour: '2-digit', hourCycle: 'h23' });
-function drawGardenBack(c) {
-  const hour = clock.at ? +madridHour.format(realNow()) % 24 : 12, night = hour >= 20 || hour < 7, eve = !night && hour >= 17, t = REDUCED_MOTION ? 0 : den.t;
-  skyFill(c, 640, 112, night ? ['#0a0f2a', '#28346a'] : eve ? ['#6a3a7a', '#ffb45a'] : ['#5ab8f0', '#d8f2fc']);
-  if (night) { for (let k = 0; k < 40; k++) bx(c, hash01(k, 1) * 640, hash01(k, 2) * 80, 1.4, 1.4, '#ffffff'); blob(c, 470, 46, 15, 15, '#f4f0d0'); } else blob(c, 540, 70, 17, 17, '#fff0a0');
-  if (!night) for (let k = 0; k < 3; k++) { const x = (k * 250 + t * 0.12) % 760 - 60, y = 22 + k * 17; for (const [a, b, r] of [[0, 0, 13], [-15, 3, 9], [16, 3, 10]]) oval(c, x + a, y + b, r, r * 0.7, '#ffffff'); }
-  poly(c, [[0, 112], [0, 76], [90, 52], [190, 84], [300, 46], [420, 86], [540, 58], [640, 82], [640, 112]], night ? '#1c3040' : '#6a9a6a');
-  bx(c, 0, 110, 640, 250, night ? '#1f4a2c' : '#5fae4e');
-  for (let k = 0; k < 130; k++) { const x = hash01(k, 3) * 640, y = 116 + hash01(k, 4) * 240; ln(c, x, y, x - 2, y - 4, 1, night ? '#2f6a3c' : '#86cc68', false); }
-  for (let x = 4; x < 640; x += 26) { inkPoly(c, [[x, 112], [x, 90], [x + 7, 84], [x + 14, 90], [x + 14, 112]], '#c99a5a', 1); } bx(c, 0, 94, 640, 4, '#8a5a34'); bx(c, 0, 105, 640, 4, '#8a5a34');
+/* ---------- La cueva ---------- */
+function caveLight(x, y) {                                   // nivel de luz de una casilla: [0..1, cuánto de antorcha]
+  let n = Math.max(0, 9 - Math.abs(x - 11.5) * 1.3 - Math.abs(y - 0) * 1.3), warm = 0;
+  for (let i = 0; i < 6; i++) { if (!torchLit(i)) continue; const [tx, ty] = torchSpot(i), v = TORCH.level + 1 - (Math.abs(x + 0.5 - tx) + Math.abs(y + 0.5 - ty)) * 1.7; if (v > n) n = v; warm = Math.max(warm, v); }
+  return [0.17 + 0.83 * clamp(n / 12, 0, 1) ** 1.15, clamp(warm / 12, 0, 1)];
+}
+const caveStill = { key: '', cv: null };
+function face(c, tex, O, U, V, lum, warm) {                  // una cara: textura, sombra por encima y calor de la antorcha
+  c.save(); c.transform(U[0] / 16, U[1] / 16, V[0] / 16, V[1] / 16, O[0], O[1]); c.drawImage(tex, -0.2, -0.2, 16.4, 16.4); if (lum < 1) { c.fillStyle = 'rgba(7,8,26,' + (1 - lum) + ')'; c.fillRect(-0.3, -0.3, 16.6, 16.6); } if (warm > 0.05) { c.fillStyle = 'rgba(255,140,40,' + warm * 0.16 + ')'; c.fillRect(-0.3, -0.3, 16.6, 16.6); } c.restore();
+}
+function block(c, x, y, z, top, side, l, faces = 7) {        // un cubo cuya base está en z; faces: 1 arriba, 2 izquierda, 4 derecha
+  const { w, h, z: H } = CAVE, [lum, warm] = l;
+  if (faces & 2) face(c, blockTex(side), caveAt(x, y + 1, z + 1), [w, h], [0, H], lum * 0.78, warm * 0.8);
+  if (faces & 4) face(c, blockTex(side), caveAt(x + 1, y + 1, z + 1), [w, -h], [0, H], lum * 0.6, warm * 0.6);
+  if (faces & 1) face(c, blockTex(top), caveAt(x, y, z + 1), [w, h], [-w, h], lum, warm);
+}
+const wallTex = (a, b, k) => { const r = hash01(a * 7 + k * 31 + 5, b + 3); return b > 2 && r < 0.25 ? 'deep' : r > 0.965 ? 'gem' : r > 0.93 ? 'gold' : r > 0.88 ? 'iron' : r > 0.8 ? 'coal' : r < 0.12 ? 'deep' : 'rock'; };
+function paintCave(c) {
+  const { nx, ny, wall } = CAVE, plots = [0, 1, 2, 3, 4, 5].map(plotAt), cell = (x, y) => { for (let i = 0; i < 6; i++) { const [a, b] = caveSpot(i); if (x >= a && x < a + 3 && y >= b && y < b + 3) return i; } return -1; };
+  for (let z = wall; z >= 0; z--) {                          // los dos muros del fondo, con vetas; el borde de arriba, roto
+    for (let y = ny - 1; y >= 0; y--) { if (z === wall && hash01(y, 77) < 0.45) continue; const l = caveLight(0, y), beam = y % 5 === 4; face(c, blockTex(beam ? z === wall - 1 ? 'plank' : 'log' : wallTex(y, z, 1)), caveAt(0, y + 1, z + 1 - 0), [CAVE.w, -CAVE.h], [0, CAVE.z], l[0] * (0.8 - z * 0.05), l[1] * 0.7); if (z === wall || z === wall - 1 && hash01(y, 77) < 0.45) face(c, blockTex('deep'), caveAt(-1, y, z + 1), [CAVE.w, CAVE.h], [-CAVE.w, CAVE.h], l[0] * 0.7, 0); }
+    for (let x = nx - 1; x >= 0; x--) { const lift = x > 9 && x < 12; if (z === wall && !lift && hash01(x, 78) < 0.45) continue; const l = caveLight(x, 0), beam = x % 4 === 0 && x < 10; face(c, blockTex(lift ? 'steel' : beam ? z === wall - 1 ? 'plank' : 'log' : wallTex(x, z, 2)), caveAt(x, 0, z + 1), [CAVE.w, CAVE.h], [0, CAVE.z], l[0] * (0.92 - z * 0.05), l[1] * 0.8); if (z === wall || z === wall - 1 && hash01(x, 78) < 0.45 && !lift) face(c, blockTex('deep'), caveAt(x, -1, z + 1), [CAVE.w, CAVE.h], [-CAVE.w, CAVE.h], l[0] * 0.7, 0); }
+  }
+  { const P = (u, v) => caveAt(10.1 + u * 1.8, 0, v * 3); poly(c, [P(-0.02, 1.02), P(1.02, 1.02), P(1.02, 0), P(-0.02, 0)], UI.ink); poly(c, [P(0.04, 0.98), P(0.48, 0.98), P(0.48, 0), P(0.04, 0)], '#8d98ad'); poly(c, [P(0.52, 0.98), P(0.96, 0.98), P(0.96, 0), P(0.52, 0)], '#a9b4c8'); poly(c, [P(0.48, 0.98), P(0.52, 0.98), P(0.52, 0), P(0.48, 0)], '#ffe9b0'); const q = P(0.5, 1.2); oval(c, q[0], q[1], 7, 4.5, UI.ink, 0.46); oval(c, q[0], q[1], 5.5, 3.2, '#ffe9a8', 0.46); }
+  for (let s = 0; s < nx + ny; s++) for (let x = Math.max(0, s - ny + 1); x <= Math.min(s, nx - 1); x++) {
+    const y = s - x, i = cell(x, y), p = i < 0 ? null : plots[i], l = caveLight(x, y), edge = (y === ny - 1 ? 2 : 0) | (x === nx - 1 ? 4 : 0);
+    if (edge) { block(c, x, y, -1, 'rock', i < 0 && y !== 5 ? 'dirt' : 'rock', l, edge); block(c, x, y, -2, 'rock', wallTex(x + y, 1, 4), [l[0] * 0.6, 0], edge); }
+    if (i < 0) { const wet = y === 5 && x < 12; block(c, x, y, wet ? -1.28 : -1, wet ? 'water' : hash01(x, y + 60) < 0.16 ? 'moss' : 'brick', 'rock', l, 1); continue; }
+    if (p.st === 'lock') { block(c, x, y, -1, 'rock', 'rock', l, 1); const h = hash01(x + 3, y + i * 11); if (h > 0.2) block(c, x, y, 0, h > 0.93 ? 'gold' : h > 0.84 ? 'coal' : 'rock', h > 0.9 ? 'gold' : h > 0.8 ? 'iron' : 'rock', l); if (h > 0.72) block(c, x, y, 1, 'deep', 'rock', l); continue; }
+    if (p.st === 'grass') { const n = x - caveSpot(i)[0], dug = gar.dig[i] > n; block(c, x, y, -1, dug ? 'dirt' : 'moss', 'mossSide', l, 1); if (!dug && hash01(x, y + 90) > 0.5) { const q = caveAt(x + 0.5, y + 0.5); for (const d of [-3, 0, 3]) bx(c, q[0] + d, q[1] - 5 - Math.abs(d % 2), 1.5, 6, dye('#6a9c44', l[0] - 1)); } continue; }
+    block(c, x, y, -1.08, p.st === 'dead' ? 'dead' : p.st === 'wet' || p.st === 'done' || p.st === 'ripe' ? 'wet' : 'dry', 'dirt', l, 1);
+    if (p.step === 3) { const d = SEEDS[p.seed].days, u = clamp(p.n / d, 0, 1), n = p.st === 'dead' ? 4 : u >= 1 ? 3 : u > 0.55 ? 2 : u > 0 ? 1 : 0, q = caveAt(x + 0.5, y + 0.5, -0.08), key = 'lit' + p.seed + n + Math.round(l[0] * 12); let cv = caveTex.get(key);
+      if (!cv) { cv = document.createElement('canvas'); cv.width = 16; cv.height = 20; const t = cv.getContext('2d'); t.drawImage(cropTile(p.seed, n), 0, 0); t.globalCompositeOperation = 'source-atop'; t.fillStyle = 'rgba(7,8,26,' + (1 - Math.min(1, l[0] + 0.08)) + ')'; t.fillRect(0, 0, 16, 20); caveTex.set(key, cv); } c.drawImage(cv, q[0] - 15, q[1] - 32, 30, 37.5); }
+  }
+  for (let i = 0; i < 6; i++) { const [x, y] = torchSpot(i), q = caveAt(x, y), l = caveLight(Math.floor(x), Math.floor(y))[0]; if (!plotOwned(i)) continue; oval(c, q[0], q[1], 6, 3, 'rgba(5,6,16,0.5)'); bx(c, q[0] - 3, q[1] - 25, 6, 26, UI.ink); bx(c, q[0] - 2, q[1] - 24, 4, 24, dye('#a87a48', Math.min(0, l - 1))); bx(c, q[0] - 2, q[1] - 24, 1.4, 24, dye('#d2a468', Math.min(0, l - 1))); if (!torchLit(i)) { bx(c, q[0] - 3.5, q[1] - 31, 7, 7, UI.ink); bx(c, q[0] - 2.5, q[1] - 30, 5, 5, '#3a3430'); } }
+  for (const [x, y, z, n] of [[0, 2, 2.3, 1], [0, 7.3, 1.6, 2], [6.4, 0, 2.2, 3]]) { const q = caveAt(x, y, z); for (let k = 0; k < 3; k++) { const X = q[0] + (k - 1) * 5 + 4, h = 9 + (k * 7 + n * 5) % 8; inkPoly(c, [[X - 2.6, q[1]], [X - 1.5, q[1] - h + 3], [X, q[1] - h], [X + 2, q[1] - h + 4], [X + 2.6, q[1]]], ['#8a6af0', '#5ad8f0', '#b88aff'][(k + n) % 3], 0.8); bx(c, X - 1, q[1] - h + 3, 1.2, h - 4, 'rgba(255,255,255,0.6)'); } }
+}
+function caveCanvas() {
+  const key = [0, 1, 2, 3, 4, 5].map(i => { const p = plotAt(i); return [p.st, p.seed, p.n, +torchLit(i), gar.dig[i]].join('.'); }).join('|');
+  if (caveStill.key !== key) { const cv = caveStill.cv || (caveStill.cv = Object.assign(document.createElement('canvas'), { width: 1280, height: 800 })), t = cv.getContext('2d'); t.setTransform(2, 0, 0, 2, 0, 0); t.clearRect(0, 0, 640, 400); t.imageSmoothingEnabled = false; paintCave(t); caveStill.key = key; }
+  return caveStill.cv;
+}
+const caveBackArt = () => uiArt('caveBack', 640, 360, t => {
+  const g = t.createRadialGradient(320, 170, 60, 320, 190, 400); g.addColorStop(0, '#1c1e30'); g.addColorStop(1, '#07080f'); t.fillStyle = g; t.fillRect(0, 0, 640, 360);
+  for (let k = 0; k < 190; k++) { const s = 16, x = Math.floor(hash01(k, 1) * 40) * s, y = Math.floor(hash01(k, 2) * 23) * s; t.globalAlpha = 0.25 + hash01(k, 3) * 0.3; bx(t, x, y, s, s, k % 3 ? '#12141f' : '#242838'); } t.globalAlpha = 1;
+  for (let k = 0; k < 26; k++) { const x = k * 25 + hash01(k, 8) * 12, h = 10 + hash01(k, 9) * 42; for (let j = 0; j < 4; j++) bx(t, x + j * 2, 0, 14 - j * 4, h * (j + 1) / 4, j % 2 ? '#20232f' : '#2a2d3b'); }
+});
+function torchFlame(c, x, y, t, k) {
+  const calm = REDUCED_MOTION, f = calm ? 0 : Math.floor(t / 5 + k * 3) % 4; bx(c, x - 4, y - 7, 8, 8, UI.ink); bx(c, x - 3, y - 6, 6, 6, '#ff8a1c'); bx(c, x - 2 + f % 2, y - 10 - f % 3, 3, 5, '#ffb52e'); bx(c, x - 1.5, y - 5, 3, 4, '#fff6c0');
+  if (!calm) for (let j = 0; j < 2; j++) { const u = (t / 60 + j / 2 + k * 0.17) % 1; c.globalAlpha = 1 - u; bx(c, x - 1 + Math.sin(t / 9 + j * 4) * 4, y - 10 - u * 22, 2, 2, j ? '#ffd34a' : '#8a8f9c'); c.globalAlpha = 1; }
+}
+function caveLabel(c, i, focus) {
+  const p = plotAt(i), b = PLOT_AT(i), lit = torchLit(i), dark = p.st !== 'lock' && !lit;
+  const text = p.st === 'lock' ? T('ABRIR  +{0}', GARDEN.plot) : dark ? T('ENCENDER ANTORCHA') : p.st === 'grass' ? T('CAVAR') + (gar.dig[i] ? ' ' + gar.dig[i] + '/3' : '') : p.st === 'dug' ? T('MOJAR LA TIERRA') : p.st === 'wet' ? T('SEMBRAR') : p.st === 'dead' ? T('SECA: LIMPIAR') : p.st === 'ripe' ? T('COSECHAR +{0}', SEEDS[p.seed].pay) : T(p.st === 'thirsty' ? 'REGAR' : 'REGADA') + '  ' + p.n + '/' + SEEDS[p.seed].days;
+  const col = p.st === 'lock' ? UI.mute : dark ? '#ffb35a' : p.st === 'ripe' ? UI.gold : p.st === 'thirsty' ? '#9fd8ff' : p.st === 'done' ? '#8df0a4' : '#ffffff', w = Math.min(112, typeWidth(text, 's')) + 10, y = b.y + 23;
+  if (focus) { const [x, q] = caveSpot(i), D = [caveAt(x, q), caveAt(x + 3, q), caveAt(x + 3, q + 3), caveAt(x, q + 3)]; c.strokeStyle = UI.gold; c.lineWidth = 2.4; c.beginPath(); D.forEach(d => c.lineTo(d[0], d[1])); c.closePath(); c.stroke(); }
+  bx(c, b.x - w / 2 - 1, y - 1, w + 2, 14, UI.ink); bx(c, b.x - w / 2, y, w, 12, focus ? '#3a4668' : 'rgba(18,24,44,0.94)'); type(c, text, b.x, y + 2.5, { align: 'center', color: col, max: w - 6 });
 }
 function drawGarden(c, items) {
   if (gar.askT > 0) gar.askT--;
   if (gar.act && ++gar.act.t > 40) gar.act = null;
-  drawGardenBack(c);
-  type(c, T('TU HUERTO'), 320, 14, { size: 'l', align: 'center', color: UI.gold, outline: UI.ink });
-  type(c, T('RIEGA CADA DÍA. SI PASAN 2 DÍAS SIN AGUA, SE SECA'), 320, 40, { align: 'center', color: '#ffffff', outline: UI.ink, max: 420 });
-  if (gar.seed >= 0) {
-    bx(c, 0, 0, 640, 360, 'rgba(6,10,24,0.6)'); type(c, T('¿QUÉ SIEMBRAS?'), 320, 108, { size: 'l', align: 'center', color: UI.gold, outline: UI.ink });
-    for (const b of items) {
-      if (b.seed === undefined) { drawButton(c, b, den.focus === b.id); continue; }
-      const s = SEEDS[b.seed], cx = b.x + b.w / 2, poor = coins() < s.cost;
-      frame2(c, b.x, b.y, b.w, b.h, den.focus === b.id ? UI.gold : UI.line, den.focus === b.id ? 2.6 : 1); bx(c, b.x, b.y, b.w, b.h, 'rgba(20,28,52,0.96)');
-      c.save(); c.translate(cx, b.y + 46); cropArt(c, b.seed, 1, false); c.restore();
-      type(c, T(s.name), cx, b.y + 52, { align: 'center', color: UI.cream, max: b.w - 6 });
-      type(c, T('CUESTA {0}', s.cost), cx, b.y + 66, { align: 'center', color: poor ? '#ff8a80' : UI.mute, max: b.w - 6 });
-      type(c, T(s.days > 1 ? '{0} DÍAS' : '1 DÍA', s.days), cx, b.y + 80, { align: 'center', color: '#9fd8ff', max: b.w - 6 });
-      type(c, T('DA {0}', s.pay), cx, b.y + 94, { align: 'center', color: UI.gold, max: b.w - 6 });
-    }
+  const t = REDUCED_MOTION ? 0 : den.t; c.drawImage(caveBackArt(), 0, 0, 640, 360); c.imageSmoothingEnabled = true; c.drawImage(caveCanvas(), 0, 0, 640, 400); c.imageSmoothingEnabled = false;
+  if (t) for (let k = 0; k < 9; k++) { const x = (k * 1.37 + t / 55) % 11.6 + 0.2, q = caveAt(x, 5.2 + k % 3 * 0.22, -0.28), l = caveLight(Math.floor(x), 5)[0]; c.globalAlpha = 0.65 * l; bx(c, q[0] - 4, q[1], 8, 1.4, '#bfe4ff'); } c.globalAlpha = 1;      // el agua corre
+  const a = gar.act, at = a ? a.i : gar.at, spot = at >= 0 ? caveSpot(at) : null, here = spot ? caveAt(spot[0] + 1.5, spot[1] + 3.5) : caveAt(10.9, 0.7), rows = [0, 1, 2, 3, 4, 5].filter(plotOwned).map(i => ({ i, q: caveAt(...torchSpot(i)) }));
+  const flame = rows.filter(r => torchLit(r.i)); flame.forEach(({ i, q }) => torchFlame(c, q[0], q[1] - 24, t, i));
+  oval(c, here[0], here[1] + 1, 13, 4.5, 'rgba(4,5,14,0.5)'); drawDoll(c, DEN.doll, here[0], here[1] + 2, 0.5);
+  c.save(); c.globalCompositeOperation = 'lighter'; for (const { i, q } of flame) { const r = 96 + (REDUCED_MOTION ? 0 : Math.sin(t / 7 + i * 2) * 3 + Math.sin(t / 3.1 + i) * 2), key = uiArt('torchGlow', 200, 200, g => { const k = g.createRadialGradient(100, 100, 2, 100, 100, 100); k.addColorStop(0, 'rgba(255,190,90,0.5)'); k.addColorStop(0.35, 'rgba(255,140,50,0.17)'); k.addColorStop(1, 'rgba(255,120,30,0)'); g.fillStyle = k; g.fillRect(0, 0, 200, 200); }); c.drawImage(key, q[0] - r, q[1] - 28 - r * 0.8, r * 2, r * 1.6); } c.restore();
+  if (t) for (let k = 0; k < 12; k++) { const x = (hash01(k, 51) * 640 + Math.sin(t / 130 + k) * 30), y = (hash01(k, 52) * 330 + t * 0.07 * (1 + k % 3)) % 340; c.globalAlpha = 0.22; bx(c, x, y, 1.6, 1.6, '#ffe0b0'); } c.globalAlpha = 1;      // polvo
+  const plots = [0, 1, 2, 3, 4, 5].map(plotAt); plots.forEach((p, i) => { const b = PLOT_AT(i); if (p.st === 'ripe' && t) for (let k = 0; k < 5; k++) { const u = (t / 80 + k / 5) % 1; c.globalAlpha = Math.sin(u * Math.PI); poly(c, starPts(b.x - 40 + k * 20, b.y - 6 - u * 30, 4), '#ffd34a'); c.globalAlpha = 1; } if (p.st === 'thirsty' && torchLit(i)) { const y = b.y - 34 + Math.sin(t / 9) * 3; blob(c, b.x, y + 4, 6.5, 6.5, '#4ea1ff', 0.4); tri(c, [[b.x - 5.6, y + 1], [b.x + 5.6, y + 1], [b.x, y - 9]], '#4ea1ff'); } });
+  if (a) drawGardenAct(c, a);
+  type(c, T('TU HUERTO'), 196, 12, { size: 'l', align: 'center', color: UI.gold, outline: UI.ink }); const lit = rows.filter(r => torchLit(r.i)).length; torchFlame(c, 20, 60, t, 0); type(c, lit + '/' + rows.length, 30, 50, { size: 'm', color: lit < rows.length ? '#ffb35a' : '#8df0a4', outline: UI.ink });
+  type(c, T('SIN LUZ NO CRECEN'), 14, 70, { color: UI.cream, outline: UI.ink, max: 150 }); type(c, T('RIEGA CADA DÍA'), 14, 82, { color: '#9fd8ff', outline: UI.ink, max: 150 });
+  if (gar.seed >= 0) { drawSeedCard(c, items); return; }
+  for (let i = 0; i < 6; i++) caveLabel(c, i, den.focus === 'g' + i && !touchUi.active);
+  for (const b of items) if (b.plot === undefined) drawButton(c, b, den.focus === b.id);
+  if (asc.door) { const u = easeInOut(clamp((asc.door - 8) / 26, 0, 1)), w = 320 * (1 - u); asc.door++; if (w > 0) { c.drawImage(cabArt(), 140, 0, 640, 720, w - 320, 0, 320, 360); c.drawImage(cabArt(), 140, 0, 640, 720, 640 - w, 0, 320, 360); bx(c, w - 3, 0, 3, 360, UI.ink); bx(c, 640 - w, 0, 3, 360, UI.ink); } if (asc.door > 36) asc.door = 0; }
+}
+function drawGardenAct(c, a) {
+  const b = PLOT_AT(a.i), u = a.t / 40, x = b.x, y = b.y;
+  if (a.kind === 'torch') { const q = caveAt(...torchSpot(a.i)); c.globalAlpha = 1 - u; c.strokeStyle = '#ffd34a'; c.lineWidth = 3; c.beginPath(); c.ellipse(q[0], q[1], 8 + u * 110, 4 + u * 55, 0, 0, TAU); c.stroke(); c.globalAlpha = 1; for (let k = 0; k < 14; k++) { const g = k / 14 * TAU, r = u * 40; c.globalAlpha = 1 - u; bx(c, q[0] + Math.cos(g) * r, q[1] - 28 + Math.sin(g) * r * 0.7 + u * u * 24, 3, 3, k % 2 ? '#ffd34a' : '#ff8a1c'); } c.globalAlpha = 1; }
+  if (a.kind === 'water') { const X = x - 44 + u * 66, Y = y - 62; c.save(); c.translate(X, Y); c.rotate(0.45); boxy(c, -12, -8, 20, 16, '#aab4c6'); ln(c, 8, -2, 20, -7, 4, '#aab4c6'); arcLine(c, -2, -8, 8, Math.PI, 0, 2.6, '#5a6478'); c.restore(); for (let k = 0; k < 26; k++) { const q = (u * 3 + k / 26) % 1; bx(c, X + 18 + k % 7 * 5 + q * 6, Y + 4 + q * 58, 2, 4, k % 3 ? '#9fd8ff' : '#ffffff'); } }
+  if (a.kind === 'dig') { const s = Math.sin(a.t / 5) * 0.6; c.save(); c.translate(x - 8, y - 20); c.rotate(s); ln(c, -14, -22, 6, 6, 4, '#8a5a34'); inkPoly(c, [[1, 4], [13, 1], [17, 15], [6, 19]], '#aab4c6', 1); c.restore(); for (let k = 0; k < 18; k++) { const q = Math.min(1, u * 1.6), vx = (hash01(k, 7) - 0.5) * 110; bx(c, x + vx * q, y - Math.sin(q * Math.PI) * (22 + hash01(k, 8) * 30), 4, 4, k % 3 ? '#7a5434' : '#6a9c44'); } }
+  if (a.kind === 'seed') for (let k = 0; k < 9; k++) { const q = clamp(u * 2 - k * 0.07, 0, 1), d = caveAt(caveSpot(a.i)[0] + k % 3 + 0.5, caveSpot(a.i)[1] + Math.floor(k / 3) + 0.5); if (q < 1) bx(c, d[0] - 1, d[1] - 40 * (1 - q * q), 3, 3, '#f0d890'); }
+  if (a.kind === 'pick') for (let k = 0; k < 12; k++) { const q = Math.min(1, u * 1.4); c.globalAlpha = 1 - u; blob(c, x - 50 + k * 9, y - q * (50 + hash01(k, 9) * 30), 4.4, 4.4, '#ffd34a', 0.5); c.globalAlpha = 1; }
+}
+function drawSeedCard(c, items) {
+  bx(c, 0, 0, 640, 360, 'rgba(6,10,24,0.66)'); type(c, T('¿QUÉ SIEMBRAS?'), 320, 108, { size: 'l', align: 'center', color: UI.gold, outline: UI.ink });
+  for (const b of items) {
+    if (b.seed === undefined) { drawButton(c, b, den.focus === b.id); continue; }
+    const s = SEEDS[b.seed], cx = b.x + b.w / 2, poor = coins() < s.cost;
+    frame2(c, b.x, b.y, b.w, b.h, den.focus === b.id ? UI.gold : UI.line, den.focus === b.id ? 2.6 : 1); bx(c, b.x, b.y, b.w, b.h, 'rgba(20,28,52,0.96)');
+    c.save(); c.translate(cx, b.y + 42); cropArt(c, b.seed, 1, false); c.restore();
+    type(c, T(s.name), cx, b.y + 52, { align: 'center', color: UI.cream, max: b.w - 6 });
+    type(c, T('CUESTA {0}', s.cost), cx, b.y + 66, { align: 'center', color: poor ? '#ff8a80' : UI.mute, max: b.w - 6 });
+    type(c, T(s.days > 1 ? '{0} DÍAS' : '1 DÍA', s.days), cx, b.y + 80, { align: 'center', color: '#9fd8ff', max: b.w - 6 });
+    type(c, T('DA {0}', s.pay), cx, b.y + 94, { align: 'center', color: UI.gold, max: b.w - 6 });
+  }
+}
+
+/* ---------- Los cables del ascensor (v130) ----------
+   Diez cables: uno en cada minijuego de CABLE_AT y otro en la plaza. En los combates en línea cae uno del cielo y vale por
+   cualquiera de los que falten. Se guardan con el huerto: cbN = cable N, cbq = ya se sabe que hacen falta, cbf = ascensor arreglado. */
+const CABLE_AT = ['cake', 'cash', 'raft', 'lava', 'paint', 'crown', 'laser', 'dune', 'geo'], CABLES = 10;
+const CABLE_TONE = ['#e8303c', '#ffc93c', '#2f7bff', '#2fc066', '#ff8a2e', '#b46bff', '#39d6e8', '#ff7ab0', '#f2f4fa', '#9ad84a'];
+const hasCable = n => lastOf('cb' + n) > 0, cableCount = () => { let n = 0; for (let k = 0; k < CABLES; k++) n += +hasCable(k); return n; };
+const cableQuest = () => lastOf('cbq') > 0 && !lastOf('cbf');
+const cableNews = { n: 0, t: 0, x: 320, y: 180 };
+function gainCable(n, x = 320, y = 180) {
+  if (n < 0 || hasCable(n)) return false;
+  gardenDev()['cb' + n] = 1; if (!lastOf('cbq')) gardenDev().cbq = 1; saveProfile(); Object.assign(cableNews, { n, t: 1, x, y }); playSound('ultReady'); playSound('electricOn', { vol: 0.5 }); buzz(40); return true;
+}
+function drawCableItem(c, x, y, tone, t, z = 1) {            // un rollo de cable con sus dos puntas de cobre
+  const calm = REDUCED_MOTION; c.save(); c.translate(x, y); c.scale(z, z); c.rotate(calm ? 0 : Math.sin(t / 15) * 0.16);
+  c.globalAlpha = 0.3 + (calm ? 0 : Math.sin(t / 8) * 0.1); oval(c, 0, 0, 19, 19, '#fff3b0'); c.globalAlpha = 1;
+  for (const [w, col] of [[7.4, UI.ink], [4.6, tone], [1.4, 'rgba(255,255,255,0.55)']]) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.ellipse(0, 0, 9, 7.4, 0, 0, TAU); c.stroke(); c.beginPath(); c.moveTo(7, 5); c.quadraticCurveTo(13, 9, 15, 3); c.stroke(); c.beginPath(); c.moveTo(-7, -5); c.quadraticCurveTo(-13, -9, -15, -3); c.stroke(); }
+  for (const s of [-1, 1]) { bx(c, s * 15 - 2.6, s * 3 - 4.6, 5.2, 7, UI.ink); bx(c, s * 15 - 1.6, s * 3 - 3.6, 3.2, 5, '#f0a860'); }
+  if (!calm && t % 26 < 5) { ln(c, 17, -2, 21, -8, 1.2, '#dff8ff', false); ln(c, 21, -8, 19, -12, 1.2, '#dff8ff', false); ln(c, 21, -8, 26, -9, 1, '#dff8ff', false); }
+  c.restore();
+}
+function drawCableNews(c) {                                  // cartel al conseguir uno: se ve esté donde esté
+  const q = cableNews; if (!q.t) return; if (++q.t > 170) { q.t = 0; return; }
+  const a = easeOut(clamp(q.t / 16, 0, 1)) * clamp((170 - q.t) / 16, 0, 1), n = cableCount(), y = lerp(-46, 62, a); c.globalAlpha = a;
+  frame2(c, 214, y, 212, 42, UI.gold, 2); bx(c, 214, y, 212, 42, 'rgba(14,20,36,0.96)'); drawCableItem(c, 240, y + 21, CABLE_TONE[q.n], q.t, 0.86);
+  type(c, T('¡CABLE DEL ASCENSOR!'), 266, y + 7, { size: 's', color: UI.gold, max: 152 }); for (let k = 0; k < CABLES; k++) { bx(c, 266 + k * 11, y + 23, 9, 9, UI.ink); bx(c, 267 + k * 11, y + 24, 7, 7, hasCable(k) ? CABLE_TONE[k] : '#2b3654'); } type(c, n + '/' + CABLES, 418, y + 22, { size: 'm', align: 'right', color: '#ffffff' }); c.globalAlpha = 1;
+}
+/* En los minijuegos: cae despacio y hay que tocarlo. Solo lo ve quien lo necesita; no cambia la partida de nadie. */
+const cabDrop = { gid: -1, game: -1, n: -1, x: 0, y: 0, wait: 0, t: 0, got: 0 };
+function stepCableDrop() {
+  const S = mg.S, q = cabDrop; if (!S || mg.drill || watch.on || watch.obs || !cableQuest()) { q.n = -1; return; }
+  if (q.gid !== mg.gid || q.game !== mg.game) { const n = CABLE_AT.indexOf(MINIS[mg.game].id); Object.assign(q, { gid: mg.gid, game: mg.game, n: n >= 0 && !hasCable(n) ? n : -1, y: -99, x: 0, t: 0, got: 0, wait: randInt(260, 560) }); }
+  if (q.n < 0 || S.ph || S.t < 0) return;
+  q.t++; const id = MINIS[mg.game].id, mine = localSeats().filter(i => S.p[i].on && S.p[i].al); if (!mine.length) return;
+  const lead = mine.reduce((a, b) => mg.at[a].x > mg.at[b].x ? a : b), take = (dx, up, low) => { const i = mine.find(i => !(S.p[i].st > 0 && id === 'geo') && Math.abs(mg.at[i].x - q.x) < dx && q.y > mg.at[i].y - up && q.y < mg.at[i].y + low); if (i === undefined) return; const v = mgViews.list.find(v => v.seat === i), far = id === 'dune' || id === 'geo'; gainCable(q.n, far && v ? viewX(v, q.x) : q.x, far && v ? viewY(v, q.y) : q.y); q.n = -1; };
+  if (id === 'dune') { if (q.wait > 0) { q.wait--; if (!q.wait) { q.x = mg.at[lead].x + 900; } return; } if (q.x < Math.min(...mine.map(i => mg.at[i].x)) - 260) { q.x = mg.at[lead].x + 1000; } q.y = duneY(S, q.x) - 26; take(24, 78, 24); return; }
+  if (id === 'geo') { q.x = geoWorld().cps[3]; q.y = GEO.h - 24; take(20, 60, 60); return; }      // en mitad del segundo nivel
+  if (q.y < 0) { if (--q.wait <= 0) { q.y = 42; q.x = randInt(110, 530); } return; }
+  q.y += 1.05; q.x += Math.sin(q.t / 24) * 0.5; take(27, 62, 10); if (q.y > 352) { q.y = -99; q.wait = randInt(150, 300); }
+}
+function drawCableDrop(c) {
+  const q = cabDrop; if (q.n < 0 || !mg.S || mg.drill || mg.S.t < 0 || q.y < 0 || q.gid !== mg.gid) return; const id = MINIS[mg.game].id, tone = CABLE_TONE[q.n];
+  if (id === 'dune' || id === 'geo') { if (q.x) for (const v of mgViews.list) { const x = viewX(v, q.x); if (!v.own || x < v.x - 20 || x > v.x + v.w + 20) continue; inView(c, v, () => drawCableItem(c, x, viewY(v, q.y), tone, q.t, v.z)); } return; }
+  drawChuteCable(c, q.x, q.y, tone, q.t, 1);
+}
+function drawChuteCable(c, x, y, tone, t, open) {
+  if (open) { for (const s of [-15, -5, 5, 15]) ln(c, x + s, y - 27, x, y - 6, 0.8, '#f4ecd8', false); c.save(); c.beginPath(); c.rect(x - 24, y - 50, 48, 23.5); c.clip(); oval(c, x, y - 27, 20.5, 17.5, UI.ink); for (let k = 0; k < 4; k++) { c.save(); c.beginPath(); c.rect(x - 19 + k * 9.5, y - 50, 9.6, 24); c.clip(); oval(c, x, y - 27, 19, 16, k % 2 ? '#ffffff' : tone); c.restore(); } c.restore(); }
+  drawCableItem(c, x, y, tone, t);
+}
+// En la plaza, al final de la calle de la izquierda
+const PLAZA_CABLE = { x: 62, d: 128 };
+function stepPlazaCable() {
+  if (!cableQuest() || hasCable(9)) return;
+  for (const i of localSeats()) { const w = plaza.walk[i]; if (seatOn(i) && Math.hypot(w.x - PLAZA_CABLE.x, (w.d - PLAZA_CABLE.d) * 1.3) < 34) { const q = plazaAt(PLAZA_CABLE.x, PLAZA_CABLE.d); gainCable(9, q.x, q.y); return; } }
+}
+/* En los combates en línea lo simulan los dos móviles igual (cabW, cabT, cabX y cabY van en el estado del combate):
+   cabW -1 no hay, 0 por caer, 1 cayendo o en el suelo, 2 y 3 se lo ha quedado P1 o P2 */
+const CAB_FALL = { at: 540, speed: 1.5 };
+function stepMatchCable(m) {
+  if (m.cabW < 0 || m.cabW > 1 || m.phase !== 'fight') return;
+  m.cabT++;
+  if (!m.cabW) { if (m.cabT < CAB_FALL.at) return; m.cabW = 1; m.cabX = 130 + Math.floor(hash01(m.seed % 99991, 7) * 380); m.cabY = -20; if (!replaying) playSound('swingAir', { x: m.cabX }); return; }
+  m.cabY = Math.min(CONFIG.groundY - 14, m.cabY + CAB_FALL.speed);
+  const far = m.fighters.map(f => f.state === 'ko' || Math.abs(f.y - 48 - m.cabY) > 72 ? 999 : Math.abs(f.x - m.cabX)), who = far[0] === far[1] ? -1 : far[0] < far[1] ? 0 : 1;
+  if (who < 0 || far[who] > 30) return;
+  m.cabW = 2 + who; if (!replaying) { playSound('uiPick', { x: m.cabX }); playSound('electricOn', { vol: 0.4, x: m.cabX }); for (let k = 0; k < 16; k++) { const a = k / 16 * TAU; fx.push({ type: 'dot', x: m.cabX, y: m.cabY, vx: Math.cos(a) * 3, vy: Math.sin(a) * 3, g: 0.1, size: 3, life: 24, max: 24, color: k % 2 ? '#ffd34a' : '#dff8ff' }); } }
+}
+let cabMine = 0;
+function bankMatchCable() {                                  // se apunta cuando ya no puede corregirse, o al acabar
+  const m = game.match; if (!m || !(m.cabW > 1) || m.cabW - 2 !== net.side) { cabMine = 0; return; }
+  if (cabMine < 0 || ++cabMine < 130 && game.screen !== 'victory') return;
+  cabMine = -1; for (let n = 0; n < CABLES; n++) if (!hasCable(n)) { gainCable(n); return; }
+}
+function drawMatchCable(c, m) { if (m.cabW !== 1) return; const down = m.cabY >= CONFIG.groundY - 15, t = game.tick; if (down) groundShadow(c, m.cabX, CONFIG.groundY, 15); drawChuteCable(c, m.cabX, m.cabY - (down && !REDUCED_MOTION ? 4 + Math.sin(t / 12) * 3 : 0), '#ffc93c', t, !down); }
+
+/* ---------- El ascensor por dentro (v130) ----------
+   En primera persona, delante de la botonera. asc.mode:
+     idle . elegir planta        try . se pulsa HUERTO, no va y contesta el interfono        card . lo que hay que buscar
+     fix .. se abre el panel y se ponen los diez cables        ready . a la espera de que se pulse HUERTO        go . bajando o subiendo */
+const asc = { mode: '', t: 0, age: 0, to: 0, door: 0, puls: [0, 0, 0], light: 1 };
+const LIFT_BTN = [{ y: 122, n: '2', label: 'SEGUNDA PLANTA' }, { y: 166, n: '1', label: 'PRIMERA PLANTA' }, { y: 210, n: '', label: 'HUERTO' }], LIFT_PX = 282;
+const TRY = { press: [52, 84, 108, 118, 128], spark: 150, call: 186, say: 200, next: 372, end: 560 }, FIX = { screw: 30, off: 150, plug: 190, each: 30, on: 500, back: 522, end: 566 };
+const liftFixed = () => lastOf('cbf') > 0;
+function openLift() {
+  if (den.panel || den.ex || den.re || den.lift) return;
+  Object.assign(den, { panel: 'asc', try: null, focus: '', go: null, mv: 0, vx: 0, vd: 0, da: 0, said: '', saidAt: 0 }); plaza.sticks.clear(); playSound('clank', { vol: 0.5 });
+  Object.assign(asc, { mode: 'idle', t: 0, age: 0, to: 0, puls: [0, 0, 0], light: 1 });
+  if (!liftFixed()) { if (!lastOf('cbq')) ascMode('try'); else if (cableCount() >= CABLES) ascMode('fix'); }
+}
+const ascMode = mode => { asc.mode = mode; asc.t = 0; den.focus = ''; };
+function closeLift() { den.panel = ''; den.focus = ''; asc.mode = ''; playSound('uiBack'); }
+function pressFloor(k) {
+  asc.puls[k] = 16; playSound('uiOk');
+  if (k === 2) { if (!liftFixed()) { ascMode(cableCount() >= CABLES ? 'fix' : 'try'); return; } asc.to = -1; ascMode('go'); return; }
+  const floor = 1 - k;
+  if (floor && !denHas('hU1')) { playSound('deny'); denSay(T('LA SEGUNDA PLANTA SE COMPRA EN MEJORAS'), 120); return; }
+  if (floor === den.floor) { closeLift(); return; }
+  asc.to = floor; ascMode('go');
+}
+function liftItems(item) {
+  const m = asc.mode, list = [];
+  if (m === 'idle' && asc.age > 14) { LIFT_BTN.forEach((b, k) => list.push(item('f' + k, LIFT_PX - 20, b.y - 19, 200, 38, '', () => pressFloor(k), { lift: 1 }))); list.push(item('shut', 20, 316, 128, 28, T('SALIR'), closeLift, { size: 's' })); if (!liftFixed()) list.push(item('need', 484, 316, 136, 28, T('CABLES {0}/10', cableCount()), () => { ascMode('card'); playSound('uiOk'); }, { size: 's', primary: true })); }
+  if (m === 'ready') list.push(item('f2', LIFT_PX - 20, LIFT_BTN[2].y - 19, 200, 38, '', () => pressFloor(2), { lift: 1 }));
+  if (m === 'card' && asc.t > 16) { list.push(item('shut', 244, 292, 152, 30, T('¡A POR ELLOS!'), closeLift, { primary: true, size: 's' })); if (isTester()) list.push(item('test', 422, 292, 134, 30, 'PROBAR: LOS 10', () => { const D = gardenDev(); for (let n = 0; n < CABLES; n++) D['cb' + n] = 1; saveProfile(); ascMode('fix'); }, { size: 's' })); }
+  return list;
+}
+function radioVoice(text) {                                  // voz de interfono: sílabas que no se entienden; lo que dice se lee
+  if (!audible() || !audio.ctx || audio.set.mute) return; const a = audio.ctx, t0 = a.currentTime + 0.05, f = a.createBiquadFilter(), g = a.createGain(), n = Math.min(26, Math.round(text.length / 2.6));
+  f.type = 'bandpass'; f.frequency.value = 1250; f.Q.value = 1.6; g.gain.value = 0.34; f.connect(g); g.connect(audio.sfx);
+  for (let k = 0; k < n; k++) { if (k % 7 === 6) continue; const o = a.createOscillator(), v = a.createGain(), t = t0 + k * 0.105; o.type = k % 3 ? 'sawtooth' : 'square'; o.frequency.setValueAtTime(128 + hash01(k, text.length) * 62, t); o.frequency.linearRampToValueAtTime(112 + hash01(k, 5) * 50, t + 0.09); v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(0.8, t + 0.015); v.gain.linearRampToValueAtTime(0, t + 0.088); o.connect(v); v.connect(f); o.start(t); o.stop(t + 0.1); }
+}
+function gardenRescue() {                                    // con el ascensor roto no se podía regar: nada se ha secado por eso
+  if (!liftFixed() || lastOf('cbr') || !clock.at) return; const D = gardenDev(); D.cbr = 1;
+  for (let i = 0; i < 6; i++) if (Math.floor(lastOf('gq' + i) % 1000 / 100) === 3 && lastOf('gw' + i) < today() - 1) D['gw' + i] = today() - 1;
+  saveProfile();
+}
+function stepLiftCab(out, hit) {
+  den.mv = den.vx = den.vd = 0; den.go = null; asc.t++; asc.age++; for (let k = 0; k < 3; k++) if (asc.puls[k] > 0) asc.puls[k]--;
+  const t = asc.t, m = asc.mode, items = denItems(), click = items.find(inside);
+  asc.light = 1;
+  if (m === 'try') {
+    if (out) { gardenDev().cbq = 1; saveProfile(); closeLift(); return; }
+    if (hit && t > 30) { asc.t = t < TRY.call - 2 ? TRY.call - 2 : t < TRY.next - 1 ? TRY.next - 1 : Math.max(t, TRY.end - 1); hit = false; }
+    if (TRY.press.includes(t)) { asc.puls[2] = 9; playSound('clank', { vol: 0.3, rate: 1.9 }); playSound('deny', { vol: 0.6 }); }
+    if (t === TRY.spark) { playSound('electricCast', { vol: 0.8 }); playSound('glitch', { vol: 0.5 }); buzz(30); }
+    if (t >= TRY.spark && t < TRY.spark + 30) asc.light = REDUCED_MOTION ? 0.6 : [0.25, 0.9, 0.4, 0.15, 0.7, 0.3][Math.floor((t - TRY.spark) / 5)];
+    if (t === TRY.call) playSound('glitch', { vol: 0.6, rate: 0.8 });
+    if (t === TRY.say) radioVoice(T('EL HUERTO SE ENCUENTRA ABAJO, PERO EL ASCENSOR NO FUNCIONA'));
+    if (t === TRY.next) radioVoice(T('RECOLECTA 10 CABLES Y SOLUCIÓNALO'));
+    if (t >= TRY.end) { if (!lastOf('cbq')) { gardenDev().cbq = 1; saveProfile(); } ascMode('card'); playSound('uiOk'); }
     return;
   }
-  for (let i = 0; i < 6; i++) drawPlot(c, i, den.focus === 'g' + i && !touchUi.active);
-  const a = gar.act, at = PLOT_AT(a ? a.i : 0);
-  drawDoll(c, DEN.doll, a || gar.at >= 0 ? clamp((a ? at.x : PLOT_AT(gar.at).x) - 78, 30, 610) : 40, a ? at.y + 34 : gar.at >= 0 ? PLOT_AT(gar.at).y + 34 : 346, 0.55);
-  if (a) {
-    const u = a.t / 40, x = at.x - 36, y = at.y - 8;
-    if (a.kind === 'water') { c.save(); c.translate(x - 8, y - 26); c.rotate(0.45); boxy(c, -14, -10, 24, 18, '#4ea1ff'); ln(c, 9, -2, 24, -8, 4, '#4ea1ff'); arcLine(c, -3, -10, 9, Math.PI, 0, 2.6, '#d5dbe8'); c.restore(); for (let k = 0; k < 22; k++) { const q = (u * 3 + k / 22) % 1; bx(c, x + 16 + k % 6 * 9 + q * 8, y - 24 + q * 46, 2, 4, '#9fd8ff'); } }
-    if (a.kind === 'dig') { const swing = Math.sin(a.t / 5) * 0.6; c.save(); c.translate(x + 4, y - 14); c.rotate(swing); ln(c, -14, -22, 8, 8, 4, '#8a5a34'); inkPoly(c, [[3, 6], [15, 3], [19, 18], [8, 22]], '#aab4c6', 1); c.restore(); for (let k = 0; k < 14; k++) { const q = Math.min(1, u * 1.6), vx = (hash01(k, 7) - 0.3) * 80; bx(c, x + 20 + vx * q, y + 12 - Math.sin(q * Math.PI) * (20 + hash01(k, 8) * 26), 3.4, 3.4, k % 2 ? '#a8743e' : '#6b4220'); } }
-    if (a.kind === 'seed') for (let k = 0; k < 10; k++) { const q = Math.min(1, u * 1.8 + k * 0.03); oval(c, x + 8 + k * 9, y - 30 + q * q * 44, 2, 2.6, '#f0d890'); }
-    if (a.kind === 'pick') for (let k = 0; k < 10; k++) { const q = Math.min(1, u * 1.4); c.globalAlpha = 1 - u; blob(c, at.x - 60 + k * 13, at.y + 10 - q * (50 + hash01(k, 9) * 30), 5, 5, '#ffd34a', 0.5); c.globalAlpha = 1; }
+  if (m === 'fix') {
+    if (hit && t > 20 && t < FIX.on) { asc.t = t < FIX.off ? FIX.off : t < FIX.plug ? FIX.plug : Math.min(FIX.on - 1, FIX.plug + (Math.floor((t - FIX.plug) / FIX.each) + 1) * FIX.each); }
+    for (let k = 0; k < 4; k++) if (t === FIX.screw + k * 28 + 4) playSound('servo' in SOUND_BANK.sfx ? 'servo' : 'mechStep', { vol: 0.5, rate: 1.5 });
+    if (t === FIX.off) playSound('clank', { vol: 0.9 });
+    for (let k = 0; k < CABLES; k++) if (t === FIX.plug + k * FIX.each + 20) { playSound('uiPick', { rate: 0.85 + k * 0.05 }); playSound('electricCast', { vol: 0.35, rate: 1.3 }); }
+    if (t === FIX.on) { const D = gardenDev(); D.cbf = 1; if (!gateOwned()) prog.data.own.hgD = 0; saveProfile(); playSound('electricOn'); playSound('ultReady'); buzz(50); }
+    if (t === FIX.back + 24) playSound('clank');
+    if (t >= FIX.end) { ascMode('ready'); denSay(T('¡ARREGLADO! PULSA HUERTO'), 9999); }
+    return;
   }
-  for (const b of items) if (b.plot === undefined) drawButton(c, b, den.focus === b.id);
+  if (m === 'go') {
+    const long = asc.to < 0 ? 190 : 64; if (t === 8) playSound('mechStep', { vol: 0.6, rate: 0.6 }); if (t % 22 === 0) playSound('mechStep', { vol: 0.16, rate: 0.5 }); if (t === long - 26) playSound('bell', { vol: 0.5, rate: 1.4 });
+    if (hit && t > 24 && t < long - 27) { asc.t = long - 27; }
+    if (t >= long) { const to = asc.to; asc.mode = ''; den.saidAt = 0; if (to < 0) { enterGarden(); return; } den.panel = ''; den.focus = ''; den.lift = 21; }
+    return;
+  }
+  if (out) { closeLift(); return; }
+  let at = items.find(b => b.id === den.focus); if (!at && items.length) { at = items.find(b => b.primary && m === 'card') || items[0]; den.focus = at.id; }
+  if (pointer.moved && click && !touchUi.active) den.focus = click.id;
+  if (pointer.clicked) { if (click) { den.focus = click.id; click.click(); } return; }
+  const dx = horizontalDir(), dy = verticalDir(), to = at && (dx || dy) && nearestItem(items, at, Math.sign(dx), dx ? 0 : Math.sign(dy));
+  if (to) { den.focus = to.id; playSound('uiMove'); } else if (at && hit) at.click();
 }
-/* La puerta, en la pared del salón */
-function drawGate(c) {
-  const open = gateOwned();
-  boxy(c, -34, -118, 68, 118, '#6b4226'); boxy(c, -28, -112, 56, 112, open ? '#8a5a34' : '#59483a');
-  for (const x of [-10, 9]) bx(c, x, -110, 1.6, 108, 'rgba(0,0,0,0.35)');
-  boxy(c, -17, -100, 34, 28, open ? '#8fd4f4' : '#2b3448'); if (open) { bx(c, -17, -80, 34, 8, '#5fae4e'); oval(c, 8, -93, 4, 4, '#fff0a0'); } bx(c, -1, -100, 2, 28, '#6b4226');
-  blob(c, 20, -52, 3, 3, '#e0b04a'); boxy(c, -26, -138, 52, 14, '#c99a5a'); type(c, T('HUERTO'), 0, -136, { align: 'center', color: '#3a2010', max: 48 });
-  if (!open) { boxy(c, -8, -60, 16, 13, '#e0b04a'); arcLine(c, 0, -60, 5, Math.PI, 0, 2.4, '#d5dbe8'); }
-  else if (gardenTodo()) { const y = -156 + (REDUCED_MOTION ? 0 : Math.sin(den.t / 9) * 3); blob(c, 0, y, 9, 9, '#ffd34a'); type(c, '!', 0, y - 5, { size: 'm', align: 'center', color: '#3a2010' }); }
+
+/* Dibujo */
+const cabArt = () => uiArt('cabina', 1280, 720, t => {
+  t.scale(2, 2); const g = t.createLinearGradient(0, 0, 640, 0); g.addColorStop(0, '#5b6578'); g.addColorStop(0.3, '#8d98ad'); g.addColorStop(0.55, '#a9b4c8'); g.addColorStop(1, '#525c70'); t.fillStyle = g; t.fillRect(0, 0, 640, 360);
+  for (let k = 0; k < 360; k++) { t.globalAlpha = hash01(k, 3) * 0.12; bx(t, 0, k, 640, 1, k % 2 ? '#ffffff' : '#1b2233'); } t.globalAlpha = 1;
+  for (const x of [118, 232, 446, 548]) { bx(t, x, 0, 3, 360, '#2b3345'); bx(t, x + 3, 0, 1.4, 360, '#d4dcea'); } for (const x of [134, 218, 462, 534]) for (const y of [34, 180, 320]) { oval(t, x, y, 3.6, 3.6, '#2b3345'); oval(t, x - 0.5, y - 0.6, 2.6, 2.6, '#c3ccdb'); }
+  // la rendija de la puerta, a la izquierda, y el pasamanos
+  bx(t, 0, 0, 62, 360, '#3a4356'); bx(t, 6, 0, 50, 360, '#717c92'); bx(t, 6, 0, 4, 360, '#a9b4c8'); bx(t, 54, 0, 8, 360, '#11151f');
+  bx(t, 470, 250, 170, 12, '#1b2233'); bx(t, 470, 251, 170, 8, '#cbb26a'); bx(t, 470, 251, 170, 2, '#fff1c0'); for (const x of [486, 600]) { bx(t, x, 244, 10, 20, '#1b2233'); bx(t, x + 1, 245, 8, 18, '#a8904e'); }
+  // cartel de carga
+  bx(t, 484, 82, 92, 62, '#1b2233'); bx(t, 486, 84, 88, 58, '#f2f4fa'); bx(t, 486, 84, 88, 13, '#e8303c'); for (let k = 0; k < 3; k++) { oval(t, 502 + k * 20, 113, 4, 4, '#2b3345'); bx(t, 497 + k * 20, 118, 10, 14, '#2b3345'); } bx(t, 556, 108, 12, 22, '#2b3345');
+  const v = t.createRadialGradient(330, 150, 110, 330, 180, 400); v.addColorStop(0, 'rgba(8,10,20,0)'); v.addColorStop(1, 'rgba(8,10,20,0.72)'); t.fillStyle = v; t.fillRect(0, 0, 640, 360);
+});
+const LIFT_PLATE = { x: 244, y: 40, w: 234, h: 282 };
+function drawLiftPlate(c, screws) {                          // la placa: pantalla, botones e interfono
+  const P = LIFT_PLATE, t = asc.t, call = asc.mode === 'try' && t > TRY.call; bx(c, P.x - 3, P.y - 3, P.w + 6, P.h + 6, '#141925'); bx(c, P.x, P.y, P.w, P.h, '#c6cfde'); bx(c, P.x, P.y, P.w, 3, '#ffffff'); bx(c, P.x, P.y + P.h - 4, P.w, 4, '#8692a8'); bx(c, P.x + 7, P.y + 7, P.w - 14, P.h - 14, '#aeb9cc');
+  [[11, 11], [P.w - 11, 11], [11, P.h - 11], [P.w - 11, P.h - 11]].forEach(([x, y], k) => { const u = screws ? screws(k) : 0; if (u >= 1) { oval(c, P.x + x, P.y + y, 4, 4, '#141925'); return; } const Y = P.y + y + (u > 0.8 ? ((u - 0.8) * 5) ** 2 * 60 : 0); oval(c, P.x + x, Y, 5.4, 5.4, '#2b3345'); oval(c, P.x + x, Y, 4.4, 4.4, '#dfe6f2'); c.save(); c.translate(P.x + x, Y); c.rotate(0.6 + k + u * 22); bx(c, -3.6, -0.8, 7.2, 1.6, '#2b3345'); c.restore(); });
+  const deep = asc.mode === 'go' && asc.to < 0 ? -Math.min(3, Math.floor(asc.t / 46)) : 0, shown = asc.mode === 'go' && asc.to < 0 ? (deep ? String(deep) : '1') : asc.mode === 'go' && asc.t > 34 ? String(asc.to + 1) : String(den.floor + 1);
+  bx(c, 306, 54, 110, 38, '#141925'); bx(c, 308, 56, 106, 34, '#260a0c'); type(c, call && asc.light > 0.5 && t % 40 < 26 ? '--' : shown, 372, 62, { size: 'l', align: 'center', color: '#ff5a3c' });
+  if (asc.mode === 'go') { const down = asc.to < 0 || asc.to < den.floor, u = REDUCED_MOTION ? 0 : Math.floor(t / 7) % 3; for (let k = 0; k < 3; k++) { c.globalAlpha = k === u ? 1 : 0.35; const y = 66 + (down ? k : 2 - k) * 7; tri(c, down ? [[326, y], [342, y], [334, y + 6]] : [[326, y + 6], [342, y + 6], [334, y]], '#ff5a3c'); } c.globalAlpha = 1; }
+  LIFT_BTN.forEach((b, k) => {
+    const on = asc.puls[k] > 0, dead = k === 2 && !liftFixed(), lit = on && !dead || asc.mode === 'ready' && k === 2 && (REDUCED_MOTION || asc.t % 40 < 24) || asc.mode === 'go' && (asc.to < 0 ? 2 : 1 - asc.to) === k, focus = den.focus === 'f' + k && !touchUi.active && ['idle', 'ready'].includes(asc.mode), y = b.y + (on ? 2 : 0);
+    if (focus) oval(c, LIFT_PX, b.y, 21, 21, UI.gold); oval(c, LIFT_PX, b.y + 1, 18.5, 18.5, '#141925'); oval(c, LIFT_PX, y, 16.5, 16.5, lit ? '#ffd34a' : '#7c879c'); oval(c, LIFT_PX, y, 13.5, 13.5, lit ? '#fff6d0' : '#eef2f8'); oval(c, LIFT_PX - 3, y - 5, 6, 3, '#ffffff');
+    if (k < 2) type(c, b.n, LIFT_PX + 0.5, y - 7, { size: 'l', align: 'center', color: '#1b2233' }); else { const q = dead ? '#8a94a8' : '#2f9a46'; bx(c, LIFT_PX - 1, y - 2, 2.4, 10, q); oval(c, LIFT_PX - 5, y - 4, 5, 3, q, 0.5); oval(c, LIFT_PX + 5, y - 6, 5, 3, q, -0.5); }
+    bx(c, LIFT_PX + 27, b.y - 14, 158, 28, '#8692a8'); bx(c, LIFT_PX + 28, b.y - 13, 156, 26, focus ? '#3a4668' : '#2b3345'); type(c, T(b.label), LIFT_PX + 38, b.y - 5, { size: 'm', color: k === 1 - den.floor ? '#8df0a4' : k === 2 && dead ? '#ff9a80' : '#ffffff', max: 126 }); oval(c, LIFT_PX + 174, b.y, 3.4, 3.4, '#141925'); oval(c, LIFT_PX + 174, b.y, 2.4, 2.4, k === 2 ? dead ? asc.t % 50 < 25 ? '#ff3b2e' : '#5a1512' : '#4ee07a' : k === 0 && !denHas('hU1') ? '#ffc93c' : '#4ee07a');
+  });
+  bx(c, 262, 246, 198, 56, '#8692a8'); bx(c, 264, 248, 194, 52, '#949fb4'); for (let r = 0; r < 5; r++) for (let k = 0; k < 17; k++) oval(c, 274 + k * 9 + r % 2 * 4.5, 256 + r * 9, 2, 2, '#232a3a'); oval(c, 444, 274, 7, 7, '#141925'); oval(c, 444, 274, 5.4, 5.4, call ? (REDUCED_MOTION || asc.t % 14 < 9 ? '#ff4a3c' : '#7c1a14') : '#4a1512');
 }
+function drawLiftWires(c, n, u) {                            // el hueco: 10 cables de una regleta a otra
+  const P = LIFT_PLATE, live = asc.t >= FIX.on; bx(c, P.x - 3, P.y - 3, P.w + 6, P.h + 6, '#0a0d15'); bx(c, P.x + 4, P.y + 4, P.w - 8, P.h - 8, '#1d2433'); for (let k = 0; k < 6; k++) bx(c, P.x + 12, P.y + 20 + k * 46, P.w - 24, 2, '#151b28');
+  bx(c, 322, 52, 80, 40, '#0e3a2a'); bx(c, 322, 52, 80, 2, '#2c7a58'); for (let k = 0; k < 9; k++) bx(c, 328 + k * 8, 60 + k % 3 * 9, 5, 5, k % 2 ? '#141925' : '#c9a24a'); oval(c, 394, 58, 3, 3, live ? '#4ee07a' : '#ff3b2e');
+  for (const x of [262, 436]) { bx(c, x - 1, 99, 26, 208, '#0a0d15'); bx(c, x, 100, 24, 206, '#3a4358'); }
+  for (let k = 0; k < CABLES; k++) { const y = 110 + k * 20, [xa, xb] = [286, 436]; for (const x of [262, 436]) { bx(c, x + 5, y - 6, 14, 12, '#0a0d15'); bx(c, x + 7, y - 4, 10, 8, k < n ? CABLE_TONE[k] : '#d9a35a'); }
+    const f = k < n ? 1 : k === n ? u : 0; if (f <= 0) { ln(c, xa, y, xa + 9, y + 5, 2, '#4a3a2a', false); ln(c, xb, y, xb - 8, y + 6, 2, '#4a3a2a', false); continue; }
+    const X = lerp(xa, xb, f), sag = 14 + hash01(k, 4) * 12; for (const [w, col] of [[6.4, '#0a0d15'], [4.2, CABLE_TONE[k]], [1.2, 'rgba(255,255,255,0.5)']]) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(xa - 6, y); c.quadraticCurveTo((xa + X) / 2, y + sag * f, X, y); c.stroke(); } if (live && !REDUCED_MOTION) { const q = (asc.t * 0.03 + k * 0.13) % 1, px = lerp(xa, xb, q), py = y + sag * 2 * q * (1 - q); oval(c, px, py, 3, 3, '#ffffff'); } }
+}
+function drawHand(c, x, y, tool, tone) {                     // la mano de quien juega, desde abajo a la derecha; (x, y) = la punta
+  const who = cromoData(denWho().who), cloth = who ? who.a : '#2f4a8a', skin = '#e2a780', dark = '#b87a58'; c.save(); c.translate(x, y);
+  poly(c, [[74, 92], [118, 62], [420, 330], [330, 420]], UI.ink); poly(c, [[78, 94], [116, 68], [416, 334], [334, 414]], cloth); poly(c, [[78, 94], [92, 84], [374, 372], [334, 414]], dye(cloth, -0.3)); poly(c, [[66, 84], [108, 50], [126, 66], [82, 102]], UI.ink); poly(c, [[70, 84], [107, 55], [121, 67], [82, 97]], dye(cloth, 0.25));
+  poly(c, [[30, 46], [70, 22], [108, 56], [72, 88]], UI.ink); poly(c, [[34, 47], [69, 27], [103, 56], [73, 83]], skin); poly(c, [[34, 47], [46, 40], [84, 74], [73, 83]], dark);
+  if (!tool) { ln(c, 4, 5, 38, 38, 11, skin); ln(c, 2, 3, 9, 9, 6, '#f6d0b4', false); } else { ln(c, 16, 16, 40, 40, 9, skin); ln(c, 26, 8, 46, 30, 9, skin); }
+  for (const [a, b] of [[30, 52], [42, 62], [54, 72]]) { oval(c, a, b, 9.5, 7.5, UI.ink, 0.7); oval(c, a, b, 8, 6, skin, 0.7); oval(c, a - 2, b - 2, 4, 2.4, '#f0bf9c', 0.7); }
+  if (tool === 'driver') { ln(c, 0, 0, 18, 18, 3.4, '#dfe6f2'); ln(c, 18, 18, 44, 44, 11, '#e8303c'); ln(c, 20, 16, 42, 38, 2, '#ff9a90', false); }
+  if (tool === 'wire') { bx(c, -4, -5, 9, 10, UI.ink); bx(c, -3, -4, 7, 8, '#f0a860'); ln(c, 5, 2, 26, 22, 5, tone); }
+  c.restore();
+}
+function renderLift(c) {
+  const t = asc.t, m = asc.mode, calm = REDUCED_MOTION, items = denItems(), cx = 361, cy = 180; den.tags = items;
+  const near = m === 'try' ? easeInOut(clamp(t / 46, 0, 1)) : m === 'fix' ? 1 : m === 'ready' ? 1 : 0, z = 1 + near * 0.06, hum = m === 'go' ? clamp(t / 20, 0, 1) * clamp(((asc.to < 0 ? 190 : 64) - t) / 20, 0, 1) : 0, sx = calm ? 0 : Math.sin(t * 1.9) * 1.1 * hum, sy = calm ? 0 : Math.sin(asc.age / 50) * 1.2 + Math.cos(t * 2.3) * 1.3 * hum;
+  bx(c, 0, 0, 640, 360, '#0a0d15'); c.save(); c.translate(cx + sx, cy + sy); c.scale(z, z); c.translate(-cx, -cy); c.drawImage(cabArt(), 0, 0, 640, 360);
+  if (hum && !calm) { c.globalCompositeOperation = 'lighter'; const d = asc.to < 0 || asc.to < den.floor ? -1 : 1; for (let k = 0; k < 3; k++) { const y = ((t * 9 * d + k * 240) % 720 + 720) % 720 - 200; const g = c.createLinearGradient(0, y, 0, y + 150); g.addColorStop(0, 'rgba(255,220,150,0)'); g.addColorStop(0.5, 'rgba(255,220,150,' + 0.3 * hum + ')'); g.addColorStop(1, 'rgba(255,220,150,0)'); c.fillStyle = g; c.fillRect(0, y, 640, 150); } c.globalCompositeOperation = 'source-over'; }
+  let hand = null;
+  if (m === 'fix') {
+    const screw = k => clamp((t - FIX.screw - k * 28) / 26, 0, 1), off = easeInOut(clamp((t - FIX.off) / 28, 0, 1)) * (1 - easeInOut(clamp((t - FIX.back) / 26, 0, 1))), n = clamp(Math.floor((t - FIX.plug) / FIX.each), 0, CABLES), u = clamp(((t - FIX.plug) - n * FIX.each) / 20, 0, 1);
+    if (off > 0) drawLiftWires(c, t < FIX.plug ? 0 : n, t < FIX.plug ? 0 : u); if (off < 1) { c.save(); c.translate(0, off * 420); c.rotate(off * 0.12); drawLiftPlate(c, k => t > FIX.back ? 0 : screw(k)); c.restore(); }
+    if (t > 12 && t < FIX.off) { const k = clamp(Math.floor((t - FIX.screw) / 28), 0, 3), P = LIFT_PLATE, q = [[11, 11], [P.w - 11, 11], [11, P.h - 11], [P.w - 11, P.h - 11]], a = q[k], b = q[Math.min(3, k + 1)], v = easeInOut(clamp((t - FIX.screw - k * 28 - 22) / 6, 0, 1)); hand = [P.x + lerp(a[0], b[0], v), P.y + lerp(a[1], b[1], v) + (calm ? 0 : Math.sin(t) * 1), 'driver']; }
+    else if (t >= FIX.plug - 16 && n < CABLES) { hand = [lerp(290, 436, t < FIX.plug ? 0 : u), 110 + n * 20, 'wire', CABLE_TONE[n]]; }
+    if (t >= FIX.plug && n <= CABLES && !calm) { const k = Math.min(CABLES - 1, n), age = t - FIX.plug - k * FIX.each - 20; if (age >= 0 && age < 10) for (let j = 0; j < 9; j++) { const a = j * 0.7 + k, r = 4 + age * 2.6; ln(c, 436 + Math.cos(a) * r, 110 + k * 20 + Math.sin(a) * r, 436 + Math.cos(a) * (r + 5), 110 + k * 20 + Math.sin(a) * (r + 5), 1.6, j % 2 ? '#fff6c0' : '#8fe0ff', false); } }
+  } else drawLiftPlate(c);
+  if (m === 'try') {
+    const on = TRY.press.find(q => t >= q - 10 && t < q + 12), go = easeInOut(clamp((t - 18) / 24, 0, 1)) * (1 - easeInOut(clamp((t - TRY.spark - 8) / 22, 0, 1))), push = on ? 1 - Math.min(1, Math.abs(t - on) / 9) : 0; if (go > 0.01) hand = [lerp(560, LIFT_PX + 10 - push * 9, go), lerp(380, LIFT_BTN[2].y + 10 - push * 9, go)];
+    if (t > TRY.spark && t < TRY.spark + 26 && !calm) for (let j = 0; j < 14; j++) { const q = (t - TRY.spark) / 26, a = hash01(j, 3) * TAU, r = q * 70 * (0.4 + hash01(j, 4)); bx(c, LIFT_PX + Math.cos(a) * r, LIFT_BTN[2].y + Math.sin(a) * r + q * q * 50, 3, 3, j % 2 ? '#ffe98a' : '#ffffff'); }
+    if (t > TRY.say) for (let k = 0; k < 3; k++) { const u = calm ? k / 3 : (t / 40 + k / 3) % 1; c.globalAlpha = (1 - u) * 0.6; arcLine(c, 361, 274, 30 + u * 90, -0.5, 0.5, 2.4, '#ffe9a8'); arcLine(c, 361, 274, 30 + u * 90, Math.PI - 0.5, Math.PI + 0.5, 2.4, '#ffe9a8'); } c.globalAlpha = 1;
+  }
+  if (m === 'go' && t < 22 || m === 'ready' && t < 0) hand = null;
+  if (hand) drawHand(c, ...hand);
+  c.restore();
+  if (asc.light < 1) { c.globalAlpha = (1 - asc.light) * 0.8; bx(c, 0, 0, 640, 360, '#04060e'); c.globalAlpha = 1; }
+  if (m === 'fix' && t >= FIX.on && t < FIX.on + 16) { c.globalAlpha = (1 - (t - FIX.on) / 16) * 0.5; bx(c, 0, 0, 640, 360, '#fff6d0'); c.globalAlpha = 1; }
+  if (m === 'try' && t > TRY.say) { const second = t >= TRY.next, text = T(second ? 'RECOLECTA 10 CABLES Y SOLUCIÓNALO' : 'EL HUERTO SE ENCUENTRA ABAJO, PERO EL ASCENSOR NO FUNCIONA'), n = Math.floor((t - (second ? TRY.next : TRY.say)) * 0.62); ascSay(c, text.slice(0, n)); }
+  if (m === 'fix') type(c, T(t < FIX.off ? 'DESMONTANDO EL PANEL' : t < FIX.on ? 'COLOCANDO LOS CABLES' : 'COMO NUEVO'), 320, 14, { size: 'm', align: 'center', color: UI.gold, outline: UI.ink });
+  if (m === 'card') drawCableCard(c);
+  for (const b of items) if (!b.lift) drawButton(c, b, den.focus === b.id && !touchUi.active || inside(b));
+  if (den.saidAt && m !== 'go') type(c, den.said, 361, 16, { size: 'm', align: 'center', color: UI.gold, outline: UI.ink, max: 540 });
+  const dark = asc.age < 16 ? 1 - asc.age / 16 : m === 'go' ? clamp((t - (asc.to < 0 ? 176 : 52)) / 12, 0, 1) : 0; if (dark > 0) { c.globalAlpha = dark; bx(c, 0, 0, 640, 360, '#05060c'); c.globalAlpha = 1; }
+}
+function ascSay(c, text) { frame2(c, 60, 300, 520, 46, '#ff6a4a', 2); bx(c, 60, 300, 520, 46, 'rgba(12,14,24,0.95)'); type(c, T('INTERFONO'), 72, 306, { color: '#ff8a70' }); type(c, text, 72, 322, { size: 'm', color: '#ffffff', max: 496 }); }
+function drawCableCard(c) {
+  const k = easeOut(clamp(asc.t / 14, 0, 1)), n = cableCount(); c.globalAlpha = k; bx(c, 0, 0, 640, 360, 'rgba(6,8,18,0.66)'); frame2(c, 84, 44, 472, 290, UI.gold, 2); bx(c, 84, 44, 472, 290, 'rgba(14,20,36,0.97)');
+  type(c, T('ARREGLA EL ASCENSOR'), 320, 56, { size: 'l', align: 'center', color: UI.gold, max: 440 }); type(c, T('CABLES {0}/10', n), 320, 82, { size: 'm', align: 'center', color: '#ffffff' });
+  for (let i = 0; i < CABLES; i++) { const on = hasCable(i), x = 140 + i % 5 * 90, y = 124 + Math.floor(i / 5) * 62; frame2(c, x - 40, y - 20, 80, 52, on ? CABLE_TONE[i] : UI.line, 1.2); bx(c, x - 40, y - 20, 80, 52, on ? '#22304e' : '#151c30'); if (on) drawCableItem(c, x, y - 1, CABLE_TONE[i], asc.t + i * 7, 0.8); else type(c, '?', x, y - 9, { size: 'l', align: 'center', color: '#4a5678' }); type(c, T(i === 9 ? 'LA PLAZA' : MINIS.find(d => d.id === CABLE_AT[i]).name), x, y + 20, { align: 'center', color: on ? '#8df0a4' : UI.cream, max: 76 }); }
+  type(c, T('CAEN MIENTRAS JUEGAS: TÓCALOS PARA COGERLOS.'), 320, 240, { align: 'center', color: UI.cream, max: 440 }); type(c, T('EN LOS 1 CONTRA 1 EN LÍNEA CAE UNO DEL CIELO: VALE POR CUALQUIERA.'), 320, 256, { align: 'center', color: UI.cream, max: 440 }); c.globalAlpha = 1;
+}
+
 
 /* ---------- Mascotas: miran a la derecha, pies en (0, 0) ---------- */
 function drawPet(c, id = denLook().pet, v = denLook().pc, still = false) {
@@ -38847,6 +39222,8 @@ const decoRise = () => { const p = pickedStuff(), kind = p ? stuffOf.get(p.k).ki
 function renderDen(c) {
   if (den.panel === 'ter') { den.tags = []; renderTremor(c); return; }
   if (den.panel === 'gri' || den.panel === 'rit') { den.tags = []; (den.panel === 'gri' ? renderRift : renderRitual)(c); drawPadTags(c, den.tags); return; }
+  if (den.panel === 'asc') { renderLift(c); drawPadTags(c, den.tags); return; }
+  if (den.panel === 'gar') { const items = den.tags = denItems(); drawGarden(c, items); drawPartyFx(c); drawButton(c, selectBackButton, inside(selectBackButton)); drawWallet(c, 628, 12, denCoins()); if (den.saidAt) { c.globalAlpha = Math.min(1, den.saidAt / 20); type(c, den.said, 400, 42, { size: 'm', align: 'center', color: UI.gold, outline: UI.ink, max: 440 }); c.globalAlpha = 1; } drawPadTags(c, items); return; }
   paintDen(c); if (!den.lift && !den.ex) drawPadTags(c, den.tags || []);
   if (padOn() && den.ex && !den.ex.over) drawPadLegend(c, [['cross', 'DALE'], ['circle', 'SALIR']], 628, 48);
 }
@@ -38880,8 +39257,7 @@ function paintDen(c) {
   drawPartyFx(c); if (den.panel !== 'tro') drawFolkNames(c);
   if (den.lift) { c.globalAlpha = clamp(1.25 - Math.abs(den.lift - 22) / 16, 0, 1); bx(c, 0, 0, 640, 360, '#05060c'); c.globalAlpha = 1; }
   if (den.glow) { c.globalAlpha = (1 - den.glow.t / 60) * 0.25; bx(c, 0, 0, 640, 360, '#ffe9a8'); c.globalAlpha = 1; }
-  if (den.panel === 'gar') { drawGarden(c, items); drawButton(c, selectBackButton, inside(selectBackButton)); }
-  else if (den.panel === 'up') drawDenUp(c, items);
+  if (den.panel === 'up') drawDenUp(c, items);
   else {
     drawButton(c, selectBackButton, inside(selectBackButton));
     if (den.panel === 'deco') drawDeco(c, items);
@@ -39853,7 +40229,7 @@ function rollGift() {                                        // cualquier cosa: 
   if (r < GIFT.pack + GIFT.home && list.length) { const { tab, o, i } = list[randInt(0, list.length - 1)]; return { id: o.id, kind: 'ho', tab, i, stuff: tab === 'stuff' ? o : null, name: o.name, q: o.price < 150 ? 0 : o.price < 350 ? 1 : o.price < 650 ? 2 : 3 }; }
   return rollLoot();
 }
-const plainPrize = o => ['coin', 'pk', 'ho'].includes(o.kind);
+const plainPrize = o => o.kind !== 'sk';                   // PONER solo para skins: el resto no se pone
 function drawGiftPrize(c, o, mid, y, k) {                    // sobres y muebles, que no salen en los demás cofres
   if (o.kind === 'pk') { const cv = packArt(), h = 132 * k, w = h * cv.width / cv.height; for (let i = o.n - 1; i >= 0; i--) { c.save(); c.translate(mid + (i - (o.n - 1) / 2) * 34 * k, y + 4); c.rotate((i - (o.n - 1) / 2) * 0.16); c.imageSmoothingEnabled = true; c.drawImage(cv, -w / 2, -h / 2, w, h); c.restore(); } return; }
   const tab = den.tab, w = 92; den.tab = o.tab; c.save(); c.translate(mid, y); c.scale(1.7 * k, 1.7 * k); frame2(c, -w / 2, -20, w, 40, qualityOf(o).color, 1.5); c.beginPath(); c.rect(-w / 2, -20, w, 40); c.clip(); tileArt(c, { x: -w / 2, y: -20, w, h: 40 }, { i: o.i, o: denGood.get(o.id), stuff: o.stuff }); c.restore(); den.tab = tab;
@@ -41216,6 +41592,7 @@ function stepLift() {
 }
 function artLift(c) {
   const open = den.lift ? clamp(1 - Math.abs(den.lift - 22) / 16, 0, 1) : 0; boxy(c, -30, -128, 60, 128, '#7d879b'); bx(c, -23, -112, 46, 112, UI.ink); bx(c, -21, -110, 42, 109, '#ffe9b0'); bx(c, -21, -40, 42, 2, '#c89a4a'); for (const s of [-1, 1]) { const w = 21 * (1 - open * 0.85); bx(c, s < 0 ? -21 : 21 - w, -110, w, 109, '#aab4c6'); bx(c, s < 0 ? -21 : 21 - w, -110, w, 1.6, '#eef2f8'); bx(c, s < 0 ? -21 + w - 2 : 21 - w, -110, 2, 109, '#59637a'); }
+  if (!den.guest && (gardenTodo() || cableQuest() && cableCount() >= CABLES || !lastOf('cbq'))) { const y = -150 + (REDUCED_MOTION ? 0 : Math.sin(den.t / 9) * 3); blob(c, 0, y, 9, 9, '#ffd34a'); type(c, '!', 0, y - 5, { size: 'm', align: 'center', color: '#3a2010' }); }
   bx(c, -14, -124, 28, 9, UI.ink); type(c, String(den.floor + 1), 0, -122.5, { align: 'center', color: '#ff8a5a' }); boxy(c, 24, -66, 5, 12, '#2b3142', '#2b3142'); oval(c, 26.5, -62, 1.5, 1.5, '#6fdc8c'); oval(c, 26.5, -57, 1.5, 1.5, '#ffc93c');
 }
 function upperThings(put) { put(505, 218, artVitrine, 180, false, 156); put(LIFT.x, LIFT.d, artLift, 40); }
